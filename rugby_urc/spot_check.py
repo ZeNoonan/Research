@@ -4,6 +4,8 @@ Every pick rests on numbers the code builds from scraped and typed-in data:
 each club's turnover margin in its last match (LGT), its season-to-date covers
 (STDC), and the power ratings. So each week one club is drawn, and you check
 its three numbers against their sources, and the arithmetic of its power vote.
+The card shows its opponent's turnovers and covers as well, so all five votes
+of the match can be added up by hand.
 Every draw, and whether you confirmed the check, is logged in
 ``data/spot_checks.csv`` and shown on the site.
 
@@ -87,26 +89,16 @@ def _previous_match(team: str, before: pd.Timestamp, year: int) -> pd.Series | N
     return mine.sort_values("date").iloc[-1] if len(mine) else None
 
 
-def card(year: int, rnd: int, team: str) -> dict:
-    """Everything needed to check a club's inputs for one round, from its side.
+def _inputs(report: pd.DataFrame, m: pd.Series, club: str, year: int) -> dict:
+    """One club's turnover and cover inputs for a match, worked out again from
+    the season files, beside what the report used. Votes are from its side."""
+    side = "home" if m["home"] == club else "away"
+    to_club = 1 if side == "home" else -1   # turns a home-view vote into the club's
 
-    Each number is worked out again here from the season files - the turnover
-    counts, and the scores against the lines - and set beside what the report
-    used, so a disagreement between the two shows up on the card as well.
-    """
-    report = pd.read_csv(season_report.DATA_DIR / f"report_{year}.csv")
-    rows = report[(report["round"] == rnd)
-                  & ((report["home"] == team) | (report["away"] == team))]
-    if rows.empty:
-        raise ValueError(f"{team} has no priced round {rnd} match in the report yet")
-    m = rows.iloc[0]
-    side, other = ("home", "away") if m["home"] == team else ("away", "home")
-    to_team = 1 if side == "home" else -1   # turns a home-view vote into the club's
-
-    prev = _previous_match(team, pd.Timestamp(m["date"]), year)
+    prev = _previous_match(club, pd.Timestamp(m["date"]), year)
     last = None
     if prev is not None:
-        p_side, p_other = ("home", "away") if prev["home"] == team else ("away", "home")
+        p_side, p_other = ("home", "away") if prev["home"] == club else ("away", "home")
         own = prev[f"{p_side}_turnovers_conceded"]
         theirs = prev[f"{p_other}_turnovers_conceded"]
         counted = pd.notna(own) and pd.notna(theirs)
@@ -120,9 +112,9 @@ def card(year: int, rnd: int, team: str) -> dict:
 
     covers = []
     earlier = report[(report["date"] < m["date"])
-                     & ((report["home"] == team) | (report["away"] == team))]
+                     & ((report["home"] == club) | (report["away"] == club))]
     for r in earlier.itertuples():
-        home = r.home == team
+        home = r.home == club
         c = model.cover(r.home_score, r.away_score, r.line) * (1 if home else -1)
         played = pd.notna(r.home_score) and pd.notna(r.away_score)
         covers.append({
@@ -138,17 +130,41 @@ def card(year: int, rnd: int, team: str) -> dict:
                 else model.turnover_factor_away(lgt))
     hunger = (model.hunger_factor_home(stdc) if side == "home"
               else model.hunger_factor_away(stdc))
+    return {"team": club, "venue": side, "last": last, "lgt": lgt,
+            "lgt_vote": turnover * to_club, "covers": covers, "stdc": stdc,
+            "stdc_calc": sum(c["cover"] for c in covers), "stdc_vote": hunger * to_club}
+
+
+def card(year: int, rnd: int, team: str) -> dict:
+    """Everything needed to check a club's inputs for one round, from its side.
+
+    Each number is worked out again here from the season files - the turnover
+    counts, and the scores against the lines - and set beside what the report
+    used, so a disagreement between the two shows up on the card as well. The
+    opponent's turnovers and covers are under ``opposition``, from its side.
+    """
+    report = pd.read_csv(season_report.DATA_DIR / f"report_{year}.csv")
+    rows = report[(report["round"] == rnd)
+                  & ((report["home"] == team) | (report["away"] == team))]
+    if rows.empty:
+        raise ValueError(f"{team} has no priced round {rnd} match in the report yet")
+    m = rows.iloc[0]
+    side, other = ("home", "away") if m["home"] == team else ("away", "home")
+    to_team = 1 if side == "home" else -1
+    mine = _inputs(report, m, team, year)
+    theirs = _inputs(report, m, m[other], year)
+    power = model.power_factor(m["home_power"], m["away_power"], m["line"]) * to_team
+    # All five votes from the drawn club's side: + for it, - for its opponent.
+    five = [mine["lgt_vote"], mine["stdc_vote"], power,
+            -theirs["lgt_vote"], -theirs["stdc_vote"]]
     return {
-        "season": year, "round": rnd, "team": team, "opponent": m[other], "venue": side,
+        **mine, "season": year, "round": rnd, "opponent": m[other],
         "date": m["date"], "line": m["line"] * to_team, "home_line": m["line"],
-        "home": m["home"], "away": m["away"],
-        "last": last, "lgt": lgt, "lgt_vote": turnover * to_team,
-        "covers": covers, "stdc": stdc, "stdc_calc": sum(c["cover"] for c in covers),
-        "stdc_vote": hunger * to_team,
+        "home": m["home"], "away": m["away"], "opposition": theirs,
         "home_power": m["home_power"], "away_power": m["away_power"],
         "implied": round(m["away_power"] - m["home_power"], 1),
-        "power_vote": model.power_factor(m["home_power"], m["away_power"], m["line"])
-        * to_team,
+        "power_vote": power,
+        "votes_for": sum(v > 0 for v in five), "votes_against": sum(v < 0 for v in five),
         "system_num": m["system_num"], "system_bet": m["system_bet"],
         "held": bool(m.get("lgt_unknown", False)),
     }
@@ -158,32 +174,44 @@ def _vote(v: int, team: str) -> str:
     return f"for {team}" if v > 0 else f"against {team}" if v < 0 else "no vote"
 
 
-def text(c: dict) -> str:
-    """The card as plain text, for the terminal."""
-    t, opp = c["team"], c["opponent"]
-    out = [f"{season_report.season_label(c['season'])} round {c['round']}: {t} "
-           f"({c['venue']} v {opp}, {c['date']}), line {t} {c['line']:+g}", ""]
-    last = c["last"]
+def _turnover_text(k: dict) -> str:
+    t, last = k["team"], k["last"]
     if last is None:
-        out.append("1. Turnovers: no previous match, so LGT is 0 by definition")
-    elif last["lgt"] is None:
-        out.append(f"1. Turnovers: round {last['round']} v {last['opponent']} has no "
-                   f"turnover counts yet - the pick is held back")
-    else:
-        out.append(f"1. Turnovers, round {last['round']} {last['venue']} v "
-                   f"{last['opponent']} ({last['score']}): conceded {t} {last['own']}, "
-                   f"{last['opponent']} {last['theirs']} -> LGT {last['lgt']:+d} "
-                   f"(report {c['lgt']:+.0f}): {_vote(c['lgt_vote'], t)}")
-    out.append(f"2. Covers so far: STDC {c['stdc_calc']:+d} (report {c['stdc']:+.0f}): "
-               f"{_vote(c['stdc_vote'], t)}")
-    for r in c["covers"]:
+        return f"{t}: no previous match, so LGT is 0 by definition"
+    if last["lgt"] is None:
+        return (f"{t}: round {last['round']} v {last['opponent']} has no turnover "
+                f"counts yet - the pick is held back")
+    return (f"{t}, round {last['round']} {last['venue']} v {last['opponent']} "
+            f"({last['score']}): conceded {t} {last['own']}, {last['opponent']} "
+            f"{last['theirs']} -> LGT {last['lgt']:+d} (report {k['lgt']:+.0f}): "
+            f"{_vote(k['lgt_vote'], t)}")
+
+
+def _covers_text(k: dict) -> list[str]:
+    t = k["team"]
+    out = [f"{t}: STDC {k['stdc_calc']:+d} (report {k['stdc']:+.0f}): "
+           f"{_vote(k['stdc_vote'], t)}"]
+    for r in k["covers"]:
         out.append(f"     R{r['round']} {r['venue']} v {r['opponent']}: {t} "
                    f"{r['line']:+g}, {r['score'] or 'not played'} -> {r['cover']:+d}")
+    return out
+
+
+def text(c: dict) -> str:
+    """The card as plain text, for the terminal."""
+    t, opp = c["team"], c["opposition"]
+    out = [f"{season_report.season_label(c['season'])} round {c['round']}: {t} "
+           f"({c['venue']} v {c['opponent']}, {c['date']}), line {t} {c['line']:+g}", "",
+           "1. Turnovers in the last match",
+           f"   {_turnover_text(c)}", f"   {_turnover_text(opp)}",
+           "2. Covers so far"]
+    out += [f"   {line}" for line in _covers_text(c) + _covers_text(opp)]
     out.append(f"3. Power: {c['home']} {c['home_power']:.1f}, {c['away']} "
                f"{c['away_power']:.1f}; away - home = {c['implied']:+.1f}; line "
                f"{c['home_line']:+g}: {_vote(c['power_vote'], t)}")
-    out.append(f"\nSystem # {c['system_num']:+.0f}"
-               + (f": bet {c['system_bet']}" if isinstance(c["system_bet"], str) else ""))
+    out.append(f"\n{c['votes_for']} vote(s) for {t}, {c['votes_against']} for "
+               f"{c['opponent']}: System # {c['system_num']:+.0f}"
+               + (f", bet {c['system_bet']}" if isinstance(c["system_bet"], str) else ""))
     return "\n".join(out)
 
 

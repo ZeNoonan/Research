@@ -250,6 +250,11 @@ hand. The site shows the club at the top of the page, with everything needed:
 3. **Power.** The two clubs' ratings, as the *Every match* table shows them, and
    the arithmetic: away − home, set against the line.
 
+Its opponent this round gets the same first two items, its own turnovers and
+covers, so the card holds all five votes of the match. It ends with them
+added up, "4 votes for Ospreys and 1 for Leinster. System # +3", for a check
+of the pick itself.
+
 Tell me once you have, and `python spot_check.py confirm --season 2026 --round
 NN` records it in `data/spot_checks.csv` (`--mismatch "..."` records what
 differed instead). The site lists every check: the club drawn, and when you
@@ -874,10 +879,10 @@ and works every published figure out again from the written rules, then
 compares: the source data and every scraped file; the report row by row (line,
 turnover margins, covers, ratings, System #, pick, grade); every shadow-factor
 vote, from the scraped files; and the site itself, read back as data — tiles,
-*Every match*, the profit curve, both heatmaps, the shadow table and the bet
+*Every match*, the profit curve, both heatmaps, the shadow table, the spot-check card and the bet
 tracker. It imports nothing from the project: its own club list, parsing and
 grading, and a rating fit in exact fractions where the pipeline uses
-floating-point least squares. `--self-test` plants 19 faults in copies of the
+floating-point least squares. `--self-test` plants 20 faults in copies of the
 files and confirms each is caught. **Run it after every build**; a page left
 stale fails it.
 
@@ -913,13 +918,13 @@ them, with `test_scraper.py` and `test_season_scraper.py` for the scrapers:
 | Your bets are matched, graded at your own line, and a contradicted settlement is flagged | pass |
 | A win with no price stays out of the totals until its settled slip arrives | pass |
 | A cash-out stands at the amount paid: never regraded, its loss in the totals | pass |
-| The spot-check draw is reproducible and takes every club in turn; each card agrees with the report | pass |
+| The spot-check draw is reproducible and takes every club in turn; each card agrees with the report, for both clubs, and its votes add up to the System # | pass |
 | A handicap the ratings imply exactly gets no power vote, for every rating pair that can tie | pass |
 | The season file owns the fixture list: an older sheet cannot move or drop a fixture | pass |
 | The power variant: 3 points back, none at a neutral venue, scored in the power vote's place | pass |
 | The power rule comes back to you before a season it has not been decided for | pass |
-| `test_independent.py`: every published number recomputed without the pipeline's code | 65 checks pass |
-| `test_independent.py --self-test`: planted faults caught | 19 of 19 |
+| `test_independent.py`: every published number recomputed without the pipeline's code | 66 checks pass |
+| `test_independent.py --self-test`: planted faults caught | 20 of 20 |
 | An older copy of the entry sheet cannot change a played match's line | pass |
 
 That is a test of the plumbing, not evidence the system works on rugby.

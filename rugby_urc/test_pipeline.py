@@ -38,7 +38,8 @@ depends on hold:
     line, checked against the bookmaker's settlement, and set beside the
     system's picks in the same rounds; a cash-out stands at the amount paid;
 20. the weekly spot check draws fairly - reproducibly, every club in turn -
-    its card agrees with the report, and each confirmation is logged;
+    its card agrees with the report for both clubs, its five votes add up to
+    the System #, and each confirmation is logged;
 21. the power rule is put to you before a season it has not been decided for:
     in the weekly report's output and on the site.
 
@@ -1004,6 +1005,14 @@ def main() -> int:
         passed &= check("each card's turnovers and covers agree with the report",
                         all(c["last"]["lgt"] == c["lgt"] and c["stdc_calc"] == c["stdc"]
                             for c in cards))
+        passed &= check("so do the opponent's",
+                        all(o["last"]["lgt"] == o["lgt"] and o["stdc_calc"] == o["stdc"]
+                            and o["team"] == c["opponent"]
+                            for c in cards for o in [c["opposition"]]))
+        passed &= check("the card's five votes add up to the System #",
+                        all((c["votes_for"] - c["votes_against"])
+                            * (1 if c["venue"] == "home" else -1) == c["system_num"]
+                            for c in cards))
         spot_check.confirm(2025, 2, today="2025-10-02")
         spot_check.confirm(2025, 3, mismatch="LGT 4, not 5", today="2025-10-09")
         log = spot_check.load_log().set_index("round")
@@ -1016,7 +1025,8 @@ def main() -> int:
         site = build_site.spot_check_section(2025)
         passed &= check("the site shows the latest round's card and every check",
                         "Spot check, round 17" in site and site.count("<tr><td>") == 16
-                        + len(cards[-1]["covers"]) and "✓ agreed" in site
+                        + len(cards[-1]["covers"]) + len(cards[-1]["opposition"]["covers"])
+                        and "✓ agreed" in site
                         and "LGT 4, not 5" in site)
 
     print("\n21. the power rule is put to you before a season it has not been decided for")
