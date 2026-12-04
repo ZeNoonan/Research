@@ -114,6 +114,31 @@ table.board th.nosort { cursor: default; }
 table.board th[data-dir]::after { content: " \\2193"; }
 table.board th[data-dir="asc"]::after { content: " \\2191"; }
 table.board tbody tr:hover td { background: rgba(56, 0, 60, .06); }
+/* Player and Team stay pinned while the gameweeks scroll under them. Both
+   have fixed widths, so Team can sit flush against Player; a long name is cut
+   short with an ellipsis and given in full on hover. Narrower on a phone, so
+   the weeks still get most of the screen. */
+table.board .stick { position: sticky; background: var(--card); z-index: 1;
+  padding-left: 6px; padding-right: 6px; }
+table.board .stick .cut { display: block; overflow: hidden;
+  text-overflow: ellipsis; }
+table.board .stick-p { left: 0; }
+table.board .stick-p .cut { width: 170px; }
+table.board .stick-t { left: 182px; box-shadow: 1px 0 0 var(--border); }
+table.board .stick-t .cut { width: 100px; }
+/* The sort arrow goes inside the fixed width rather than widening it. */
+table.board th.stick[data-dir]::after { content: none; }
+table.board th.stick[data-dir] .cut::after { content: " \\2193"; }
+table.board th.stick[data-dir="asc"] .cut::after { content: " \\2191"; }
+/* The row highlight is translucent: on a pinned cell, lay it over the card
+   colour so the numbers scrolling underneath cannot show through. */
+table.board tbody tr:hover td.stick { background: linear-gradient(
+  rgba(56, 0, 60, .06), rgba(56, 0, 60, .06)), var(--card); }
+@media (max-width: 600px) {
+  table.board .stick-p .cut { width: 104px; }
+  table.board .stick-t { left: 116px; }
+  table.board .stick-t .cut { width: 76px; }
+}
 td.gw { text-align: right; font-variant-numeric: tabular-nums; }
 .rk { color: var(--muted); font-size: 11px; font-weight: 400; }
 td.gw.r1 { background: rgba(0, 160, 90, .18); font-weight: 700; }
@@ -140,6 +165,8 @@ pre.audit { overflow: auto; max-height: 340px; font-size: 13px;
   border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
 @media (prefers-color-scheme: dark) {
   table.board tbody tr:hover td { background: rgba(255, 255, 255, .05); }
+  table.board tbody tr:hover td.stick { background: linear-gradient(
+    rgba(255, 255, 255, .05), rgba(255, 255, 255, .05)), var(--card); }
   td.gw.r1 { background: rgba(76, 195, 138, .22); }
   td.gw.r2 { background: rgba(76, 195, 138, .10); }
   td.gw.drop { background: rgba(240, 170, 60, .28); }
@@ -304,7 +331,9 @@ def table_html(board: Board, table: pd.DataFrame, view: str,
     # the board exists to find, and a rank cannot show it.
     show_dc_weeks = "dc" in board.categories
 
-    heads = ['<th class="nosort">#</th>', '<th>Player</th>', '<th>Team</th>',
+    heads = ['<th class="nosort">#</th>',
+             '<th class="stick stick-p"><span class="cut">Player</span></th>',
+             '<th class="stick stick-t"><span class="cut">Team</span></th>',
              '<th>Pos</th>']
     heads += [f'<th class="num">GW{g}</th>' for g in gameweeks]
     heads += ['<th class="num tot">Mins</th>', '<th class="num">GWs</th>']
@@ -324,8 +353,10 @@ def table_html(board: Board, table: pd.DataFrame, view: str,
     rows = []
     for n, r in enumerate(table.to_dict("records"), 1):
         cells = [f'<td class="rowno" data-v="{n}">{n}</td>',
-                 f'<td data-v="{esc(r["name"])}">{esc(r["name"])}</td>',
-                 f'<td data-v="{esc(r["team"])}">{esc(r["team"])}</td>',
+                 f'<td class="stick stick-p" data-v="{esc(r["name"])}" '
+                 f'title="{esc(r["name"])}"><span class="cut">{esc(r["name"])}</span></td>',
+                 f'<td class="stick stick-t" data-v="{esc(r["team"])}" '
+                 f'title="{esc(r["team"])}"><span class="cut">{esc(r["team"])}</span></td>',
                  f'<td data-v="{esc(r["position"])}">{esc(r["position"])}</td>']
         for g in gameweeks:
             note = notes.get((r["element"], g), "")

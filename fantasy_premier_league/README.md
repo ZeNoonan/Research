@@ -1432,6 +1432,12 @@ Woltemade, 124th off 19 minutes. So a
 Total, which already charges absence, is one click on its heading away.
 Nothing is filtered by default: the board opens showing everyone.
 
+The **Player** and **Team** columns stay pinned at the left while the
+gameweeks scroll under them, on both boards and every tab, so on a phone
+you can always see whose row you are reading. They have fixed widths
+(narrower on a phone), so a long name is cut short with an ellipsis; hover
+for it in full. The **#** column scrolls away underneath.
+
 The ranking is on totals, not rates: a ten-minute substitute is ranked
 against a man who played ninety, on the same raw numbers.
 
