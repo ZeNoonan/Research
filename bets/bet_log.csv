@@ -56,3 +56,6 @@ bet_id,placed,sport,competition,event_date,round_week,event,bet_type,selection,t
 56,,rugby,URC,2026-10-31,R5,Stormers v Ulster,Single,Ulster +16.5,Ulster,16.5,,25,Lost,0.0,-25.0,"screenshot 2026-10-30 (open bets, after the cash-out), 1; settled: screenshot 2026-11-01","the system's side, on top of bet 53 (Stormers -12.5)"
 57,,rugby,URC,2026-10-31,R5,Bulls v Scarlets,Single,Scarlets +25.5,Scarlets,25.5,,25,Lost,0.0,-25.0,"screenshot 2026-10-30 (open bets, after the cash-out), 2; settled: screenshot 2026-11-01","the system's side, on top of bet 55 (Bulls -21.5)"
 58,,rugby,URC,2026-10-31,R5,Munster v Sharks,Single,Sharks +2.5,Sharks,2.5,1.8,31,Won,55.8,24.8,"screenshot 2026-10-30 (open bets, after the cash-out), 3; settled: screenshot 2026-11-01","the system's side, in place of bet 54 (Munster -6.5, cashed out)"
+59,,rugby,URC,2026-12-04,R6,Ospreys v Leinster,Single,Ospreys +5.5,Ospreys,5.5,1.8,25,Pending,,,"screenshot 2026-12-04 (open bets), 1",
+60,,rugby,URC,2026-12-05,R6,Sharks v Stormers,Single,Stormers +3.5,Stormers,3.5,1.8,25,Pending,,,"screenshot 2026-12-04 (open bets), 2",
+61,,rugby,URC,2026-12-05,R6,Lions v Bulls,Single,Lions +3.5,Lions,3.5,1.8,25,Pending,,,"screenshot 2026-12-04 (open bets), 3","URC Lions, not Detroit"
