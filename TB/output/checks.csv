@@ -1,0 +1,17 @@
+number,check,result,value,should_be,what_it_catches
+1,Parent TB balances,PASS,0.00,0.00,A company TB that doesn't add up to zero
+2,Studio TB balances,PASS,0.00,0.00,A company TB that doesn't add up to zero
+3,ProdCo TB balances,PASS,0.00,0.00,A company TB that doesn't add up to zero
+4,IC pairs out of balance (IC matrix),PASS,0.00,0.00,"Which pair is out, and in which family: the monthly rec"
+5,IC diff – current account (9901),PASS,0.00,0.00,"Mismatches, one family at a time, so opposite errors can't cancel each other out"
+6,IC diff – loans (9902),PASS,0.00,0.00,"Mismatches, one family at a time, so opposite errors can't cancel each other out"
+7,IC diff – management fees (9903),PASS,0.00,0.00,"Mismatches, one family at a time, so opposite errors can't cancel each other out"
+8,IC diff – production services (9904),PASS,0.00,0.00,"Mismatches, one family at a time, so opposite errors can't cancel each other out"
+9,IC diff – interest (9905),PASS,0.00,0.00,"Mismatches, one family at a time, so opposite errors can't cancel each other out"
+10,Goodwill / equity difference (9906),PASS,0.00,0.00,"Investment cost not equal to the share capital acquired: goodwill, or an error"
+11,Every IC account is zero after eliminations,PASS,0.00,0.00,An IC line nobody eliminated
+12,Plain IC layer (L1) doesn't change group profit,PASS,0.00,0.00,"One company booked a different amount from the other, or coded its side elsewhere"
+13,Plain IC layer (L1) doesn't change net assets,PASS,0.00,0.00,"The same, seen from the balance sheet"
+14,Capitalised IC layer (L2) removes exactly the markup,PASS,-100.00,-100.00,"Markup left in the asset, or taken out twice"
+15,Every elimination layer balances,PASS,0.00,0.00,A one-legged elimination journal
+16,Consolidated TB balances,PASS,0.00,0.00,Anything that fell through
