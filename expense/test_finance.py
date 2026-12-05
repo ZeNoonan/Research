@@ -10,16 +10,21 @@ Checks:
   5. exports are recognised from their header, whatever the file is called;
      "6,941.59" amounts and balances become numbers; a newest-first file is
      put in date order; anything else is skipped
-  6. a stretch no download covers is reported
-  7. the daily balance check pins a missing transaction to its day
-  8. the app runs on the sample data with every check passing, and the monthly
+  6. the current account and Visa exports downloaded in the same minute (the
+     second saved as "... (1).csv") are told apart by their columns, whichever
+     came first and however far back each reaches; the same export saved
+     twice counts once
+  7. a stretch no download covers is reported
+  8. the daily balance check pins a missing transaction to its day
+  9. the app runs on the sample data with every check passing, and the monthly
      table ties to the reconciliation (uncoded transactions included)
-  9. the app warns when the exports don't reach back to the start date
+ 10. the app warns when the exports don't reach back to the start date
 
 Run:  pytest test_finance.py
 """
 
 import shutil
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -117,6 +122,36 @@ def test_read_export_recognises_files_and_parses_amounts(tmp_path):
     assert files.set_index('File')['Account'].to_dict() == {
         'current.csv': 'Current_Account', 'visa.csv': 'Visa',
         'something_else.csv': 'skipped: not a Visa or current account export'}
+
+
+@pytest.mark.parametrize('downloads', [
+    [('Current_Account', 4), ('Visa', 3)],
+    [('Visa', 4), ('Current_Account', 3)],
+    [('Current_Account', 4), ('Current_Account', 4), ('Visa', 3)],
+], ids=['current-account-first', 'visa-first', 'current-account-twice'])
+def test_same_minute_downloads_are_told_apart(tmp_path, downloads):
+    # Downloaded one after another at 17:35 on 5 Dec 2026, as (account, months back). The bank
+    # gives each the same name, so the first is Transaction_Export_05.12.2026_17.35.csv and the
+    # browser saves the next as "... (1).csv": the names say nothing about which account is which
+    downloaded_at = datetime(2026, 12, 5, 17, 35)
+    history = generate_sample_data.simulate_history(end=downloaded_at.date())
+    written = {}
+    for account, months in downloads:
+        since = pd.Timestamp(downloaded_at.date()) - pd.DateOffset(months=months)
+        written[account] = history[account][history[account]['Date'] >= since]
+        generate_sample_data.write_export(written[account], account, downloaded_at, tmp_path)
+
+    exports, files = bank_exports.load_exports(tmp_path)
+    names = ['Transaction_Export_05.12.2026_17.35.csv'] + [
+        f'Transaction_Export_05.12.2026_17.35 ({copy}).csv' for copy in range(1, len(downloads))]
+    assert files.set_index('File')['Account'].to_dict() == dict(zip(names, [account for account, _ in downloads]))
+    assert (files['Downloaded'] == downloaded_at).all()   # read from the name, " (1)" or not
+    for account, rows in written.items():
+        # Each account gets its own transactions and nothing else; a file saved twice counts once
+        expected = generate_sample_data.downloaded_rows(rows, downloaded_at)
+        pd.testing.assert_frame_equal(bank_exports.stitch(exports[account])[KEY].astype({'Description': object}),
+                                      expected[KEY].astype({'Description': object}).reset_index(drop=True),
+                                      check_dtype=False)
 
 
 def test_coverage_gap_is_reported():
