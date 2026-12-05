@@ -4,16 +4,23 @@ How to set up a group's trial balances so that consolidation eliminations
 are mechanical, easy to see and easy to check. Three companies that recharge
 each other, with invented figures in € thousands.
 
-There are two versions of the same consolidation:
+**Live page: <https://zenoonan.github.io/Research/TB/>**
 
+There are three versions of the same consolidation:
+
+- **`index.html`**, the web page. Change any figure in the trial balances, or
+  the markup, and it flows through the IC matrix, the eliminations, the
+  consolidation and the checks, worked out in the browser. The three problems
+  in *Try it* below are one click each.
 - **`ic_consolidation.xlsx`**, a live Excel workbook. Change a blue input and
   it flows through the IC matrix, the eliminations, the consolidation and the
   checks.
 - **`consolidate.py`**, the same consolidation in Python, reading CSVs. Every
   change shows up in git, and the checks run as code.
 
-`test_pipeline.py` recomputes both from the raw CSVs, independently. It also
-runs the three problems in *Try it* below, to prove the checks catch them.
+`test_pipeline.py` recomputes all three from the raw CSVs, independently. It
+also runs the three problems in *Try it* below, to prove the checks catch
+them.
 
 ## The rule
 
@@ -88,7 +95,9 @@ there check 11 guards the code.
 
 ## Try it
 
-In the workbook, on the Company TBs tab. Put the numbers back after each one.
+On the web page, each problem is a button above the tabs; *Reset* puts the
+numbers back. In the workbook, make the changes on the Company TBs tab, and put
+the numbers back after each one.
 
 1. **Both sides booked, but differently.** ProdCo books its management fee at
    54, not 60: set E31 to 54 and E26 to -114. ProdCo still balances and group
@@ -122,6 +131,9 @@ that group profit comes out as stated.
 | `output/` | What it publishes: eliminations, consolidation, IC matrix, pair check, checks |
 | `build_workbook.py` | Builds `ic_consolidation.xlsx` from `data/` |
 | `ic_consolidation.xlsx` | The live workbook |
+| `template.html` | The web page, without its data |
+| `build_site.py` | Builds `index.html`: `template.html` with `data/` dropped in |
+| `index.html` | The web page, served by GitHub Pages |
 | `test_pipeline.py` | The independent check |
 
 ## Running it
@@ -141,13 +153,27 @@ After changing anything in `data/`:
 3. open the new workbook in Excel and save it, or recalculate it with
    LibreOffice. openpyxl writes formulas without their values, and the test
    checks the values the spreadsheet worked out;
-4. run `python3 test_pipeline.py` and `python3 test_pipeline.py --self-test`.
+4. run `python3 build_site.py`;
+5. run `python3 test_pipeline.py` and `python3 test_pipeline.py --self-test`.
+
+After changing `template.html`, run steps 4 and 5. The page goes live when its
+branch is merged: GitHub Pages serves the repo's default branch.
+
+## The web page
+
+`build_site.py` drops `data/` into `template.html` as JSON and writes
+`index.html`. The page does the consolidation itself, with a line-for-line
+port of `consolidate.py` in JavaScript (the `tb-engine` script), so it needs
+no server. It starts from the published example; nothing you change there is
+saved, but *Download company_tbs.csv* gives you the trial balances as they
+stand, ready for `data/` and `consolidate.py`.
 
 ## The independent check
 
-`test_pipeline.py` never imports `consolidate.py` or `build_workbook.py`, and
-uses only the standard library. A check that reuses the pipeline's code
-repeats the pipeline's mistakes. So it works by account balance rather than by
+`test_pipeline.py` never imports `consolidate.py`, `build_workbook.py` or
+`build_site.py`, and uses only the standard library, plus
+[Node](https://nodejs.org) to run the page's script. A check that reuses the
+pipeline's code repeats the pipeline's mistakes. So it works by account balance rather than by
 journal line. An IC account's consolidated balance is zero by rule. Each
 differences account holds the sum of its family's IC balances. L2 puts back
 the capitalised charge divided by (1 + markup).
@@ -162,12 +188,19 @@ It checks:
   line and layer total, the IC matrix and pair check, and the sixteen checks;
 - **the workbook:** its inputs match `data/`, and every value the spreadsheet
   computed matches;
-- **the three problems above,** run through `consolidate.py`.
+- **the three problems above,** run through `consolidate.py`;
+- **the web page:** its inputs match `data/`, its three problems are the
+  ones above, it is `template.html` rebuilt, and every link in it leads to a
+  file in the repo. Then its own script, run under Node with nothing else
+  from the page, has to give every figure the CSVs are held to: on the
+  example, and on each problem as the page sets it, failing exactly the
+  checks expected.
 
-`--self-test` plants fifteen faults in a copy of the outputs and the workbook,
-and confirms each one is caught. They include the markup left in WIP, a dropped
-elimination, opposite errors that cancel in a grand total, and a workbook
-saved with no computed values.
+`--self-test` plants twenty-four faults in a copy of the outputs, the workbook
+and the page, and confirms each one is caught. They include the markup left in
+WIP, a dropped elimination, opposite errors that cancel in a grand total, a
+workbook saved with no computed values, and a page whose script never
+eliminates the share capital.
 
 ## What this leaves out
 
