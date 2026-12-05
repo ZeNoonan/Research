@@ -50,9 +50,10 @@ is merged.
   generated from raw odds and results for 2019–2025.
 - **March Madness**: 4,224/4,224 slot-calculation cells reproduced exactly,
   plus a fill-down bug and a sign bug in the published Value pipeline,
-  found and fixed — with an in-depth
+  found and fixed — with a
   [Value-factor tutorial](https://zenoonan.github.io/Research/march_madness/value_tutorial.html)
-  (derivation, hand-checkable toy example, live trace of any 2019 team).
+  that builds the calculation step by step as an Excel sheet, for any 2019
+  team and round, with a companion workbook.
 
 ## Development
 
