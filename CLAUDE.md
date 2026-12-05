@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-11-17
+**Last Updated**: 2026-12-05
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -36,6 +36,7 @@ Research/
 ├── README.md                 # Repository readme
 ├── index.html                # Root landing page
 ├── .gitignore
+├── TB/                       # Intercompany consolidation worked example: CSVs, Python, workbook, independent check (see below)
 ├── VAR/                      # Brown's three VaR backtests on the NASDAQ: site and independent check (see below)
 ├── baseball_var/             # Project folder
 ├── bets/                     # Shared log of the user's actual bets, every sport (see below)
@@ -112,6 +113,21 @@ Research/
   percentile follows the article's rank rule, `p × (n + 1)`, not numpy's default: the
   default breaks on 1.12% of ideal days and once overstated that method's failure, and a
   check built on the same numpy call would have agreed with it. See `VAR/README.md`.
+- **`TB/`** — intercompany consolidation worked example: three companies, invented figures.
+  `data/` holds the account map, the company TBs and the markup; `consolidate.py` generates the
+  eliminations (never typed), consolidates in three layers and runs sixteen checks into
+  `output/`; `build_workbook.py` builds `ic_consolidation.xlsx` with live formulas. After any
+  change to `data/`:
+  - run `python3 consolidate.py` and `python3 build_workbook.py`;
+  - recalculate the workbook (open and save it in Excel, or LibreOffice): openpyxl writes no
+    values, and the test checks the values the spreadsheet worked out;
+  - run `python3 test_pipeline.py`, which must end "All checks passed", and
+    `python3 test_pipeline.py --self-test`, which must catch every planted fault.
+
+  The test recomputes every published figure, CSVs and workbook alike, **without importing the
+  pipeline**; keep it that way. It also runs the README's three "Try it" problems through
+  `consolidate.py` and expects exactly checks 4, 5, 7, 12, 13 / 4, 5 / 4, 7, 12, 13 to fail.
+  See `TB/README.md`.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -443,6 +459,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-05 - Add TB/
+- Documented the intercompany consolidation example, its build steps and its independent check
 
 ### 2026-11-17 - expense/ Streamlit version
 - Noted that the user runs Streamlit 1.45 locally and the app must be tested against it

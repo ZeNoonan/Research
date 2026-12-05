@@ -1,0 +1,26 @@
+code,account,ic,mirror,family,layer,differences_account,type,note
+1000,Cash at bank,No,,,,,BS,
+1100,Trade receivables,No,,,,,BS,
+1500,Production WIP (group cost),No,,,,,BS,L2 puts the Studio's own cost of capitalised work here
+1520,Production WIP – IC charges,Yes,4920,Production services,L2,9904,BS,What ProdCo capitalised of the Studio's charges
+1700,Investments in subsidiaries,Yes,3000,Investments & equity,L3,9906,BS,
+1900,IC current account,Yes,1900,Current account,L1,9901,BS,The same account in every company: it is its own mirror
+1950,IC loan account,Yes,1950,Loans,L1,9902,BS,The same account in every company: it is its own mirror
+2100,Trade payables,No,,,,,BS,
+3000,Share capital,Group-held lines,1700,Investments & equity,L3,9906,Equity,Only lines held by a group company (they carry a counterparty) are eliminated
+4000,External revenue,No,,,,,P&L,
+4800,Own work capitalised (group),No,,,,,P&L,Used by L2 only: the credit for the Studio's cost capitalised at group level
+4910,IC management fee income,Yes,7910,Management fees,L1,9903,P&L,
+4920,IC production services income,Yes,7920 or 1520,Production services,L2,9904,P&L,Mirrored by 7920 if ProdCo expensed it or 1520 if ProdCo capitalised it
+4950,IC interest income,Yes,7950,Interest,L1,9905,P&L,
+5000,Staff costs,No,,,,,P&L,
+5100,Other operating costs,No,,,,,P&L,
+7910,IC management fee expense,Yes,4910,Management fees,L1,9903,P&L,
+7920,IC production services expense,Yes,4920,Production services,L2,9904,P&L,
+7950,IC interest expense,Yes,4950,Interest,L1,9905,P&L,
+9901,IC diff – current account,Differences,,Current account,L1,,Diff,Holding account: must be zero or explained
+9902,IC diff – loans,Differences,,Loans,L1,,Diff,Holding account: must be zero or explained
+9903,IC diff – management fees,Differences,,Management fees,L1,,Diff,Holding account: must be zero or explained
+9904,IC diff – production services,Differences,,Production services,L2,,Diff,Holding account: must be zero or explained
+9905,IC diff – interest,Differences,,Interest,L1,,Diff,Holding account: must be zero or explained
+9906,Goodwill / equity difference,Differences,,Investments & equity,L3,,Diff,Goodwill if an investment cost more than the share capital acquired
