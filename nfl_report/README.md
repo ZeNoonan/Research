@@ -10,12 +10,11 @@
    Vikings @ Patriots (8:15pm ET):** week 13's pro-football-reference rows,
    **the 13 games from Sunday to Monday** (Thursday's Chiefs @ Rams is already
    in), with `TOW`/`TOL`, plus a fresh nflverse export.
-2. **When convenient:** screenshots of your settled week-12 Sunday bets (only
-   Thanksgiving's Eagles +8.5 is logged so far), and of your Settled bets
-   scrolled down past *PHI Eagles +3.5*. A won slip is cut off at the bottom
-   of the last one, and no week-8 bets are logged yet. The system's week-8 picks were Lions −3.5
-   (W), Titans +12.5 (W), Ravens +3.5 (L) and Eagles +6.5 (L), plus week 9's
-   Thursday Ravens +10 (L).
+2. **When convenient:** the screenshot of your Settled bets scrolled down past
+   *PHI Eagles +3.5* (a won slip is cut off at the bottom of the last one, and
+   no week-8 bets are logged yet; the system's week-8 picks were Lions −3.5 W,
+   Titans +12.5 W, Ravens +3.5 L and Eagles +6.5 L, plus week 9's Thursday
+   Ravens +10 L). Week 12's Wednesday Packers +2.5 was not bet.
 
 ### Every week, to keep 2026–27 running
 
