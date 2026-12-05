@@ -133,6 +133,20 @@ Research/
   runs the README's three "Try it" problems through `consolidate.py` and expects exactly checks
   4, 5, 7, 12, 13 / 4, 5 / 4, 7, 12, 13 to fail.
   See `TB/README.md`.
+- **`march_madness/`** — Aaron Brown's "Quants go mad in March" bracket model (his 2019
+  workbook, kept in `reference/`), re-implemented and verified, with two Value-pipeline bugs
+  fixed. Two GitHub Pages pages: `index.html` (the model) and `value_tutorial.html` (the
+  Value factor built step by step as an Excel sheet), plus the workbook
+  `value_walkthrough.xlsx`. The tutorial's sheet layouts live once, as data, in
+  `value_sheets.py`: the page lays them out in JavaScript and computes every cell with its own
+  formula engine, the workbook builder lays them out in Python, so a change to the layout
+  logic (`instantiate` and the context builders) must be made in both. After any change:
+  - run `python3 build_site.py`, `python3 build_value_tutorial.py` and
+    `python3 build_value_workbook.py` (`python3 extract_model.py --report` first if the
+    source workbook or the extraction changed; it re-checks the model cell by cell);
+  - recalculate `value_walkthrough.xlsx` (open and save it in Excel, or LibreOffice):
+    openpyxl writes no values, and phone previews show only stored values.
+  See `march_madness/README.md`.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -464,6 +478,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-05 - march_madness/ notes
+- Documented the Value tutorial, its workbook, their shared sheet layouts and the recalculation step
 
 ### 2026-12-05 - TB/ web page
 - Documented `TB/build_site.py`, the GitHub Pages page, and the test's check of its engine
