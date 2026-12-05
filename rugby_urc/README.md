@@ -26,8 +26,8 @@ cloud environment this is built in cannot reach the match centre or oddsportal.
 
 | when | what to send | what it does |
 |---|---|---|
-| early in the week | the round's **opening lines**, typed into `opening_line` in `entry/urc_2026_entry.xlsx` | provisional picks |
-| once the teams are named | the **closing lines** in `closing_line`, or a screenshot of the bookmaker's handicap page | the picks of record: the model runs on the close |
+| early in the week | the round's **opening lines**: a screenshot of the bookmaker's *Handicap 2-Way* page, or typed into `opening_line` in the latest entry sheet | provisional picks |
+| once the teams are named | the **closing lines**, the same way (`closing_line`) | the picks of record: the model runs on the close |
 | when you bet | the **bet slips**, open or settled | added to the bet log; see *Your bets* |
 | during the week | a check of the **spot-check club** at the top of the site, and a word that you did | logged; see *Weekly spot check* |
 | after the round | **`urc_202601_roundNN.csv`** from `streamlit run urc_scraper.py` (pick the round, press *Fetch*) | scores and turnovers in, bets graded, the next round pickable |
@@ -52,12 +52,33 @@ The last line is the weekly audit: it works the report, the site and the bet
 tracker out again from the season files without the pipeline's code, and must
 end "all checks passed". See *Tests*.
 
-**An older copy of the entry sheet is safe to send.** A blank cell never
-erases anything, and once a match has a result its stored lines are frozen: a
-different line in the sheet is listed and left out (`--relines` applies it, for
-a genuine correction). Round 2's matchday lines were nearly overwritten with
-Thursday's that way. Nor can it move or drop a fixture: the season file owns
-the fixture list.
+### Lines from the phone or the laptop: one current copy
+
+Lines can come from anywhere, so the sheet on your laptop can fall behind: a
+screenshot sent from your phone on Friday is not in the copy you typed into on
+Tuesday. So there is **one current copy, and it comes from me**:
+
+- **On your phone**, send a screenshot of the bookmaker's *Handicap 2-Way*
+  page. I load the lines and send back the updated sheet.
+- **On your laptop**, either send a screenshot the same way, or download the
+  **latest sheet I sent** in our chat, type into that, and send it back. Not a
+  copy saved earlier in the week.
+- **After every update**, whatever it came from, I send the fresh
+  `entry/urc_2026_entry.xlsx` back to you.
+
+Each copy is stamped with the time it was made (*Sheet version*, on the *How
+to fill this in* tab). If an older copy comes back anyway, it is still safe:
+
+- A line it adds where none was stored is applied.
+- A line it changes, for a match not yet played, is **not** applied if a
+  different line has been stored since: the stored one is kept, the
+  difference listed, and I ask you which is newer (`--accept-older` applies
+  the sheet's).
+- A played match's lines are frozen whatever the copy (`--relines` overrides,
+  for a genuine correction). Round 2's matchday lines were nearly overwritten
+  with Thursday's that way.
+- A blank cell never erases, and it cannot move or drop a fixture: the season
+  file owns the fixture list.
 
 ## Open items
 
@@ -855,6 +876,11 @@ written to refuse silent damage rather than trust its input:
   were loaded keeps them, cell by cell.
 - **A played match's lines are frozen.** An older copy of the sheet cannot
   change them; `--relines` overrides, for a genuine correction.
+- **An older copy cannot undo a newer line.** Every sheet is stamped with
+  its version. One older than the latest export can add lines, but where it
+  differs from a line stored since, for a match not yet played, the stored
+  line is kept and the difference listed; `--accept-older` overrides. See
+  *Lines from the phone or the laptop*.
 - **A sheet missing a played match is refused**, since dropping the row would
   drop its result.
 - **The season file owns the fixture list.** A sheet row for a stored fixture
@@ -926,6 +952,7 @@ them, with `test_scraper.py` and `test_season_scraper.py` for the scrapers:
 | `test_independent.py`: every published number recomputed without the pipeline's code | 66 checks pass |
 | `test_independent.py --self-test`: planted faults caught | 20 of 20 |
 | An older copy of the entry sheet cannot change a played match's line | pass |
+| An older copy cannot undo a line loaded after it was made, but can add one; the latest copy applies as it stands | pass |
 
 That is a test of the plumbing, not evidence the system works on rugby.
 
