@@ -14,7 +14,7 @@ is kept, and the app rebuilds one continuous history from all of them.
 ```bash
 pip install -r requirements.txt
 streamlit run finance_cash.py
-pytest test_finance.py            # 9 tests: stitching, checks, the app end to end
+pytest test_finance.py            # stitching, telling the accounts apart, checks, the app end to end
 ```
 
 The sidebar's **Use sample data** box switches to the made-up data in
@@ -106,9 +106,12 @@ handled, and a download that overlaps the last one is the safest kind.
 
 ### Each visit to the bank
 
-1. Download both exports. The full 24 months is easiest.
+1. Download both exports. The bank's default date range is fine if it reaches
+   back to the last date of your previous download (the **Bank Exports Used**
+   table shows it); if not, move the start date in the bank's form back. The
+   app warns about any gap.
 2. Drop them in `Finance/exports/` as they are. Don't rename them, edit them or
-   delete the old ones.
+   delete the old ones. You don't need to know which is which (see below).
 3. Update `visa_closing_balance` in `finance_config.json`, or type it in the
    app.
 4. Run the app and check: no warnings under **Bank Exports Used**, and two ✅
@@ -116,6 +119,34 @@ handled, and a download that overlaps the last one is the safest kind.
 
 Download at least once every 23 months, or there will be a gap the bank can no
 longer fill. Monthly or quarterly is plenty.
+
+### Which file is which
+
+The bank names an export after the minute you download it. If you download
+both in the same minute they get the same name, and your browser saves the
+second as `... (1).csv`:
+
+```
+Transaction_Export_05.12.2026_17.35.csv
+Transaction_Export_05.12.2026_17.35 (1).csv
+```
+
+The names, which one you downloaded first and the date ranges don't show
+which account is which, and the app doesn't rely on any of them. It reads each
+file's column headings, which differ between the two:
+
+| Account | Columns the app looks for |
+|---|---|
+| Current account | Posted Transactions Date, Description1, Debit Amount, Credit Amount, Balance |
+| Visa | Processed, Description, Paid out, Paid in |
+
+The **Account** column under **Bank Exports Used** shows what each file was
+read as. A file with neither set of columns is never guessed at: it is listed
+as skipped, with a warning. If the bank ever renames a column, that is what
+you'll see, and the names to update are in `EXPORT_COLUMNS` in
+`bank_exports.py`. Saving the same export twice does no harm: it is counted
+once. Test 6 runs your 5 Dec 2026 pair downloaded in either order, and with
+one export saved twice; test 5 covers a file that is neither.
 
 **Back up `Finance/exports/`** (OneDrive or similar). It is now the only copy of
 anything older than 24 months.
