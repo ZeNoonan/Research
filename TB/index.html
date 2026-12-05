@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eliminations nobody types: an intercompany consolidation, worked</title>
+<meta name="description" content="Three companies that recharge each other, an account map built so the consolidation eliminations are generated rather than typed, three elimination layers and sixteen checks. Change any figure and watch it flow through.">
+<link rel="canonical" href="https://zenoonan.github.io/Research/TB/">
+<style>
+/* One page; tables scroll sideways on a phone; everything from these tokens. */
+:root {
+  color-scheme: light;
+  --page: #f6f5f1;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #76746e;
+  --grid: #e1e0d9;
+  --baseline: #c3c2b7;
+  --hairline: rgba(11, 11, 11, 0.10);
+  --accent: #2a78d6;
+  --changed-bg: rgba(42, 120, 214, 0.08);
+  --cons-bg: rgba(42, 120, 214, 0.05);
+  --pass: #006300;
+  --pass-bg: rgba(12, 163, 12, 0.10);
+  --fail: #b13030;
+  --fail-bg: rgba(208, 59, 59, 0.09);
+  --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #f2f1ec;
+    --ink-2: #c3c2b7;
+    --muted: #918f88;
+    --grid: #2c2c2a;
+    --baseline: #45453f;
+    --hairline: rgba(255, 255, 255, 0.10);
+    --accent: #5b9df0;
+    --changed-bg: rgba(91, 157, 240, 0.13);
+    --cons-bg: rgba(91, 157, 240, 0.07);
+    --pass: #3dbb3d;
+    --pass-bg: rgba(12, 163, 12, 0.16);
+    --fail: #e66767;
+    --fail-bg: rgba(230, 103, 103, 0.14);
+  }
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 16px/1.6 var(--sans);
+}
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-block: 28px 64px;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));    /* clear of a notch */
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+code { font-family: var(--mono); font-size: 0.9em; }
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent);
+}
+h1, h2, h3 { text-wrap: balance; }
+h1 { margin: 0 0 12px; font: 400 clamp(30px, 7vw, 42px)/1.15 var(--serif); }
+h2 { margin: 48px 0 6px; font: 400 25px/1.2 var(--serif); }
+h3 { margin: 26px 0 6px; font-size: 16.5px; line-height: 1.3; }
+.dek { margin: 0 0 24px; max-width: 64ch; color: var(--ink-2); }
+.sub { margin: 0 0 14px; max-width: 70ch; font-size: 14.5px; color: var(--ink-2); }
+.cap { margin: 10px 0 0; max-width: 70ch; font-size: 13.5px; color: var(--ink-2); }
+.prose p, .prose li { max-width: 68ch; }
+.prose p { margin: 0 0 14px; }
+.prose ol, .prose ul { margin: 0 0 14px; padding-left: 22px; }
+.prose li { margin: 0 0 10px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.notice { margin: 20px 0; padding: 12px 14px; background: var(--fail-bg); border-radius: 8px; font-size: 14.5px; }
+
+.rule {
+  margin: 26px 0;
+  padding: 4px 0 4px 18px;
+  border-left: 3px solid var(--accent);
+  font: 18px/1.55 var(--serif);
+  max-width: 64ch;
+}
+.rule p { margin: 0; }
+
+/* ---------- tables ---------- */
+.tablewrap {
+  overflow-x: auto;
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px;
+}
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data th, table.data td {
+  padding: 7px 10px; text-align: left; vertical-align: top;
+  border-bottom: 1px solid var(--grid);
+}
+table.data thead th {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.03em; color: var(--ink-2);
+  border-bottom: 1px solid var(--baseline); white-space: nowrap; vertical-align: bottom;
+}
+table.data tbody th { font-weight: 400; }
+table.data tr:last-child td, table.data tr:last-child th { border-bottom: 0; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.code { display: inline-block; min-width: 2.9em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.what { display: block; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+td.bad, th.bad { color: var(--fail); background: var(--fail-bg); font-weight: 700; }
+.bad-t { color: var(--fail); font-weight: 600; }
+.badge {
+  display: inline-block; padding: 1px 8px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap;
+}
+.badge.pass { color: var(--pass); background: var(--pass-bg); }
+.badge.fail { color: var(--fail); background: var(--fail-bg); }
+
+/* ---------- the app: status bar, problems, tabs ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px;
+  margin: 0 -2px; padding: 10px 2px;
+  background: var(--page); border-bottom: 1px solid var(--grid);
+}
+.kpi { display: flex; flex-direction: column; line-height: 1.2; color: var(--ink); text-decoration: none; }
+.kpi-l { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.kpi-v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+a.kpi:hover .kpi-v { text-decoration: underline; text-underline-offset: 3px; }
+.kpi.pass .kpi-v { color: var(--pass); }
+.kpi.fail .kpi-v { color: var(--fail); }
+.btn {
+  padding: 7px 14px;
+  font: 500 14px var(--sans); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--baseline); border-radius: 999px;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { border-color: var(--ink-2); }
+.btn:disabled { color: var(--muted); border-color: var(--grid); cursor: default; }
+.bar .btn { margin-left: auto; }
+
+.try { margin: 18px 0 0; }
+.try-h { margin: 0 0 8px; font-size: 14.5px; font-weight: 600; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button {
+  padding: 6px 13px;
+  font: 500 14px var(--sans); color: var(--ink-2);
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 999px;
+  cursor: pointer;
+}
+.seg button:hover { color: var(--ink); border-color: var(--baseline); }
+.seg button[aria-pressed="true"] { color: var(--surface); background: var(--ink); border-color: var(--ink); }
+.seg .n { font-weight: 700; margin-right: 2px; }
+.note {
+  margin: 12px 0 0; padding: 12px 16px;
+  background: var(--surface); border: 1px solid var(--hairline); border-left: 3px solid var(--accent);
+  border-radius: 8px; font-size: 15px; max-width: 76ch;
+}
+.note h3 { margin: 0 0 4px; font-size: 15.5px; }
+.note p { margin: 0 0 8px; }
+.note p:last-child { margin: 0; }
+
+.tabs {
+  display: flex; gap: 2px; margin: 22px 0 0;
+  overflow-x: auto; border-bottom: 1px solid var(--grid);
+  scroll-margin-top: 84px;
+}
+.tabs button {
+  padding: 10px 12px 9px;
+  font: 500 14.5px var(--sans); color: var(--ink-2); white-space: nowrap;
+  background: none; border: 0; border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 650; }
+.tabs .count {
+  display: inline-block; min-width: 18px; margin-left: 5px; padding: 0 5px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; color: #fff; background: var(--fail);
+}
+.panel { padding-top: 16px; }
+.panel[hidden] { display: none; }
+
+/* ---------- company TBs ---------- */
+.inputs-row {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  margin: 0 0 6px; font-size: 15px;
+}
+.inputs-row label { font-weight: 600; }
+.co { margin: 0 0 22px; }
+.co-h { display: flex; align-items: baseline; gap: 12px; margin: 18px 0 8px; }
+.co-h h3 { margin: 0; font-size: 17px; }
+.tb td { vertical-align: middle; padding: 5px 8px; }
+.tb .c-acc { width: 40%; }
+.tb .c-cp { width: 17%; }
+.tb .c-amt { width: 15%; }
+.tb .c-fam { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.tb .c-del { width: 36px; padding-left: 0; text-align: center; }
+.field, #markup {
+  width: 100%; padding: 5px 7px;
+  font: 14px var(--sans); color: var(--ink);
+  background: var(--page); border: 1px solid var(--baseline); border-radius: 6px;
+}
+input.field, #markup { text-align: right; font-variant-numeric: tabular-nums; }
+.inputs-row #markup { width: 84px; }
+.field:disabled { color: var(--muted); background: transparent; border-color: var(--grid); }
+.field.changed, #markup.changed {
+  border-color: var(--accent); background: var(--changed-bg); box-shadow: inset 0 0 0 1px var(--accent);
+}
+#markup.invalid { border-color: var(--fail); box-shadow: inset 0 0 0 1px var(--fail); }
+.del {
+  width: 28px; height: 28px; padding: 0;
+  font: 18px/1 var(--sans); color: var(--muted);
+  background: none; border: 0; border-radius: 6px; cursor: pointer;
+}
+.del:hover { color: var(--fail); background: var(--fail-bg); }
+.tb tfoot td { font-weight: 650; border-top: 1px solid var(--baseline); border-bottom: 0; padding-block: 8px; }
+.tb tr.warn td { background: var(--fail-bg); }
+.add { margin-top: 8px; font-size: 13.5px; padding: 5px 12px; }
+.ok-t { color: var(--pass); font-weight: 600; font-size: 14px; }
+.co-h .bad-t { font-size: 14px; }
+
+/* ---------- IC matrix ---------- */
+.fams { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.fam-card {
+  padding: 12px 14px 10px;
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px;
+}
+.fam-card.out { border-color: var(--fail); }
+.fam-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
+.fam-h h3 { margin: 0; font-size: 15px; }
+table.mx { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mx th, .mx td { padding: 5px 6px; border-bottom: 1px solid var(--grid); }
+.mx thead th { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.mx tbody th { text-align: left; font-weight: 600; font-size: 13.5px; }
+.mx tr:last-child th, .mx tr:last-child td { border-bottom: 0; }
+.mx td.diag { background: repeating-linear-gradient(135deg, transparent 0 5px, var(--grid) 5px 6px); }
+.mx .corner { text-align: left; font-weight: 400; color: var(--muted); }
+.pairs { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
+.pairs b { font-variant-numeric: tabular-nums; color: var(--ink); }
+.pairs .bad-t b { color: var(--fail); }
+
+/* ---------- eliminations, consolidation, checks ---------- */
+.elims tr.layer-h th {
+  padding-top: 14px; font: 600 12.5px var(--sans); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent); border-bottom: 1px solid var(--baseline);
+}
+.elims tbody:first-of-type tr.layer-h th { padding-top: 8px; }
+.elims tr.diffline td { font-style: italic; color: var(--ink-2); }
+.elims tr.diffline td.bad { font-style: normal; color: var(--fail); }
+.elims tr.layer-t td { font-weight: 650; border-top: 1px solid var(--baseline); }
+
+.consol { min-width: 940px; }
+.consol .sticky {
+  position: sticky; left: 0; z-index: 1;
+  min-width: 230px; background: var(--surface);
+  box-shadow: 1px 0 0 var(--grid);
+}
+.consol td.cons { background: var(--cons-bg); font-weight: 650; }
+.consol td.cons.bad { background: var(--fail-bg); }
+.consol tr.foot th, .consol tr.foot td { font-weight: 650; }
+.consol tr.foot:first-of-type th, .consol tr.foot:first-of-type td { border-top: 1px solid var(--baseline); }
+.consol tbody tr:hover th, .consol tbody tr:hover td { background-color: var(--changed-bg); }
+
+.checks-sum { margin: 0 0 10px; font-size: 18px; font-weight: 650; }
+.checks-sum .pass-t { color: var(--pass); }
+.checks-sum .fail-t { color: var(--fail); }
+.checks td { vertical-align: top; }
+.checks tr.failrow td { background: var(--fail-bg); }
+.checks .chk { font-weight: 600; }
+
+.map { min-width: 900px; font-size: 13.5px; }
+.map td.note-c { min-width: 260px; color: var(--ink-2); }
+
+/* ---------- reference sections, footer ---------- */
+.group-t { max-width: 760px; }
+.layers-t { max-width: 760px; }
+.files { margin: 0; padding: 0; list-style: none; max-width: 70ch; }
+.files li { margin: 0 0 14px; }
+.files .btn { margin: 4px 0 0; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--grid); font-size: 13.5px; color: var(--ink-2); }
+footer p { margin: 0 0 8px; max-width: 76ch; }
+
+@media (max-width: 640px) {
+  .tb .c-fam { display: none; }
+  .tb .c-acc { width: 50%; }
+  .tb .c-cp { width: 25%; }
+  .tb .c-amt { width: 25%; }
+  .field, .inputs-row #markup { font-size: 16px; padding: 5px 4px; }   /* 16px: no zoom on focus in iOS */
+  .kpi-v { font-size: 19px; }
+  .bar { gap: 4px 18px; }
+  .consol { min-width: 0; }
+  .consol .sticky { min-width: 150px; }
+  .long { display: none; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Research · Intercompany consolidation</p>
+    <h1>Eliminations nobody types</h1>
+    <p class="dek">How to set up a group's trial balances so that the consolidation
+    eliminations are mechanical, easy to see and easy to check. Three companies that recharge
+    each other, with invented figures in € thousands. Change any figure in the trial balances
+    and it flows through the IC matrix, the eliminations, the consolidation and the sixteen
+    checks, as it does in the Excel workbook.</p>
+  </header>
+  <noscript><p class="notice">This page does the consolidation with JavaScript. The same
+  results are in the <a href="https://github.com/ZeNoonan/Research/tree/HEAD/TB/output">published
+  CSVs</a> and the <a href="ic_consolidation.xlsx">Excel workbook</a>.</p></noscript>
+  <p class="notice" id="app-error" hidden>The consolidation did not load. Rebuild the page with
+  <code>python3 build_site.py</code>.</p>
+
+  <blockquote class="rule">
+    <p>Every intercompany account goes to zero on consolidation. Nobody types an elimination
+    journal: the journals are generated from the company TBs, line by line and counterparty by
+    counterparty. Whatever won't cancel lands in that family's IC differences account, and that
+    account must be zero or explained.</p>
+  </blockquote>
+
+  <section aria-labelledby="h-group">
+    <h2 id="h-group">The group</h2>
+    <div class="tablewrap group-t">
+      <table class="data">
+        <thead><tr><th>Company</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><strong>Parent</strong></th><td>Holds the other two. Charges them management fees, and has lent ProdCo 1,500 at 4%.</td></tr>
+          <tr><th scope="row"><strong>Studio</strong></th><td>The animation studio. Has outside clients, and recharges ProdCo for production work at cost plus 10%.</td></tr>
+          <tr><th scope="row"><strong>ProdCo</strong></th><td>The production company. Capitalises everything the Studio charges into production WIP.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="app" aria-labelledby="h-app">
+    <h2 id="h-app">The consolidation</h2>
+    <p class="sub">Debits are positive and credits negative, so every trial balance adds up to
+    zero. The trial balances and the markup are the only inputs; everything else is worked out
+    from them as you type. Figures you have changed are outlined in blue.</p>
+
+    <div class="bar" id="bar">
+      <div class="kpi"><span class="kpi-l">Group profit</span><span class="kpi-v" id="k-profit"></span></div>
+      <div class="kpi"><span class="kpi-l">Group net assets</span><span class="kpi-v" id="k-assets"></span></div>
+      <a class="kpi" id="k-checks" href="#checks" data-tab="checks"><span class="kpi-l" id="k-checks-l">Checks</span><span class="kpi-v" id="k-checks-v"></span></a>
+      <button type="button" class="btn" id="reset" disabled>Reset<span class="long"> to the example</span></button>
+    </div>
+
+    <div class="try">
+      <p class="try-h">Try it: three ways a group goes out</p>
+      <div class="seg" id="scenarios" role="group" aria-label="Problems to try"></div>
+      <div class="note" id="scenario-note" aria-live="polite" hidden></div>
+    </div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="Workbook tabs">
+      <button type="button" role="tab" id="tab-tbs" aria-controls="p-tbs" aria-selected="true">Company TBs</button>
+      <button type="button" role="tab" id="tab-matrix" aria-controls="p-matrix" aria-selected="false" tabindex="-1">IC matrix</button>
+      <button type="button" role="tab" id="tab-elims" aria-controls="p-elims" aria-selected="false" tabindex="-1">Eliminations</button>
+      <button type="button" role="tab" id="tab-consol" aria-controls="p-consol" aria-selected="false" tabindex="-1">Consolidation</button>
+      <button type="button" role="tab" id="tab-checks" aria-controls="p-checks" aria-selected="false" tabindex="-1">Checks<span class="count" id="checks-count" hidden></span></button>
+      <button type="button" role="tab" id="tab-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Account map</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-tbs" aria-labelledby="tab-tbs">
+      <div class="inputs-row">
+        <label for="markup">Studio's markup on production recharges</label>
+        <span><input id="markup" type="number" step="any" min="0"> %</span>
+        <span class="what">Cost plus: the transfer-pricing policy (illustrative).</span>
+      </div>
+      <p class="sub">Every IC line carries a counterparty, the other group company it is with. An
+      account that isn't intercompany has none.</p>
+      <div id="tb-companies"></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-matrix" aria-labelledby="tab-matrix" hidden>
+      <p class="sub">What each company says it has with each other company, family by family.
+      Read across a row: that company's IC balances with the company at the head of each column
+      (Dr +, Cr −). A cell and its mirror across the diagonal must add up to zero. This is the
+      monthly rec: it says which pair is out, and in which family.</p>
+      <div class="fams" id="matrix"></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-elims" aria-labelledby="tab-elims" hidden>
+      <p class="sub">The journals, generated from the company TBs and never typed. Every IC line
+      is reversed, family by family; whatever didn't cancel goes to that family's differences
+      account, which should be zero. <span id="l2-note"></span></p>
+      <div class="tablewrap"><table class="data elims" id="elims-table"></table></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-consol" aria-labelledby="tab-consol" hidden>
+      <p class="sub">Company TBs, then the aggregate, then the three elimination layers, then the
+      consolidated TB, with profit and net assets for every column. Red marks a figure that
+      should be zero and isn't.</p>
+      <div class="tablewrap"><table class="data consol" id="consol-table"></table></div>
+      <p class="cap" id="consol-cap"></p>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-checks" aria-labelledby="tab-checks" hidden>
+      <p class="checks-sum" id="checks-sum"></p>
+      <div class="tablewrap"><table class="data checks" id="checks-table"></table></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="p-map" aria-labelledby="tab-map" hidden>
+      <p class="sub">Every account: whether it is intercompany, what it mirrors, its family, its
+      layer and its differences account. Everything else on this page reads it.</p>
+      <div class="tablewrap"><table class="data map" id="map-table"></table></div>
+    </div>
+  </section>
+
+  <section class="prose" aria-labelledby="h-setup">
+    <h2 id="h-setup">How the accounts are set up</h2>
+    <ol>
+      <li><strong>IC accounts are for IC only.</strong> Group and third-party activity never
+      share an account. IC has its own codes, the same in every company.</li>
+      <li><strong>Every IC line carries a counterparty.</strong> That tells you which pair is
+      out, not just that the group is out. It also lets you consolidate any sub-group, by
+      eliminating only the pairs inside it.</li>
+      <li><strong>The mirror is obvious from the code.</strong> On the balance sheet, every
+      company uses the same IC current account (1900) and IC loan account (1950), so each is its
+      own mirror: A's balance with B must be exactly minus B's balance with A. On the P&amp;L,
+      income and expense share their last three digits: 4910 and 7910 for management fees, 4920
+      and 7920 for production services, 4950 and 7950 for interest.</li>
+      <li><strong>Every IC account belongs to a family, and every family has its own differences
+      account</strong> (9901 to 9906). With one per family, a P&amp;L mismatch and its balance
+      sheet twin can't cancel each other out.</li>
+    </ol>
+  </section>
+
+  <section class="prose" aria-labelledby="h-layers">
+    <h2 id="h-layers">The three layers</h2>
+    <div class="tablewrap layers-t">
+      <table class="data">
+        <thead><tr><th>Layer</th><th>What it eliminates</th><th>Effect on group profit</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">L1 Plain IC</th><td>Current account, loans, management fees, interest</td><td>None, if both sides agree</td></tr>
+          <tr><th scope="row">L2 Capitalised IC</th><td>The Studio's charges that ProdCo capitalised</td><td>Takes out the markup (100)</td></tr>
+          <tr><th scope="row">L3 Investments &amp; equity</th><td>Parent's investments against the subsidiaries' share capital</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top: 16px">L2 is the one that breaks simple pair matching. When ProdCo
+    capitalises the Studio's charge, the other side of the Studio's IC income is an asset, not an
+    expense. So L2 takes out the IC income and the capitalised charge, then puts back the
+    Studio's own cost (1,100 ÷ 1.10 = 1,000) as the group's WIP, with a matching credit to own
+    work capitalised.</p>
+    <p>Group profit is 100: the companies' own profits of 200, less the Studio's 100 markup
+    sitting in ProdCo's WIP. Group net assets are 2,100.</p>
+  </section>
+
+  <section class="prose" aria-labelledby="h-files">
+    <h2 id="h-files">Take it with you</h2>
+    <ul class="files">
+      <li><strong><a href="ic_consolidation.xlsx" download>ic_consolidation.xlsx</a></strong>, the
+      same consolidation as a live Excel workbook. Change a blue input and it flows through the IC
+      matrix, the eliminations, the consolidation and the checks. It holds the example as
+      published, not your changes here.</li>
+      <li><strong>Your trial balances as <code>company_tbs.csv</code></strong>, as they stand on
+      this page. Put the file in <code>data/</code> and run <code>python3 consolidate.py</code> to
+      get the same figures from Python. If you changed the markup, change it in
+      <code>data/settings.csv</code> too.<br>
+      <button type="button" class="btn" id="dl-tbs">Download company_tbs.csv</button></li>
+      <li><strong><a href="https://github.com/ZeNoonan/Research/blob/HEAD/TB/consolidate.py">consolidate.py</a></strong>,
+      the consolidation in Python, standard library only, and the
+      <a href="https://github.com/ZeNoonan/Research/tree/HEAD/TB/output">CSVs it publishes</a>:
+      eliminations, consolidation, IC matrix, pair check and checks.</li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="h-checked">
+    <h2 id="h-checked">How this page is checked</h2>
+    <ul>
+      <li><strong>Recomputed from scratch.</strong> <code>test_pipeline.py</code>, which shares no
+      code with this page or with <code>consolidate.py</code>, runs this page's own arithmetic on
+      the example and on the three problems above. It compares every figure (the consolidation,
+      every elimination line, the IC matrix and pair check, and the sixteen checks) with its own
+      recalculation from the raw CSVs.</li>
+      <li><strong>The same inputs.</strong> The trial balances, account map and markup this page
+      starts from are checked line by line against <code>data/</code>, and the three problems
+      against the ones the README sets.</li>
+      <li><strong>Faults planted on purpose.</strong> The checker is run against copies of this
+      page with deliberate errors in them (the markup left in WIP, the share capital never
+      eliminated, one side of every pair ignored) and has to catch every one.</li>
+    </ul>
+  </section>
+
+  <section class="prose" aria-labelledby="h-out">
+    <h2 id="h-out">What this leaves out</h2>
+    <p>FX, IC leases under IFRS 16, dividends, and the markup running through amortisation once
+    the production is finished. Each adds a line or a layer, but the pattern is the same: flag
+    it, give it a mirror, give it a differences account.</p>
+  </section>
+
+  <footer>
+    <p><strong>Figures.</strong> Invented, in € thousands. Debits +, credits −.</p>
+    <p><strong>Code.</strong> <a href="https://github.com/ZeNoonan/Research/tree/HEAD/TB">github.com/ZeNoonan/Research · TB</a>:
+    <code>consolidate.py</code> does the consolidation, <code>build_workbook.py</code> builds the
+    workbook, <code>build_site.py</code> builds this page, and <code>test_pipeline.py</code> checks
+    all three.</p>
+  </footer>
+</main>
+
+<script>
+window.TB_DATA = /*__DATA__*/{
+"accounts": [
+  {"code": 1000, "account": "Cash at bank", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "BS", "note": ""},
+  {"code": 1100, "account": "Trade receivables", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "BS", "note": ""},
+  {"code": 1500, "account": "Production WIP (group cost)", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "BS", "note": "L2 puts the Studio's own cost of capitalised work here"},
+  {"code": 1520, "account": "Production WIP – IC charges", "ic": "Yes", "mirror": "4920", "family": "Production services", "layer": "L2", "differences_account": "9904", "type": "BS", "note": "What ProdCo capitalised of the Studio's charges"},
+  {"code": 1700, "account": "Investments in subsidiaries", "ic": "Yes", "mirror": "3000", "family": "Investments & equity", "layer": "L3", "differences_account": "9906", "type": "BS", "note": ""},
+  {"code": 1900, "account": "IC current account", "ic": "Yes", "mirror": "1900", "family": "Current account", "layer": "L1", "differences_account": "9901", "type": "BS", "note": "The same account in every company: it is its own mirror"},
+  {"code": 1950, "account": "IC loan account", "ic": "Yes", "mirror": "1950", "family": "Loans", "layer": "L1", "differences_account": "9902", "type": "BS", "note": "The same account in every company: it is its own mirror"},
+  {"code": 2100, "account": "Trade payables", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "BS", "note": ""},
+  {"code": 3000, "account": "Share capital", "ic": "Group-held lines", "mirror": "1700", "family": "Investments & equity", "layer": "L3", "differences_account": "9906", "type": "Equity", "note": "Only lines held by a group company (they carry a counterparty) are eliminated"},
+  {"code": 4000, "account": "External revenue", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "P&L", "note": ""},
+  {"code": 4800, "account": "Own work capitalised (group)", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "P&L", "note": "Used by L2 only: the credit for the Studio's cost capitalised at group level"},
+  {"code": 4910, "account": "IC management fee income", "ic": "Yes", "mirror": "7910", "family": "Management fees", "layer": "L1", "differences_account": "9903", "type": "P&L", "note": ""},
+  {"code": 4920, "account": "IC production services income", "ic": "Yes", "mirror": "7920 or 1520", "family": "Production services", "layer": "L2", "differences_account": "9904", "type": "P&L", "note": "Mirrored by 7920 if ProdCo expensed it or 1520 if ProdCo capitalised it"},
+  {"code": 4950, "account": "IC interest income", "ic": "Yes", "mirror": "7950", "family": "Interest", "layer": "L1", "differences_account": "9905", "type": "P&L", "note": ""},
+  {"code": 5000, "account": "Staff costs", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "P&L", "note": ""},
+  {"code": 5100, "account": "Other operating costs", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "P&L", "note": ""},
+  {"code": 7910, "account": "IC management fee expense", "ic": "Yes", "mirror": "4910", "family": "Management fees", "layer": "L1", "differences_account": "9903", "type": "P&L", "note": ""},
+  {"code": 7920, "account": "IC production services expense", "ic": "Yes", "mirror": "4920", "family": "Production services", "layer": "L2", "differences_account": "9904", "type": "P&L", "note": ""},
+  {"code": 7950, "account": "IC interest expense", "ic": "Yes", "mirror": "4950", "family": "Interest", "layer": "L1", "differences_account": "9905", "type": "P&L", "note": ""},
+  {"code": 9901, "account": "IC diff – current account", "ic": "Differences", "mirror": "", "family": "Current account", "layer": "L1", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
+  {"code": 9902, "account": "IC diff – loans", "ic": "Differences", "mirror": "", "family": "Loans", "layer": "L1", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
+  {"code": 9903, "account": "IC diff – management fees", "ic": "Differences", "mirror": "", "family": "Management fees", "layer": "L1", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
+  {"code": 9904, "account": "IC diff – production services", "ic": "Differences", "mirror": "", "family": "Production services", "layer": "L2", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
+  {"code": 9905, "account": "IC diff – interest", "ic": "Differences", "mirror": "", "family": "Interest", "layer": "L1", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
+  {"code": 9906, "account": "Goodwill / equity difference", "ic": "Differences", "mirror": "", "family": "Investments & equity", "layer": "L3", "differences_account": "", "type": "Diff", "note": "Goodwill if an investment cost more than the share capital acquired"}
+],
+"lines": [
+  {"company": "Parent", "code": 1000, "counterparty": "", "amount": 300},
+  {"company": "Parent", "code": 1700, "counterparty": "Studio", "amount": 100},
+  {"company": "Parent", "code": 1700, "counterparty": "ProdCo", "amount": 100},
+  {"company": "Parent", "code": 1900, "counterparty": "Studio", "amount": 20},
+  {"company": "Parent", "code": 1900, "counterparty": "ProdCo", "amount": 120},
+  {"company": "Parent", "code": 1950, "counterparty": "ProdCo", "amount": 1500},
+  {"company": "Parent", "code": 3000, "counterparty": "", "amount": -2000},
+  {"company": "Parent", "code": 4910, "counterparty": "Studio", "amount": -120},
+  {"company": "Parent", "code": 4910, "counterparty": "ProdCo", "amount": -60},
+  {"company": "Parent", "code": 4950, "counterparty": "ProdCo", "amount": -60},
+  {"company": "Parent", "code": 5100, "counterparty": "", "amount": 100},
+  {"company": "Studio", "code": 1000, "counterparty": "", "amount": 150},
+  {"company": "Studio", "code": 1100, "counterparty": "", "amount": 50},
+  {"company": "Studio", "code": 1900, "counterparty": "Parent", "amount": -20},
+  {"company": "Studio", "code": 1900, "counterparty": "ProdCo", "amount": 100},
+  {"company": "Studio", "code": 3000, "counterparty": "Parent", "amount": -100},
+  {"company": "Studio", "code": 4000, "counterparty": "", "amount": -500},
+  {"company": "Studio", "code": 4920, "counterparty": "ProdCo", "amount": -1100},
+  {"company": "Studio", "code": 5000, "counterparty": "", "amount": 1300},
+  {"company": "Studio", "code": 7910, "counterparty": "Parent", "amount": 120},
+  {"company": "ProdCo", "code": 1000, "counterparty": "", "amount": 350},
+  {"company": "ProdCo", "code": 1500, "counterparty": "", "amount": 300},
+  {"company": "ProdCo", "code": 1520, "counterparty": "Studio", "amount": 1100},
+  {"company": "ProdCo", "code": 1900, "counterparty": "Parent", "amount": -120},
+  {"company": "ProdCo", "code": 1900, "counterparty": "Studio", "amount": -100},
+  {"company": "ProdCo", "code": 1950, "counterparty": "Parent", "amount": -1500},
+  {"company": "ProdCo", "code": 2100, "counterparty": "", "amount": -50},
+  {"company": "ProdCo", "code": 3000, "counterparty": "Parent", "amount": -100},
+  {"company": "ProdCo", "code": 7910, "counterparty": "Parent", "amount": 60},
+  {"company": "ProdCo", "code": 7950, "counterparty": "Parent", "amount": 60}
+],
+"markup": 0.1,
+"catches": {"tb": "A company TB that doesn't add up to zero", "pairs": "Which pair is out, and in which family: the monthly rec", "diff": "Mismatches, one family at a time, so opposite errors can't cancel each other out", "goodwill": "Investment cost not equal to the share capital acquired: goodwill, or an error", "ic_zero": "An IC line nobody eliminated", "l1_profit": "One company booked a different amount from the other, or coded its side elsewhere", "l1_assets": "The same, seen from the balance sheet", "l2": "Markup left in the asset, or taken out twice", "layers": "A one-legged elimination journal", "total": "Anything that fell through"}
+}/*__END_DATA__*/;
+</script>
+
+<!-- The README's three problems. test_pipeline.py checks these edits against its own copy. -->
+<script type="application/json" id="tb-scenarios">
+[
+  {"label": "Booked differently",
+   "edits": [[["ProdCo", 7910, "Parent"], {"amount": 54}],
+             [["ProdCo", 1900, "Parent"], {"amount": -114}]],
+   "note": "<h3>Both sides booked, but differently</h3><p>ProdCo books its management fee from Parent at 54, not 60, and its current account with Parent at −114, not −120. ProdCo still balances and group profit doesn't move, but checks 4, 5, 7, 12 and 13 fail.</p><p>On the <a href=\"#consol\" data-tab=\"consol\">Consolidation</a> tab, look at 9901 and 9903: they are out by 6 in opposite directions. A single differences account would have shown zero.</p>"},
+  {"label": "Cash in transit",
+   "edits": [[["ProdCo", 1000, ""], {"amount": 250}],
+             [["ProdCo", 1900, "Studio"], {"amount": 0}]],
+   "note": "<h3>Cash in transit</h3><p>ProdCo pays the Studio its 100 on 31 December, and the Studio hasn't booked it yet: ProdCo's cash falls from 350 to 250 and its current account with the Studio goes to 0. Checks 4 and 5 fail, and 9901 holds 100.</p><p>The <a href=\"#matrix\" data-tab=\"matrix\">IC matrix</a> shows which pair is out. That 100 is real money in transit, so it needs a consolidation entry to cash, not a write-off.</p>"},
+  {"label": "One side mis-coded",
+   "edits": [[["ProdCo", 7910, "Parent"], {"code": 5100, "counterparty": ""}]],
+   "note": "<h3>One side mis-coded</h3><p>ProdCo puts its management fee from Parent in Other operating costs (5100), with no counterparty. Group profit falls to 40, because a one-sided error reaches the group numbers. Checks 4, 7, 12 and 13 still catch it, because Parent coded its side correctly.</p><p>If both sides were mis-coded, nothing would. That is why coding has to be controlled at source, with each group company set up as a customer and supplier that defaults to IC accounts.</p>"}
+]
+</script>
+
+<!-- The consolidation, a line-for-line port of consolidate.py. No DOM: test_pipeline.py runs
+     this script on its own under Node and checks what it returns. -->
+<script id="tb-engine">
+var TB_ENGINE = (function () {
+  "use strict";
+  var COMPANIES = ["Parent", "Studio", "ProdCo"];
+  var PAIRS = [["Parent", "Studio"], ["Parent", "ProdCo"], ["Studio", "ProdCo"]];
+  var LAYERS = ["L1", "L2", "L3"];
+  var COLUMNS = COMPANIES.concat(["Aggregate"], LAYERS, ["Consolidated"]);
+  var CAPITALISED_IC = 1520;   // ProdCo's WIP sub-account for the Studio's charges
+  var GROUP_COST = 1500;       // where L2 puts the Studio's own cost back
+  var OWN_WORK = 4800;         // the P&L credit that goes with it
+  var TOL = 0.005;
+  var FOOTERS = [["total", "Total (should be 0)"], ["profit", "Profit for the year"],
+                 ["net_assets", "Net assets"]];
+
+  function sum(values) {
+    var s = 0;
+    for (var i = 0; i < values.length; i++) s += values[i];
+    return s;
+  }
+
+  // Python's round(x, 2): the nearest cent to x's exact binary value, ties to even.
+  // A tie is only possible when x is an odd multiple of 1/8.
+  function round2(x) {
+    var y = x * 100;
+    if ((x * 8) % 1 === 0 && Math.abs(y % 1) === 0.5) {
+      var f = Math.floor(y);
+      return (f % 2 === 0 ? f : f + 1) / 100;
+    }
+    return Number(x.toFixed(2));
+  }
+
+  function run(model) {
+    var accounts = model.accounts.slice().sort(function (a, b) { return a.code - b.code; });
+    var byCode = {};
+    accounts.forEach(function (a) { byCode[a.code] = a; });
+    var catches = model.catches || {};
+    var markup = Number(model.markup);
+    var lines = model.lines.map(function (l, i) {
+      var where = "TB line " + (i + 1) + ": ";
+      if (!byCode[l.code]) throw new Error(where + "account " + l.code + " is not in the account map");
+      if (COMPANIES.indexOf(l.company) < 0) throw new Error(where + "unknown company " + l.company);
+      var cp = l.counterparty || "";
+      if (cp && (COMPANIES.indexOf(cp) < 0 || cp === l.company))
+        throw new Error(where + "counterparty " + cp + " must be another group company");
+      return { company: l.company, code: l.code, counterparty: cp, amount: Number(l.amount) };
+    });
+
+    // On an IC account, or a group-held line (share capital owned by a group company).
+    function isIcLine(line) {
+      var flag = byCode[line.code].ic;
+      return flag === "Yes" || (flag === "Group-held lines" && line.counterparty !== "");
+    }
+
+    // Family -> its differences account, in code order.
+    var diffs = accounts.filter(function (a) { return a.ic === "Differences"; })
+                        .map(function (a) { return [a.family, a.code]; });
+
+    // ---- The eliminations: generated, never typed ----
+    var reversals = {};                       // layer|family -> entries
+    lines.forEach(function (line) {
+      if (!isIcLine(line)) return;
+      var account = byCode[line.code], key = account.layer + "|" + account.family;
+      (reversals[key] = reversals[key] || []).push({
+        layer: account.layer, company: line.company, code: line.code,
+        counterparty: line.counterparty, amount: -line.amount, what: "Reverse" });
+    });
+    var capitalised = sum(lines.filter(function (l) { return l.code === CAPITALISED_IC; })
+                               .map(function (l) { return l.amount; }));
+    var groupCost = round2(capitalised / (1 + markup));
+
+    var journal = [];
+    LAYERS.forEach(function (layer) {
+      diffs.forEach(function (d) {
+        var entries = reversals[layer + "|" + d[0]];
+        if (!entries) return;
+        journal = journal.concat(entries);
+        journal.push({ layer: layer, company: "Group", code: d[1], counterparty: "",
+          amount: -sum(entries.map(function (e) { return e.amount; })),
+          what: "Whatever didn't cancel: should be 0" });
+      });
+      if (layer === "L2") {
+        journal.push({ layer: "L2", company: "Group", code: GROUP_COST, counterparty: "",
+          amount: groupCost, what: "Put back the Studio's own cost: charge / (1 + markup)" });
+        journal.push({ layer: "L2", company: "Group", code: OWN_WORK, counterparty: "",
+          amount: -groupCost, what: "...and credit the P&L as own work capitalised" });
+      }
+    });
+
+    // ---- The consolidation ----
+    var table = {};
+    accounts.forEach(function (a) {
+      var row = {};
+      COLUMNS.forEach(function (c) { row[c] = 0; });
+      table[a.code] = row;
+    });
+    lines.forEach(function (l) { table[l.code][l.company] += l.amount; });
+    journal.forEach(function (e) { table[e.code][e.layer] += e.amount; });
+    accounts.forEach(function (a) {
+      var row = table[a.code];
+      row.Aggregate = sum(COMPANIES.map(function (c) { return row[c]; }));
+      row.Consolidated = row.Aggregate + sum(LAYERS.map(function (l) { return row[l]; }));
+    });
+
+    // Per column: the total (should be 0), profit, and net assets.
+    var totals = {};
+    COLUMNS.forEach(function (c) {
+      var total = 0, pl = 0, assets = 0;
+      accounts.forEach(function (a) {
+        var v = table[a.code][c];
+        total += v;
+        if (a.type === "P&L") pl += v;
+        if (a.type === "BS" || a.type === "Diff") assets += v;
+      });
+      totals[c] = { total: total, profit: -pl, net_assets: assets };
+    });
+
+    // ---- The IC matrix and the pair check ----
+    var matrix = {};                          // family|company|counterparty -> amount
+    function said(family, a, b) { return matrix[family + "|" + a + "|" + b] || 0; }
+    lines.forEach(function (l) {
+      if (isIcLine(l) && l.counterparty) {
+        var key = byCode[l.code].family + "|" + l.company + "|" + l.counterparty;
+        matrix[key] = (matrix[key] || 0) + l.amount;
+      }
+    });
+    var pairs = diffs.map(function (d) {
+      return { family: d[0], diffs: PAIRS.map(function (p) {
+        return said(d[0], p[0], p[1]) + said(d[0], p[1], p[0]); }) };
+    });
+
+    // ---- The sixteen checks ----
+    var checks = [];
+    function add(name, kind, value, shouldBe) {
+      shouldBe = shouldBe || 0;
+      checks.push({ number: checks.length + 1, check: name, value: value, should_be: shouldBe,
+        result: Math.abs(value - shouldBe) < TOL ? "PASS" : "FAIL",
+        what_it_catches: catches[kind] || "", kind: kind });
+    }
+    COMPANIES.forEach(function (c) {
+      add(c + " TB balances", "tb", sum(lines.filter(function (l) { return l.company === c; })
+                                             .map(function (l) { return l.amount; })));
+    });
+    add("IC pairs out of balance (IC matrix)", "pairs", pairs.reduce(function (n, p) {
+      return n + p.diffs.filter(function (d) { return Math.abs(d) > TOL; }).length; }, 0));
+    diffs.forEach(function (d) {
+      add(byCode[d[1]].account + " (" + d[1] + ")",
+          d[0] === "Investments & equity" ? "goodwill" : "diff", table[d[1]].Consolidated);
+    });
+    add("Every IC account is zero after eliminations", "ic_zero",
+        sum(accounts.filter(function (a) { return a.ic === "Yes"; })
+                    .map(function (a) { return Math.abs(table[a.code].Consolidated); })));
+    add("Plain IC layer (L1) doesn't change group profit", "l1_profit", totals.L1.profit);
+    add("Plain IC layer (L1) doesn't change net assets", "l1_assets", totals.L1.net_assets);
+    add("Capitalised IC layer (L2) removes exactly the markup", "l2",
+        totals.L2.profit, -(capitalised - groupCost));
+    add("Every elimination layer balances", "layers",
+        Math.max.apply(null, LAYERS.map(function (l) { return Math.abs(totals[l].total); })));
+    add("Consolidated TB balances", "total", totals.Consolidated.total);
+
+    // ---- The results, as rows shaped like consolidate.py's CSVs ----
+    var consolidation = accounts.map(function (a) {
+      var row = { code: a.code, account: a.account };
+      COLUMNS.forEach(function (c) { row[c] = table[a.code][c]; });
+      return row;
+    }).concat(FOOTERS.map(function (f) {
+      var row = { code: "", account: f[1] };
+      COLUMNS.forEach(function (c) { row[c] = totals[c][f[0]]; });
+      return row;
+    }));
+    var eliminations = journal.map(function (e) {
+      return { layer: e.layer, company: e.company, code: e.code, account: byCode[e.code].account,
+               counterparty: e.counterparty, amount: e.amount, what: e.what };
+    });
+    var icMatrix = [];
+    pairs.forEach(function (p) {
+      COMPANIES.forEach(function (c) {
+        var row = { family: p.family, company: c };
+        COMPANIES.forEach(function (o) { row[o] = said(p.family, c, o); });
+        icMatrix.push(row);
+      });
+    });
+    var icPairs = pairs.map(function (p) {
+      var row = { family: p.family };
+      PAIRS.forEach(function (pair, i) { row[pair[0] + "-" + pair[1]] = p.diffs[i]; });
+      row.result = p.diffs.every(function (d) { return Math.abs(d) < TOL; }) ? "Agrees" : "Out";
+      return row;
+    });
+
+    return { consolidation: consolidation, eliminations: eliminations, ic_matrix: icMatrix,
+             ic_pairs: icPairs, checks: checks, totals: totals, capitalised: capitalised,
+             group_cost: groupCost, differences: diffs };
+  }
+
+  return { run: run, COMPANIES: COMPANIES, PAIRS: PAIRS, LAYERS: LAYERS, COLUMNS: COLUMNS, TOL: TOL };
+})();
+</script>
+
+<script>
+(function () {
+"use strict";
+var D = window.TB_DATA, E = window.TB_ENGINE;
+var $ = function (id) { return document.getElementById(id); };
+if (!D || !E) { $("app-error").hidden = false; return; }
+
+var SCENARIOS = JSON.parse($("tb-scenarios").textContent);
+var COMPANIES = E.COMPANIES, COLUMNS = E.COLUMNS, TOL = E.TOL;
+var BY_CODE = {};
+D.accounts.forEach(function (a) { BY_CODE[a.code] = a; });
+var COLUMN_LABELS = { L1: "L1 Plain IC", L2: "L2 Capitalised", L3: "L3 Equity" };
+var LAYER_TITLES = { L1: "L1 · Plain IC", L2: "L2 · Capitalised IC", L3: "L3 · Investments & equity" };
+var TABS = ["tbs", "matrix", "elims", "consol", "checks", "map"];
+
+/* ---------- formatting ---------- */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function isZero(x) { return Math.abs(x) < TOL; }
+function plain(x) {               // 1,100 or 1,047.62: whole figures stay whole
+  var whole = Math.abs(x - Math.round(x)) < TOL, d = whole ? 0 : 2;
+  return Math.abs(x).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function acct(x) { return isZero(x) ? "–" : x < 0 ? "(" + plain(x) + ")" : plain(x); }  // the workbook's #,##0;(#,##0);"-"
+function signed(x) { return isZero(x) ? "0" : (x < 0 ? "−" : "") + plain(x); }
+function accountLabel(code) {
+  return '<span class="code">' + code + "</span> " + esc(BY_CODE[code].account);
+}
+function percent(m) { return String(Number((m * 100).toFixed(6))); }
+
+/* ---------- state: the inputs as they stand ---------- */
+var state = { lines: [], markup: D.markup, scenario: -1 };
+var nextId = 1;
+function load() {
+  state.lines = D.lines.map(function (l) {
+    return { id: nextId++, company: l.company, code: l.code, counterparty: l.counterparty,
+             amount: l.amount, base: l };
+  });
+  state.markup = D.markup;
+  state.scenario = -1;
+}
+function applyScenario(i) {
+  load();
+  SCENARIOS[i].edits.forEach(function (edit) {
+    var key = edit[0], hits = state.lines.filter(function (l) {
+      return l.company === key[0] && l.code === key[1] && l.counterparty === key[2];
+    });
+    if (hits.length !== 1) throw new Error("problem " + (i + 1) + ": no single TB line " + key.join(" "));
+    Object.keys(edit[1]).forEach(function (k) { hits[0][k] = edit[1][k]; });
+  });
+  state.scenario = i;
+}
+function changed(line, field) { return !line.base || line[field] !== line.base[field]; }
+function dirty() {
+  return state.markup !== D.markup || state.lines.length !== D.lines.length ||
+    state.lines.some(function (l) {
+      return changed(l, "code") || changed(l, "counterparty") || changed(l, "amount");
+    });
+}
+function lineById(id) {
+  return state.lines.filter(function (l) { return l.id === id; })[0];
+}
+function model() {
+  return { accounts: D.accounts, lines: state.lines, markup: state.markup, catches: D.catches };
+}
+
+/* ---------- company TBs: inputs, drawn only when their shape changes ---------- */
+function takesCounterparty(a) { return a.ic === "Yes" || a.ic === "Group-held lines"; }
+function familyText(l) {
+  var a = BY_CODE[l.code];
+  if (a.ic === "Yes" && !l.counterparty) return '<span class="bad-t">Needs a counterparty</span>';
+  if (a.ic === "Group-held lines" && !l.counterparty) return "Held outside the group";
+  if (a.ic === "Yes" || a.ic === "Group-held lines") return esc(a.family) + " · " + a.layer;
+  if (a.ic === "Differences") return "Differences account";
+  return "";
+}
+var ACCOUNT_OPTIONS = D.accounts.map(function (a) {
+  return [a.code, '<option value="' + a.code + '">' + a.code + " " + esc(a.account) + "</option>"];
+});
+function rowHtml(l) {
+  var a = BY_CODE[l.code], cp = takesCounterparty(a);
+  var options = ACCOUNT_OPTIONS.map(function (o) {
+    return o[0] === l.code ? o[1].replace("<option ", "<option selected ") : o[1];
+  }).join("");
+  var cps = '<option value="">' + (cp ? "None" : "—") + "</option>" +
+    COMPANIES.filter(function (c) { return c !== l.company; }).map(function (c) {
+      return "<option" + (c === l.counterparty ? " selected" : "") + ">" + c + "</option>";
+    }).join("");
+  var mark = function (f) { return "field" + (changed(l, f) ? " changed" : ""); };
+  return '<tr data-id="' + l.id + '"' + (a.ic === "Yes" && !l.counterparty ? ' class="warn"' : "") + ">" +
+    '<td class="c-acc"><select class="' + mark("code") + '" data-f="code" aria-label="' + l.company +
+      ' account">' + options + "</select></td>" +
+    '<td class="c-cp"><select class="' + mark("counterparty") + '" data-f="counterparty" aria-label="' +
+      l.company + ' counterparty"' + (cp ? "" : " disabled") + ">" + cps + "</select></td>" +
+    '<td class="c-amt"><input class="' + mark("amount") + '" data-f="amount" type="number" step="any" value="' +
+      l.amount + '" aria-label="' + l.company + ' amount"></td>' +
+    '<td class="c-fam">' + familyText(l) + "</td>" +
+    '<td class="c-del"><button type="button" class="del" aria-label="Remove this line">×</button></td></tr>';
+}
+function renderTBs(focusId, field) {
+  $("tb-companies").innerHTML = COMPANIES.map(function (co) {
+    var rows = state.lines.filter(function (l) { return l.company === co; }).map(rowHtml).join("");
+    return '<div class="co">' +
+      '<div class="co-h"><h3>' + co + '</h3><span id="tot-' + co + '"></span></div>' +
+      '<div class="tablewrap"><table class="data tb"><thead><tr>' +
+      '<th class="c-acc">Account</th><th class="c-cp">Counterparty</th><th class="c-amt num">Amount</th>' +
+      '<th class="c-fam">Family · layer</th><th class="c-del"><span class="vh">Remove</span></th></tr></thead>' +
+      "<tbody>" + rows + "</tbody>" +
+      '<tfoot><tr><td colspan="2">Total (should be 0)</td><td class="num" id="sum-' + co + '"></td>' +
+      '<td class="c-fam"></td><td class="c-del"></td></tr></tfoot></table></div>' +
+      '<button type="button" class="btn add" data-co="' + co + '">+ Add a line to ' + co + "</button></div>";
+  }).join("");
+  var m = $("markup");
+  m.value = percent(state.markup);
+  m.classList.toggle("changed", state.markup !== D.markup);
+  m.classList.remove("invalid");
+  if (focusId) {
+    var target = document.querySelector('tr[data-id="' + focusId + '"] [data-f="' + field + '"]');
+    if (target) target.focus();
+  }
+}
+function updateTotals(r) {
+  COMPANIES.forEach(function (co, i) {
+    var v = r.checks[i].value, ok = isZero(v);
+    $("tot-" + co).className = ok ? "ok-t" : "bad-t";
+    $("tot-" + co).textContent = ok ? "✓ Balances" : "✕ Out by " + plain(v);
+    $("sum-" + co).textContent = acct(v);
+    $("sum-" + co).className = "num" + (ok ? "" : " bad");
+  });
+}
+
+/* ---------- the results ---------- */
+function renderBar(r) {
+  var c = r.totals.Consolidated;
+  var failing = r.checks.filter(function (x) { return x.result === "FAIL"; });
+  $("k-profit").textContent = signed(c.profit);
+  $("k-assets").textContent = signed(c.net_assets);
+  $("k-checks").className = "kpi " + (failing.length ? "fail" : "pass");
+  $("k-checks-v").textContent = failing.length ? "✕ " + failing.length + " fail" : "✓ All " + r.checks.length + " pass";
+  $("k-checks-l").textContent = failing.length ?
+    "Checks " + failing.map(function (x) { return x.number; }).join(", ") : "Checks";
+  $("reset").disabled = !dirty();
+  var count = $("checks-count");
+  count.hidden = !failing.length;
+  count.textContent = failing.length;
+}
+
+function renderMatrix(r) {
+  $("matrix").innerHTML = r.ic_pairs.map(function (p) {
+    var out = {};
+    E.PAIRS.forEach(function (pair) {
+      if (!isZero(p[pair[0] + "-" + pair[1]])) out[pair[0] + "|" + pair[1]] = out[pair[1] + "|" + pair[0]] = true;
+    });
+    var body = r.ic_matrix.filter(function (m) { return m.family === p.family; }).map(function (m) {
+      return '<tr><th scope="row">' + m.company + "</th>" + COMPANIES.map(function (o) {
+        if (o === m.company) return '<td class="num diag"><span class="vh">itself</span></td>';
+        return '<td class="num' + (out[m.company + "|" + o] ? " bad" : "") + '">' + acct(m[o]) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    var line = E.PAIRS.map(function (pair) {
+      var d = p[pair[0] + "-" + pair[1]];
+      return '<span class="' + (isZero(d) ? "" : "bad-t") + '">' + pair[0] + "–" + pair[1] + " <b>" + signed(d) + "</b></span>";
+    }).join("");
+    var ok = p.result === "Agrees";
+    return '<div class="fam-card' + (ok ? "" : " out") + '"><div class="fam-h"><h3>' + esc(p.family) + "</h3>" +
+      '<span class="badge ' + (ok ? "pass" : "fail") + '">' + (ok ? "✓ Agrees" : "✕ Out") + "</span></div>" +
+      '<table class="mx"><thead><tr><th class="corner">says, with →</th>' +
+      COMPANIES.map(function (c) { return '<th class="num">' + c + "</th>"; }).join("") +
+      "</tr></thead><tbody>" + body + "</tbody></table>" +
+      '<p class="pairs"><span>Pairs added:</span>' + line + "</p></div>";
+  }).join("");
+}
+
+function renderElims(r) {
+  var isDiff = {};
+  r.differences.forEach(function (d) { isDiff[d[1]] = true; });
+  var html = '<thead><tr><th>Company</th><th>Account</th><th>Counterparty</th><th class="num">Dr + / Cr −</th></tr></thead>';
+  E.LAYERS.forEach(function (layer) {
+    var total = r.totals[layer].total;
+    html += '<tbody><tr class="layer-h"><th colspan="4">' + LAYER_TITLES[layer] + "</th></tr>";
+    r.eliminations.filter(function (e) { return e.layer === layer; }).forEach(function (e) {
+      var diff = e.company === "Group" && isDiff[e.code];
+      var what = e.company === "Group" ? '<span class="what">' + esc(e.what) + "</span>" : "";
+      html += '<tr class="' + (diff ? "diffline" : "") + '"><td>' + e.company + "</td><td>" +
+        accountLabel(e.code) + what + "</td><td>" + esc(e.counterparty) + '</td><td class="num' +
+        (diff && !isZero(e.amount) ? " bad" : "") + '">' + acct(e.amount) + "</td></tr>";
+    });
+    html += '<tr class="layer-t"><td></td><td>Layer total (should be 0)</td><td></td><td class="num' +
+      (isZero(total) ? "" : " bad") + '">' + acct(total) + "</td></tr></tbody>";
+  });
+  $("elims-table").innerHTML = html;
+  $("l2-note").textContent = "L2 puts back the Studio's own cost: the capitalised charge of " +
+    plain(r.capitalised) + " ÷ " +
+    (1 + state.markup).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + " = " +
+    plain(r.group_cost) + ".";
+}
+
+function renderConsol(r) {
+  var head = '<thead><tr><th class="sticky">Account</th>' + COLUMNS.map(function (c) {
+    return '<th class="num">' + (COLUMN_LABELS[c] || c) + "</th>";
+  }).join("") + "</tr></thead>";
+  var rows = r.consolidation.filter(function (row) { return row.code !== ""; });
+  var feet = r.consolidation.filter(function (row) { return row.code === ""; });
+  var body = rows.map(function (row) {
+    var a = BY_CODE[row.code], watch = a.ic === "Yes" || a.ic === "Differences";
+    return '<tr><th scope="row" class="sticky">' + accountLabel(row.code) + "</th>" + COLUMNS.map(function (c) {
+      var cons = c === "Consolidated", bad = cons && watch && !isZero(row[c]);
+      return '<td class="num' + (cons ? " cons" : "") + (bad ? " bad" : "") + '">' + acct(row[c]) + "</td>";
+    }).join("") + "</tr>";
+  }).join("");
+  var foot = feet.map(function (row, i) {
+    return '<tr class="foot"><th scope="row" class="sticky">' + esc(row.account) + "</th>" + COLUMNS.map(function (c) {
+      var bad = !isZero(row[c]) && (i === 0 || c === "L1");    // totals, and L1's profit and net assets
+      return '<td class="num' + (c === "Consolidated" ? " cons" : "") + (bad ? " bad" : "") + '">' + acct(row[c]) + "</td>";
+    }).join("") + "</tr>";
+  }).join("");
+  $("consol-table").innerHTML = head + "<tbody>" + body + foot + "</tbody>";
+
+  var t = r.totals, parts = ["the companies' own profits of " + signed(t.Aggregate.profit)];
+  if (!isZero(t.L1.profit)) parts.push("L1 moving it by " + signed(t.L1.profit) + ", which it shouldn't");
+  if (!isZero(t.L2.profit)) parts.push((t.L2.profit < 0 ? "less the Studio's " : "plus ") +
+    plain(t.L2.profit) + " markup sitting in ProdCo's WIP");
+  if (!isZero(t.L3.profit)) parts.push("L3 moving it by " + signed(t.L3.profit));
+  $("consol-cap").textContent = "Group profit is " + signed(t.Consolidated.profit) + ": " +
+    parts.join(", ") + ". Group net assets are " + signed(t.Consolidated.net_assets) + ".";
+}
+
+function renderChecks(r) {
+  var failing = r.checks.filter(function (c) { return c.result === "FAIL"; }).length;
+  $("checks-sum").innerHTML = failing ?
+    '<span class="fail-t">✕ ' + failing + " of " + r.checks.length + " checks fail</span>" :
+    '<span class="pass-t">✓ All ' + r.checks.length + " checks pass</span>";
+  $("checks-table").innerHTML = '<thead><tr><th class="num">#</th><th>Check, and what it catches</th>' +
+    '<th class="num">Value</th><th class="num">Should be</th><th>Result</th></tr></thead><tbody>' +
+    r.checks.map(function (c) {
+      var pass = c.result === "PASS";
+      return '<tr class="' + (pass ? "" : "failrow") + '"><td class="num">' + c.number + "</td>" +
+        '<td><span class="chk">' + esc(c.check) + '</span><span class="what">' + esc(c.what_it_catches) + "</span></td>" +
+        '<td class="num">' + signed(c.value) + '</td><td class="num">' + signed(c.should_be) + "</td>" +
+        '<td><span class="badge ' + (pass ? "pass" : "fail") + '">' + (pass ? "✓ PASS" : "✕ FAIL") + "</span></td></tr>";
+    }).join("") + "</tbody>";
+}
+
+function renderMap() {
+  var cols = [["code", "Code"], ["account", "Account"], ["ic", "IC?"], ["mirror", "Mirror"],
+              ["family", "Family"], ["layer", "Layer"], ["differences_account", "Differences a/c"],
+              ["type", "Type"], ["note", "Note"]];
+  $("map-table").innerHTML = "<thead><tr>" + cols.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") +
+    "</tr></thead><tbody>" + D.accounts.map(function (a) {
+      return "<tr>" + cols.map(function (c) {
+        return "<td" + (c[0] === "note" ? ' class="note-c"' : "") + ">" + esc(a[c[0]]) + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+}
+
+function renderScenarios() {
+  Array.prototype.forEach.call($("scenarios").children, function (b, i) {
+    b.setAttribute("aria-pressed", String(i === state.scenario));
+  });
+  var note = $("scenario-note");
+  note.hidden = state.scenario < 0;
+  note.innerHTML = state.scenario < 0 ? "" : SCENARIOS[state.scenario].note;
+}
+
+function update() {
+  var r;
+  try {
+    r = E.run(model());
+  } catch (err) {
+    $("app-error").textContent = "The consolidation could not run: " + err.message;
+    $("app-error").hidden = false;
+    return;
+  }
+  $("app-error").hidden = true;
+  renderBar(r);
+  updateTotals(r);
+  renderMatrix(r);
+  renderElims(r);
+  renderConsol(r);
+  renderChecks(r);
+}
+
+/* ---------- tabs ---------- */
+function selectTab(id, opts) {
+  opts = opts || {};
+  TABS.forEach(function (t) {
+    var on = t === id;
+    $("tab-" + t).setAttribute("aria-selected", String(on));
+    $("tab-" + t).tabIndex = on ? 0 : -1;
+    $("p-" + t).hidden = !on;
+  });
+  if (opts.focus) $("tab-" + id).focus();
+  if (opts.scroll) $("tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (opts.remember !== false && history.replaceState) history.replaceState(null, "", "#" + id);
+}
+$("tabs").addEventListener("click", function (e) {
+  var b = e.target.closest("[role=tab]");
+  if (b) selectTab(b.id.slice(4));
+});
+$("tabs").addEventListener("keydown", function (e) {
+  var i = TABS.indexOf(document.activeElement.id.slice(4)), n = TABS.length, j;
+  if (i < 0) return;
+  if (e.key === "ArrowRight") j = (i + 1) % n;
+  else if (e.key === "ArrowLeft") j = (i - 1 + n) % n;
+  else if (e.key === "Home") j = 0;
+  else if (e.key === "End") j = n - 1;
+  else return;
+  e.preventDefault();
+  selectTab(TABS[j], { focus: true });
+});
+document.addEventListener("click", function (e) {
+  var link = e.target.closest("a[data-tab]");
+  if (!link) return;
+  e.preventDefault();
+  selectTab(link.getAttribute("data-tab"), { scroll: true });
+});
+
+/* ---------- editing ---------- */
+var tbs = $("tb-companies");
+tbs.addEventListener("change", function (e) {
+  var f = e.target.getAttribute("data-f");
+  if (f !== "code" && f !== "counterparty") return;
+  var line = lineById(Number(e.target.closest("tr").getAttribute("data-id")));
+  if (f === "code") {
+    line.code = Number(e.target.value);
+    if (!takesCounterparty(BY_CODE[line.code])) line.counterparty = "";
+  } else {
+    line.counterparty = e.target.value;
+  }
+  renderTBs(line.id, f);
+  update();
+});
+tbs.addEventListener("input", function (e) {
+  if (e.target.getAttribute("data-f") !== "amount") return;
+  var line = lineById(Number(e.target.closest("tr").getAttribute("data-id")));
+  var v = parseFloat(e.target.value);
+  line.amount = isFinite(v) ? v : 0;
+  e.target.classList.toggle("changed", changed(line, "amount"));
+  update();
+});
+tbs.addEventListener("click", function (e) {
+  var del = e.target.closest(".del"), add = e.target.closest(".add");
+  if (del) {
+    var id = Number(del.closest("tr").getAttribute("data-id"));
+    state.lines = state.lines.filter(function (l) { return l.id !== id; });
+    renderTBs();
+    update();
+  } else if (add) {
+    var co = add.getAttribute("data-co"), line = { id: nextId++, company: co, code: D.accounts[0].code,
+      counterparty: "", amount: 0, base: null };
+    var last = -1;
+    state.lines.forEach(function (l, i) { if (l.company === co) last = i; });
+    state.lines.splice(last < 0 ? state.lines.length : last + 1, 0, line);   // keep each company together
+    renderTBs(line.id, "code");
+    update();
+  }
+});
+$("markup").addEventListener("input", function (e) {
+  var v = parseFloat(e.target.value), ok = isFinite(v) && v > -100;
+  e.target.classList.toggle("invalid", !ok);
+  if (!ok) return;
+  state.markup = v / 100;
+  e.target.classList.toggle("changed", state.markup !== D.markup);
+  update();
+});
+
+/* ---------- problems, reset, download ---------- */
+$("scenarios").innerHTML = SCENARIOS.map(function (s, i) {
+  return '<button type="button" aria-pressed="false" data-i="' + i + '"><span class="n">' + (i + 1) +
+    "</span> " + esc(s.label) + "</button>";
+}).join("");
+$("scenarios").addEventListener("click", function (e) {
+  var b = e.target.closest("button");
+  if (!b) return;
+  var i = Number(b.getAttribute("data-i"));
+  if (i === state.scenario) load(); else applyScenario(i);
+  renderTBs();
+  renderScenarios();
+  update();
+});
+$("reset").addEventListener("click", function () {
+  load();
+  renderTBs();
+  renderScenarios();
+  update();
+});
+$("dl-tbs").addEventListener("click", function () {
+  var text = "company,code,counterparty,amount\n" + state.lines.map(function (l) {
+    return [l.company, l.code, l.counterparty, l.amount].join(",");
+  }).join("\n") + "\n";
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = "company_tbs.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+});
+
+/* ---------- start ---------- */
+load();
+renderMap();
+renderTBs();
+renderScenarios();
+update();
+var start = location.hash.slice(1);
+if (TABS.indexOf(start) >= 0) selectTab(start, { remember: false });
+})();
+</script>
+</body>
+</html>

@@ -16,20 +16,26 @@ data/ and reports any that disagree:
    sixteen checks) matches;
 4. the checks themselves, on the three problems in the README's "Try it":
    consolidate.py, run on each, must fail exactly the checks expected and
-   report the group profit expected.
+   report the group profit expected;
+5. the web page (index.html): its inputs match data/, its three problems are
+   the README's, it is template.html rebuilt, every link in it leads to a
+   file in the repo, and its own arithmetic, the script in the page run under
+   Node, gives every figure in sections 2 and 4 on the example and on each
+   problem.
 
-Independence is the point. This file never imports consolidate.py or
-build_workbook.py and uses only the standard library. It works by account
-balance rather than journal line: an IC account's consolidated balance is
-zero by rule, each differences account holds the sum of its family's IC
-balances, and L2 puts back the Studio's cost, the capitalised charge divided
-by (1 + markup).
+Independence is the point. This file never imports consolidate.py,
+build_workbook.py or build_site.py and uses only the standard library, plus
+Node to run the page's script. It works by account balance rather than
+journal line: an IC account's consolidated balance is zero by rule, each
+differences account holds the sum of its family's IC balances, and L2 puts
+back the Studio's cost, the capitalised charge divided by (1 + markup).
 
 Run after every change:
 
     python3 test_pipeline.py              # must end "All checks passed"
     python3 test_pipeline.py --self-test  # plant faults in a copy of the
-                                          # outputs; confirm each is caught
+                                          # outputs, workbook and page;
+                                          # confirm each is caught
 
 Exit status 0 means every check passed. With --self-test it means every
 planted fault was caught.
@@ -40,6 +46,7 @@ from __future__ import annotations
 import argparse
 import copy
 import csv
+import json
 import re
 import shutil
 import subprocess
@@ -56,6 +63,9 @@ DATA = HERE / "data"
 OUTPUT = HERE / "output"
 WORKBOOK = HERE / "ic_consolidation.xlsx"
 PIPELINE = HERE / "consolidate.py"
+PAGE = HERE / "index.html"
+TEMPLATE = HERE / "template.html"
+OUTPUT_TABLES = ("consolidation", "eliminations", "ic_matrix", "ic_pairs", "checks")
 
 # The worked example's facts, stated here and not read from the pipeline.
 COMPANIES = ("Parent", "Studio", "ProdCo")
@@ -250,10 +260,13 @@ def read_workbook(path):
 
 
 def load_case():
-    outputs = {name: read_rows(OUTPUT / f"{name}.csv")
-               for name in ("consolidation", "eliminations", "ic_matrix", "ic_pairs", "checks")}
+    outputs = {name: read_rows(OUTPUT / f"{name}.csv") for name in OUTPUT_TABLES}
     workbook = read_workbook(WORKBOOK) if WORKBOOK.exists() else None
-    return {"outputs": outputs, "workbook": workbook}
+    site = None
+    if PAGE.exists():
+        site = {"html": PAGE.read_text(encoding="utf-8"),
+                "template": TEMPLATE.read_text(encoding="utf-8") if TEMPLATE.exists() else ""}
+    return {"outputs": outputs, "workbook": workbook, "site": site}
 
 
 # ---------------------------------------------------------------------------
@@ -285,63 +298,66 @@ def check_inputs(ck, accounts, lines):
                   f"{where}: IC line without another group company as counterparty")
 
 
-def check_outputs(ck, outputs, accounts, truth):
-    ck.start("published CSVs")
+def check_outputs(ck, outputs, accounts, truth, section="published CSVs", names=None):
+    """Every published figure against the recalculation. outputs holds the five tables as
+    consolidate.py writes them; names says what to call each in a failure."""
+    names = names or {name: f"{name}.csv" for name in OUTPUT_TABLES}
+    ck.start(section)
     rows = {r["code"]: r for r in outputs["consolidation"]}
     for code, mine in truth["table"].items():
         row = rows.get(str(code))
-        if not ck.ok(row is not None, f"consolidation.csv has no row for {code}"):
+        if not ck.ok(row is not None, f"{names['consolidation']} has no row for {code}"):
             continue
-        ck.eq(f"consolidation.csv {code} name", row["account"], accounts[code]["account"])
+        ck.eq(f"{names['consolidation']} {code} name", row["account"], accounts[code]["account"])
         for column in COLUMNS:
-            ck.close(f"consolidation.csv {code} {column}", number(row[column]), mine[column])
-    ck.eq("consolidation.csv account rows", sorted(k for k in rows if k), sorted(str(c) for c in accounts))
+            ck.close(f"{names['consolidation']} {code} {column}", number(row[column]), mine[column])
+    ck.eq(names["consolidation"] + " account rows", sorted(k for k in rows if k), sorted(str(c) for c in accounts))
     footers = {r["account"]: r for r in outputs["consolidation"] if not r["code"]}
     for label, key in FOOTERS.items():
         row = footers.get(label)
-        if ck.ok(row is not None, f"consolidation.csv has no {label!r} row"):
+        if ck.ok(row is not None, f"{names['consolidation']} has no {label!r} row"):
             for column in COLUMNS:
-                ck.close(f"consolidation.csv {label} {column}", number(row[column]), truth["totals"][column][key])
+                ck.close(f"{names['consolidation']} {label} {column}", number(row[column]), truth["totals"][column][key])
 
     journal = outputs["eliminations"]
     reversals = sorted((r["layer"], r["company"], int(r["code"]), r["counterparty"], round(number(r["amount"]), 2))
                        for r in journal if r["company"] != "Group")
     expected = sorted((accounts[l["code"]]["layer"], l["company"], l["code"], l["counterparty"],
                        round(-l["amount"], 2) + 0.0) for l in truth["ic_lines"])
-    ck.eq("eliminations.csv: one reversal for every IC line", reversals, expected)
+    ck.eq(names["eliminations"] + ": one reversal for every IC line", reversals, expected)
     posted = defaultdict(float)
     for r in journal:
         posted[(r["layer"], int(r["code"]))] += number(r["amount"])
     for code, mine in truth["table"].items():
         for layer in LAYERS:
-            ck.close(f"eliminations.csv {layer} total on {code}", posted[(layer, code)], mine[layer])
+            ck.close(f"{names['eliminations']} {layer} total on {code}", posted[(layer, code)], mine[layer])
     for layer in LAYERS:
-        ck.close(f"eliminations.csv {layer} balances", sum(v for (l, _), v in posted.items() if l == layer), 0.0)
+        ck.close(f"{names['eliminations']} {layer} balances", sum(v for (l, _), v in posted.items() if l == layer), 0.0)
 
     matrix = {(r["family"], r["company"]): r for r in outputs["ic_matrix"]}
     for family in truth["families"]:
         for company in COMPANIES:
             row = matrix.get((family, company))
-            if ck.ok(row is not None, f"ic_matrix.csv has no row for {family} / {company}"):
+            if ck.ok(row is not None, f"{names['ic_matrix']} has no row for {family} / {company}"):
                 for other in COMPANIES:
-                    ck.close(f"ic_matrix.csv {family} {company} with {other}", number(row[other]),
+                    ck.close(f"{names['ic_matrix']} {family} {company} with {other}", number(row[other]),
                              truth["matrix"][(family, company, other)])
     pairs = {r["family"]: r for r in outputs["ic_pairs"]}
     for family, diffs in truth["pairs"].items():
         row = pairs.get(family)
-        if ck.ok(row is not None, f"ic_pairs.csv has no row for {family}"):
+        if ck.ok(row is not None, f"{names['ic_pairs']} has no row for {family}"):
             for (a, b), diff in zip(PAIRS, diffs):
-                ck.close(f"ic_pairs.csv {family} {a}-{b}", number(row[f"{a}-{b}"]), diff)
-            ck.eq(f"ic_pairs.csv {family} result", row["result"],
+                ck.close(f"{names['ic_pairs']} {family} {a}-{b}", number(row[f"{a}-{b}"]), diff)
+            ck.eq(f"{names['ic_pairs']} {family} result", row["result"],
                   "Agrees" if all(abs(d) < TOL for d in diffs) else "Out")
 
     published = outputs["checks"]
-    ck.eq("checks.csv: number of checks", len(published), len(truth["checks"]))
+    ck.eq(names["checks"] + ": number of checks", len(published), len(truth["checks"]))
     for n, (row, (value, should_be, result)) in enumerate(zip(published, truth["checks"]), start=1):
-        ck.eq(f"checks.csv check {n} number", row["number"], str(n))
-        ck.close(f"checks.csv check {n} value", number(row["value"]), value)
-        ck.close(f"checks.csv check {n} should be", number(row["should_be"]), should_be)
-        ck.eq(f"checks.csv check {n} result", row["result"], result)
+        ck.eq(f"{names['checks']} check {n} number", row["number"], str(n))
+        ck.close(f"{names['checks']} check {n} value", number(row["value"]), value)
+        ck.close(f"{names['checks']} check {n} should be", number(row["should_be"]), should_be)
+        ck.eq(f"{names['checks']} check {n} result", row["result"], result)
 
 
 def check_workbook(ck, workbook, accounts, lines, markup, truth):
@@ -425,6 +441,136 @@ def check_workbook(ck, workbook, accounts, lines, markup, truth):
         ck.close(f"Checks {n} value", at("Checks", f"C{row}"), value)
         ck.close(f"Checks {n} should be", at("Checks", f"D{row}"), should_be)
 
+# ---------------------------------------------------------------------------
+# The web page
+# ---------------------------------------------------------------------------
+
+DATA_BLOCK = re.compile(r"/\*__DATA__\*/(.*?)/\*__END_DATA__\*/", re.S)
+EMPTY_BLOCK = "/*__DATA__*/null/*__END_DATA__*/"
+ENGINE = re.compile(r'<script id="tb-engine">(.*?)</script>', re.S)
+PROBLEMS = re.compile(r'<script type="application/json" id="tb-scenarios">(.*?)</script>', re.S)
+REPO_LINK = re.compile(r"https://github\.com/ZeNoonan/Research/(?:blob|tree)/HEAD/(.+)")
+PAGE_NAMES = {"consolidation": "page Consolidation", "eliminations": "page Eliminations",
+              "ic_matrix": "page IC matrix", "ic_pairs": "page pair check", "checks": "page Checks"}
+
+# Runs the page's consolidation script, and nothing else from the page, on each model.
+NODE_HARNESS = r"""
+const fs = require("fs"), vm = require("vm");
+const input = JSON.parse(fs.readFileSync(0, "utf8"));
+const sandbox = {};
+vm.createContext(sandbox);
+vm.runInContext(input.engine, sandbox, {filename: "tb-engine"});
+process.stdout.write(JSON.stringify(input.models.map(m => sandbox.TB_ENGINE.run(m))));
+"""
+
+
+def run_page_engine(engine, models):
+    """The page's engine on each model, under Node: (results, None), or (None, why not)."""
+    try:
+        run = subprocess.run(["node", "-e", NODE_HARNESS], capture_output=True, text=True, timeout=120,
+                             input=json.dumps({"engine": engine, "models": models}))
+    except FileNotFoundError:
+        return None, "node is not installed, and it is what runs the page's arithmetic here"
+    if run.returncode != 0:
+        errors = [l.strip() for l in run.stderr.splitlines() if "Error" in l] or [run.stderr.strip()]
+        return None, f"the page's script failed under node: {errors[0][:120]}"
+    return json.loads(run.stdout), None
+
+
+def as_published(result):
+    """The engine's five tables, with codes and check numbers as text, as consolidate.py writes them."""
+    def cell(key, value):
+        if key in ("code", "number"):
+            return "" if value in ("", None) else str(int(value))
+        return value
+    return {name: [{k: cell(k, v) for k, v in row.items()} for row in result.get(name, [])]
+            for name in OUTPUT_TABLES}
+
+
+def edited(lines, edits):
+    """A copy of the TB lines with a problem's edits made, and any edit that found no single line."""
+    lines = [dict(line) for line in lines]
+    unmatched = []
+    for (company, code, counterparty), change in edits:
+        hits = [l for l in lines if (l.get("company"), l.get("code"), l.get("counterparty")) ==
+                (company, code, counterparty)]
+        if len(hits) == 1:
+            hits[0].update(change)
+        else:
+            unmatched.append(f"{company} {code} {counterparty!r}")
+    return lines, unmatched
+
+
+def check_site(ck, site, accounts, lines, markup, truth):
+    ck.start("web page")
+    if not ck.ok(site is not None, f"{PAGE.name} is missing: run build_site.py"):
+        return
+    html = site["html"]
+    block = DATA_BLOCK.search(html)
+    if not ck.ok(block is not None, f"{PAGE.name} has no data block"):
+        return
+    ck.ok(DATA_BLOCK.sub(lambda _: EMPTY_BLOCK, html, count=1) == site["template"],
+          f"{PAGE.name} is not {TEMPLATE.name} with the data dropped in: run build_site.py")
+    try:
+        data = json.loads(block.group(1))
+    except ValueError as error:
+        ck.ok(False, f"{PAGE.name}'s data block is not JSON: {error}")
+        return
+
+    # The inputs the page starts from, against data/.
+    page_accounts, page_lines = data.get("accounts") or [], data.get("lines") or []
+    mine = [{"code": code, **{k: v for k, v in a.items() if k != "code"}} for code, a in sorted(accounts.items())]
+    ck.eq("page account map: the accounts", [a.get("code") for a in page_accounts], [a["code"] for a in mine])
+    for page, expected in zip(page_accounts, mine):
+        ck.eq(f"page account map {expected['code']}", page, expected)
+    ck.eq("page TB: number of lines", len(page_lines), len(lines))
+    for n, (page, line) in enumerate(zip(page_lines, lines), start=2):
+        ck.eq(f"page TB, company_tbs.csv line {n}",
+              (page.get("company"), page.get("code"), page.get("counterparty"), number(page.get("amount"))),
+              (line["company"], line["code"], line["counterparty"], line["amount"]))
+    ck.close("page markup", data.get("markup"), markup)
+
+    # Every link leads somewhere.
+    for href in sorted(set(re.findall(r'href="([^"#][^"]*)"', html))):
+        repo = REPO_LINK.match(href)
+        if repo:
+            ck.ok((HERE.parent / repo.group(1)).exists(), f"page links to {href}, which isn't in the repo")
+        elif not re.match(r"[a-z]+:", href):
+            ck.ok((HERE / href).exists(), f"page links to {href}, which isn't in {HERE.name}/")
+
+    # The three problems are the README's.
+    found = PROBLEMS.search(html)
+    try:
+        problems = json.loads(found.group(1)) if found else None
+    except ValueError:
+        problems = None
+    if not ck.ok(isinstance(problems, list), "page has no readable list of the README's problems"):
+        return
+    ck.eq("page problems: how many", len(problems), len(SCENARIOS))
+    for n, (page, (_, edits, _, _)) in enumerate(zip(problems, SCENARIOS), start=1):
+        ck.eq(f"page problem {n}: its edits", page.get("edits"), [[list(key), change] for key, change in edits])
+
+    # The page's own arithmetic, on the example and on each problem as the page sets it.
+    engine = ENGINE.search(html)
+    if not ck.ok(engine is not None, "page has no tb-engine script"):
+        return
+    models = [{"accounts": page_accounts, "lines": page_lines, "markup": data.get("markup"),
+               "catches": data.get("catches")}]
+    for n, page in enumerate(problems, start=1):
+        changed, unmatched = edited(page_lines, page.get("edits") or [])
+        ck.ok(not unmatched, f"page problem {n}: no single TB line {', '.join(unmatched)}")
+        models.append({**models[0], "lines": changed})
+    results, why = run_page_engine(engine.group(1), models)
+    if not ck.ok(results is not None, why or ""):
+        return
+    check_outputs(ck, as_published(results[0]), accounts, truth, "page, example", PAGE_NAMES)
+    for n, ((_, edits, expect_fail, expect_profit), result) in enumerate(zip(SCENARIOS, results[1:]), start=1):
+        mine = recompute(accounts, edited(lines, edits)[0], markup)
+        check_outputs(ck, as_published(result), accounts, mine, f"page, problem {n}", PAGE_NAMES)
+        failed = sorted(c["number"] for c in result["checks"] if c["result"] == "FAIL")
+        ck.eq(f"page problem {n} failing checks", failed, sorted(expect_fail))
+        ck.close(f"page problem {n} group profit", result["totals"]["Consolidated"]["profit"], expect_profit)
+
 
 def check_case(case, data):
     accounts, lines, markup, truth = data
@@ -432,6 +578,7 @@ def check_case(case, data):
     check_inputs(ck, accounts, lines)
     check_outputs(ck, case["outputs"], accounts, truth)
     check_workbook(ck, case["workbook"], accounts, lines, markup, truth)
+    check_site(ck, case["site"], accounts, lines, markup, truth)
     return ck
 
 
@@ -591,12 +738,62 @@ def fault_workbook_missing(case):
     """the workbook missing altogether"""
     case["workbook"] = None
 
+def plant_in_page(case, old, new, template_too=True):
+    """Change the page; with template_too, the template as well, as if the page were rebuilt from it.
+    If old isn't there nothing is planted, and the self-test reports the fault MISSED."""
+    site = case["site"]
+    if old in site["html"]:
+        site["html"] = site["html"].replace(old, new)
+        if template_too:
+            site["template"] = site["template"].replace(old, new)
+
+def fault_page_input_stale(case):
+    """the page's data block with ProdCo's management fee at 54, never rebuilt from data/"""
+    plant_in_page(case, '{"company": "ProdCo", "code": 7910, "counterparty": "Parent", "amount": 60}',
+                  '{"company": "ProdCo", "code": 7910, "counterparty": "Parent", "amount": 54}', template_too=False)
+
+def fault_page_markup_left_in(case):
+    """the page's engine putting the whole charge back in WIP, markup and all"""
+    plant_in_page(case, "round2(capitalised / (1 + markup))", "round2(capitalised)")
+
+def fault_page_share_capital_kept(case):
+    """the page's engine never eliminating share capital held by a group company"""
+    plant_in_page(case, 'flag === "Yes" || (flag === "Group-held lines" && line.counterparty !== "")',
+                  'flag === "Yes"')
+
+def fault_page_pairs_one_sided(case):
+    """the page's pair check reading only one side of each pair"""
+    plant_in_page(case, "said(d[0], p[0], p[1]) + said(d[0], p[1], p[0])", "said(d[0], p[0], p[1])")
+
+def fault_page_l2_check_sign(case):
+    """the page's L2 check expecting the markup added, not taken out"""
+    plant_in_page(case, "totals.L2.profit, -(capitalised - groupCost)", "totals.L2.profit, capitalised - groupCost")
+
+def fault_page_problem_changed(case):
+    """the page's cash-in-transit problem taking ProdCo's cash to 150, not 250"""
+    plant_in_page(case, '[["ProdCo", 1000, ""], {"amount": 250}]', '[["ProdCo", 1000, ""], {"amount": 150}]')
+
+def fault_page_dead_link(case):
+    """the page linking to a workbook that isn't there"""
+    plant_in_page(case, 'href="ic_consolidation.xlsx"', 'href="ic_consolidation_v2.xlsx"')
+
+def fault_page_not_rebuilt(case):
+    """template.html changed and index.html never rebuilt"""
+    case["site"]["template"] += "\n<!-- edited after the build -->"
+
+def fault_page_missing(case):
+    """index.html missing altogether"""
+    case["site"] = None
+
 
 FAULTS = [
     fault_markup_left_in, fault_profit_before_l2, fault_opposite_errors, fault_elimination_dropped,
     fault_elimination_one_sided, fault_matrix_swapped, fault_pair_result, fault_check_flipped,
     fault_check_value, fault_workbook_input, fault_workbook_markup, fault_workbook_stale,
     fault_workbook_status, fault_workbook_not_recalculated, fault_workbook_missing,
+    fault_page_input_stale, fault_page_markup_left_in, fault_page_share_capital_kept,
+    fault_page_pairs_one_sided, fault_page_l2_check_sign, fault_page_problem_changed,
+    fault_page_dead_link, fault_page_not_rebuilt, fault_page_missing,
 ]
 
 
@@ -632,7 +829,7 @@ def self_test():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--self-test", action="store_true",
-                        help="plant faults in a copy of the outputs and confirm each is caught")
+                        help="plant faults in a copy of the outputs, workbook and page; confirm each is caught")
     args = parser.parse_args(argv)
     return self_test() if args.self_test else run()
 
