@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eliminations nobody types: an intercompany consolidation, worked</title>
-<meta name="description" content="Three companies that recharge each other, an account map built so the consolidation eliminations are generated rather than typed, three elimination layers and sixteen checks. Change any figure and watch it flow through.">
+<meta name="description" content="Three companies that recharge each other, an account map built so the consolidation eliminations are generated rather than typed, two elimination layers and thirteen checks. Change any figure and watch it flow through.">
 <link rel="canonical" href="https://zenoonan.github.io/Research/TB/">
 <style>
 /* One page; tables scroll sideways on a phone; everything from these tokens. */
@@ -185,6 +185,7 @@ a.kpi:hover .kpi-v { text-decoration: underline; text-underline-offset: 3px; }
   display: inline-block; min-width: 18px; margin-left: 5px; padding: 0 5px; border-radius: 999px;
   font-size: 12px; font-weight: 700; color: #fff; background: var(--fail);
 }
+.tabs .count[hidden] { display: none; }
 .panel { padding-top: 16px; }
 .panel[hidden] { display: none; }
 
@@ -310,7 +311,7 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
     <p class="dek">How to set up a group's trial balances so that the consolidation
     eliminations are mechanical, easy to see and easy to check. Three companies that recharge
     each other, with invented figures in € thousands. Change any figure in the trial balances
-    and it flows through the IC matrix, the eliminations, the consolidation and the sixteen
+    and it flows through the IC matrix, the eliminations, the consolidation and the thirteen
     checks, as it does in the Excel workbook.</p>
   </header>
   <noscript><p class="notice">This page does the consolidation with JavaScript. The same
@@ -332,12 +333,17 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
       <table class="data">
         <thead><tr><th>Company</th><th>What it does</th></tr></thead>
         <tbody>
-          <tr><th scope="row"><strong>Parent</strong></th><td>Holds the other two. Charges them management fees, and has lent ProdCo 1,500 at 4%.</td></tr>
+          <tr><th scope="row"><strong>Parent</strong></th><td>The parent company. Charges the other two management fees.</td></tr>
           <tr><th scope="row"><strong>Studio</strong></th><td>The animation studio. Has outside clients, and recharges ProdCo for production work at cost plus 10%.</td></tr>
           <tr><th scope="row"><strong>ProdCo</strong></th><td>The production company. Capitalises everything the Studio charges into production WIP.</td></tr>
         </tbody>
       </table>
     </div>
+    <p class="cap">To keep the focus on intercompany, the trial balances hold little else. No
+    intercompany charge has been settled yet, so each one also sits in the IC current accounts
+    (1900); only the Studio, which has outside clients, has any cash. There is no share capital
+    and no opening balance: every company starts the year with nothing, so its net assets equal
+    its profit for the year.</p>
   </section>
 
   <section id="app" aria-labelledby="h-app">
@@ -395,7 +401,7 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
     </div>
 
     <div class="panel" role="tabpanel" id="p-consol" aria-labelledby="tab-consol" hidden>
-      <p class="sub">Company TBs, then the aggregate, then the three elimination layers, then the
+      <p class="sub">Company TBs, then the aggregate, then the two elimination layers, then the
       consolidated TB, with profit and net assets for every column. Red marks a figure that
       should be zero and isn't.</p>
       <div class="tablewrap"><table class="data consol" id="consol-table"></table></div>
@@ -423,25 +429,24 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
       out, not just that the group is out. It also lets you consolidate any sub-group, by
       eliminating only the pairs inside it.</li>
       <li><strong>The mirror is obvious from the code.</strong> On the balance sheet, every
-      company uses the same IC current account (1900) and IC loan account (1950), so each is its
-      own mirror: A's balance with B must be exactly minus B's balance with A. On the P&amp;L,
-      income and expense share their last three digits: 4910 and 7910 for management fees, 4920
-      and 7920 for production services, 4950 and 7950 for interest.</li>
+      company uses the same IC current account (1900), so it is its own mirror: A's balance with
+      B must be exactly minus B's balance with A. On the P&amp;L, income and expense share their
+      last three digits: 4910 and 7910 for management fees, 4920 and 7920 for production
+      services.</li>
       <li><strong>Every IC account belongs to a family, and every family has its own differences
-      account</strong> (9901 to 9906). With one per family, a P&amp;L mismatch and its balance
+      account</strong> (9901, 9903 and 9904). With one per family, a P&amp;L mismatch and its balance
       sheet twin can't cancel each other out.</li>
     </ol>
   </section>
 
   <section class="prose" aria-labelledby="h-layers">
-    <h2 id="h-layers">The three layers</h2>
+    <h2 id="h-layers">The two layers</h2>
     <div class="tablewrap layers-t">
       <table class="data">
         <thead><tr><th>Layer</th><th>What it eliminates</th><th>Effect on group profit</th></tr></thead>
         <tbody>
-          <tr><th scope="row">L1 Plain IC</th><td>Current account, loans, management fees, interest</td><td>None, if both sides agree</td></tr>
+          <tr><th scope="row">L1 Plain IC</th><td>Current account and management fees</td><td>None, if both sides agree</td></tr>
           <tr><th scope="row">L2 Capitalised IC</th><td>The Studio's charges that ProdCo capitalised</td><td>Takes out the markup (100)</td></tr>
-          <tr><th scope="row">L3 Investments &amp; equity</th><td>Parent's investments against the subsidiaries' share capital</td><td>None</td></tr>
         </tbody>
       </table>
     </div>
@@ -450,8 +455,9 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
     expense. So L2 takes out the IC income and the capitalised charge, then puts back the
     Studio's own cost (1,100 ÷ 1.10 = 1,000) as the group's WIP, with a matching credit to own
     work capitalised.</p>
-    <p>Group profit is 100: the companies' own profits of 200, less the Studio's 100 markup
-    sitting in ProdCo's WIP. Group net assets are 2,100.</p>
+    <p>Group profit is 1,200: the companies' own profits of 1,300, less the Studio's 100 markup
+    sitting in ProdCo's WIP. Group net assets are 1,200 too, as every company started the year
+    with nothing.</p>
   </section>
 
   <section class="prose" aria-labelledby="h-files">
@@ -479,21 +485,22 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
       <li><strong>Recomputed from scratch.</strong> <code>test_pipeline.py</code>, which shares no
       code with this page or with <code>consolidate.py</code>, runs this page's own arithmetic on
       the example and on the three problems above. It compares every figure (the consolidation,
-      every elimination line, the IC matrix and pair check, and the sixteen checks) with its own
+      every elimination line, the IC matrix and pair check, and the thirteen checks) with its own
       recalculation from the raw CSVs.</li>
       <li><strong>The same inputs.</strong> The trial balances, account map and markup this page
       starts from are checked line by line against <code>data/</code>, and the three problems
       against the ones the README sets.</li>
       <li><strong>Faults planted on purpose.</strong> The checker is run against copies of this
-      page with deliberate errors in them (the markup left in WIP, the share capital never
+      page with deliberate errors in them (the markup left in WIP, the capitalised charge never
       eliminated, one side of every pair ignored) and has to catch every one.</li>
     </ul>
   </section>
 
   <section class="prose" aria-labelledby="h-out">
     <h2 id="h-out">What this leaves out</h2>
-    <p>FX, IC leases under IFRS 16, dividends, and the markup running through amortisation once
-    the production is finished. Each adds a line or a layer, but the pattern is the same: flag
+    <p>Share capital and the investments it eliminates against, IC loans and interest, FX, IC
+    leases under IFRS 16, dividends, and the markup running through amortisation once the
+    production is finished. Each adds a line or a layer, but the pattern is the same: flag
     it, give it a mirror, give it a differences account.</p>
   </section>
 
@@ -510,65 +517,39 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
 window.TB_DATA = /*__DATA__*/{
 "accounts": [
   {"code": 1000, "account": "Cash at bank", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "BS", "note": ""},
-  {"code": 1100, "account": "Trade receivables", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "BS", "note": ""},
   {"code": 1500, "account": "Production WIP (group cost)", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "BS", "note": "L2 puts the Studio's own cost of capitalised work here"},
   {"code": 1520, "account": "Production WIP – IC charges", "ic": "Yes", "mirror": "4920", "family": "Production services", "layer": "L2", "differences_account": "9904", "type": "BS", "note": "What ProdCo capitalised of the Studio's charges"},
-  {"code": 1700, "account": "Investments in subsidiaries", "ic": "Yes", "mirror": "3000", "family": "Investments & equity", "layer": "L3", "differences_account": "9906", "type": "BS", "note": ""},
   {"code": 1900, "account": "IC current account", "ic": "Yes", "mirror": "1900", "family": "Current account", "layer": "L1", "differences_account": "9901", "type": "BS", "note": "The same account in every company: it is its own mirror"},
-  {"code": 1950, "account": "IC loan account", "ic": "Yes", "mirror": "1950", "family": "Loans", "layer": "L1", "differences_account": "9902", "type": "BS", "note": "The same account in every company: it is its own mirror"},
-  {"code": 2100, "account": "Trade payables", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "BS", "note": ""},
-  {"code": 3000, "account": "Share capital", "ic": "Group-held lines", "mirror": "1700", "family": "Investments & equity", "layer": "L3", "differences_account": "9906", "type": "Equity", "note": "Only lines held by a group company (they carry a counterparty) are eliminated"},
   {"code": 4000, "account": "External revenue", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "P&L", "note": ""},
   {"code": 4800, "account": "Own work capitalised (group)", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "P&L", "note": "Used by L2 only: the credit for the Studio's cost capitalised at group level"},
   {"code": 4910, "account": "IC management fee income", "ic": "Yes", "mirror": "7910", "family": "Management fees", "layer": "L1", "differences_account": "9903", "type": "P&L", "note": ""},
   {"code": 4920, "account": "IC production services income", "ic": "Yes", "mirror": "7920 or 1520", "family": "Production services", "layer": "L2", "differences_account": "9904", "type": "P&L", "note": "Mirrored by 7920 if ProdCo expensed it or 1520 if ProdCo capitalised it"},
-  {"code": 4950, "account": "IC interest income", "ic": "Yes", "mirror": "7950", "family": "Interest", "layer": "L1", "differences_account": "9905", "type": "P&L", "note": ""},
   {"code": 5000, "account": "Staff costs", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "P&L", "note": ""},
-  {"code": 5100, "account": "Other operating costs", "ic": "No", "mirror": "", "family": "", "layer": "", "differences_account": "", "type": "P&L", "note": ""},
   {"code": 7910, "account": "IC management fee expense", "ic": "Yes", "mirror": "4910", "family": "Management fees", "layer": "L1", "differences_account": "9903", "type": "P&L", "note": ""},
   {"code": 7920, "account": "IC production services expense", "ic": "Yes", "mirror": "4920", "family": "Production services", "layer": "L2", "differences_account": "9904", "type": "P&L", "note": ""},
-  {"code": 7950, "account": "IC interest expense", "ic": "Yes", "mirror": "4950", "family": "Interest", "layer": "L1", "differences_account": "9905", "type": "P&L", "note": ""},
   {"code": 9901, "account": "IC diff – current account", "ic": "Differences", "mirror": "", "family": "Current account", "layer": "L1", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
-  {"code": 9902, "account": "IC diff – loans", "ic": "Differences", "mirror": "", "family": "Loans", "layer": "L1", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
   {"code": 9903, "account": "IC diff – management fees", "ic": "Differences", "mirror": "", "family": "Management fees", "layer": "L1", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
-  {"code": 9904, "account": "IC diff – production services", "ic": "Differences", "mirror": "", "family": "Production services", "layer": "L2", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
-  {"code": 9905, "account": "IC diff – interest", "ic": "Differences", "mirror": "", "family": "Interest", "layer": "L1", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"},
-  {"code": 9906, "account": "Goodwill / equity difference", "ic": "Differences", "mirror": "", "family": "Investments & equity", "layer": "L3", "differences_account": "", "type": "Diff", "note": "Goodwill if an investment cost more than the share capital acquired"}
+  {"code": 9904, "account": "IC diff – production services", "ic": "Differences", "mirror": "", "family": "Production services", "layer": "L2", "differences_account": "", "type": "Diff", "note": "Holding account: must be zero or explained"}
 ],
 "lines": [
-  {"company": "Parent", "code": 1000, "counterparty": "", "amount": 300},
-  {"company": "Parent", "code": 1700, "counterparty": "Studio", "amount": 100},
-  {"company": "Parent", "code": 1700, "counterparty": "ProdCo", "amount": 100},
-  {"company": "Parent", "code": 1900, "counterparty": "Studio", "amount": 20},
-  {"company": "Parent", "code": 1900, "counterparty": "ProdCo", "amount": 120},
-  {"company": "Parent", "code": 1950, "counterparty": "ProdCo", "amount": 1500},
-  {"company": "Parent", "code": 3000, "counterparty": "", "amount": -2000},
+  {"company": "Parent", "code": 1900, "counterparty": "Studio", "amount": 120},
+  {"company": "Parent", "code": 1900, "counterparty": "ProdCo", "amount": 60},
   {"company": "Parent", "code": 4910, "counterparty": "Studio", "amount": -120},
   {"company": "Parent", "code": 4910, "counterparty": "ProdCo", "amount": -60},
-  {"company": "Parent", "code": 4950, "counterparty": "ProdCo", "amount": -60},
-  {"company": "Parent", "code": 5100, "counterparty": "", "amount": 100},
-  {"company": "Studio", "code": 1000, "counterparty": "", "amount": 150},
-  {"company": "Studio", "code": 1100, "counterparty": "", "amount": 50},
-  {"company": "Studio", "code": 1900, "counterparty": "Parent", "amount": -20},
-  {"company": "Studio", "code": 1900, "counterparty": "ProdCo", "amount": 100},
-  {"company": "Studio", "code": 3000, "counterparty": "Parent", "amount": -100},
-  {"company": "Studio", "code": 4000, "counterparty": "", "amount": -500},
+  {"company": "Studio", "code": 1000, "counterparty": "", "amount": 200},
+  {"company": "Studio", "code": 1900, "counterparty": "Parent", "amount": -120},
+  {"company": "Studio", "code": 1900, "counterparty": "ProdCo", "amount": 1100},
+  {"company": "Studio", "code": 4000, "counterparty": "", "amount": -1500},
   {"company": "Studio", "code": 4920, "counterparty": "ProdCo", "amount": -1100},
   {"company": "Studio", "code": 5000, "counterparty": "", "amount": 1300},
   {"company": "Studio", "code": 7910, "counterparty": "Parent", "amount": 120},
-  {"company": "ProdCo", "code": 1000, "counterparty": "", "amount": 350},
-  {"company": "ProdCo", "code": 1500, "counterparty": "", "amount": 300},
   {"company": "ProdCo", "code": 1520, "counterparty": "Studio", "amount": 1100},
-  {"company": "ProdCo", "code": 1900, "counterparty": "Parent", "amount": -120},
-  {"company": "ProdCo", "code": 1900, "counterparty": "Studio", "amount": -100},
-  {"company": "ProdCo", "code": 1950, "counterparty": "Parent", "amount": -1500},
-  {"company": "ProdCo", "code": 2100, "counterparty": "", "amount": -50},
-  {"company": "ProdCo", "code": 3000, "counterparty": "Parent", "amount": -100},
-  {"company": "ProdCo", "code": 7910, "counterparty": "Parent", "amount": 60},
-  {"company": "ProdCo", "code": 7950, "counterparty": "Parent", "amount": 60}
+  {"company": "ProdCo", "code": 1900, "counterparty": "Parent", "amount": -60},
+  {"company": "ProdCo", "code": 1900, "counterparty": "Studio", "amount": -1100},
+  {"company": "ProdCo", "code": 7910, "counterparty": "Parent", "amount": 60}
 ],
 "markup": 0.1,
-"catches": {"tb": "A company TB that doesn't add up to zero", "pairs": "Which pair is out, and in which family: the monthly rec", "diff": "Mismatches, one family at a time, so opposite errors can't cancel each other out", "goodwill": "Investment cost not equal to the share capital acquired: goodwill, or an error", "ic_zero": "An IC line nobody eliminated", "l1_profit": "One company booked a different amount from the other, or coded its side elsewhere", "l1_assets": "The same, seen from the balance sheet", "l2": "Markup left in the asset, or taken out twice", "layers": "A one-legged elimination journal", "total": "Anything that fell through"}
+"catches": {"tb": "A company TB that doesn't add up to zero", "pairs": "Which pair is out, and in which family: the monthly rec", "diff": "Mismatches, one family at a time, so opposite errors can't cancel each other out", "ic_zero": "An IC line nobody eliminated", "l1_profit": "One company booked a different amount from the other, or coded its side elsewhere", "l1_assets": "The same, seen from the balance sheet", "l2": "Markup left in the asset, or taken out twice", "layers": "A one-legged elimination journal", "total": "Anything that fell through"}
 }/*__END_DATA__*/;
 </script>
 
@@ -577,15 +558,15 @@ window.TB_DATA = /*__DATA__*/{
 [
   {"label": "Booked differently",
    "edits": [[["ProdCo", 7910, "Parent"], {"amount": 54}],
-             [["ProdCo", 1900, "Parent"], {"amount": -114}]],
-   "note": "<h3>Both sides booked, but differently</h3><p>ProdCo books its management fee from Parent at 54, not 60, and its current account with Parent at −114, not −120. ProdCo still balances and group profit doesn't move, but checks 4, 5, 7, 12 and 13 fail.</p><p>On the <a href=\"#consol\" data-tab=\"consol\">Consolidation</a> tab, look at 9901 and 9903: they are out by 6 in opposite directions. A single differences account would have shown zero.</p>"},
+             [["ProdCo", 1900, "Parent"], {"amount": -54}]],
+   "note": "<h3>Both sides booked, but differently</h3><p>ProdCo books its management fee from Parent at 54, not 60, and its current account with Parent at −54, not −60. ProdCo still balances and group profit doesn't move, but checks 4, 5, 6, 9 and 10 fail.</p><p>On the <a href=\"#consol\" data-tab=\"consol\">Consolidation</a> tab, look at 9901 and 9903: they are out by 6 in opposite directions. A single differences account would have shown zero.</p>"},
   {"label": "Cash in transit",
-   "edits": [[["ProdCo", 1000, ""], {"amount": 250}],
-             [["ProdCo", 1900, "Studio"], {"amount": 0}]],
-   "note": "<h3>Cash in transit</h3><p>ProdCo pays the Studio its 100 on 31 December, and the Studio hasn't booked it yet: ProdCo's cash falls from 350 to 250 and its current account with the Studio goes to 0. Checks 4 and 5 fail, and 9901 holds 100.</p><p>The <a href=\"#matrix\" data-tab=\"matrix\">IC matrix</a> shows which pair is out. That 100 is real money in transit, so it needs a consolidation entry to cash, not a write-off.</p>"},
+   "edits": [[["Studio", 1000, ""], {"amount": 80}],
+             [["Studio", 1900, "Parent"], {"amount": 0}]],
+   "note": "<h3>Cash in transit</h3><p>The Studio pays Parent its 120 management fee on 31 December, and Parent hasn't booked it yet: the Studio's cash falls from 200 to 80 and its current account with Parent goes to 0. Checks 4 and 5 fail, and 9901 holds 120.</p><p>The <a href=\"#matrix\" data-tab=\"matrix\">IC matrix</a> shows which pair is out. That 120 is real money in transit, so it needs a consolidation entry to cash, not a write-off.</p>"},
   {"label": "One side mis-coded",
-   "edits": [[["ProdCo", 7910, "Parent"], {"code": 5100, "counterparty": ""}]],
-   "note": "<h3>One side mis-coded</h3><p>ProdCo puts its management fee from Parent in Other operating costs (5100), with no counterparty. Group profit falls to 40, because a one-sided error reaches the group numbers. Checks 4, 7, 12 and 13 still catch it, because Parent coded its side correctly.</p><p>If both sides were mis-coded, nothing would. That is why coding has to be controlled at source, with each group company set up as a customer and supplier that defaults to IC accounts.</p>"}
+   "edits": [[["ProdCo", 7910, "Parent"], {"code": 5000, "counterparty": ""}]],
+   "note": "<h3>One side mis-coded</h3><p>ProdCo puts its management fee from Parent in Staff costs (5000), with no counterparty. Group profit falls to 1,140, because a one-sided error reaches the group numbers. Checks 4, 6, 9 and 10 still catch it, because Parent coded its side correctly.</p><p>If both sides were mis-coded, nothing would. That is why coding has to be controlled at source, with each group company set up as a customer and supplier that defaults to IC accounts.</p>"}
 ]
 </script>
 
@@ -596,7 +577,7 @@ var TB_ENGINE = (function () {
   "use strict";
   var COMPANIES = ["Parent", "Studio", "ProdCo"];
   var PAIRS = [["Parent", "Studio"], ["Parent", "ProdCo"], ["Studio", "ProdCo"]];
-  var LAYERS = ["L1", "L2", "L3"];
+  var LAYERS = ["L1", "L2"];
   var COLUMNS = COMPANIES.concat(["Aggregate"], LAYERS, ["Consolidated"]);
   var CAPITALISED_IC = 1520;   // ProdCo's WIP sub-account for the Studio's charges
   var GROUP_COST = 1500;       // where L2 puts the Studio's own cost back
@@ -638,11 +619,7 @@ var TB_ENGINE = (function () {
       return { company: l.company, code: l.code, counterparty: cp, amount: Number(l.amount) };
     });
 
-    // On an IC account, or a group-held line (share capital owned by a group company).
-    function isIcLine(line) {
-      var flag = byCode[line.code].ic;
-      return flag === "Yes" || (flag === "Group-held lines" && line.counterparty !== "");
-    }
+    function isIcLine(line) { return byCode[line.code].ic === "Yes"; }
 
     // Family -> its differences account, in code order.
     var diffs = accounts.filter(function (a) { return a.ic === "Differences"; })
@@ -721,7 +698,7 @@ var TB_ENGINE = (function () {
         return said(d[0], p[0], p[1]) + said(d[0], p[1], p[0]); }) };
     });
 
-    // ---- The sixteen checks ----
+    // ---- The thirteen checks ----
     var checks = [];
     function add(name, kind, value, shouldBe) {
       shouldBe = shouldBe || 0;
@@ -736,8 +713,7 @@ var TB_ENGINE = (function () {
     add("IC pairs out of balance (IC matrix)", "pairs", pairs.reduce(function (n, p) {
       return n + p.diffs.filter(function (d) { return Math.abs(d) > TOL; }).length; }, 0));
     diffs.forEach(function (d) {
-      add(byCode[d[1]].account + " (" + d[1] + ")",
-          d[0] === "Investments & equity" ? "goodwill" : "diff", table[d[1]].Consolidated);
+      add(byCode[d[1]].account + " (" + d[1] + ")", "diff", table[d[1]].Consolidated);
     });
     add("Every IC account is zero after eliminations", "ic_zero",
         sum(accounts.filter(function (a) { return a.ic === "Yes"; })
@@ -799,8 +775,8 @@ var SCENARIOS = JSON.parse($("tb-scenarios").textContent);
 var COMPANIES = E.COMPANIES, COLUMNS = E.COLUMNS, TOL = E.TOL;
 var BY_CODE = {};
 D.accounts.forEach(function (a) { BY_CODE[a.code] = a; });
-var COLUMN_LABELS = { L1: "L1 Plain IC", L2: "L2 Capitalised", L3: "L3 Equity" };
-var LAYER_TITLES = { L1: "L1 · Plain IC", L2: "L2 · Capitalised IC", L3: "L3 · Investments & equity" };
+var COLUMN_LABELS = { L1: "L1 Plain IC", L2: "L2 Capitalised" };
+var LAYER_TITLES = { L1: "L1 · Plain IC", L2: "L2 · Capitalised IC" };
 var TABS = ["tbs", "matrix", "elims", "consol", "checks", "map"];
 
 /* ---------- formatting ---------- */
@@ -858,12 +834,11 @@ function model() {
 }
 
 /* ---------- company TBs: inputs, drawn only when their shape changes ---------- */
-function takesCounterparty(a) { return a.ic === "Yes" || a.ic === "Group-held lines"; }
+function takesCounterparty(a) { return a.ic === "Yes"; }
 function familyText(l) {
   var a = BY_CODE[l.code];
   if (a.ic === "Yes" && !l.counterparty) return '<span class="bad-t">Needs a counterparty</span>';
-  if (a.ic === "Group-held lines" && !l.counterparty) return "Held outside the group";
-  if (a.ic === "Yes" || a.ic === "Group-held lines") return esc(a.family) + " · " + a.layer;
+  if (a.ic === "Yes") return esc(a.family) + " · " + a.layer;
   if (a.ic === "Differences") return "Differences account";
   return "";
 }
@@ -1013,7 +988,6 @@ function renderConsol(r) {
   if (!isZero(t.L1.profit)) parts.push("L1 moving it by " + signed(t.L1.profit) + ", which it shouldn't");
   if (!isZero(t.L2.profit)) parts.push((t.L2.profit < 0 ? "less the Studio's " : "plus ") +
     plain(t.L2.profit) + " markup sitting in ProdCo's WIP");
-  if (!isZero(t.L3.profit)) parts.push("L3 moving it by " + signed(t.L3.profit));
   $("consol-cap").textContent = "Group profit is " + signed(t.Consolidated.profit) + ": " +
     parts.join(", ") + ". Group net assets are " + signed(t.Consolidated.net_assets) + ".";
 }

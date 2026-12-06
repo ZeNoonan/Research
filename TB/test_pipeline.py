@@ -10,10 +10,10 @@ data/ and reports any that disagree:
    P&L mirrors sharing their last three digits, and every IC line carrying a
    counterparty that is another group company;
 2. the published CSVs: every cell of the consolidation, every elimination
-   line and layer total, the IC matrix and pair check, and the sixteen checks;
+   line and layer total, the IC matrix and pair check, and the thirteen checks;
 3. the workbook: its inputs match data/, and every value the spreadsheet
    computed (the whole consolidation, the IC matrix, the pair check and the
-   sixteen checks) matches;
+   thirteen checks) matches;
 4. the checks themselves, on the three problems in the README's "Try it":
    consolidate.py, run on each, must fail exactly the checks expected and
    report the group profit expected;
@@ -70,10 +70,10 @@ OUTPUT_TABLES = ("consolidation", "eliminations", "ic_matrix", "ic_pairs", "chec
 # The worked example's facts, stated here and not read from the pipeline.
 COMPANIES = ("Parent", "Studio", "ProdCo")
 PAIRS = (("Parent", "Studio"), ("Parent", "ProdCo"), ("Studio", "ProdCo"))
-LAYERS = ("L1", "L2", "L3")
+LAYERS = ("L1", "L2")
 COLUMNS = COMPANIES + ("Aggregate",) + LAYERS + ("Consolidated",)
 CAPITALISED_IC, GROUP_COST, OWN_WORK = 1520, 1500, 4800
-IC_FLAGS = ("Yes", "No", "Group-held lines", "Differences")
+IC_FLAGS = ("Yes", "No", "Differences")
 TYPES = ("BS", "Equity", "P&L", "Diff")
 TOL = 0.005
 FOOTERS = {"Total (should be 0)": "total", "Profit for the year": "profit", "Net assets": "net_assets"}
@@ -81,14 +81,14 @@ FOOTERS = {"Total (should be 0)": "total", "Profit for the year": "profit", "Net
 # The README's "Try it": each problem, the checks it must fail, the group profit it must give.
 SCENARIOS = (
     ("both sides booked, but differently: ProdCo books its management fee at 54",
-     [(("ProdCo", 7910, "Parent"), {"amount": 54}), (("ProdCo", 1900, "Parent"), {"amount": -114})],
-     {4, 5, 7, 12, 13}, 100.0),
-    ("cash in transit: ProdCo pays the Studio 100, which the Studio hasn't booked",
-     [(("ProdCo", 1000, ""), {"amount": 250}), (("ProdCo", 1900, "Studio"), {"amount": 0})],
-     {4, 5}, 100.0),
-    ("one side mis-coded: ProdCo's management fee in Other operating costs",
-     [(("ProdCo", 7910, "Parent"), {"code": 5100, "counterparty": ""})],
-     {4, 7, 12, 13}, 40.0),
+     [(("ProdCo", 7910, "Parent"), {"amount": 54}), (("ProdCo", 1900, "Parent"), {"amount": -54})],
+     {4, 5, 6, 9, 10}, 1200.0),
+    ("cash in transit: the Studio pays Parent 120, which Parent hasn't booked",
+     [(("Studio", 1000, ""), {"amount": 80}), (("Studio", 1900, "Parent"), {"amount": 0})],
+     {4, 5}, 1200.0),
+    ("one side mis-coded: ProdCo's management fee in Staff costs",
+     [(("ProdCo", 7910, "Parent"), {"code": 5000, "counterparty": ""})],
+     {4, 6, 9, 10}, 1140.0),
 )
 
 
@@ -148,8 +148,8 @@ def read_data(data_dir):
     return accounts, lines, markup
 
 
-def counts_as_ic(account, counterparty):
-    return account["ic"] == "Yes" or (account["ic"] == "Group-held lines" and counterparty != "")
+def counts_as_ic(account):
+    return account["ic"] == "Yes"
 
 
 def recompute(accounts, lines, markup):
@@ -161,7 +161,7 @@ def recompute(accounts, lines, markup):
     for line in lines:
         account = accounts[line["code"]]
         by_company[(line["company"], line["code"])] += line["amount"]
-        if counts_as_ic(account, line["counterparty"]):
+        if counts_as_ic(account):
             ic_lines.append(line)
             ic_balance[line["code"]] += line["amount"]
             family_sum[account["family"]] += line["amount"]
@@ -198,11 +198,13 @@ def recompute(accounts, lines, markup):
     values.append(float(sum(abs(d) > TOL for diffs in pairs.values() for d in diffs)))
     values += [family_sum[f] for f in families]
     values.append(sum(abs(table[code]["Consolidated"]) for code, a in accounts.items() if a["ic"] == "Yes"))
-    values += [totals["L1"]["profit"], totals["L1"]["net_assets"], totals["L2"]["profit"]]
+    values += [totals["L1"]["profit"], totals["L1"]["net_assets"]]
+    l2_check = len(values)
+    values.append(totals["L2"]["profit"])
     values.append(max(abs(totals[layer]["total"]) for layer in LAYERS))
     values.append(totals["Consolidated"]["total"])
     should_be = [0.0] * len(values)
-    should_be[13] = -(ic_balance[CAPITALISED_IC] - cost)
+    should_be[l2_check] = -(ic_balance[CAPITALISED_IC] - cost)
     results = ["PASS" if abs(v - s) < TOL else "FAIL" for v, s in zip(values, should_be)]
 
     return {"table": table, "totals": totals, "matrix": matrix, "pairs": pairs,
@@ -279,7 +281,7 @@ def check_inputs(ck, accounts, lines):
     for code, a in sorted(accounts.items()):
         ck.ok(a["ic"] in IC_FLAGS, f"{code}: IC flag {a['ic']!r}")
         ck.ok(a["type"] in TYPES, f"{code}: type {a['type']!r}")
-        if a["ic"] in ("Yes", "Group-held lines"):
+        if a["ic"] == "Yes":
             ck.ok(a["layer"] in LAYERS, f"{code}: layer {a['layer']!r}")
             ck.ok(families.get(a["family"]) == int(a["differences_account"] or 0),
                   f"{code}: differences account {a['differences_account']!r} is not its family's")
@@ -672,12 +674,12 @@ def set_cell(case, tab, ref, value):
 
 
 def fault_markup_left_in(case):
-    """group WIP left at 1,400 in consolidation.csv: the markup never came out"""
-    row_of(case["outputs"]["consolidation"], code="1500")["Consolidated"] = "1400.00"
+    """group WIP left at 1,100 in consolidation.csv: the markup never came out"""
+    row_of(case["outputs"]["consolidation"], code="1500")["Consolidated"] = "1100.00"
 
 def fault_profit_before_l2(case):
-    """group profit published before the L2 layer (200, not 100)"""
-    row_of(case["outputs"]["consolidation"], account="Profit for the year")["Consolidated"] = "200.00"
+    """group profit published before the L2 layer (1,300, not 1,200)"""
+    row_of(case["outputs"]["consolidation"], account="Profit for the year")["Consolidated"] = "1300.00"
 
 def fault_opposite_errors(case):
     """+6 in 9901 and -6 in 9903: opposite errors that cancel in a grand total"""
@@ -690,7 +692,7 @@ def fault_elimination_dropped(case):
 
 def fault_elimination_one_sided(case):
     """an elimination posted to the wrong layer"""
-    row_of(case["outputs"]["eliminations"], company="Parent", code="4950")["layer"] = "L2"
+    row_of(case["outputs"]["eliminations"], company="Parent", code="4910")["layer"] = "L2"
 
 def fault_matrix_swapped(case):
     """Parent's current account with Studio and ProdCo swapped in ic_matrix.csv"""
@@ -698,30 +700,35 @@ def fault_matrix_swapped(case):
     row["Studio"], row["ProdCo"] = row["ProdCo"], row["Studio"]
 
 def fault_pair_result(case):
-    """the loans pair reported Out in ic_pairs.csv"""
-    row_of(case["outputs"]["ic_pairs"], family="Loans")["result"] = "Out"
+    """the management fees pair reported Out in ic_pairs.csv"""
+    row_of(case["outputs"]["ic_pairs"], family="Management fees")["result"] = "Out"
 
 def fault_check_flipped(case):
     """check 5 reported FAIL in checks.csv"""
     row_of(case["outputs"]["checks"], number="5")["result"] = "FAIL"
 
 def fault_check_value(case):
-    """check 12 (L1 and group profit) published as -6"""
-    row_of(case["outputs"]["checks"], number="12")["value"] = "-6.00"
+    """check 9 (L1 and group profit) published as -6"""
+    row_of(case["outputs"]["checks"], number="9")["value"] = "-6.00"
+
+def workbook_row(case, tab, **columns):
+    """The row of the first line on tab whose cells hold the values given, by column letter."""
+    cells = case["workbook"][tab]
+    rows = sorted({int(re.sub(r"\D", "", ref)) for ref in cells})
+    return next(r for r in rows if all(cells.get(f"{c}{r}", (False, None))[1] == v for c, v in columns.items()))
 
 def fault_workbook_input(case):
     """the workbook's ProdCo management fee typed over with 54 and never rebuilt"""
-    set_cell(case, "Company TBs", "E31", 54.0)
+    set_cell(case, "Company TBs", f"E{workbook_row(case, 'Company TBs', A='ProdCo', B=7910.0)}", 54.0)
 
 def fault_workbook_markup(case):
     """the workbook's markup set to 15%"""
     set_cell(case, "Eliminations", "F1", 0.15)
 
 def fault_workbook_stale(case):
-    """the workbook's consolidated WIP stale at 1,400"""
-    row = next(int(re.sub(r"\D", "", ref)) for ref, (_, v) in case["workbook"]["Consolidation"].items()
-               if ref.startswith("A") and v == 1500.0)
-    set_cell(case, "Consolidation", f"J{row}", 1400.0)
+    """the workbook's consolidated WIP stale at 1,100"""
+    consolidated = "CDEFGHIJ"[COLUMNS.index("Consolidated")]
+    set_cell(case, "Consolidation", f"{consolidated}{workbook_row(case, 'Consolidation', A=1500.0)}", 1100.0)
 
 def fault_workbook_status(case):
     """the workbook's checks reporting 1 FAILING"""
@@ -756,10 +763,10 @@ def fault_page_markup_left_in(case):
     """the page's engine putting the whole charge back in WIP, markup and all"""
     plant_in_page(case, "round2(capitalised / (1 + markup))", "round2(capitalised)")
 
-def fault_page_share_capital_kept(case):
-    """the page's engine never eliminating share capital held by a group company"""
-    plant_in_page(case, 'flag === "Yes" || (flag === "Group-held lines" && line.counterparty !== "")',
-                  'flag === "Yes"')
+def fault_page_capitalised_kept(case):
+    """the page's engine never eliminating ProdCo's capitalised charge"""
+    plant_in_page(case, "if (!isIcLine(line)) return;",
+                  "if (!isIcLine(line) || line.code === CAPITALISED_IC) return;")
 
 def fault_page_pairs_one_sided(case):
     """the page's pair check reading only one side of each pair"""
@@ -770,8 +777,8 @@ def fault_page_l2_check_sign(case):
     plant_in_page(case, "totals.L2.profit, -(capitalised - groupCost)", "totals.L2.profit, capitalised - groupCost")
 
 def fault_page_problem_changed(case):
-    """the page's cash-in-transit problem taking ProdCo's cash to 150, not 250"""
-    plant_in_page(case, '[["ProdCo", 1000, ""], {"amount": 250}]', '[["ProdCo", 1000, ""], {"amount": 150}]')
+    """the page's cash-in-transit problem taking the Studio's cash to 50, not 80"""
+    plant_in_page(case, '[["Studio", 1000, ""], {"amount": 80}]', '[["Studio", 1000, ""], {"amount": 50}]')
 
 def fault_page_dead_link(case):
     """the page linking to a workbook that isn't there"""
@@ -791,7 +798,7 @@ FAULTS = [
     fault_elimination_one_sided, fault_matrix_swapped, fault_pair_result, fault_check_flipped,
     fault_check_value, fault_workbook_input, fault_workbook_markup, fault_workbook_stale,
     fault_workbook_status, fault_workbook_not_recalculated, fault_workbook_missing,
-    fault_page_input_stale, fault_page_markup_left_in, fault_page_share_capital_kept,
+    fault_page_input_stale, fault_page_markup_left_in, fault_page_capitalised_kept,
     fault_page_pairs_one_sided, fault_page_l2_check_sign, fault_page_problem_changed,
     fault_page_dead_link, fault_page_not_rebuilt, fault_page_missing,
 ]

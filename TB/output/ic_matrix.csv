@@ -1,19 +1,10 @@
 family,company,Parent,Studio,ProdCo
-Current account,Parent,0.00,20.00,120.00
-Current account,Studio,-20.00,0.00,100.00
-Current account,ProdCo,-120.00,-100.00,0.00
-Loans,Parent,0.00,0.00,1500.00
-Loans,Studio,0.00,0.00,0.00
-Loans,ProdCo,-1500.00,0.00,0.00
+Current account,Parent,0.00,120.00,60.00
+Current account,Studio,-120.00,0.00,1100.00
+Current account,ProdCo,-60.00,-1100.00,0.00
 Management fees,Parent,0.00,-120.00,-60.00
 Management fees,Studio,120.00,0.00,0.00
 Management fees,ProdCo,60.00,0.00,0.00
 Production services,Parent,0.00,0.00,0.00
 Production services,Studio,0.00,0.00,-1100.00
 Production services,ProdCo,0.00,1100.00,0.00
-Interest,Parent,0.00,0.00,-60.00
-Interest,Studio,0.00,0.00,0.00
-Interest,ProdCo,60.00,0.00,0.00
-Investments & equity,Parent,0.00,100.00,100.00
-Investments & equity,Studio,-100.00,0.00,0.00
-Investments & equity,ProdCo,-100.00,0.00,0.00

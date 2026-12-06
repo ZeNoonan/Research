@@ -7,7 +7,7 @@ the three company TBs and the markup, all from data/) dropped in as JSON
 between /*__DATA__*/ and /*__END_DATA__*/. The page does the consolidation
 itself, in the browser, with a port of consolidate.py, so a change to any
 figure flows through the IC matrix, the eliminations, the consolidation and
-the sixteen checks, as it does in the workbook.
+the thirteen checks, as it does in the workbook.
 
 Run test_pipeline.py afterwards. It runs the page's own arithmetic under Node,
 on the example and on the README's three problems, and checks every figure

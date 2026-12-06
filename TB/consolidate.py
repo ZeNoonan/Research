@@ -1,4 +1,4 @@
-"""Consolidate the three-company worked example and run its sixteen checks.
+"""Consolidate the three-company worked example and run its thirteen checks.
 
 The rule: every intercompany account goes to zero on consolidation. Nobody
 writes an elimination journal. The journals are generated from the company
@@ -15,11 +15,11 @@ Inputs, in data/:
 
 Outputs, in output/:
 
-    eliminations.csv   the generated journals, in three layers
-    consolidation.csv  company TBs -> aggregate -> L1, L2, L3 -> consolidated
+    eliminations.csv   the generated journals, in two layers
+    consolidation.csv  company TBs -> aggregate -> L1, L2 -> consolidated
     ic_matrix.csv      what each company says it has with each other company
     ic_pairs.csv       each pair's two views added together (should be 0)
-    checks.csv         the sixteen checks
+    checks.csv         the thirteen checks
 
 Run:
 
@@ -40,7 +40,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 COMPANIES = ("Parent", "Studio", "ProdCo")
 PAIRS = (("Parent", "Studio"), ("Parent", "ProdCo"), ("Studio", "ProdCo"))
-LAYERS = ("L1", "L2", "L3")
+LAYERS = ("L1", "L2")
 COLUMNS = COMPANIES + ("Aggregate",) + LAYERS + ("Consolidated",)
 CAPITALISED_IC = 1520   # ProdCo's WIP sub-account for the Studio's charges
 GROUP_COST = 1500       # where L2 puts the Studio's own cost back
@@ -51,7 +51,6 @@ WHAT_IT_CATCHES = {
     "tb": "A company TB that doesn't add up to zero",
     "pairs": "Which pair is out, and in which family: the monthly rec",
     "diff": "Mismatches, one family at a time, so opposite errors can't cancel each other out",
-    "goodwill": "Investment cost not equal to the share capital acquired: goodwill, or an error",
     "ic_zero": "An IC line nobody eliminated",
     "l1_profit": "One company booked a different amount from the other, or coded its side elsewhere",
     "l1_assets": "The same, seen from the balance sheet",
@@ -91,9 +90,7 @@ def load(data_dir):
 
 
 def is_ic_line(line, accounts):
-    """On an IC account, or a group-held line (share capital owned by a group company)."""
-    flag = accounts[line["code"]]["ic"]
-    return flag == "Yes" or (flag == "Group-held lines" and line["counterparty"] != "")
+    return accounts[line["code"]]["ic"] == "Yes"
 
 
 def differences_accounts(accounts):
@@ -181,7 +178,7 @@ def pair_differences(accounts, matrix):
 
 
 # ---------------------------------------------------------------------------
-# The sixteen checks
+# The thirteen checks
 # ---------------------------------------------------------------------------
 
 def run_checks(accounts, lines, table, totals, pairs, capitalised, group_cost):
@@ -198,9 +195,8 @@ def run_checks(accounts, lines, table, totals, pairs, capitalised, group_cost):
             sum(l["amount"] for l in lines if l["company"] == company))
     add("IC pairs out of balance (IC matrix)", "pairs",
         float(sum(abs(d) > TOLERANCE for diffs in pairs.values() for d in diffs)))
-    for family, code in differences_accounts(accounts).items():
-        kind = "goodwill" if family == "Investments & equity" else "diff"
-        add(f"{accounts[code]['account']} ({code})", kind, table[code]["Consolidated"])
+    for code in differences_accounts(accounts).values():
+        add(f"{accounts[code]['account']} ({code})", "diff", table[code]["Consolidated"])
     add("Every IC account is zero after eliminations", "ic_zero",
         sum(abs(row["Consolidated"]) for code, row in table.items() if accounts[code]["ic"] == "Yes"))
     add("Plain IC layer (L1) doesn't change group profit", "l1_profit", totals["L1"]["profit"])
