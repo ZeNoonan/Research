@@ -2,7 +2,7 @@
 
 The workbook does the same consolidation as consolidate.py, with formulas,
 so a change to a blue input cell flows through the IC matrix, the
-eliminations, the consolidation and the sixteen checks. It is built from
+eliminations, the consolidation and the thirteen checks. It is built from
 data/, and its elimination lines are the ones consolidate.py generates.
 
 Run:
@@ -38,6 +38,8 @@ MONEY = '#,##0;(#,##0);"-"'
 PLAIN = '#,##0;(#,##0);0'
 TBS, MAP, ELIMS, CONSOL, MATRIX = "'Company TBs'", "'Account map'", "Eliminations", "Consolidation", "'IC matrix'"
 LINE = Side(style="medium")
+COL = dict(zip(pipe.COLUMNS, "CDEFGHIJ"))     # Consolidation tab: Parent in C ... Consolidated last
+LAYER_LABELS = {"L1": "L1 Plain IC", "L2": "L2 Capitalised"}
 
 
 def put(ws, ref, value, *, bold=False, italic=False, size=10, color=BLACK, fmt=None,
@@ -213,31 +215,35 @@ def eliminations_tab(ws, accounts, journal, markup):
 
 def consolidation_tab(ws, accounts):
     put(ws, "A1", "Consolidation worksheet (EUR 000; debits +, credits -)", bold=True, size=12)
-    labels = ["Code", "Account"] + list(pipe.COMPANIES) + ["Aggregate", "L1 Plain IC",
-                                                          "L2 Capitalised", "L3 Equity", "Consolidated"]
+    labels = (["Code", "Account"] + list(pipe.COMPANIES) + ["Aggregate"]
+              + [LAYER_LABELS[layer] for layer in pipe.LAYERS] + ["Consolidated"])
     header(ws, 2, labels)
+    first_company, last_company = COL[pipe.COMPANIES[0]], COL[pipe.COMPANIES[-1]]
+    aggregate, last_layer, consolidated = COL["Aggregate"], COL[pipe.LAYERS[-1]], COL["Consolidated"]
     rows = {}
     for row, code in enumerate(sorted(accounts), start=3):
         rows[code] = row
         put(ws, f"A{row}", code, align="left")
         put(ws, f"B{row}", f"=VLOOKUP($A{row},{MAP}!$A:$B,2,FALSE)")
-        for column in "CDE":
+        for company in pipe.COMPANIES:
+            column = COL[company]
             put(ws, f"{column}{row}",
                 f"=SUMIFS({TBS}!$E:$E,{TBS}!$A:$A,{column}$2,{TBS}!$B:$B,$A{row})", fmt=MONEY)
-        put(ws, f"F{row}", f"=SUM(C{row}:E{row})", fmt=MONEY)
-        for column, layer in zip("GHI", pipe.LAYERS):
-            put(ws, f"{column}{row}",
+        put(ws, f"{aggregate}{row}", f"=SUM({first_company}{row}:{last_company}{row})", fmt=MONEY)
+        for layer in pipe.LAYERS:
+            put(ws, f"{COL[layer]}{row}",
                 f'=SUMIFS({ELIMS}!$F:$F,{ELIMS}!$A:$A,"{layer}",{ELIMS}!$C:$C,$A{row})', fmt=MONEY)
-        put(ws, f"J{row}", f"=SUM(F{row}:I{row})", fmt=MONEY, bold=True, fill=TOTAL_FILL)
+        put(ws, f"{consolidated}{row}", f"=SUM({aggregate}{row}:{last_layer}{row})", fmt=MONEY,
+            bold=True, fill=TOTAL_FILL)
     first, last = 3, 2 + len(accounts)
     total, profit, assets = last + 1, last + 2, last + 3
     pl_rows = [r for code, r in rows.items() if accounts[code]["type"] == "P&L"]
     asset_rows = [r for code, r in rows.items() if accounts[code]["type"] in ("BS", "Diff")]
-    rule_above(ws, total, 10)
+    rule_above(ws, total, 2 + len(pipe.COLUMNS))
     for row, label in ((total, "Total (should be 0)"), (profit, "Profit for the year"),
                        (assets, "Net assets")):
         put(ws, f"B{row}", label, bold=True)
-        for column in "CDEFGHIJ":
+        for column in COL.values():
             if row == total:
                 formula = f"=SUM({column}{first}:{column}{last})"
             elif row == profit:
@@ -245,13 +251,13 @@ def consolidation_tab(ws, accounts):
             else:
                 formula = f"={sum_rows(column, asset_rows)}"
             put(ws, f"{column}{row}", formula, fmt=MONEY, bold=True,
-                fill=TOTAL_FILL if column == "J" else None)
-    watch =[f"J{rows[code]}" for code, account in accounts.items()
+                fill=TOTAL_FILL if column == consolidated else None)
+    watch = [f"{consolidated}{rows[code]}" for code, account in accounts.items()
              if account["ic"] in ("Yes", "Differences")]
-    watch += [f"C{total}:J{total}", f"G{profit}:G{assets}"]
+    watch += [f"{first_company}{total}:{consolidated}{total}", f"{COL['L1']}{profit}:{COL['L1']}{assets}"]
     ws.conditional_formatting.add(
         " ".join(watch), CellIsRule(operator="notBetween", formula=["-0.005", "0.005"], **RED))
-    widths(ws, {"A": 8, "B": 32, "C": 11, "D": 11, "E": 11, "F": 12, "G": 13, "H": 15, "I": 12, "J": 14})
+    widths(ws, {"A": 8, "B": 32, **dict.fromkeys(COL.values(), 13), consolidated: 14})
     ws.freeze_panes = "C3"
     return rows, total, profit, assets
 
@@ -263,27 +269,28 @@ def checks_tab(ws, accounts, checks, consol_rows, total, profit, assets, pairs, 
     put(ws, "B1", f'=IF(COUNTIF(B{first}:B{last},"FAIL")=0,"ALL PASS",'
                   f'COUNTIF(B{first}:B{last},"FAIL")&" FAILING")', bold=True, size=12, align="center")
     put(ws, "A2", "Group profit for the year", bold=True, size=12)
-    put(ws, "B2", f"={CONSOL}!J{profit}", bold=True, size=12, color=GREEN, fmt=PLAIN)
+    consolidated = COL["Consolidated"]
+    put(ws, "B2", f"={CONSOL}!{consolidated}{profit}", bold=True, size=12, color=GREEN, fmt=PLAIN)
     put(ws, "A3", "Group net assets", bold=True, size=12)
-    put(ws, "B3", f"={CONSOL}!J{assets}", bold=True, size=12, color=GREEN, fmt=PLAIN)
+    put(ws, "B3", f"={CONSOL}!{consolidated}{assets}", bold=True, size=12, color=GREEN, fmt=PLAIN)
     put(ws, "A5", "The checks", bold=True, size=12)
     header(ws, 6, ["Check", "Result", "Value", "Should be", "What it catches"])
 
     differences = [code for code, account in sorted(accounts.items()) if account["ic"] == "Differences"]
-    ic_cells = "+".join(f"ABS({CONSOL}!J{consol_rows[code]})"
+    ic_cells = "+".join(f"ABS({CONSOL}!{consolidated}{consol_rows[code]})"
                         for code, account in sorted(accounts.items()) if account["ic"] == "Yes")
     pair_first, pair_last = pairs
     values = (
-        [(f"={CONSOL}!{column}{total}", "0") for column in "CDE"]
+        [(f"={CONSOL}!{COL[company]}{total}", "0") for company in pipe.COMPANIES]
         + [(f"=SUMPRODUCT(--(ABS({MATRIX}!B{pair_first}:D{pair_last})>0.005))", "0")]
-        + [(f"={CONSOL}!J{consol_rows[code]}", "0") for code in differences]
+        + [(f"={CONSOL}!{consolidated}{consol_rows[code]}", "0") for code in differences]
         + [(f"={ic_cells}", "0"),
-           (f"={CONSOL}!G{profit}", "0"),
-           (f"={CONSOL}!G{assets}", "0"),
-           (f"={CONSOL}!H{profit}",
+           (f"={CONSOL}!{COL['L1']}{profit}", "0"),
+           (f"={CONSOL}!{COL['L1']}{assets}", "0"),
+           (f"={CONSOL}!{COL['L2']}{profit}",
             "=" + "+".join(f"{ELIMS}!F{r}" for r in capitalised_rows + [recap_row])),
-           (f"=MAX(ABS({CONSOL}!G{total}),ABS({CONSOL}!H{total}),ABS({CONSOL}!I{total}))", "0"),
-           (f"={CONSOL}!J{total}", "0")]
+           ("=MAX(" + ",".join(f"ABS({CONSOL}!{COL[layer]}{total})" for layer in pipe.LAYERS) + ")", "0"),
+           (f"={CONSOL}!{consolidated}{total}", "0")]
     )
     assert len(values) == len(checks), "the workbook's checks must line up with consolidate.py's"
     for row, check, (value, should_be) in zip(range(first, last + 1), checks, values):
@@ -306,7 +313,7 @@ def read_me_tab(ws, tb_rows, lines, n_checks):
                     if (l["company"], l["code"], l["counterparty"]) == key)
 
     keys = {"fee": ("ProdCo", 7910, "Parent"), "owes_parent": ("ProdCo", 1900, "Parent"),
-            "cash": ("ProdCo", 1000, ""), "owes_studio": ("ProdCo", 1900, "Studio")}
+            "cash": ("Studio", 1000, ""), "studio_owes": ("Studio", 1900, "Parent")}
     found = all(key in tb_rows for key in keys.values())
     cell = {name: tb_rows.get(key) for name, key in keys.items()}
 
@@ -320,12 +327,14 @@ def read_me_tab(ws, tb_rows, lines, n_checks):
          "recalculation.", None),
         (None, None),
         ("The group", "head"),
-        ("Parent holds the other two. It charges them management fees and has lent ProdCo 1,500 "
-         "at 4%.", None),
+        ("Parent is the parent company. It charges the other two management fees.", None),
         ("Studio is the animation studio. It has outside clients, and it recharges ProdCo for "
          "production work at cost plus 10%.", None),
         ("ProdCo is the production company. It capitalises everything the Studio charges into "
          "production WIP.", None),
+        ("No intercompany charge has been settled yet, so each one also sits in the IC current "
+         "account (1900). There is no share capital and no opening balance: every company starts "
+         "the year with nothing, so its net assets equal its profit for the year.", None),
         (None, None),
         ("The rule", "head"),
         ("Every intercompany account goes to zero on consolidation. The eliminations are "
@@ -339,43 +348,43 @@ def read_me_tab(ws, tb_rows, lines, n_checks):
         ("Company TBs: the only real inputs. Every IC line carries a counterparty.", None),
         ("IC matrix: what each company says it has with each of the others. Each pair must "
          "cancel. This is the monthly rec.", None),
-        ("Eliminations: the journals, in three layers. L1 is plain IC. L2 is the capitalised "
-         "recharge, where the Studio's markup comes out. L3 is investments against share "
-         "capital.", None),
-        ("Consolidation: company TBs, then the aggregate, then the three layers, then the "
+        ("Eliminations: the journals, in two layers. L1 is plain IC. L2 is the capitalised "
+         "recharge, where the Studio's markup comes out.", None),
+        ("Consolidation: company TBs, then the aggregate, then the two layers, then the "
          "consolidated TB, with profit and net assets for every column.", None),
-        (f"Checks: {n_checks} pass/fail tests. Group profit is 100: the companies' profits of "
-         "200, less the Studio's 100 markup sitting in ProdCo's WIP.", None),
+        (f"Checks: {n_checks} pass/fail tests. Group profit is 1,200: the companies' profits of "
+         "1,300, less the Studio's 100 markup sitting in ProdCo's WIP.", None),
     ]
     if found:
         text += [
             (None, None),
             ("Try it", "head"),
             (f"1. Both sides booked, but differently. ProdCo books its management fee at 54, not "
-             f"60. On Company TBs, set E{cell['fee']} to 54 and E{cell['owes_parent']} to -114. "
+             f"60. On Company TBs, set E{cell['fee']} to 54 and E{cell['owes_parent']} to -54. "
              "ProdCo still balances and group profit doesn't move, but five checks fail. Look at "
              "9901 and 9903: they're out by 6 in opposite directions. A single differences "
              "account would have shown zero.", None),
-            (f"2. Cash in transit. ProdCo pays the Studio its 100 on 31 December, and the Studio "
-             f"hasn't booked it yet. Set E{cell['cash']} to 250 and E{cell['owes_studio']} to 0. "
-             "Two checks fail, and 9901 holds 100. That 100 is real money in transit, so it needs "
+            (f"2. Cash in transit. The Studio pays Parent its 120 on 31 December, and Parent "
+             f"hasn't booked it yet. Set E{cell['cash']} to 80 and E{cell['studio_owes']} to 0. "
+             "Two checks fail, and 9901 holds 120. That 120 is real money in transit, so it needs "
              "a consolidation entry to cash, not a write-off.", None),
-            (f"3. One side mis-coded. ProdCo puts the management fee in Other operating costs. "
-             f"Set B{cell['fee']} to 5100 and clear D{cell['fee']}. Group profit falls to 40, "
+            (f"3. One side mis-coded. ProdCo puts the management fee in Staff costs. "
+             f"Set B{cell['fee']} to 5000 and clear D{cell['fee']}. Group profit falls to 1,140, "
              "because a one-sided error reaches the group numbers. The checks still catch it, "
              "because Parent coded its side correctly. If both sides were mis-coded, nothing "
              "would catch it. That's why coding has to be controlled at source.", None),
             (f"Put the numbers back after each test. The originals are E{cell['cash']} "
              f"{amount(keys['cash'])}, E{cell['owes_parent']} {amount(keys['owes_parent'])}, "
-             f"E{cell['owes_studio']} {amount(keys['owes_studio'])}, E{cell['fee']} "
+             f"E{cell['studio_owes']} {amount(keys['studio_owes'])}, E{cell['fee']} "
              f"{amount(keys['fee'])}, B{cell['fee']} 7910 and D{cell['fee']} Parent.", None),
         ]
     text += [
         (None, None),
         ("What this leaves out", "head"),
-        ("FX, IC leases under IFRS 16, dividends, and the markup running through amortisation "
-         "once the production is finished. Each adds a line or a layer, but the pattern is the "
-         "same: flag it, give it a mirror, give it a differences account.", None),
+        ("Share capital and the investments it eliminates against, IC loans and interest, FX, IC "
+         "leases under IFRS 16, dividends, and the markup running through amortisation once the "
+         "production is finished. Each adds a line or a layer, but the pattern is the same: flag "
+         "it, give it a mirror, give it a differences account.", None),
     ]
     for row, (line, kind) in enumerate(text, start=1):
         if line is None:

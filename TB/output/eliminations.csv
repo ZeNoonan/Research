@@ -1,29 +1,18 @@
 layer,company,code,account,counterparty,amount,what
-L1,Parent,1900,IC current account,Studio,-20.00,Reverse
-L1,Parent,1900,IC current account,ProdCo,-120.00,Reverse
-L1,Studio,1900,IC current account,Parent,20.00,Reverse
-L1,Studio,1900,IC current account,ProdCo,-100.00,Reverse
-L1,ProdCo,1900,IC current account,Parent,120.00,Reverse
-L1,ProdCo,1900,IC current account,Studio,100.00,Reverse
+L1,Parent,1900,IC current account,Studio,-120.00,Reverse
+L1,Parent,1900,IC current account,ProdCo,-60.00,Reverse
+L1,Studio,1900,IC current account,Parent,120.00,Reverse
+L1,Studio,1900,IC current account,ProdCo,-1100.00,Reverse
+L1,ProdCo,1900,IC current account,Parent,60.00,Reverse
+L1,ProdCo,1900,IC current account,Studio,1100.00,Reverse
 L1,Group,9901,IC diff – current account,,0.00,Whatever didn't cancel: should be 0
-L1,Parent,1950,IC loan account,ProdCo,-1500.00,Reverse
-L1,ProdCo,1950,IC loan account,Parent,1500.00,Reverse
-L1,Group,9902,IC diff – loans,,0.00,Whatever didn't cancel: should be 0
 L1,Parent,4910,IC management fee income,Studio,120.00,Reverse
 L1,Parent,4910,IC management fee income,ProdCo,60.00,Reverse
 L1,Studio,7910,IC management fee expense,Parent,-120.00,Reverse
 L1,ProdCo,7910,IC management fee expense,Parent,-60.00,Reverse
 L1,Group,9903,IC diff – management fees,,0.00,Whatever didn't cancel: should be 0
-L1,Parent,4950,IC interest income,ProdCo,60.00,Reverse
-L1,ProdCo,7950,IC interest expense,Parent,-60.00,Reverse
-L1,Group,9905,IC diff – interest,,0.00,Whatever didn't cancel: should be 0
 L2,Studio,4920,IC production services income,ProdCo,1100.00,Reverse
 L2,ProdCo,1520,Production WIP – IC charges,Studio,-1100.00,Reverse
 L2,Group,9904,IC diff – production services,,0.00,Whatever didn't cancel: should be 0
 L2,Group,1500,Production WIP (group cost),,1000.00,Put back the Studio's own cost: charge / (1 + markup)
 L2,Group,4800,Own work capitalised (group),,-1000.00,...and credit the P&L as own work capitalised
-L3,Parent,1700,Investments in subsidiaries,Studio,-100.00,Reverse
-L3,Parent,1700,Investments in subsidiaries,ProdCo,-100.00,Reverse
-L3,Studio,3000,Share capital,Parent,100.00,Reverse
-L3,ProdCo,3000,Share capital,Parent,100.00,Reverse
-L3,Group,9906,Goodwill / equity difference,,0.00,Whatever didn't cancel: should be 0

@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-05
+**Last Updated**: 2026-12-06
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -114,8 +114,9 @@ Research/
   default breaks on 1.12% of ideal days and once overstated that method's failure, and a
   check built on the same numpy call would have agreed with it. See `VAR/README.md`.
 - **`TB/`** — intercompany consolidation worked example: three companies, invented figures.
-  `data/` holds the account map, the company TBs and the markup; `consolidate.py` generates the
-  eliminations (never typed), consolidates in three layers and runs sixteen checks into
+  `data/` holds the account map, the company TBs and the markup, cut down to the intercompany
+  accounts at the user's request (no share capital, investments, loans or interest); `consolidate.py`
+  generates the eliminations (never typed), consolidates in two layers and runs thirteen checks into
   `output/`; `build_workbook.py` builds `ic_consolidation.xlsx` with live formulas;
   `build_site.py` builds the GitHub Pages `index.html` from `template.html`, and the page redoes
   the consolidation in the browser (its `tb-engine` script ports `consolidate.py`). After any
@@ -131,7 +132,7 @@ Research/
   keep it that way. It runs the page's engine script under Node (needed) on the example and on
   each problem, so a change to `consolidate.py` needs the same change in the engine. It also
   runs the README's three "Try it" problems through `consolidate.py` and expects exactly checks
-  4, 5, 7, 12, 13 / 4, 5 / 4, 7, 12, 13 to fail.
+  4, 5, 6, 9, 10 / 4, 5 / 4, 6, 9, 10 to fail.
   See `TB/README.md`.
 - _Other project folders: document here when they are next worked on._
 
@@ -464,6 +465,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-06 - TB/ cut down to intercompany
+- Noted that TB/'s example keeps only the intercompany accounts: two layers, thirteen checks
 
 ### 2026-12-05 - TB/ web page
 - Documented `TB/build_site.py`, the GitHub Pages page, and the test's check of its engine
