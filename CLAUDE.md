@@ -134,7 +134,9 @@ Research/
   After a change to `template.html`, run `build_site.py` and both tests. The test recomputes
   every published figure, CSVs, workbook and page alike, **without importing the pipeline**;
   keep it that way. It runs the page's engine script under Node (needed) on the example and on
-  each problem, so a change to `consolidate.py` needs the same change in the engine. It also
+  each problem, so a change to `consolidate.py` needs the same change in the engine. The engine's
+  `by_pair` (the Consolidation tab's colours, one per pair of companies) is the page's own and
+  has no counterpart in `consolidate.py`; the test recomputes it line by line. It also
   runs the README's three "Try it" problems through `consolidate.py` and expects exactly checks
   4, 5, 6, 9, 10 / 4, 5 / 4, 6, 9, 10 to fail.
   See `TB/README.md`.
@@ -483,6 +485,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-07 - TB/ pair colours
+- Noted the page's split by pair, which colours the Consolidation tab and is checked by the test
 
 ### 2026-12-07 - TB/ cut down to intercompany
 - Noted that TB/'s example keeps only the intercompany accounts: two layers, thirteen checks

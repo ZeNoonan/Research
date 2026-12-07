@@ -21,7 +21,8 @@ data/ and reports any that disagree:
    the README's, it is template.html rebuilt, every link in it leads to a
    file in the repo, and its own arithmetic, the script in the page run under
    Node, gives every figure in sections 2 and 4 on the example and on each
-   problem.
+   problem. So does its split of the consolidation by pair of companies, which
+   the Consolidation tab colours: every row, worked out here line by line.
 
 Independence is the point. This file never imports consolidate.py,
 build_workbook.py or build_site.py and uses only the standard library, plus
@@ -210,6 +211,64 @@ def recompute(accounts, lines, markup):
     return {"table": table, "totals": totals, "matrix": matrix, "pairs": pairs,
             "families": families, "ic_lines": ic_lines, "cost": cost,
             "checks": list(zip(values, should_be, results))}
+
+
+def pair_of(company, counterparty):
+    """The pair of companies a line is between, in company order: "Parent|Studio"; "" for none."""
+    if not counterparty:
+        return ""
+    first, second = sorted((company, counterparty), key=COMPANIES.index)
+    return f"{first}|{second}"
+
+
+def recompute_by_pair(accounts, lines, markup):
+    """Every consolidation figure split by the pair of companies it comes from, for the page's
+    colours: {(code, pair): {column: amount}}, rows that are all zero left out.
+
+    Worked line by line from the TBs. An IC line is the pair's in its company's column, reversed
+    in its layer, and lands in its family's differences account (one pair's lines cancel there
+    if both sides agree). L2's put-back is the pair's whose capitalised charge it is."""
+    split = defaultdict(lambda: defaultdict(float))
+    differences = {a["family"]: code for code, a in accounts.items() if a["ic"] == "Differences"}
+    for line in lines:
+        account = accounts[line["code"]]
+        ic = counts_as_ic(account)
+        pair = pair_of(line["company"], line["counterparty"]) if ic else ""
+        split[(line["code"], pair)][line["company"]] += line["amount"]
+        if ic:
+            split[(line["code"], pair)][account["layer"]] -= line["amount"]
+            split[(differences[account["family"]], pair)][account["layer"]] += line["amount"]
+    charges = [l for l in lines if l["code"] == CAPITALISED_IC]
+    sources = {pair_of(l["company"], l["counterparty"]) for l in charges if l["amount"]}
+    source = sources.pop() if len(sources) == 1 else ""
+    cost = round(sum(l["amount"] for l in charges) / (1 + markup), 2)
+    split[(GROUP_COST, source)]["L2"] += cost
+    split[(OWN_WORK, source)]["L2"] -= cost
+
+    rows = {}
+    for key, part in split.items():
+        row = {column: part[column] for column in COMPANIES + LAYERS}
+        row["Aggregate"] = sum(row[c] for c in COMPANIES)
+        row["Consolidated"] = row["Aggregate"] + sum(row[layer] for layer in LAYERS)
+        if any(abs(v) >= TOL for v in row.values()):
+            rows[key] = row
+    return rows
+
+
+def check_by_pair(ck, published, accounts, mine, truth, where):
+    """The page's split by pair: the same rows as mine, the same figures, adding up to the consolidation."""
+    page = {}
+    for row in published or []:
+        page[(int(row.get("code")), row.get("pair"))] = row
+    order = lambda key: (key[0], ([f"{a}|{b}" for a, b in PAIRS] + [""]).index(key[1]))
+    ck.eq(f"{where}, by pair: the rows", sorted(page, key=order), sorted(mine, key=order))
+    for key in sorted(set(page) & set(mine), key=order):
+        for column in COLUMNS:
+            ck.close(f"{where}, by pair {key[0]} {key[1] or 'no pair'} {column}", page[key].get(column), mine[key][column])
+    for code in accounts:
+        for column in COLUMNS:
+            ck.close(f"{where}, by pair: {code} {column} adds up",
+                     sum(row[column] for key, row in mine.items() if key[0] == code), truth["table"][code][column])
 
 
 # ---------------------------------------------------------------------------
@@ -566,9 +625,14 @@ def check_site(ck, site, accounts, lines, markup, truth):
     if not ck.ok(results is not None, why or ""):
         return
     check_outputs(ck, as_published(results[0]), accounts, truth, "page, example", PAGE_NAMES)
+    check_by_pair(ck, results[0].get("by_pair"), accounts, recompute_by_pair(accounts, lines, markup),
+                  truth, "page, example")
     for n, ((_, edits, expect_fail, expect_profit), result) in enumerate(zip(SCENARIOS, results[1:]), start=1):
-        mine = recompute(accounts, edited(lines, edits)[0], markup)
+        changed_lines = edited(lines, edits)[0]
+        mine = recompute(accounts, changed_lines, markup)
         check_outputs(ck, as_published(result), accounts, mine, f"page, problem {n}", PAGE_NAMES)
+        check_by_pair(ck, result.get("by_pair"), accounts, recompute_by_pair(accounts, changed_lines, markup),
+                      mine, f"page, problem {n}")
         failed = sorted(c["number"] for c in result["checks"] if c["result"] == "FAIL")
         ck.eq(f"page problem {n} failing checks", failed, sorted(expect_fail))
         ck.close(f"page problem {n} group profit", result["totals"]["Consolidated"]["profit"], expect_profit)
@@ -776,6 +840,15 @@ def fault_page_l2_check_sign(case):
     """the page's L2 check expecting the markup added, not taken out"""
     plant_in_page(case, "totals.L2.profit, -(capitalised - groupCost)", "totals.L2.profit, capitalised - groupCost")
 
+def fault_page_put_back_unpaired(case):
+    """the page's split by pair leaving L2's put-back out of the Studio and ProdCo's pair"""
+    plant_in_page(case, "put(e.code, capPair, e.layer, e.amount);", 'put(e.code, "", e.layer, e.amount);')
+
+def fault_page_difference_unpaired(case):
+    """the page's split by pair never saying which pair a difference came from"""
+    plant_in_page(case, "put(diffOf[byCode[e.code].family], pair, e.layer, -e.amount);",
+                  'put(diffOf[byCode[e.code].family], "", e.layer, -e.amount);')
+
 def fault_page_problem_changed(case):
     """the page's cash-in-transit problem taking the Studio's cash to 50, not 80"""
     plant_in_page(case, '[["Studio", 1000, ""], {"amount": 80}]', '[["Studio", 1000, ""], {"amount": 50}]')
@@ -799,7 +872,8 @@ FAULTS = [
     fault_check_value, fault_workbook_input, fault_workbook_markup, fault_workbook_stale,
     fault_workbook_status, fault_workbook_not_recalculated, fault_workbook_missing,
     fault_page_input_stale, fault_page_markup_left_in, fault_page_capitalised_kept,
-    fault_page_pairs_one_sided, fault_page_l2_check_sign, fault_page_problem_changed,
+    fault_page_pairs_one_sided, fault_page_l2_check_sign, fault_page_put_back_unpaired,
+    fault_page_difference_unpaired, fault_page_problem_changed,
     fault_page_dead_link, fault_page_not_rebuilt, fault_page_missing,
 ]
 
