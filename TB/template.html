@@ -25,6 +25,9 @@
   --pass-bg: rgba(12, 163, 12, 0.10);
   --fail: #b13030;
   --fail-bg: rgba(208, 59, 59, 0.09);
+  --pair-1: #7a5fc0; --pair-1-bg: rgba(122, 95, 192, 0.14);   /* Parent and Studio */
+  --pair-2: #b07a12; --pair-2-bg: rgba(201, 140, 27, 0.16);   /* Parent and ProdCo */
+  --pair-3: #1b857b; --pair-3-bg: rgba(27, 133, 123, 0.14);   /* Studio and ProdCo */
   --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: Georgia, "Times New Roman", serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -47,6 +50,9 @@
     --pass-bg: rgba(12, 163, 12, 0.16);
     --fail: #e66767;
     --fail-bg: rgba(230, 103, 103, 0.14);
+    --pair-1: #ab95ec; --pair-1-bg: rgba(171, 149, 236, 0.18);
+    --pair-2: #e2b053; --pair-2-bg: rgba(226, 176, 83, 0.17);
+    --pair-3: #55c4b8; --pair-3-bg: rgba(85, 196, 184, 0.16);
   }
 }
 
@@ -269,6 +275,20 @@ table.mx { width: 100%; border-collapse: collapse; font-size: 14px; }
 .consol tr.foot th, .consol tr.foot td { font-weight: 650; }
 .consol tr.foot:first-of-type th, .consol tr.foot:first-of-type td { border-top: 1px solid var(--baseline); }
 .consol tbody tr:hover th, .consol tbody tr:hover td { background-color: var(--changed-bg); }
+/* A pair's tint is a background image, so the hover colour still shows through it. */
+.consol td.p1 { background-image: linear-gradient(var(--pair-1-bg), var(--pair-1-bg)); }
+.consol td.p2 { background-image: linear-gradient(var(--pair-2-bg), var(--pair-2-bg)); }
+.consol td.p3 { background-image: linear-gradient(var(--pair-3-bg), var(--pair-3-bg)); }
+.consol tr.part th { padding-left: 26px; font-weight: 400; font-size: 13.5px; color: var(--ink-2); }
+.consol tr.part th, .consol tr.part td { border-top: 0; }
+.consol tr.split th, .consol tr.split td { border-bottom-color: transparent; }
+.sw { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 2px; vertical-align: 0; }
+.sw.p1 { background: var(--pair-1); }
+.sw.p2 { background: var(--pair-2); }
+.sw.p3 { background: var(--pair-3); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 10px; padding: 0; list-style: none;
+  font-size: 13.5px; color: var(--ink-2); }
+.legend b { font-weight: 600; color: var(--ink); }
 
 .checks-sum { margin: 0 0 10px; font-size: 18px; font-weight: 650; }
 .checks-sum .pass-t { color: var(--pass); }
@@ -404,6 +424,10 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
       <p class="sub">Company TBs, then the aggregate, then the two elimination layers, then the
       consolidated TB, with profit and net assets for every column. Red marks a figure that
       should be zero and isn't.</p>
+      <p class="sub">Each colour is one pair of companies, so you can follow a transaction from
+      both companies' TBs to the elimination that takes it out. Where an account holds more than
+      one pair, a row for each pair sits under its total.</p>
+      <ul class="legend" id="consol-legend"></ul>
       <div class="tablewrap"><table class="data consol" id="consol-table"></table></div>
       <p class="cap" id="consol-cap"></p>
     </div>
@@ -485,8 +509,8 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
       <li><strong>Recomputed from scratch.</strong> <code>test_pipeline.py</code>, which shares no
       code with this page or with <code>consolidate.py</code>, runs this page's own arithmetic on
       the example and on the three problems above. It compares every figure (the consolidation,
-      every elimination line, the IC matrix and pair check, and the thirteen checks) with its own
-      recalculation from the raw CSVs.</li>
+      every elimination line, the IC matrix and pair check, the thirteen checks, and the split by
+      pair behind the Consolidation tab's colours) with its own recalculation from the raw CSVs.</li>
       <li><strong>The same inputs.</strong> The trial balances, account map and markup this page
       starts from are checked line by line against <code>data/</code>, and the three problems
       against the ones the README sets.</li>
@@ -534,8 +558,9 @@ window.TB_DATA = /*__DATA__*/null/*__END_DATA__*/;
 ]
 </script>
 
-<!-- The consolidation, a line-for-line port of consolidate.py. No DOM: test_pipeline.py runs
-     this script on its own under Node and checks what it returns. -->
+<!-- The consolidation, a line-for-line port of consolidate.py, plus by_pair, the page's own split
+     of it by pair of companies. No DOM: test_pipeline.py runs this script on its own under Node
+     and checks what it returns. -->
 <script id="tb-engine">
 var TB_ENGINE = (function () {
   "use strict";
@@ -719,9 +744,57 @@ var TB_ENGINE = (function () {
       return row;
     });
 
+    // ---- By pair: the page's own, so the Consolidation tab can colour each IC transaction ----
+    // Every figure in the consolidation, split by the pair of companies it comes from ("" for
+    // anything that isn't between two of them). The parts of an account add up to its row.
+    // consolidate.py has no such table; test_pipeline.py checks this against its own split.
+    function pairOf(company, counterparty) {
+      if (!counterparty) return "";
+      var p = [company, counterparty].sort(function (a, b) {
+        return COMPANIES.indexOf(a) - COMPANIES.indexOf(b);
+      });
+      return p[0] + "|" + p[1];
+    }
+    var split = {};                                     // code -> pair -> column -> amount
+    function put(code, pair, column, amount) {
+      var parts = split[code] = split[code] || {};
+      var part = parts[pair] = parts[pair] || {};
+      part[column] = (part[column] || 0) + amount;
+    }
+    var diffOf = {};
+    diffs.forEach(function (d) { diffOf[d[0]] = d[1]; });
+    var capPairs = {};                                  // the put-back follows the pair it came from
+    lines.forEach(function (l) {
+      put(l.code, isIcLine(l) ? pairOf(l.company, l.counterparty) : "", l.company, l.amount);
+      if (l.code === CAPITALISED_IC && l.amount) capPairs[pairOf(l.company, l.counterparty)] = true;
+    });
+    var capPair = Object.keys(capPairs).length === 1 ? Object.keys(capPairs)[0] : "";
+    journal.forEach(function (e) {
+      if (e.company !== "Group") {                      // a reversal, and its share of the difference
+        var pair = pairOf(e.company, e.counterparty);
+        put(e.code, pair, e.layer, e.amount);
+        put(diffOf[byCode[e.code].family], pair, e.layer, -e.amount);
+      } else if (e.code === GROUP_COST || e.code === OWN_WORK) {
+        put(e.code, capPair, e.layer, e.amount);
+      }
+    });
+    var pairOrder = PAIRS.map(function (p) { return p[0] + "|" + p[1]; }).concat([""]);
+    var byPair = [];
+    accounts.forEach(function (a) {
+      pairOrder.forEach(function (pair) {
+        var part = (split[a.code] || {})[pair];
+        if (!part) return;
+        var row = { code: a.code, pair: pair };
+        COMPANIES.concat(LAYERS).forEach(function (c) { row[c] = part[c] || 0; });
+        row.Aggregate = sum(COMPANIES.map(function (c) { return row[c]; }));
+        row.Consolidated = row.Aggregate + sum(LAYERS.map(function (l) { return row[l]; }));
+        if (COLUMNS.some(function (c) { return Math.abs(row[c]) >= TOL; })) byPair.push(row);
+      });
+    });
+
     return { consolidation: consolidation, eliminations: eliminations, ic_matrix: icMatrix,
              ic_pairs: icPairs, checks: checks, totals: totals, capitalised: capitalised,
-             group_cost: groupCost, differences: diffs };
+             group_cost: groupCost, differences: diffs, by_pair: byPair };
   }
 
   return { run: run, COMPANIES: COMPANIES, PAIRS: PAIRS, LAYERS: LAYERS, COLUMNS: COLUMNS, TOL: TOL };
@@ -927,18 +1000,65 @@ function renderElims(r) {
     plain(r.group_cost) + ".";
 }
 
+// "Parent|Studio" -> its colour class, p1 to p3; its name, Parent ↔ Studio.
+var PAIR_CLASS = {};
+E.PAIRS.forEach(function (p, i) { PAIR_CLASS[p[0] + "|" + p[1]] = "p" + (i + 1); });
+function pairName(pair) { return pair ? pair.split("|").join(" ↔ ") : "No counterparty"; }
+var CURRENT_ACCOUNT = 1900;
+
+// What each pair's transactions are, from its IC lines: "management fees".
+function pairWhat(pair) {
+  var families = [];
+  model().lines.forEach(function (l) {
+    var a = BY_CODE[l.code];
+    if (!a || a.ic !== "Yes" || Number(l.code) === CURRENT_ACCOUNT || isZero(Number(l.amount)) || !l.counterparty) return;
+    var mine = [l.company, l.counterparty].sort(function (x, y) {
+      return COMPANIES.indexOf(x) - COMPANIES.indexOf(y); }).join("|");
+    if (mine === pair && families.indexOf(a.family) < 0) families.push(a.family);
+  });
+  return families.length ? families.join(" and ").toLowerCase() : "current account only";
+}
+
 function renderConsol(r) {
   var head = '<thead><tr><th class="sticky">Account</th>' + COLUMNS.map(function (c) {
     return '<th class="num">' + (COLUMN_LABELS[c] || c) + "</th>";
   }).join("") + "</tr></thead>";
   var rows = r.consolidation.filter(function (row) { return row.code !== ""; });
   var feet = r.consolidation.filter(function (row) { return row.code === ""; });
+  var parts = {};
+  r.by_pair.forEach(function (p) { (parts[p.code] = parts[p.code] || []).push(p); });
+  var TINTED = COLUMNS.filter(function (c) { return c !== "Consolidated"; });
+
+  // The one pair a figure comes from: "" if none, null if it mixes pairs.
+  function sourceOf(list, c) {
+    var from = list.filter(function (p) { return !isZero(p[c]); });
+    return from.length > 1 ? null : from.length ? from[0].pair : "";
+  }
+  function cells(row, watch, pairFor) {
+    return COLUMNS.map(function (c) {
+      var cons = c === "Consolidated", bad = cons && watch && !isZero(row[c]);
+      var pair = !cons && !isZero(row[c]) ? pairFor(c) : "", tint = pair && PAIR_CLASS[pair];
+      return '<td class="num' + (cons ? " cons" : "") + (bad ? " bad" : "") + (tint ? " " + tint : "") + '"' +
+        (tint ? ' title="' + pairName(pair) + '"' : "") + ">" + acct(row[c]) + "</td>";
+    }).join("");
+  }
+  var shown = {};
   var body = rows.map(function (row) {
     var a = BY_CODE[row.code], watch = a.ic === "Yes" || a.ic === "Differences";
-    return '<tr><th scope="row" class="sticky">' + accountLabel(row.code) + "</th>" + COLUMNS.map(function (c) {
-      var cons = c === "Consolidated", bad = cons && watch && !isZero(row[c]);
-      return '<td class="num' + (cons ? " cons" : "") + (bad ? " bad" : "") + '">' + acct(row[c]) + "</td>";
-    }).join("") + "</tr>";
+    var list = parts[row.code] || [];
+    list.forEach(function (p) { if (p.pair) shown[p.pair] = true; });
+    var mixed = TINTED.some(function (c) { return sourceOf(list, c) === null; });
+    var label = '<th scope="row" class="sticky">' + accountLabel(row.code) + "</th>";
+    if (!mixed) {
+      return "<tr>" + label + cells(row, watch, function (c) { return sourceOf(list, c); }) + "</tr>";
+    }
+    return '<tr class="split">' + label + cells(row, watch, function () { return ""; }) + "</tr>" +
+      list.map(function (p, i) {
+        var tint = PAIR_CLASS[p.pair];
+        return '<tr class="part' + (i < list.length - 1 ? " split" : "") + '"><th scope="row" class="sticky">' +
+          (tint ? '<span class="sw ' + tint + '" aria-hidden="true"></span>' : "") + esc(pairName(p.pair)) +
+          "</th>" + cells(p, watch, function () { return p.pair; }) + "</tr>";
+      }).join("");
   }).join("");
   var foot = feet.map(function (row, i) {
     return '<tr class="foot"><th scope="row" class="sticky">' + esc(row.account) + "</th>" + COLUMNS.map(function (c) {
@@ -947,6 +1067,11 @@ function renderConsol(r) {
     }).join("") + "</tr>";
   }).join("");
   $("consol-table").innerHTML = head + "<tbody>" + body + foot + "</tbody>";
+  $("consol-legend").innerHTML = Object.keys(PAIR_CLASS).filter(function (p) { return shown[p]; })
+    .map(function (p) {
+      return '<li><span class="sw ' + PAIR_CLASS[p] + '" aria-hidden="true"></span><b>' + pairName(p) +
+        "</b>: " + esc(pairWhat(p)) + "</li>";
+    }).join("");
 
   var t = r.totals, parts = ["the companies' own profits of " + signed(t.Aggregate.profit)];
   if (!isZero(t.L1.profit)) parts.push("L1 moving it by " + signed(t.L1.profit) + ", which it shouldn't");

@@ -172,6 +172,14 @@ no server. It starts from the published example; nothing you change there is
 saved, but *Download company_tbs.csv* gives you the trial balances as they
 stand, ready for `data/` and `consolidate.py`.
 
+On the Consolidation tab, each pair of companies has its own colour (Parent
+and Studio, Parent and ProdCo, Studio and ProdCo), so you can follow a
+transaction from both companies' TBs to the elimination that takes it out, and
+see which pair a difference came from. Where an account holds more than one
+pair, such as the IC current account, a row for each pair sits under its
+total. The split by pair is the page's own (the engine's `by_pair`);
+`consolidate.py` and the workbook don't have it.
+
 ## The independent check
 
 `test_pipeline.py` never imports `consolidate.py`, `build_workbook.py` or
@@ -198,13 +206,16 @@ It checks:
   file in the repo. Then its own script, run under Node with nothing else
   from the page, has to give every figure the CSVs are held to: on the
   example, and on each problem as the page sets it, failing exactly the
-  checks expected.
+  checks expected. Its split by pair, behind the Consolidation tab's colours,
+  has to match the test's own, worked out line by line, and add up to the
+  consolidation.
 
-`--self-test` plants twenty-four faults in a copy of the outputs, the workbook
+`--self-test` plants twenty-six faults in a copy of the outputs, the workbook
 and the page, and confirms each one is caught. They include the markup left in
 WIP, a dropped elimination, opposite errors that cancel in a grand total, a
-workbook saved with no computed values, and a page whose script never
-eliminates the capitalised charge.
+workbook saved with no computed values, a page whose script never
+eliminates the capitalised charge, and one that never says which pair a
+difference came from.
 
 ## What this leaves out
 
