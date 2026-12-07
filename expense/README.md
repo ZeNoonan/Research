@@ -41,7 +41,7 @@ Finance/
 │                         together. The app tells them apart by their columns.
 │                         Never edit or delete them.
 ├── coding_mapping.xlsx   unchanged: Sheet1 Description -> Coding, Sheet2 Coding -> Alt_Coding
-└── finance_config.json   start date, opening balances at that date, latest Visa balance
+└── finance_config.json   start date, opening balances at that date, the Visa balance at each Visa download
 ```
 
 `finance_config.json` (copy `sample_data/finance_config.json` and edit it):
@@ -53,13 +53,21 @@ Finance/
     "Visa": 0.00,
     "Current_Account": 0.00
   },
-  "visa_closing_balance": 0.00
+  "visa_balances": [
+    {"file": "Transaction_Export_28.09.2026_17.13.csv", "balance": 0.00},
+    {"file": "Transaction_Export_16.11.2026_20.05.csv", "balance": 0.00, "note": "anything you like"}
+  ]
 }
 ```
 
 `start_date` and `opening_balances` are set once and never touched again.
-`visa_closing_balance` is the Visa balance from the app or website on the day
-you download; you can also just type it into the app.
+`visa_balances` gets an entry every time you download the Visa export: the
+balance the bank shows then (leaving out pending transactions, and negative
+when you owe it), with that export's file name. Add one each visit and never
+change the old ones. The app checks every one, each against the history
+rebuilt from the Visa exports you had at the time, so a mistake anywhere shows
+up. When the newest Visa export has no balance yet, the app shows the line to
+paste and where. A `note` is ignored.
 
 ## A fixed starting point
 
@@ -77,8 +85,8 @@ them and keeps each transaction once, from the fixed start date onwards. The
 opening balances at that date never change, because the transactions after it
 never change.
 
-You don't need to plan date ranges when you download. Overlap is expected and
-handled, and a download that overlaps the last one is the safest kind.
+You don't need to plan date ranges when you download, beyond making each one
+overlap the last. Wherever downloads overlap, the newest one is used.
 
 ### One-time setup
 
@@ -96,25 +104,28 @@ handled, and a download that overlaps the last one is the safest kind.
    - **Current account:** the bank prints a running balance, so if the guess is
      wrong the app shows the opening balance the bank's figures imply. Copy
      that in.
-   - **Visa:** there's no balance column. Enter today's Visa balance; if the
+   - **Visa:** there's no balance column. Add the balance the bank shows today
+     to `visa_balances`, against the Visa export you've just downloaded; if the
      reconciliation fails, it shows the opening balance that would make it
      agree. Once the coverage checks are clean, that is the opening balance.
      Copy it in. A statement balance at the start date does the same job.
 4. Never change them again. From now on, every run proves the history is
    complete, because the fixed opening balance plus every transaction has to
-   land on the bank's balance today.
+   land on each balance the bank has shown you.
 
 ### Each visit to the bank
 
 1. Download both exports. The bank's default date range is fine if it reaches
-   back to the last date of your previous download (the **Bank Exports Used**
-   table shows it); if not, move the start date in the bank's form back. The
-   app warns about any gap.
+   back at least a couple of weeks before the last date of your previous
+   download (the **Bank Exports Used** table shows it), because the bank can
+   still revise its last few days; if not, move the start date in the bank's
+   form back. The app warns about any gap.
 2. Drop them in `Finance/exports/` as they are. Don't rename them, edit them or
    delete the old ones. You don't need to know which is which (see below).
-3. Update `visa_closing_balance` in `finance_config.json`, or type it in the
-   app.
-4. Run the app and check: no warnings under **Bank Exports Used**, and two ✅
+3. Add the Visa balance the bank shows to `visa_balances` in
+   `finance_config.json`, with the new Visa export's file name. The app shows
+   the exact line to paste.
+4. Run the app and check: no warnings under **Bank Exports Used**, and three ✅
    under **Reconciliation**.
 
 Download at least once every 23 months, or there will be a gap the bank can no
@@ -122,9 +133,9 @@ longer fill. Monthly or quarterly is plenty.
 
 ### Which file is which
 
-The bank names an export after the minute you download it. If you download
-both in the same minute they get the same name, and your browser saves the
-second as `... (1).csv`:
+The bank names each export `Transaction_Export_<date>_<time>.csv`, the time
+being when you downloaded it. If you download both in the same minute they can
+get the same name, and your browser saves the second as `... (1).csv`:
 
 ```
 Transaction_Export_05.12.2026_17.35.csv
@@ -148,31 +159,44 @@ you'll see, and the names to update are in `EXPORT_COLUMNS` in
 once. Test 6 runs your 5 Dec 2026 pair downloaded in either order, and with
 one export saved twice; test 5 covers a file that is neither.
 
+The **Downloaded** column comes from the file name too, with one exception.
+Current account names carry the right time but not always the right date:
+exports made on 28 Sep, 2 Nov and 16 Nov 2026 were named 01.08.2026,
+01.10.2026 and 01.10.2026. A name dated before the file's own last transaction
+can't be when it was downloaded, so the app uses the file's modified time
+instead (test 7).
+
 **Back up `Finance/exports/`** (OneDrive or similar). It is now the only copy of
 anything older than 24 months.
 
 ### How the stitching works (`bank_exports.stitch`)
 
-Two downloads that both cover a day list that day's transactions the same way,
-so the obvious fix is to drop repeated rows. That would be wrong: a day can
-genuinely contain two identical transactions, such as two €4.50 coffees in the
-same café. The sample data has 170 such rows.
+A download lists every day from its first transaction to its last as the bank
+had them when you downloaded it. So each day is taken whole from the newest
+download that covers it, and older downloads only fill in the days no newer
+one reaches. Nothing is matched row by row, which matters because:
 
-So each row is first numbered by how many times that same transaction (date,
-description, amounts) has already appeared in its own file: 0, 1, 2 and so on.
-Duplicates are then dropped on transaction plus number:
+- **The bank revises recent transactions.** A download made the evening a
+  purchase is processed can list it provisionally. The 15 Mar 2026 Visa
+  download had twenty purchases dated 12-15 Mar that every later download
+  dates 16 Mar, and the 16 Nov one spaced a shop's name differently from the
+  next day's. Matching rows across downloads, as the app first did, counted
+  those twice. Now only the newest download's version is used.
+- **A day can hold two identical transactions**, such as two €4.50 coffees in
+  the same café (the sample data has 170 such rows). Both are kept.
+- **A download catches its last day part-way through.** One made at lunchtime
+  is missing that afternoon; the next download covers that day and replaces
+  it.
 
-- the second coffee is number 1 in every download that has it, so it is kept;
-- the overlap between downloads is counted once;
-- a download made at lunchtime is missing that afternoon's transactions, and
-  the next download fills them in.
+This relies on two things, both true of every download so far: each one
+starts at the beginning of a day, as the bank's date range does, and each
+reaches back a couple of weeks before the last date of the one before, over
+the days the bank may still have been revising. If either ever failed, the
+balance checks would show it.
 
-The Balance column is left out of the match. The bank prints it on the last
-transaction of a day, and in a lunchtime download that is a different row than
-it is the next day.
-
-Tests 1 to 4 check this, test 1 against the full generated history: stitching
-all eight sample downloads rebuilds it exactly, row for row and in order.
+Tests 1 to 4 check the stitching, test 1 against the full generated history:
+stitching all eight sample downloads rebuilds it exactly, row for row and in
+order.
 
 ### Other ways of doing it
 
@@ -180,9 +204,11 @@ all eight sample downloads rebuilds it exactly, row for row and in order.
   hand, and it's easy to paste a day twice or miss a partial one. Keeping the
   raw downloads means the record is exactly what the bank gave you, and the app
   can always rebuild from it.
-- **Downloading only "since last time".** It works, and the stitcher handles
-  it, but full downloads overlap. That overlap is a free cross-check, and it
-  fills in the partial last day of the previous download.
+- **Downloading only "since last time".** Don't: a download that starts where
+  the last one ended can't replace that one's last few days, which the bank
+  may since have revised, so a revised purchase would count twice. An overlap
+  lets the newer download replace them, and completes the previous download's
+  partial last day.
 
 ## Checks the app runs
 
@@ -193,8 +219,10 @@ all eight sample downloads rebuilds it exactly, row for row and in order.
 | Coverage gaps | a stretch no download covers (you left it more than 24 months) |
 | End dates line up | Visa and current account downloaded on different days, so the last months only have one account |
 | Sum preservation + row count | the coding merge duplicating rows |
-| Reconciliation, per account | opening + transactions ≠ closing, for each account separately so errors can't cancel out |
+| Reconciliation, per account | opening + transactions ≠ closing, for each account separately so errors can't cancel out; Visa at its latest balance in `visa_balances` |
+| Every Visa balance | each balance in `visa_balances`, against the history rebuilt from the Visa exports there were at that download; the first one that disagrees shows which download brought a problem in, or which balance was typed in wrong (a missing minus sign is pointed out) |
 | Daily current account balance | the bank prints a balance every day; the first day that disagrees is where a transaction is missing or doubled |
+| `finance_config.json` | not valid JSON, or a `visa_balances` entry with no matching Visa export, no balance or a duplicate: says which and why, instead of a traceback |
 
 ## Review notes on the original script
 

@@ -12,7 +12,8 @@ saved as the browser saves them: the second one gets " (1)" on the end.
 
 Also writes coding_mapping.xlsx (Sheet1 Description -> Coding, Sheet2 Coding ->
 Alt_Coding) and finance_config.json, with the opening balances at the start
-date and the latest Visa balance worked out from the generated history.
+date and, in visa_balances, the Visa balance at each Visa download, all worked
+out from the generated history.
 
 Run:  python generate_sample_data.py      (rewrites ./sample_data)
 """
@@ -220,19 +221,23 @@ def write_sample_data(out_dir=OUT_DIR, seed=7):
     exports_dir.mkdir(parents=True, exist_ok=True)
     for old in exports_dir.glob('*.csv'):
         old.unlink()
+    visa_balances = []
     for account, downloads in [('Current_Account', CURRENT_ACCOUNT_DOWNLOADS), ('Visa', VISA_DOWNLOADS)]:
         for downloaded_at in downloads:
-            write_export(history[account], account, downloaded_at, exports_dir)
+            path = write_export(history[account], account, downloaded_at, exports_dir)
+            if account == 'Visa':
+                # The balance the bank showed at the download, added to visa_balances that visit
+                balance = downloaded_rows(history[account], downloaded_at)['balance_after'].iloc[-1]
+                visa_balances.append({'file': path.name, 'balance': float(balance)})
 
     with pd.ExcelWriter(Path(out_dir) / 'coding_mapping.xlsx') as writer:
         pd.DataFrame(CODING_SHEET1, columns=['Description', 'Coding']).to_excel(writer, sheet_name='Sheet1', index=False)
         pd.DataFrame(CODING_SHEET2, columns=['Coding', 'Alt_Coding']).to_excel(writer, sheet_name='Sheet2', index=False)
 
-    latest_visa = downloaded_rows(history['Visa'], VISA_DOWNLOADS[-1])
     config = {
         'start_date': START_DATE.isoformat(),
         'opening_balances': {account: opening_balance(history[account], START_DATE) for account in history},
-        'visa_closing_balance': float(latest_visa['balance_after'].iloc[-1]),
+        'visa_balances': visa_balances,
     }
     (Path(out_dir) / 'finance_config.json').write_text(json.dumps(config, indent=2) + '\n')
     return history
