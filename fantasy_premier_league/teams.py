@@ -408,8 +408,12 @@ def board(ranked: pd.DataFrame) -> pd.DataFrame:
     out = pd.DataFrame(index=pd.Index(teams, name="team"))
     comp = ranked.pivot(index="team", columns="gw", values="rank").reindex(
         index=teams, columns=gws)
+    # The per-gameweek columns are gathered here and joined once at the end,
+    # as in shots.board: inserted one at a time they fragment the frame, and
+    # pandas warns about it from about the hundredth.
+    wide = {}
     for g in gws:
-        out[f"gw{g}"] = comp[g]
+        wide[f"gw{g}"] = comp[g]
     out["played"] = comp.notna().sum(axis=1)
     out["total"] = sum(comp[g].fillna(field[g]) for g in gws)
     out["average"] = comp.mean(axis=1)
@@ -420,8 +424,8 @@ def board(ranked: pd.DataFrame) -> pd.DataFrame:
         rk = ranked.pivot(index="team", columns="gw", values=f"rank_{key}").reindex(
             index=teams, columns=gws)
         for g in gws:
-            out[f"{key}_gw{g}"] = val[g]
-            out[f"{key}_rank_gw{g}"] = rk[g]
+            wide[f"{key}_gw{g}"] = val[g]
+            wide[f"{key}_rank_gw{g}"] = rk[g]
         out[f"{key}_total"] = val.sum(axis=1).round(S.XG_DECIMALS)
 
     opp = ranked.pivot(index="team", columns="gw", values="opponent").reindex(
@@ -429,9 +433,10 @@ def board(ranked: pd.DataFrame) -> pd.DataFrame:
     ven = ranked.pivot(index="team", columns="gw", values="venue").reindex(
         index=teams, columns=gws)
     for g in gws:
-        out[f"opp_gw{g}"] = opp[g]
-        out[f"venue_gw{g}"] = ven[g]
+        wide[f"opp_gw{g}"] = opp[g]
+        wide[f"venue_gw{g}"] = ven[g]
 
+    out = pd.concat([out, pd.DataFrame(wide, index=out.index)], axis=1)
     out.attrs = dict(ranked.attrs)
     return out.sort_values(["average", "total"]).reset_index()
 
