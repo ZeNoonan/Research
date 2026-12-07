@@ -34,9 +34,15 @@ and that account must be zero or explained.
 
 | Company | What it does |
 |---|---|
-| Parent | Holds the other two. Charges them management fees, and has lent ProdCo 1,500 at 4%. |
+| Parent | The parent company. Charges the other two management fees. |
 | Studio | The animation studio. Has outside clients, and recharges ProdCo for production work at cost plus 10%. |
 | ProdCo | The production company. Capitalises everything the Studio charges into production WIP. |
+
+To keep the focus on intercompany, the trial balances hold little else. No
+intercompany charge has been settled yet, so each one also sits in the IC
+current accounts (1900); only the Studio, which has outside clients, has any
+cash. There is no share capital and no opening balance: every company starts
+the year with nothing, so its net assets equal its profit for the year.
 
 ## How the accounts are set up
 
@@ -46,24 +52,22 @@ and that account must be zero or explained.
    not just that the group is out. It also lets you consolidate any sub-group,
    by eliminating only the pairs inside it.
 3. **The mirror is obvious from the code.** On the balance sheet, every
-   company uses the same IC current account (1900) and IC loan account
-   (1950), so each is its own mirror: A's balance with B must be exactly minus
-   B's balance with A. On the P&L, income and expense share their last three
-   digits: 4910 and 7910 for management fees, 4920 and 7920 for production
-   services, 4950 and 7950 for interest.
+   company uses the same IC current account (1900), so it is its own mirror:
+   A's balance with B must be exactly minus B's balance with A. On the P&L,
+   income and expense share their last three digits: 4910 and 7910 for
+   management fees, 4920 and 7920 for production services.
 4. **Every IC account belongs to a family, and every family has its own
-   differences account** (9901 to 9906). With one per family, a P&L mismatch
+   differences account** (9901, 9903 and 9904). With one per family, a P&L mismatch
    and its balance sheet twin can't cancel each other out.
 
 `data/account_map.csv` holds all of this, and everything else reads it.
 
-## The three layers
+## The two layers
 
 | Layer | What it eliminates | Effect on group profit |
 |---|---|---|
-| L1 Plain IC | Current account, loans, management fees, interest | None, if both sides agree |
+| L1 Plain IC | Current account and management fees | None, if both sides agree |
 | L2 Capitalised IC | The Studio's charges that ProdCo capitalised | Takes out the markup (100) |
-| L3 Investments & equity | Parent's investments against the subsidiaries' share capital | None |
 
 L2 is the one that breaks simple pair matching. When ProdCo capitalises the
 Studio's charge, the other side of the Studio's IC income is an asset, not an
@@ -71,27 +75,27 @@ expense. So L2 takes out the IC income and the capitalised charge, then puts
 back the Studio's own cost (1,100 ÷ 1.10 = 1,000) as the group's WIP, with a
 matching credit to own work capitalised.
 
-Group profit is 100: the companies' own profits of 200, less the Studio's 100
-markup sitting in ProdCo's WIP. Group net assets are 2,100.
+Group profit is 1,200: the companies' own profits of 1,300, less the Studio's
+100 markup sitting in ProdCo's WIP. Group net assets are 1,200 too, as every
+company started the year with nothing.
 
-## The sixteen checks
+## The thirteen checks
 
 | # | Check | What it catches |
 |---|---|---|
 | 1–3 | Each company's TB balances | A TB that doesn't add up to zero |
 | 4 | IC pairs out of balance | Which pair is out, and in which family: the monthly rec |
-| 5–9 | Each IC differences account is zero | Mismatches, one family at a time |
-| 10 | Goodwill / equity difference is zero | Investment cost not equal to the share capital acquired |
-| 11 | Every IC account is zero after eliminations | An IC line nobody eliminated |
-| 12–13 | L1 doesn't change group profit or net assets | One company booked a different amount, or coded its side elsewhere |
-| 14 | L2 takes out exactly the markup | Markup left in the asset, or taken out twice |
-| 15 | Every elimination layer balances | A one-legged elimination |
-| 16 | The consolidated TB balances | Anything that fell through |
+| 5–7 | Each IC differences account is zero | Mismatches, one family at a time |
+| 8 | Every IC account is zero after eliminations | An IC line nobody eliminated |
+| 9–10 | L1 doesn't change group profit or net assets | One company booked a different amount, or coded its side elsewhere |
+| 11 | L2 takes out exactly the markup | Markup left in the asset, or taken out twice |
+| 12 | Every elimination layer balances | A one-legged elimination |
+| 13 | The consolidated TB balances | Anything that fell through |
 
-Check 11 matters most in the workbook, whose elimination lines are fixed when
+Check 8 matters most in the workbook, whose elimination lines are fixed when
 it is built: a new IC line typed into a TB has no elimination until the
 workbook is rebuilt. `consolidate.py` reverses every IC line it finds, so
-there check 11 guards the code.
+there check 8 guards the code.
 
 ## Try it
 
@@ -100,17 +104,17 @@ numbers back. In the workbook, make the changes on the Company TBs tab, and put
 the numbers back after each one.
 
 1. **Both sides booked, but differently.** ProdCo books its management fee at
-   54, not 60: set E31 to 54 and E26 to -114. ProdCo still balances and group
-   profit doesn't move, but checks 4, 5, 7, 12 and 13 fail. Look at 9901 and
+   54, not 60: set E17 to 54 and E15 to -54. ProdCo still balances and group
+   profit doesn't move, but checks 4, 5, 6, 9 and 10 fail. Look at 9901 and
    9903: they are out by 6 in opposite directions. A single differences
    account would have shown zero.
-2. **Cash in transit.** ProdCo pays the Studio its 100 on 31 December, and the
-   Studio hasn't booked it yet: set E23 to 250 and E27 to 0. Checks 4 and 5
-   fail, and 9901 holds 100. That 100 is real money in transit, so it needs a
-   consolidation entry to cash, not a write-off.
-3. **One side mis-coded.** ProdCo puts the management fee in Other operating
-   costs: set B31 to 5100 and clear D31. Group profit falls to 40, because a
-   one-sided error reaches the group numbers. Checks 4, 7, 12 and 13 still
+2. **Cash in transit.** The Studio pays Parent its 120 management fee on 31
+   December, and Parent hasn't booked it yet: set E7 to 80 and E8 to 0.
+   Checks 4 and 5 fail, and 9901 holds 120. That 120 is real money in
+   transit, so it needs a consolidation entry to cash, not a write-off.
+3. **One side mis-coded.** ProdCo puts the management fee in Staff costs: set
+   B17 to 5000 and clear D17. Group profit falls to 1,140, because a
+   one-sided error reaches the group numbers. Checks 4, 6, 9 and 10 still
    catch it, because Parent coded its side correctly. If both sides were
    mis-coded, nothing would. That is why coding has to be controlled at
    source, with each group company set up as a customer and supplier that
@@ -185,7 +189,7 @@ It checks:
   sharing their last three digits; and every IC line carrying a counterparty
   that is another group company;
 - **the published CSVs:** every cell of the consolidation, every elimination
-  line and layer total, the IC matrix and pair check, and the sixteen checks;
+  line and layer total, the IC matrix and pair check, and the thirteen checks;
 - **the workbook:** its inputs match `data/`, and every value the spreadsheet
   computed matches;
 - **the three problems above,** run through `consolidate.py`;
@@ -200,11 +204,12 @@ It checks:
 and the page, and confirms each one is caught. They include the markup left in
 WIP, a dropped elimination, opposite errors that cancel in a grand total, a
 workbook saved with no computed values, and a page whose script never
-eliminates the share capital.
+eliminates the capitalised charge.
 
 ## What this leaves out
 
-FX, IC leases under IFRS 16, dividends, and the markup running through
-amortisation once the production is finished. Each adds a line or a layer,
-but the pattern is the same: flag it, give it a mirror, give it a
+Share capital and the investments it eliminates against, IC loans and
+interest, FX, IC leases under IFRS 16, dividends, and the markup running
+through amortisation once the production is finished. Each adds a line or a
+layer, but the pattern is the same: flag it, give it a mirror, give it a
 differences account.
