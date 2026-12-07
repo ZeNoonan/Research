@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-05
+**Last Updated**: 2026-12-07
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -63,7 +63,11 @@ Research/
   enforces this). Regenerate sample data with `python3 generate_sample_data.py`; run
   `pytest test_finance.py` inside `expense/`. The user runs **Streamlit 1.45** locally, so run the
   tests under `streamlit==1.45.1` (in a venv) as well as the latest before relying on any newer
-  Streamlit API: `width='stretch'` passed the latest and crashed theirs. See `expense/README.md`.
+  Streamlit API: `width='stretch'` passed the latest and crashed theirs. The user also edits
+  `finance_cash.py` and `bank_exports.py` locally, against their real exports, so the repo can
+  fall behind: before changing either, ask whether their copy has moved on. When they send it,
+  take it as the base and bring the tests, sample data and README in line, leaving out any real
+  balance or transaction text it quotes. See `expense/README.md`.
 - **`rugby_urc/`** — the URC five-factor against-the-spread system, run weekly through the
   2026-27 season. Each week: reconcile and load the scraped round (`import_turnovers.py`), the
   user's entry sheet (`entry_sheet.py import`), then run `season_report.py`, `shadow_factors.py`,
@@ -478,6 +482,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-07 - expense/ local copies
+- Noted that the user edits the app's two main files locally, and how to bring their copies in
 
 ### 2026-12-05 - march_madness/ notes
 - Documented the Value tutorial, its workbook, their shared sheet layouts and the recalculation step
