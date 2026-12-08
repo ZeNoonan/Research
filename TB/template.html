@@ -424,9 +424,9 @@ footer p { margin: 0 0 8px; max-width: 76ch; }
       <p class="sub">Company TBs, then the aggregate, then the two elimination layers, then the
       consolidated TB, with profit and net assets for every column. Red marks a figure that
       should be zero and isn't.</p>
-      <p class="sub">Each colour is one pair of companies, so you can follow a transaction from
-      both companies' TBs to the elimination that takes it out. Where an account holds more than
-      one pair, a row for each pair sits under its total.</p>
+      <p class="sub">Each colour is one pair of companies, so you can see both sides of each
+      transaction in the company TBs. Where an account holds more than one pair, a row for each
+      pair sits under its total, with that pair's share of the aggregate and the eliminations.</p>
       <ul class="legend" id="consol-legend"></ul>
       <div class="tablewrap"><table class="data consol" id="consol-table"></table></div>
       <p class="cap" id="consol-cap"></p>
@@ -1037,7 +1037,8 @@ function renderConsol(r) {
   function cells(row, watch, pairFor) {
     return COLUMNS.map(function (c) {
       var cons = c === "Consolidated", bad = cons && watch && !isZero(row[c]);
-      var pair = !cons && !isZero(row[c]) ? pairFor(c) : "", tint = pair && PAIR_CLASS[pair];
+      var coloured = COMPANIES.indexOf(c) >= 0;          // the company TBs only, not the eliminations
+      var pair = coloured && !isZero(row[c]) ? pairFor(c) : "", tint = pair && PAIR_CLASS[pair];
       return '<td class="num' + (cons ? " cons" : "") + (bad ? " bad" : "") + (tint ? " " + tint : "") + '"' +
         (tint ? ' title="' + pairName(pair) + '"' : "") + ">" + acct(row[c]) + "</td>";
     }).join("");
