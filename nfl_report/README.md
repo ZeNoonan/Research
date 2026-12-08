@@ -6,10 +6,11 @@
 
 ### ⚠️ Needed now
 
-1. **After Monday 7 Dec's Cowboys @ Seahawks, before Thursday 10 Dec's
-   Vikings @ Patriots (8:15pm ET):** week 13's pro-football-reference rows,
-   **the 13 games from Sunday to Monday** (Thursday's Chiefs @ Rams is already
-   in), with `TOW`/`TOL`, plus a fresh nflverse export.
+1. **After Monday 14 Dec's Steelers @ Jaguars, before Thursday 17 Dec's
+   49ers @ Chargers (8:15pm ET):** week 14's pro-football-reference rows,
+   **all 15 games including Thursday's Vikings @ Patriots**, with
+   `TOW`/`TOL`, plus a fresh nflverse export. Week 15 also has two Saturday
+   games (19 Dec).
 2. **When convenient:** the screenshot of your Settled bets scrolled down past
    *PHI Eagles +3.5* (a won slip is cut off at the bottom of the last one, and
    no week-8 bets are logged yet; the system's week-8 picks were Lions −3.5 W,
