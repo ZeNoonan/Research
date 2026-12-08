@@ -173,11 +173,11 @@ saved, but *Download company_tbs.csv* gives you the trial balances as they
 stand, ready for `data/` and `consolidate.py`.
 
 On the Consolidation tab, each pair of companies has its own colour (Parent
-and Studio, Parent and ProdCo, Studio and ProdCo), so you can follow a
-transaction from both companies' TBs to the elimination that takes it out, and
-see which pair a difference came from. Where an account holds more than one
+and Studio, Parent and ProdCo, Studio and ProdCo) in the company columns, so
+you can see both sides of each transaction side by side. The aggregate and
+the elimination layers stay uncoloured. Where an account holds more than one
 pair, such as the IC current account, a row for each pair sits under its
-total. The split by pair is the page's own (the engine's `by_pair`);
+total, with that pair's share of the aggregate and the eliminations. The split by pair is the page's own (the engine's `by_pair`);
 `consolidate.py` and the workbook don't have it.
 
 ## The independent check
