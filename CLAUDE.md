@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-07
+**Last Updated**: 2026-12-11
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -44,6 +44,7 @@ Research/
 ├── golf/                     # Project folder
 ├── hurling/                  # GAA hurling Team/Hurler of the Week app (see below)
 ├── kelly_sim/                # Project folder
+├── marbles/                  # Marble run build guides for the user's 310-piece set (see below)
 ├── march_madness/            # Project folder
 ├── nfl_report/               # NFL five-factor system: site, bet ledger, weekly routine (see below)
 ├── premier_league_handicap/  # Handicap-adjusted Premier League: site and weekly routine (see below)
@@ -154,6 +155,12 @@ Research/
   - recalculate `value_walkthrough.xlsx` (open and save it in Excel, or LibreOffice):
     openpyxl writes no values, and phone previews show only stored values.
   See `march_madness/README.md`.
+- **`marbles/`** — build guides for the user's Smyths Electronic Marble Run (310 pieces, product
+  242702), built on a small kids' table. `long_way_down.md` is the staged
+  guide (a marble test after each stage); `plan.py` computes every pillar stack and the tube
+  count, so change a route there and copy the new counts into the guide. Standing rules: no motor
+  lift, every route ends in a catch dish, keep it sturdy and reachable. The model's guess (a track
+  ring is one tube tall) is checked by the guide's Stage 1 test. See `marbles/README.md`.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -485,6 +492,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-11 - Add marbles/
+- Documented the marble run build guide and its height calculator
 
 ### 2026-12-07 - TB/ pair colours
 - Noted the page's split by pair, which colours the Consolidation tab and is checked by the test
