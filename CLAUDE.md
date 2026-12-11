@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-07
+**Last Updated**: 2026-12-11
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -54,9 +54,11 @@ Research/
 
 ### Key Directories
 - **`hurling/`** — static, mobile-first app for the 2026 GAA.ie Hurling Team of the Week and
-  Hurler of the Week. Data lives in `hurling/data/*.json`; `index.html` renders it.
-  After any data or `index.html` change, run `python3 build_standalone.py` inside `hurling/`
-  to regenerate `standalone.html` (the copy behind the shareable link). See `hurling/README.md`.
+  Hurler of the Week, plus a comparison with the 2026 All-Stars. Data lives in three files in
+  `hurling/data/` (teams, hurlers of the week, All-Stars) that join on exact player + county
+  spellings; `index.html` renders it. After any data or `index.html` change, run
+  `python3 hurling/build_standalone.py` (works from any folder) to regenerate `standalone.html`
+  (the copy behind the shareable link). See `hurling/README.md`.
 - **`expense/`** — Streamlit app (`finance_cash.py`) analysing Visa and current account bank
   exports. The repo is public, so **never commit real bank data**: the user's exports, mapping and
   balances live outside the repo, and only the generated `sample_data/` is tracked (`.gitignore`
@@ -485,6 +487,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-11 - hurling: All-Stars data and view
+- Noted the third data file and that the three files join on exact name + county spellings
 
 ### 2026-12-07 - TB/ pair colours
 - Noted the page's split by pair, which colours the Consolidation tab and is checked by the test
