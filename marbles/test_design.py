@@ -1,0 +1,1039 @@
+"""Independent check of the marble-run page, rebuilt from the page alone.
+
+index.html is the build, step by step. This file reads the steps off the page, stacks the
+pillars itself and rolls its own marbles, then checks:
+
+1. the page: template.html with only the instructions written in, loading nothing from
+   anywhere else;
+2. the steps: every level of every pillar filled exactly once, from its base to its top, with
+   nothing inside a base; every track between neighbouring pillars, both ends at one level;
+   toppers on top; a tube above each blue dish's centre; a wheel holder right above the start
+   of the track its arm points along; nothing poking up into the spiral; the jump landing in a
+   funnel at least two levels down; no two pieces where they would touch;
+3. the box: nothing used more often than the manual's parts list has it;
+4. the tests: every marble test, rolled again on the part of the run built by then, takes the
+   route the page says and ends in the dish it says, and each stage's tests run every track
+   that stage adds and pass every topper and wheel holder it adds;
+5. the finished run: a marble from the top of any pillar or either side cup ends in a catch
+   dish, and every track is on some route;
+6. the words: every step names its piece and its pillars, start first; every test sentence
+   names its track and where the marble goes next;
+7. the pictures: each level's map draws exactly that level's tracks, pointing the way the
+   marble rolls, and greys out the finished pillars; every square of the build chart;
+8. the claims: the facts at the top, the table of starts, the long way down, the parts list
+   and the pillar-by-pillar lists.
+
+Independence is the point. This file never imports design.py or build_site.py and uses only the
+standard library: its own parser, its own stacking, its own marble, its own clearance check. A
+check that reuses the design's code repeats the design's mistakes. The first sketch of this
+layout passed its own checker with a grey arc's tail rising into the blue dish above it; the
+clearance check in section 2 is here because of that.
+
+    python3 test_design.py              # check the page
+    python3 test_design.py --self-test  # plant faults in copies of the page; each must be caught
+
+Exit status 0 means every check passed (with --self-test: every planted fault was caught).
+"""
+import argparse
+import math
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SLOT = '<!--CONTENT-->'
+
+# The manual's parts list (Smyths 242702), lift parts left out. key: how many are in the box.
+TRACKS_IN_BOX = {
+    'straight_orange': 3, 'straight_red': 3, 'comb_green': 2, 's_yellow': 2, 's_lime': 3,
+    's_darkblue': 3, 'crank_green': 2, 'halfcircle_pink': 3, 'fig8_lightblue': 2,
+    'twocup_white': 3, 'arc_grey': 2, 'swoop_orange': 3, 'squiggle_brown': 2,
+    'curl_purple': 2, 'dish_blue': 2, 'spiral_yellow': 1, 'doubledish_tan': 1,
+    'chute_purple': 1, 'paddle_red': 2,
+}
+OTHERS_IN_BOX = {'holder_purple': 2, 'funnel_lime': 2, 'funnel_pink': 2, 'cup_orange': 2,
+                 'wheel_yellow': 4, 'spokes_orange': 2}
+# base: (how many in the box, levels it fills, catches marbles); the heights are the manual's
+# step 1 (cone = green disc), step 3 (pink legs = orange block + a tube) and step 6 (orange
+# legs = tan dish + a tube)
+BASES_IN_BOX = {'cone_blue': (2, 1, False), 'disc_green': (1, 1, False),
+                'disc_red': (1, 1, False), 'legs_pink': (1, 3, False),
+                'legs_orange': (1, 2, False), 'block_orange': (1, 2, False),
+                'dish_tan': (2, 1, True)}
+TUBES_IN_BOX = 80
+# Estimated sizes, in pillar spacings and levels, judged from the manual's drawings
+SIZE = dict(spiral=1.0, dish=0.67, double_dish=0.45, tail=0.9, tail_rise=2.5, spoon=0.6,
+            horseshoe=0.5, curl=0.4, fig8=0.35, funnel=0.48, cup=0.3, arm=0.6, ring=0.15,
+            plan_gap=0.1, pillar_gap=0.2, height_gap=0.05)
+VOID = {'input', 'br', 'img', 'meta', 'link', 'hr', 'source', 'wbr'}
+
+
+# --------------------------------------------------------------------------------------------
+# A small DOM
+# --------------------------------------------------------------------------------------------
+class Node:
+    def __init__(self, tag, attrs, parent):
+        self.tag, self.attrs, self.parent, self.children = tag, dict(attrs), parent, []
+
+    def get(self, key, default=None):
+        return self.attrs.get(key, default)
+
+    def has_class(self, name):
+        return name in (self.attrs.get('class') or '').split()
+
+    def walk(self):
+        for child in self.children:
+            if isinstance(child, Node):
+                yield child
+                yield from child.walk()
+
+    def find(self, pred):
+        return [n for n in self.walk() if pred(n)]
+
+    def text(self):
+        return ''.join(c if isinstance(c, str) else c.text() for c in self.children)
+
+    def chips(self):
+        return [n.text() for n in self.walk() if n.tag == 'b' and n.has_class('p')]
+
+
+class Builder(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node('root', {}, None)
+        self.cur = self.root
+
+    def handle_starttag(self, tag, attrs):
+        node = Node(tag, attrs, self.cur)
+        self.cur.children.append(node)
+        if tag not in VOID:
+            self.cur = node
+
+    def handle_startendtag(self, tag, attrs):
+        self.cur.children.append(Node(tag, attrs, self.cur))
+
+    def handle_endtag(self, tag):
+        node = self.cur
+        while node is not self.root and node.tag != tag:
+            node = node.parent
+        if node is not self.root:
+            self.cur = node.parent
+
+    def handle_data(self, data):
+        self.cur.children.append(data)
+
+
+def parse(page):
+    b = Builder()
+    b.feed(page)
+    return b.root
+
+
+# --------------------------------------------------------------------------------------------
+# Reading the run off the page
+# --------------------------------------------------------------------------------------------
+class Run:
+    """Everything the page says, as data."""
+
+    def __init__(self, root):
+        self.root = root
+        self.errors = []
+        self.steps = root.find(lambda n: n.tag == 'li' and n.has_class('step'))
+        self.levels = {}       # level -> its div
+        self.stage_of = {}     # level -> stage number
+        self.stage_top = {}    # stage number -> highest level in it
+        for sec in root.find(lambda n: n.tag == 'section' and (n.get('id') or '').startswith('stage-')):
+            no = int(sec.get('id').split('-')[1])
+            for div in sec.find(lambda n: n.tag == 'div' and n.has_class('level')):
+                lv = int(div.get('id').split('-')[1])
+                self.levels[lv] = div
+                self.stage_of[lv] = no
+                self.stage_top[no] = max(self.stage_top.get(no, 0), lv)
+        self.bases, self.tracks, self.singles, self.tubes = {}, {}, [], []
+        for st in self.steps:
+            kind = st.get('data-kind')
+            level = self.level_of(st)
+            if kind == 'bases':
+                for pair in st.get('data-bases').split():
+                    p, b = pair.split(':')
+                    self.bases[p] = b
+            elif kind == 'track':
+                tid = st.get('data-track')
+                if tid in self.tracks:
+                    self.errors.append(f'track {tid} is placed twice')
+                self.tracks[tid] = dict(
+                    id=tid, piece=st.get('data-piece'), start=st.get('data-start') or None,
+                    finish=st.get('data-finish'), level=int(st.get('data-level')),
+                    cup=st.get('data-cup'), topper=st.get('data-topper'),
+                    jump=st.get('data-jump') == '1', bulge=st.get('data-bulge'), node=st)
+            elif kind == 'single':
+                self.singles.append(dict(pillar=st.get('data-pillar'), piece=st.get('data-piece'),
+                                         level=int(st.get('data-level')),
+                                         toward=st.get('data-toward'), node=st))
+            elif kind == 'tubes':
+                for p in st.get('data-pillars').split():
+                    self.tubes.append((p, int(st.get('data-level'))))
+            else:
+                self.errors.append(f'a step of unknown kind {kind!r}')
+            if kind != 'bases' and st.get('data-level') and int(st.get('data-level')) != level:
+                self.errors.append(f'a step says level {st.get("data-level")} under the heading '
+                                   f'for level {level}')
+        # where the pillars stand: from the first level map
+        self.pos, self.spacing, self.origin = {}, None, None
+        first = self.levels.get(1)
+        if first is None:
+            self.errors.append('no level 1')
+            return
+        circles = first.find(lambda n: n.tag == 'circle' and n.has_class('pillar'))
+        xs = sorted({float(c.get('cx')) for c in circles})
+        ys = sorted({float(c.get('cy')) for c in circles}, reverse=True)
+        self.spacing = xs[1] - xs[0]
+        self.origin = (xs[0], ys[0])
+        for c in circles:
+            self.pos[c.get('data-pillar')] = self.grid(float(c.get('cx')), float(c.get('cy')))
+
+    def grid(self, cx, cy):
+        return (round((cx - self.origin[0]) / self.spacing, 3),
+                round((self.origin[1] - cy) / self.spacing, 3))
+
+    def level_of(self, node):
+        while node is not None:
+            if node.tag == 'div' and node.has_class('level'):
+                return int(node.get('id').split('-')[1])
+            node = node.parent
+        return None
+
+    def base_h(self, p):
+        return BASES_IN_BOX[self.bases[p]][1]
+
+    def stacks(self, upto=99, errors=None):
+        """Pillar -> {level: (kind, ref)} for everything placed at or below `upto`."""
+        errors = self.errors if errors is None else errors
+        st = {p: {} for p in self.bases}
+
+        def put(p, lv, item):
+            if p not in st:
+                errors.append(f'{item} is on {p}, which has no base')
+                return
+            if lv in st[p]:
+                errors.append(f'{p}{lv} holds two things: {st[p][lv]} and {item}')
+            if lv <= self.base_h(p):
+                errors.append(f'{item} at {p}{lv} is inside the {self.bases[p]}')
+            st[p][lv] = item
+        for t in self.tracks.values():
+            if t['level'] <= upto:
+                if t['start']:
+                    put(t['start'], t['level'], ('start', t['id']))
+                if not t['jump']:
+                    put(t['finish'], t['level'], ('finish', t['id']))
+        for s in self.singles:
+            if s['level'] <= upto:
+                put(s['pillar'], s['level'], ('single', s['piece']))
+        for p, lv in self.tubes:
+            if lv <= upto:
+                put(p, lv, ('tube', None))
+        for p, levels in st.items():
+            if levels:
+                gaps = [lv for lv in range(self.base_h(p) + 1, max(levels)) if lv not in levels]
+                if gaps:
+                    errors.append(f'{p} has nothing at level {gaps}')
+        return st
+
+    def top(self, st, p):
+        return max(st[p]) if st[p] else self.base_h(p)
+
+    def roll(self, st, start, met=None):
+        """The tracks a marble runs, then 'dish:P', 'stuck:P' or 'loop'. Toppers and wheel
+        holders it falls past go into `met`, as pillar+level ('G10')."""
+        kind, ref = start.split(':')
+        path = []
+        if kind == 'top':
+            pillar, above = ref, self.top(st, ref) + 1
+        else:
+            t = self.tracks[ref]
+            path, pillar, above = [ref], t['finish'], t['level']
+        while True:
+            landed = None
+            for lv in range(above - 1, self.base_h(pillar), -1):
+                item = st[pillar].get(lv)
+                if item and item[0] == 'single' and met is not None:
+                    met.add(f'{pillar}{lv}')
+                if item and item[0] == 'start':
+                    landed = item[1]
+                    break
+            if landed is None:
+                catch = BASES_IN_BOX[self.bases[pillar]][2]
+                return path + [('dish:' if catch else 'stuck:') + pillar]
+            if landed in path or len(path) > 200:
+                return path + ['loop']
+            path.append(landed)
+            t = self.tracks[landed]
+            pillar = t['finish']
+            above = self.top(st, pillar) + 1 if t['jump'] else t['level']
+
+    def cup_pos(self, t):
+        x, y = self.pos[t['finish']]
+        dx, dy = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}[t['cup']]
+        return (x + dx, y + dy)
+
+    def neighbours(self, a, b):
+        return abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1
+
+
+# --------------------------------------------------------------------------------------------
+# 1. The page
+# --------------------------------------------------------------------------------------------
+def check_page(page, template):
+    errs = []
+    if template.count(SLOT) != 1:
+        errs.append('template.html must have one content slot')
+    else:
+        head, tail = template.split(SLOT)
+        if not (page.startswith(head) and page.endswith(tail)):
+            errs.append('index.html is not template.html with only the content written in')
+    for pattern in (r'\bsrc\s*=', r'href\s*=\s*"(?!#)', r'@import', r'url\(', r'<link\b',
+                    r'<iframe\b', r'https?://'):
+        if re.search(pattern, page, re.I):
+            errs.append(f'the page loads or links to something outside it ({pattern})')
+    return errs
+
+
+# --------------------------------------------------------------------------------------------
+# 2-3. The steps and the box
+# --------------------------------------------------------------------------------------------
+def footprint_points(run, st):
+    """Sample points (x, y, z_low, z_high, owner) of everything that reaches past its pillar."""
+    pts = []
+
+    def disc(c, r, zlo, zhi, owner):
+        out = [(c[0], c[1], zlo, zhi, owner)]
+        for k in range(1, 4):
+            for j in range(16):
+                a = 2 * math.pi * j / 16
+                out.append((c[0] + r * k / 3 * math.cos(a), c[1] + r * k / 3 * math.sin(a),
+                            zlo, zhi, owner))
+        return out
+
+    def ring(c, r, zlo, zhi, owner):
+        return [(c[0] + r * math.cos(2 * math.pi * j / 16), c[1] + r * math.sin(2 * math.pi * j / 16),
+                 zlo, zhi, owner) for j in range(16)]
+
+    def line(a, b, zlo, zhi, owner, rise=0.0):
+        return [(a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10,
+                 zlo + rise * i / 10, zhi + rise * i / 10, owner) for i in range(11)]
+
+    for p in run.bases:
+        pts.append((run.pos[p][0], run.pos[p][1], 0, run.top(st, p), 'pillar ' + p))
+    for t in run.tracks.values():
+        L, own = t['level'], t['id']
+        f = run.pos[t['finish']]
+        s = run.cup_pos(t) if t['cup'] else run.pos[t['start']]
+        d = (f[0] - s[0], f[1] - s[1])
+        beyond = lambda k: (f[0] + d[0] * k, f[1] + d[1] * k)
+        piece = t['piece']
+        if t['jump']:
+            pts += line(s, f, L - 1, L, own)
+        elif t['cup']:
+            pts += line(f, s, L - 0.5, L, own)
+            r = SIZE['funnel'] if t['topper'].startswith('funnel') else SIZE['cup']
+            pts += disc(s, r, L + 0.8, L + 2.5, own)
+        elif piece == 'spiral_yellow':
+            pts += disc(f, SIZE['spiral'], L - 0.4, L, own)
+        elif piece == 'dish_blue':
+            pts += disc(f, SIZE['dish'], L - 0.6, L, own)
+        elif piece == 'doubledish_tan':
+            pts += disc(s, SIZE['double_dish'], L - 0.6, L, own)
+            pts += disc(f, SIZE['double_dish'], L - 0.6, L, own)
+        elif piece == 'arc_grey':
+            pts += line(s, f, L - 0.5, L, own)
+            pts += line(f, beyond(SIZE['tail']), L - 0.35, L + 0.35, own, rise=SIZE['tail_rise'])
+        elif piece == 'swoop_orange':
+            pts += line(s, f, L - 0.5, L, own)
+            pts += line(f, beyond(SIZE['spoon']), L - 0.5, L + 0.5, own)
+        elif piece == 'halfcircle_pink':
+            n = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}[t['bulge']]
+            m = ((s[0] + f[0]) / 2, (s[1] + f[1]) / 2)
+            r = SIZE['horseshoe']
+            for j in range(13):
+                a = math.pi * j / 12
+                pts.append((m[0] + r * (math.cos(a) * d[0] + math.sin(a) * n[0]),
+                            m[1] + r * (math.cos(a) * d[1] + math.sin(a) * n[1]), L - 0.5, L, own))
+        elif piece == 'curl_purple':
+            pts += line(s, f, L - 0.5, L, own) + ring(s, SIZE['curl'], L - 0.5, L, own)
+        elif piece == 'fig8_lightblue':
+            pts += ring(s, SIZE['fig8'], L - 0.5, L, own) + ring(f, SIZE['fig8'], L - 0.5, L, own)
+        else:
+            pts += line(s, f, L - 0.5, L, own)
+    for sg in run.singles:
+        c, L, own = run.pos[sg['pillar']], sg['level'], f'{sg["pillar"]}{sg["level"]}'
+        if sg['piece'].startswith('funnel'):
+            pts += disc(c, SIZE['funnel'], L - 0.2, L + 1.5, own)
+        elif sg['piece'].startswith('cup'):
+            pts += disc(c, SIZE['cup'], L - 0.2, L + 0.8, own)
+        elif sg['piece'] == 'holder_purple':
+            q = run.pos[sg['toward']]
+            tip = (c[0] + (q[0] - c[0]) * SIZE['arm'], c[1] + (q[1] - c[1]) * SIZE['arm'])
+            pts += line(c, tip, L - 1.0, L + 0.4, own)
+    # inside a ring is the pillar's own business (one thing per level)
+    home = {t['id']: [t['start'], t['finish']] for t in run.tracks.values()}
+    home.update({f'{s["pillar"]}{s["level"]}': [s['pillar']] for s in run.singles})
+    return [pt for pt in pts if pt[4].startswith('pillar ') or not any(
+        p and math.dist(pt[:2], run.pos[p]) < SIZE['ring'] for p in home[pt[4]])]
+
+
+def touching(run, st):
+    ok = set()
+    for t in run.tracks.values():
+        for p in (t['start'], t['finish']):
+            if p:
+                ok.add(frozenset((t['id'], 'pillar ' + p)))
+        if t['jump']:
+            ok.add(frozenset((t['id'], f'{t["finish"]}{run.top(st, t["finish"])}')))
+    for s in run.singles:
+        own = f'{s["pillar"]}{s["level"]}'
+        ok.add(frozenset((own, 'pillar ' + s['pillar'])))
+        below = st[s['pillar']].get(s['level'] - 1)
+        if s['piece'] == 'holder_purple' and below and below[0] == 'start':
+            ok.add(frozenset((own, below[1])))
+    pts = footprint_points(run, st)
+    found = set()
+    for i, a in enumerate(pts):
+        for b in pts[i + 1:]:
+            if a[4] == b[4] or frozenset((a[4], b[4])) in ok:
+                continue
+            if min(a[3], b[3]) - max(a[2], b[2]) <= SIZE['height_gap']:
+                continue
+            gap = SIZE['pillar_gap'] if 'pillar ' in a[4] + b[4] else SIZE['plan_gap']
+            if math.dist(a[:2], b[:2]) < gap:
+                found.add(' and '.join(sorted((a[4], b[4]))))
+    return sorted(found)
+
+
+def check_steps(run):
+    errs = list(run.errors)
+    if not run.pos or set(run.pos) != set(run.bases):
+        return errs + ['the level-1 map and the bases step name different pillars']
+    st = run.stacks(errors=errs)
+    tops = {p: run.top(st, p) for p in st}
+    if sorted(run.levels) != list(range(1, max(tops.values()) + 1)):
+        errs.append('the level headings do not run 1, 2, 3 ... to the top')
+    order = [run.level_of(s) for s in run.steps]
+    if order != sorted(order):
+        errs.append('the steps are not in level order')
+    grid = set(run.pos.values())
+    for t in run.tracks.values():
+        f = run.pos.get(t['finish'])
+        if t['cup']:
+            c = run.cup_pos(t)
+            if c in grid:
+                errs.append(f'{t["id"]}: its cup is where a pillar stands')
+            if t['piece'] != 'twocup_white':
+                errs.append(f'{t["id"]}: only a two-cup can stick out on its own')
+        elif not run.neighbours(run.pos[t['start']], f):
+            errs.append(f'{t["id"]} does not join neighbouring pillars')
+        if t['jump'] and t['piece'] != 'chute_purple':
+            errs.append(f'{t["id"]}: only the jump flies')
+    for s in run.singles:
+        p = s['pillar']
+        if s['piece'].startswith(('funnel', 'cup')) and s['level'] != tops[p]:
+            errs.append(f'the {s["piece"]} on {p}{s["level"]} is not on top')
+        if s['piece'] == 'holder_purple':
+            below = st[p].get(s['level'] - 1)
+            if not below or below[0] != 'start' or run.tracks[below[1]]['finish'] != s['toward']:
+                errs.append(f'the holder on {p}{s["level"]} is not right above a track running to '
+                            f'{s["toward"]}')
+    for t in run.tracks.values():
+        if t['jump']:
+            q = t['finish']
+            item = st[q][tops[q]]
+            if not (item[0] == 'single' and item[1].startswith('funnel')):
+                errs.append(f'{t["id"]} does not land in a funnel')
+            if tops[q] > t['level'] - 2:
+                errs.append(f'{t["id"]}: the funnel on {q} is too high to land in')
+            if not run.neighbours(run.pos[t['start']], run.pos[q]):
+                errs.append(f'{t["id"]} lands too far away')
+        if t['piece'] == 'dish_blue':
+            above = st[t['finish']].get(t['level'] + 1)
+            if not above or above[0] != 'tube':
+                errs.append(f'{t["id"]}: the spoke ring has no tube to go round on {t["finish"]}')
+        if t['piece'] == 'spiral_yellow':
+            centre = run.pos[t['finish']]
+            for q, qp in run.pos.items():
+                if q not in (t['start'], t['finish']) and run.neighbours(qp, centre) \
+                        and tops[q] > t['level'] - 2:
+                    errs.append(f'{q} pokes up into the spiral')
+        if t['cup'] and not t['topper']:
+            errs.append(f'{t["id"]}: a side cup needs a funnel or cup on it')
+    for pair in touching(run, st):
+        errs.append('these would touch: ' + pair)
+    return errs
+
+
+def check_box(run):
+    errs = []
+    used = {}
+    for t in run.tracks.values():
+        used[t['piece']] = used.get(t['piece'], 0) + 1
+        if t['topper']:
+            used[t['topper']] = used.get(t['topper'], 0) + 1
+    for s in run.singles:
+        used[s['piece']] = used.get(s['piece'], 0) + 1
+    used['wheel_yellow'] = used.get('paddle_red', 0) + used.get('holder_purple', 0)
+    used['spokes_orange'] = used.get('dish_blue', 0)
+    for key, n in used.items():
+        have = TRACKS_IN_BOX.get(key, OTHERS_IN_BOX.get(key))
+        if have is None:
+            errs.append(f'{key} is not in the box')
+        elif n > have:
+            errs.append(f'{key}: {n} used, {have} in the box')
+    bases = {}
+    for b in run.bases.values():
+        bases[b] = bases.get(b, 0) + 1
+    for b, n in bases.items():
+        if b not in BASES_IN_BOX:
+            errs.append(f'{b} is not in the box')
+        elif n > BASES_IN_BOX[b][0]:
+            errs.append(f'{b}: {n} used, {BASES_IN_BOX[b][0]} in the box')
+    if len(run.tubes) > TUBES_IN_BOX:
+        errs.append(f'{len(run.tubes)} tubes, {TUBES_IN_BOX} in the box')
+    return errs, used, bases
+
+
+# --------------------------------------------------------------------------------------------
+# 4-5. The tests and the finished run
+# --------------------------------------------------------------------------------------------
+def names(run):
+    """The page's name for each piece, from its parts list."""
+    out = {}
+    for tr in run.root.find(lambda n: n.tag == 'tr' and (n.get('data-piece') or n.get('data-base'))):
+        b = tr.find(lambda n: n.tag == 'b')
+        out[tr.get('data-piece') or tr.get('data-base')] = b[0].text() if b else ''
+    return out
+
+
+def dish_words(run, p):
+    x, y = run.pos[p]
+    xs = sorted({q[0] for q in run.pos.values()})
+    side = 'left' if x == xs[0] else 'right' if x == xs[-1] else 'middle'
+    return f'front-{side} dish (on {p})' if y == 0 else f'dish (on {p})'
+
+
+def check_tests(run):
+    errs = []
+    word = names(run)
+    tests = run.root.find(lambda n: n.tag == 'div' and n.has_class('test'))
+    if not tests:
+        return ['no tests on the page']
+    covered, passed = {}, {}
+    for div in tests:
+        key, stage = div.get('id'), int(div.get('data-stage'))
+        top_level = run.stage_top.get(stage)
+        if top_level is None:
+            errs.append(f'{key}: stage {stage} has no levels')
+            continue
+        sec = div
+        while sec is not None and not (sec.tag == 'section' and sec.get('id') == f'stage-{stage}'):
+            sec = sec.parent
+        if sec is None:
+            errs.append(f'{key} sits outside stage {stage}')
+        st = run.stacks(top_level, errors=[])
+        start = div.get('data-start')
+        kind, ref = start.split(':')
+        if kind == 'top' and not st.get(ref):
+            errs.append(f'{key}: nothing is built on {ref} yet')
+            continue
+        if kind == 'cup' and (ref not in run.tracks or run.tracks[ref]['level'] > top_level):
+            errs.append(f'{key}: that cup is not built yet')
+            continue
+        met = set()
+        path = run.roll(st, start, met)
+        said = div.get('data-path').split()
+        if path[:-1] != said or path[-1] != 'dish:' + div.get('data-dish'):
+            errs.append(f'{key}: the page says {said} to dish {div.get("data-dish")}, the marble '
+                        f'goes {path}')
+        items = div.find(lambda n: n.tag == 'li')
+        sentences = [li for li in items if li.get('data-track')]
+        if [li.get('data-track') for li in sentences] != said:
+            errs.append(f'{key}: the sentences do not follow the route')
+        prev = None
+        for li in sentences:
+            t = run.tracks.get(li.get('data-track'))
+            if t is None:
+                continue
+            text = li.text()
+            if word.get(t['piece'], '?') not in text:
+                errs.append(f'{key}: "{text}" does not name the {t["piece"]}')
+            if not re.search(rf'\b{t["finish"]}\b', text):
+                errs.append(f'{key}: "{text}" does not say it goes to {t["finish"]}')
+            if prev is None and kind == 'top' and not re.search(rf'\b{ref}\b', text):
+                errs.append(f'{key}: the first sentence does not start on {ref}')
+            prev = t
+        ends = [li for li in items if li.get('data-end')]
+        dish = div.get('data-dish')
+        if len(ends) != 1 or ends[0].get('data-end') != dish or \
+                dish_words(run, dish) not in ends[0].text():
+            errs.append(f'{key}: the last line does not say {dish_words(run, dish)}')
+        intro = div.find(lambda n: n.tag == 'p')[0]
+        chips = intro.chips()
+        want = run.tracks[ref]['finish'] if kind == 'cup' else ref
+        if chips != [want]:
+            errs.append(f'{key}: says to drop the marble at {chips}, not {want}')
+        if kind == 'top':
+            item = st[ref][run.top(st, ref)]
+            if item[0] == 'single' and word.get(item[1], '?') not in intro.text():
+                errs.append(f'{key}: does not say the marble goes into the {item[1]}')
+        else:
+            if word.get(run.tracks[ref]['topper'], '?') not in intro.text():
+                errs.append(f'{key}: does not name the side cup\'s topper')
+        covered.setdefault(stage, set()).update(said)
+        passed.setdefault(stage, set()).update(met)
+    for stage, top_level in run.stage_top.items():
+        lo = min(lv for lv, s in run.stage_of.items() if s == stage)
+        added = {t['id'] for t in run.tracks.values() if lo <= t['level'] <= top_level}
+        missing = added - covered.get(stage, set())
+        if missing:
+            errs.append(f'stage {stage}: no test runs {sorted(missing)}')
+        added = {f'{s["pillar"]}{s["level"]}' for s in run.singles if lo <= s['level'] <= top_level}
+        missing = added - passed.get(stage, set())
+        if missing:
+            errs.append(f'stage {stage}: no test passes {sorted(missing)}')
+    return errs
+
+
+def check_finished(run):
+    errs = []
+    st = run.stacks(errors=[])
+    reached = set()
+    starts = ['top:' + p for p in st if st[p]] + ['cup:' + t for t, v in run.tracks.items() if v['cup']]
+    for s in starts:
+        path = run.roll(st, s)
+        if not path[-1].startswith('dish:'):
+            errs.append(f'a marble from {s} ends {path[-1]}')
+        reached.update(path)
+    for tid in run.tracks:
+        if tid not in reached:
+            errs.append(f'track {tid} is on no route')
+    return errs
+
+
+# --------------------------------------------------------------------------------------------
+# 6-8. Words, pictures, claims
+# --------------------------------------------------------------------------------------------
+def check_words(run):
+    errs = []
+    word = names(run)
+    side = {'front': 'in front of', 'back': 'behind', 'left': 'to the left of',
+            'right': 'to the right of'}
+    for t in run.tracks.values():
+        node, text = t['node'], t['node'].text()
+        want = [t['finish']] if t['cup'] else [t['start'], t['finish']]
+        if node.chips() != want:
+            errs.append(f'{t["id"]}: the step names pillars {node.chips()}, not {want}')
+        if word.get(t['piece'], '?') not in text:
+            errs.append(f'{t["id"]}: the step does not name the {t["piece"]}')
+        if t['cup'] and (word.get(t['topper'], '?') not in text or side[t['cup']] not in text):
+            errs.append(f'{t["id"]}: the step does not say where the cup goes or what tops it')
+        if t['bulge'] and f'bulge out to the {t["bulge"]}' not in text:
+            errs.append(f'{t["id"]}: the step does not say which way the curve bulges')
+        if not t['cup'] and t['start']:
+            a, b = run.pos[t['start']], run.pos[t['finish']]
+            way = {(0, -1): 'front', (0, 1): 'back', (-1, 0): 'left', (1, 0): 'right'}.get(
+                (round(b[0] - a[0]), round(b[1] - a[1])))
+            if t['piece'] in ('arc_grey', 'swoop_orange', 'chute_purple') and \
+                    f'to the {way}' not in text:
+                errs.append(f'{t["id"]}: the step does not say it points to the {way}')
+        if t['start'] and not t['jump'] and t['piece'] not in ('dish_blue', 'spiral_yellow') \
+                and '(start)' not in text and 'start end' not in text:
+            errs.append(f'{t["id"]}: the step does not say which end is the start')
+    for s in run.singles:
+        text, chips = s['node'].text(), s['node'].chips()
+        want = [s['pillar'], s['toward']] if s['toward'] else [s['pillar']]
+        if chips != want or word.get(s['piece'], '?') not in text:
+            errs.append(f'the {s["piece"]} step on {s["pillar"]} names {chips}')
+    for st in run.steps:
+        if st.get('data-kind') == 'tubes' and st.chips() != st.get('data-pillars').split():
+            errs.append(f'the tubes step at level {st.get("data-level")} names other pillars')
+        if st.get('data-kind') == 'bases':
+            if st.chips() != list(run.bases):
+                errs.append('the bases step names other pillars')
+            for p, b in run.bases.items():
+                if word.get(b, '?') not in st.text():
+                    errs.append(f'the bases step does not name the {b}')
+    return errs
+
+
+def check_pictures(run):
+    errs = []
+    st = run.stacks(errors=[])
+    tops = {p: run.top(st, p) for p in st}
+    for lv, div in run.levels.items():
+        svgs = div.find(lambda n: n.tag == 'svg')
+        if len(svgs) != 1 or svgs[0].get('data-level') != str(lv):
+            errs.append(f'level {lv}: no map, or the map of another level')
+            continue
+        svg = svgs[0]
+        drawn = {}
+        for g in svg.find(lambda n: n.tag == 'g' and n.has_class('arrow')):
+            drawn[g.get('data-track')] = (g.get('data-from'), g.get('data-to'), g)
+        here = {t['id']: t for t in run.tracks.values() if t['level'] == lv}
+        if set(drawn) != set(here):
+            errs.append(f'level {lv}: the map draws {sorted(drawn)}, the steps place {sorted(here)}')
+            continue
+        cups = [run.grid(float(c.get('cx')), float(c.get('cy')))
+                for c in svg.find(lambda n: n.tag == 'circle' and n.has_class('cup'))]
+        for tid, (frm, to, g) in drawn.items():
+            t = here[tid]
+            if to != t['finish'] or frm != (t['start'] or 'cup'):
+                errs.append(f'level {lv}: the arrow for {tid} runs {frm} to {to}')
+                continue
+            a = run.cup_pos(t) if t['cup'] else run.pos[t['start']]
+            b = run.pos[t['finish']]
+            if t['cup'] and run.cup_pos(t) not in cups:
+                errs.append(f'level {lv}: the cup of {tid} is not drawn where it goes')
+            ln = g.find(lambda n: n.tag == 'line')[0]
+            vx = float(ln.get('x2')) - float(ln.get('x1'))
+            vy = float(ln.get('y1')) - float(ln.get('y2'))      # the map's y runs down
+            wx, wy = b[0] - a[0], b[1] - a[1]
+            if vx * wx + vy * wy <= 0 or abs(vx * wy - vy * wx) > 1e-6 * (abs(vx) + abs(vy)) + 0.2:
+                errs.append(f'level {lv}: the arrow for {tid} points the wrong way')
+        for c in svg.find(lambda n: n.tag == 'circle' and n.has_class('pillar')):
+            p = c.get('data-pillar')
+            done = c.get('fill') == 'none'
+            if done != (lv > tops[p]):
+                errs.append(f'level {lv}: pillar {p} is drawn {"finished" if done else "in use"}')
+    # the build chart
+    cells = {(td.get('data-pillar'), int(td.get('data-level'))): td
+             for td in run.root.find(lambda n: n.tag == 'td' and n.get('data-pillar'))}
+    for p in st:
+        for lv in range(1, max(tops.values()) + 1):
+            td = cells.get((p, lv))
+            if td is None:
+                errs.append(f'the chart has no square for {p}{lv}')
+                continue
+            item = st[p].get(lv)
+            if lv <= run.base_h(p):
+                want = ('base', None)
+            elif item is None:
+                want = ('none', None)
+            elif item[0] in ('start', 'finish'):
+                want = (item[0], item[1])
+            elif item[0] == 'single':
+                want = ('single', item[1])
+            else:
+                want = ('tube', None)
+            got = (td.get('data-kind'), td.get('data-track') or td.get('data-piece'))
+            if got != want:
+                errs.append(f'the chart square {p}{lv} shows {got}, the steps make it {want}')
+            letter = {'start': 'S', 'finish': 'F'}.get(want[0])
+            if letter and td.text().strip() != letter:
+                errs.append(f'the chart square {p}{lv} is not marked {letter}')
+    return errs
+
+
+def check_claims(run, used, bases):
+    errs = []
+    st = run.stacks(errors=[])
+    tops = {p: run.top(st, p) for p in st}
+    facts = {b.get('data-fact'): int(b.text()) for b in run.root.find(
+        lambda n: n.tag == 'b' and n.get('data-fact'))}
+    long_way = [x for x in run.roll(st, 'top:B') if x in run.tracks]
+    tests = run.root.find(lambda n: n.tag == 'div' and n.has_class('test'))
+    table = run.root.find(lambda n: n.tag == 'tr' and n.get('data-start'))
+    want = {'tracks': len(run.tracks), 'long-way': len(long_way), 'starts': len(table),
+            'levels': max(tops.values()), 'tests': len(tests), 'tubes': len(run.tubes)}
+    for key, value in want.items():
+        if facts.get(key) != value:
+            errs.append(f'the page says {facts.get(key)} {key}, the steps make it {value}')
+    for node in run.root.find(lambda n: n.get('data-start') and n.get('data-tracks')):
+        path = run.roll(st, node.get('data-start'))
+        n = len([x for x in path if x in run.tracks])
+        if int(node.get('data-tracks')) != n:
+            errs.append(f'{node.get("data-start")}: the page says {node.get("data-tracks")} '
+                        f'tracks, the marble runs {n}')
+        if node.get('data-dish') and 'dish:' + node.get('data-dish') != path[-1]:
+            errs.append(f'{node.get("data-start")}: the page says dish {node.get("data-dish")}')
+    listed = [li.get('data-track') for li in run.root.find(
+        lambda n: n.tag == 'li' and n.get('data-track') and n.parent.has_class('longway'))]
+    if listed != long_way:
+        errs.append(f'the long way down is listed as {listed}, the marble runs {long_way}')
+    for tr in run.root.find(lambda n: n.tag == 'tr' and n.get('data-used')):
+        key = tr.get('data-piece') or tr.get('data-base')
+        n = len(run.tubes) if key == 'tube' else bases.get(key) if tr.get('data-base') else used.get(key)
+        if int(tr.get('data-used')) != n:
+            errs.append(f'the parts list says {tr.get("data-used")} {key}, the steps use {n}')
+    for li in run.root.find(lambda n: n.tag == 'li' and n.get('data-pillar')
+                            and n.parent.has_class('pillars')):
+        p = li.get('data-pillar')
+        levels = [int(x) for x in re.findall(r'\((\d+)\)', li.text())]
+        if levels != sorted(lv for lv in st[p] if lv > run.base_h(p)):
+            errs.append(f'the pillar list for {p} does not match its stack')
+    return errs
+
+
+# --------------------------------------------------------------------------------------------
+# Running
+# --------------------------------------------------------------------------------------------
+def checks(page, template):
+    """All checks on one page; returns {section: [errors]}."""
+    out = {'1 page': check_page(page, template)}
+    try:
+        run = Run(parse(page))
+        out['2 steps'] = check_steps(run)
+        box, used, bases = check_box(run)
+        out['3 box'] = box
+        out['4 tests'] = check_tests(run)
+        out['5 finished run'] = check_finished(run)
+        out['6 words'] = check_words(run)
+        out['7 pictures'] = check_pictures(run)
+        out['8 claims'] = check_claims(run, used, bases)
+    except (KeyError, ValueError, IndexError, TypeError, AttributeError) as exc:
+        out['reading the page'] = [f'{type(exc).__name__}: {exc}']
+    return out
+
+
+def run_checks():
+    page = (HERE / 'index.html').read_text(encoding='utf-8')
+    template = (HERE / 'template.html').read_text(encoding='utf-8')
+    results = checks(page, template)
+    bad = 0
+    for section, errs in results.items():
+        print(f'{section}: {"ok" if not errs else str(len(errs)) + " problem(s)"}')
+        for e in errs[:20]:
+            print('   ', e)
+        bad += len(errs)
+    run = Run(parse(page))
+    st = run.stacks(errors=[])
+    print(f'\n{len(run.tracks)} tracks, {len(run.tubes)} tubes, '
+          f'{len(run.root.find(lambda n: n.tag == "div" and n.has_class("test")))} tests; '
+          f'the long way down runs {len([x for x in run.roll(st, "top:B") if x in run.tracks])} tracks')
+    print('all checks passed' if not bad else f'{bad} problem(s)')
+    return 0 if not bad else 1
+
+
+# --self-test: faults planted on purpose -------------------------------------------------------
+def step_li(page, pattern):
+    """The whole <li> of the first step whose opening tag matches pattern."""
+    m = re.search(r'<li class="step"[^>]*' + pattern + r'[^>]*>.*?</li>', page, re.S)
+    if not m:
+        raise ValueError(f'no step matching {pattern}')
+    return m.group(0)
+
+
+def into_level(page, level, li):
+    """Add a step to the end of a level's list, as if it were written there."""
+    m = re.search(rf'<div class="level" id="level-{level}">.*?</ul>', page, re.S)
+    if not m:
+        raise ValueError(f'no level {level}')
+    return page[:m.end() - 5] + li + page[m.end() - 5:]
+
+
+def move_step(page, pattern, level):
+    li = step_li(page, pattern)
+    moved = re.sub(r'data-level="\d+"', f'data-level="{level}"', li, count=1)
+    return into_level(page.replace(li, '', 1), level, moved)
+
+
+def plant_swap_ends(page):
+    li = step_li(page, r'data-piece="(?:straight|s_)[a-z_]*"')
+    tag = li[:li.index('>') + 1]
+    s = re.search(r'data-start="(\w)"', tag).group(1)
+    f = re.search(r'data-finish="(\w)"', tag).group(1)
+    new = tag.replace(f'data-start="{s}"', 'data-start="#"').replace(
+        f'data-finish="{f}"', f'data-finish="{s}"').replace('data-start="#"', f'data-start="{f}"')
+    return page.replace(tag, new, 1)
+
+
+def plant_wrong_dish(page):
+    m = re.search(r'(<div class="test"[^>]*data-dish=")(\w)(")', page)
+    other = 'I' if m.group(2) == 'G' else 'G'
+    return page[:m.start(2)] + other + page[m.end(2):]
+
+
+def plant_missing_tube(page):
+    m = re.search(r'(<li class="step" data-kind="tubes" data-pillars=")(\w) ', page)
+    return page[:m.start(2)] + page[m.end(0):]
+
+
+def plant_holder_up(page):
+    li = step_li(page, r'data-piece="holder_purple"')
+    level = int(re.search(r'data-level="(\d+)"', li).group(1))
+    return move_step(page, r'data-piece="holder_purple"', level + 2)
+
+
+def plant_holder_turned(page):
+    li = step_li(page, r'data-piece="holder_purple"')
+    toward = re.search(r'data-toward="(\w)"', li).group(1)
+    other = 'E' if toward != 'E' else 'C'
+    return page.replace(li, li.replace(f'data-toward="{toward}"', f'data-toward="{other}"'), 1)
+
+
+def plant_arrow_backwards(page):
+    m = re.search(r'<g class="arrow" data-track="(\w+)" data-from="(\w)" data-to="(\w)"', page)
+    return page.replace(m.group(0), f'<g class="arrow" data-track="{m.group(1)}" '
+                                    f'data-from="{m.group(3)}" data-to="{m.group(2)}"', 1)
+
+
+def plant_chart_square(page):
+    m = re.search(r'<td class="tube" data-pillar="(\w)" data-level="(\d+)" data-kind="tube"', page)
+    return page.replace(m.group(0), m.group(0).replace('data-kind="tube"', 'data-kind="none"'), 1)
+
+
+def plant_fact(page):
+    m = re.search(r'<b data-fact="long-way">(\d+)</b>', page)
+    return page.replace(m.group(0), f'<b data-fact="long-way">{int(m.group(1)) + 1}</b>', 1)
+
+
+def plant_external(page):
+    return page.replace('<footer>', '<img alt="" src="https://example.com/x.png"><footer>', 1)
+
+
+def plant_sentence(page):
+    m = re.search(r'<li data-track="(\w+)">It drops down (\w) onto the ([a-z\- ]+?),', page)
+    return page.replace(m.group(0), m.group(0).replace(m.group(3), 'mystery piece'), 1)
+
+
+def plant_step_words(page):
+    li = step_li(page, r'data-piece="straight_red"')
+    chips = re.findall(r'<b class="p">(\w)</b>', li)
+    wrong = li.replace(f'<b class="p">{chips[0]}</b>', '<b class="p">E</b>', 1)
+    return page.replace(li, wrong, 1)
+
+
+def plant_drop_test(page):
+    m = re.search(r'<div class="test" id="test-2b".*?</div>', page, re.S)
+    return page.replace(m.group(0), '', 1)
+
+
+def plant_drop_holder_test(page):
+    """Stage 5's test from the top of G is the only one past G's funnel and wheel holder."""
+    m = re.search(r'<div class="test" id="test-5\w" data-stage="5" data-start="top:G".*?</div>',
+                  page, re.S)
+    return page.replace(m.group(0), '', 1)
+
+
+def plant_spiral_crowded(page):
+    """Build D up into the spiral: tubes on D from its top to just under the spiral."""
+    spiral = step_li(page, r'data-piece="spiral_yellow"')
+    top = int(re.search(r'data-level="(\d+)"', spiral).group(1))
+    run = Run(parse(page))
+    st = run.stacks(errors=[])
+    d_top = run.top(st, 'D')
+    for lv in range(d_top + 1, top):
+        page = into_level(page, lv, f'<li class="step" data-kind="tubes" data-pillars="D" '
+                                    f'data-level="{lv}"><span><b class="p">D</b></span></li>')
+    return page
+
+
+def plant_base(page):
+    m = re.search(r'data-bases="([^"]*)"', page)
+    swapped = m.group(1).replace('A:legs_pink', 'A:cone_blue', 1)
+    return page.replace(m.group(0), f'data-bases="{swapped}"', 1)
+
+
+def plant_dish_tube(page):
+    """A cup where a blue dish's spoke ring needs its tube."""
+    m = re.search(r'data-piece="dish_blue" data-start="\w" data-finish="(\w)" data-level="(\d+)"', page)
+    p, lv = m.group(1), int(m.group(2)) + 1
+    tubes = re.search(rf'<li class="step" data-kind="tubes" data-pillars="([^"]*)" data-level="{lv}">',
+                      page)
+    pillars = [q for q in tubes.group(1).split() if q != p]
+    page = page.replace(tubes.group(0), f'<li class="step" data-kind="tubes" data-pillars='
+                                        f'"{" ".join(pillars)}" data-level="{lv}">', 1)
+    return into_level(page, lv, f'<li class="step" data-kind="single" data-pillar="{p}" '
+                                f'data-piece="holder_purple" data-level="{lv}" data-toward="{p}">'
+                                f'<span><b class="p">{p}</b></span></li>')
+
+
+def plant_tail_into_dish(page):
+    """The first sketch's mistake: a grey arc whose tail rises into a blue dish above it."""
+    m = re.search(r'data-track="(\w+)" data-piece="dish_blue" data-start="(\w)" data-finish="(\w)"'
+                  r' data-level="(\d+)"', page)
+    n = re.search(r'data-track="(\w+)" data-piece="squiggle_brown" data-start="(\w)" '
+                  r'data-finish="(\w)" data-level="(\d+)"', page)
+    page = page.replace(m.group(0), m.group(0).replace('dish_blue', 'squiggle_brown'), 1)
+    return page.replace(n.group(0), n.group(0).replace('squiggle_brown', 'dish_blue'), 1)
+
+
+def plant_jump_off_target(page):
+    li = step_li(page, r'data-jump="1"')
+    tag = li[:li.index('>') + 1]
+    to = re.search(r'data-finish="(\w)"', tag).group(1)
+    return page.replace(tag, tag.replace(f'data-finish="{to}"', 'data-finish="F"'), 1)
+
+
+def plant_cup_on_pillar(page):
+    li = step_li(page, r'data-cup="right"')
+    return page.replace(li, li.replace('data-cup="right"', 'data-cup="left"', 1), 1)
+
+
+def plant_parts_count(page):
+    m = re.search(r'<tr data-piece="(\w+)" data-used="(\d+)">', page)
+    return page.replace(m.group(0), f'<tr data-piece="{m.group(1)}" data-used="{int(m.group(2)) + 1}">', 1)
+
+
+PLANTS = [  # what is planted, how, and words the check must say about it
+    ('a track put on the wrong way round', plant_swap_ends, 'the marble goes'),
+    ('a test promising the wrong dish', plant_wrong_dish, 'the marble goes'),
+    ('a tube left out', plant_missing_tube, 'has nothing at level'),
+    ('a wheel holder two levels up', plant_holder_up, 'is not right above'),
+    ('a wheel holder pointing the wrong way', plant_holder_turned, 'is not right above'),
+    ('a map arrow drawn backwards', plant_arrow_backwards, 'the arrow for'),
+    ('a chart square left blank', plant_chart_square, 'the chart square'),
+    ('the long way down miscounted', plant_fact, 'long-way'),
+    ('a picture loaded from the web', plant_external, 'outside it'),
+    ('a test sentence naming the wrong piece', plant_sentence, 'does not name'),
+    ('a step naming the wrong pillar', plant_step_words, 'names pillars'),
+    ('a stage test removed', plant_drop_test, 'no test runs'),
+    ('the only test past a wheel holder removed', plant_drop_holder_test, 'no test passes'),
+    ('a pillar built up into the spiral', plant_spiral_crowded, 'pokes up into the spiral'),
+    ('the wrong base under A', plant_base, 'A has nothing at level'),
+    ('a blue dish without its hub tube', plant_dish_tube, 'no tube to go round'),
+    ('a grey arc tail rising into a blue dish', plant_tail_into_dish, 'would touch'),
+    ('the jump aimed at a pillar with no funnel', plant_jump_off_target, 'does not land in a funnel'),
+    ('a side cup sticking out onto a pillar', plant_cup_on_pillar, 'where a pillar stands'),
+    ('the parts list miscounted', plant_parts_count, 'the parts list says'),
+]
+
+
+def self_test():
+    page = (HERE / 'index.html').read_text(encoding='utf-8')
+    template = (HERE / 'template.html').read_text(encoding='utf-8')
+    clean = checks(page, template)
+    if any(clean.values()):
+        print('the page itself fails its checks; run without --self-test first')
+        return 1
+    missed = 0
+    for label, plant, expect in PLANTS:
+        try:
+            bad = plant(page)
+        except (AttributeError, ValueError, IndexError) as exc:
+            print(f'  could not plant {label}: {exc}')
+            missed += 1
+            continue
+        if bad == page:
+            print(f'  planting {label} changed nothing')
+            missed += 1
+            continue
+        found = [f'{k}: {e}' for k, v in checks(bad, template).items() for e in v]
+        hit = [e for e in found if expect in e]
+        if hit:
+            print(f'  caught: {label}  [{hit[0]}]')
+        else:
+            print(f'  MISSED: {label}' + (f' (only: {found[0]})' if found else ''))
+            missed += 1
+    print(f'{len(PLANTS) - missed} of {len(PLANTS)} planted faults caught by the check meant '
+          f'for them')
+    return 0 if not missed else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--self-test', action='store_true',
+                        help='plant faults in copies of the page and check each is caught')
+    args = parser.parse_args()
+    return self_test() if args.self_test else run_checks()
+
+
+if __name__ == '__main__':
+    sys.exit(main())

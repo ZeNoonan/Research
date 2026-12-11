@@ -1,0 +1,188 @@
+# marbles: the long way down
+
+**The build page: <https://zenoonan.github.io/Research/marbles/>** (live once this folder is
+merged to the default branch). It is made to be followed on a phone at the table.
+
+A marble run for the Smyths **Electronic Marble Run** (310 pieces, product 242702), built
+**without the motor lift** on a small, low kids' table about 60 cm square, with Andrew (3).
+It uses **41 of the box's 42 tracks**: one long route past the yellow spiral, a zigzag, three
+yellow wheels, both brown squiggles and a blue dish, plus six shorter ways in, four of them at
+Andrew's height. Every marble ends in one of the two tan catch dishes.
+
+The page takes you through it from the table up in **seven stages**. Each stage ends with
+**marble tests**: drop a marble where the test says and check it takes every track the test
+lists, in order, and lands in the dish it names. A test that goes wrong points at the track
+just built, while it's still easy to fix. There are 22 tests in all.
+
+## The run
+
+Nine pillars in a 3 × 3 square, each one track's length from the next. The back row is A B C,
+the middle row D E F, the front row (Andrew's side) G H I.
+
+| Pillar | Base | | Pillar | Base | | Pillar | Base |
+|---|---|---|---|---|---|---|---|
+| A | pink legs | | B | orange legs | | C | orange block |
+| D | blue cone | | E | red disc | | F | blue cone |
+| G | tan dish (catches) | | H | green disc | | I | tan dish (catches) |
+
+The tallest pillar is 18 levels (a level is one tube-height). Tracks are stacked tight: each
+one sits a single level below the track that feeds it, so the tower stays low enough to reach.
+That needs only 19 of the 80 tubes.
+
+| Way in | Tracks | Ends in |
+|---|---|---|
+| **The long way down**: the lime funnel on top of B | 15 | front-left dish (G) |
+| Back-right: the top of C | 12 | front-right dish (I) |
+| The jump: the orange cup on top of E | 6 | front-left dish (G) |
+| Andrew's left funnel: the lime funnel on top of G | 8 | front-right dish (I) |
+| Andrew's middle funnel: the pink funnel on top of H | 5 | front-left dish (G) |
+| Andrew's front funnel: the pink funnel sticking out in front of I | 7 | front-left dish (G) |
+| Andrew's side cup: the orange cup sticking out to the right of F | 8 | front-left dish (G) |
+
+The long way down, in order: yellow spiral, the four-track zigzag between A and B (orange,
+red, orange, red straights, the first under a yellow wheel), green crank, brown squiggle, red
+wheel track, light-blue figure-8, tan double dish, purple curl, red wheel track, brown
+squiggle, blue dish, grey arc.
+
+**Left in the box:** the lift (motor box, 84 chain links, 14 red buckets, the green arch, the
+lilac track with the red flower), one orange swoop and 61 tubes. Every topper, both wheel
+holders, all four yellow wheels and both orange spoke rings are used.
+
+## The stages
+
+| Stage | Levels | What goes on | Tests |
+|---|---|---|---|
+| Get ready | | Lift away, sort, clip the legs, the floor test, the level check, place the bases | |
+| 1 | 1–3 | The bases and the last tracks into both catch dishes, including the first blue dish | 2 |
+| 2 | 4–5 | A brown squiggle, the first wheel track, two pink horseshoes | 3 |
+| 3 | 6–7 | The tan double dish, a curl, a grey arc, a swoop | 4 |
+| 4 | 8–9 | The second blue dish, the figure-8, the second wheel track, the funnel on H, the cup in front of I | 5 |
+| 5 | 10–12 | The jump, a wheel holder, the funnel on G, the cup to the right of F | 5 |
+| 6 | 13–15 | The zigzag between A and B, the top of the right-hand route | 2 |
+| 7 | 16–18 | The second wheel holder, the yellow spiral, the top funnel | 1 |
+
+Each level has its own map, seen from above with the front at the bottom: an arrow for each
+track, pointing the way the marble rolls, and finished pillars greyed out. Steps and tests tick
+off, and the page remembers the ticks on that device. At the end, **Play** has the table of
+ways in, a stopwatch that keeps your times (by start point), and games: time the long way down,
+race B against C, slow it down with the wheels, guess the dish. The **build chart** shows every
+level of every pillar; tap a square to see what goes there.
+
+Two checks before building, both on the page under *Get ready*:
+
+- **The floor test.** Drop a marble into each end of a track held level: the start end has a
+  floor and the marble rolls off along the track; at the finish end it falls through. A track
+  on backwards is the easiest mistake to make.
+- **The level check.** The steps count levels up from the table, and the bases fill the first
+  one to three. With tubes on each base as the page says, all nine should stand the same
+  height; if one doesn't, the page says how to make it up.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `design.py` | The design: pillars, bases, every track and topper with its level, the stages. Checks every rule below and plans each stage's tests |
+| `build_site.py` | Writes `index.html` from the design: steps, level maps, tests, build chart |
+| `template.html` | The page's style and script (ticks, stopwatch, chart); `build_site.py` fills its content slot |
+| `index.html` | The build page. Generated: don't edit by hand |
+| `test_design.py` | The independent check of the page (below) |
+
+## Rebuild and check
+
+After any change to `design.py`, `build_site.py` or `template.html`:
+
+```bash
+python3 design.py
+```
+
+```bash
+python3 build_site.py
+```
+
+```bash
+python3 test_design.py
+```
+
+```bash
+python3 test_design.py --self-test
+```
+
+`design.py` prints the build chart and the route from every starting point and exits 1 if a
+rule fails; `build_site.py` refuses to build from a design that fails. `test_design.py` must
+end "all checks passed", and `--self-test` must catch every planted fault. Standard library
+only.
+
+## How the design is checked
+
+`design.py` checks:
+
+- every pillar level holds exactly one thing, from the top of its base up, with tubes filling
+  any gap;
+- every track joins neighbouring pillars with both rings at one level;
+- toppers sit on top of their pillars;
+- each blue dish has a tube above its centre for the orange spoke ring to go round;
+- each wheel holder sits right above the start of the track its arm points along;
+- nothing pokes up into the spiral, which spreads a track's length round A;
+- the jump lands in a funnel at least two levels below its ring;
+- the side cups stick out where no pillar stands;
+- no two pieces touch, using footprints sized from the manual's drawings (`GEOMETRY`);
+- a marble from the top of every pillar, and from each side cup, ends in a catch dish, and
+  every track is on some route;
+- nothing is used more often than the box has it;
+- each stage's tests run every track that stage adds and pass every topper and wheel holder
+  it adds.
+
+`test_design.py` reads the steps back off `index.html` and does it all again with its own
+parser, its own stacking, its own marble and its own clearance check. It **never imports**
+`design.py` or `build_site.py`: a check that reuses the design's code repeats the design's
+mistakes. It also re-rolls every test on the part of the run built by then, and checks the
+words (each step names its piece and its pillars, start first), the maps, the build chart and
+every figure at the top of the page. `--self-test` plants 20 faults in copies of the page (a
+track on backwards, a missing tube, a wheel holder moved, a test removed, a grey arc's tail
+rising into a blue dish, and more); each must be caught by the check meant for it.
+
+## What comes from the manual, and what is estimated
+
+The manual is the one in the box (*Manual for Marble Run Electronic 310 Piece Game*; it is not
+kept here). The page quotes its step numbers for every piece, so each can be found in its
+drawings. From it:
+
+- how the pieces join: pillars are stacks; every track has a ring at each end; the start ring
+  has a floor, the finish ring is open and the marble falls down the pillar to the next start
+  ring;
+- how the bases compare, from pillars the manual lines up: a blue cone stands as tall as the
+  green disc (step 1), the pink legs as the orange block plus a tube (step 3), the orange legs
+  as a tan dish plus a tube (step 6; step 12 shows them well short of the pink legs). The
+  design takes the cones, discs and tan dishes as 1 level, the orange block and orange legs as
+  2 and the pink legs as 3;
+- the parts list: how many of each piece the box has.
+
+Estimated, and checked by building:
+
+- the base heights themselves, and the red disc's (taken as the green disc's): the level check
+  on the page catches a base a tube out;
+- piece sizes for the clearance check (`GEOMETRY` in `design.py`, `SIZE` in the test): judged
+  from the drawings, so the tests are what really confirm nothing touches;
+- the side cups: a clear two-cup held by one ring, its floored cup sticking out level (manual
+  step 19 shows one like it);
+- the wheel holders: the wheel clipped near the pillar so its paddles hang over the start of
+  the track below.
+
+The page's tips, after each stage's tests, cover what to do when one of these turns out
+different: a pillar a tube out, a wheel that stops the marble, the jump missing the funnel, a
+drooping side cup.
+
+## How the design got here
+
+- The first sketch passed its own checker with the grey arc's tail rising into the blue dish
+  above it. The bottom of the long way down was reworked (brown squiggle into G, the blue dish
+  from G to H, the grey arc last), and the clearance check was added to both `design.py` and
+  the test.
+- The orange legs were first taken as 3 levels; the manual's steps 6 and 12 show 2. B gained a
+  tube at level 3.
+- A wheel holder under a blue dish, and a blue dish against G's funnel, were too close to call:
+  the green crank now goes A to D at level 11 and the second blue dish D to A at level 8.
+- The third clear two-cup became a second side cup (with an orange cup moved off C), so the
+  only track left over is one orange swoop.
+- Each stage's tests were made to pass the toppers and wheel holders that stage adds, as well
+  as its tracks. That added stage 5's test from G's funnel, the only one past G's wheel holder.

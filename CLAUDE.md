@@ -44,6 +44,7 @@ Research/
 ├── golf/                     # Project folder
 ├── hurling/                  # GAA hurling Team/Hurler of the Week app (see below)
 ├── kelly_sim/                # Project folder
+├── marbles/                  # "Long way down" marble-run build: design, build page, independent check (see below)
 ├── march_madness/            # Project folder
 ├── nfl_report/               # NFL five-factor system: site, bet ledger, weekly routine (see below)
 ├── premier_league_handicap/  # Handicap-adjusted Premier League: site and weekly routine (see below)
@@ -142,6 +143,22 @@ Research/
   runs the README's three "Try it" problems through `consolidate.py` and expects exactly checks
   4, 5, 6, 9, 10 / 4, 5 / 4, 6, 9, 10 to fail.
   See `TB/README.md`.
+- **`marbles/`** — "the long way down", a build for the Smyths Electronic Marble Run (310
+  pieces) without its motor lift, on the user's small kids' table: 41 of the 42 tracks, built in
+  seven stages from the table up, each ending with marble tests. `design.py` holds the layout and
+  checks its rules (stacking, neighbouring pillars, clearance from piece sizes estimated off the
+  manual's drawings, every route ending in a catch dish, each stage's tests covering what it
+  adds); `build_site.py` writes the GitHub Pages `index.html` from `template.html`. After any
+  change to `design.py`, `build_site.py` or `template.html`:
+  - run `python3 design.py` and `python3 build_site.py`;
+  - run `python3 test_design.py`, which must end "all checks passed", and
+    `python3 test_design.py --self-test`, which must catch every planted fault.
+
+  The test reads the steps back off the page, stacks the pillars and rolls its own marbles
+  **without importing the pipeline**; keep it that way: the first sketch passed its own checker
+  with a track's tail rising into the dish above it. The manual is not in the repo; the base
+  heights and piece sizes are estimates, which the page's level check and marble tests confirm.
+  See `marbles/README.md`.
 - **`march_madness/`** — Aaron Brown's "Quants go mad in March" bracket model (his 2019
   workbook, kept in `reference/`), re-implemented and verified, with two Value-pipeline bugs
   fixed. Two GitHub Pages pages: `index.html` (the model) and `value_tutorial.html` (the
@@ -487,6 +504,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-11 - Add marbles/
+- Documented the marble-run build, its rebuild routine and its independent check
 
 ### 2026-12-11 - hurling: All-Stars data and view
 - Noted the third data file and that the three files join on exact name + county spellings

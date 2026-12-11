@@ -1,0 +1,748 @@
+"""Build index.html, the step-by-step page, from the design in design.py.
+
+    python3 build_site.py
+
+The page is template.html with the instructions written into its <!--CONTENT--> slot. Every
+step, map arrow, chart square and marble test carries its facts as data- attributes as well as
+words, so test_design.py can rebuild the run from the page alone and check the two agree.
+"""
+from pathlib import Path
+
+import design as D
+
+HERE = Path(__file__).resolve().parent
+TEMPLATE = HERE / 'template.html'
+OUT = HERE / 'index.html'
+SLOT = '<!--CONTENT-->'
+
+FULL = D.stacks_upto()
+TOP = D.tops(FULL)
+DISH_WORDS = {'G': 'the front-left dish (on G)', 'I': 'the front-right dish (on I)'}
+TO_WORDS = {'front': 'the front', 'back': 'the back', 'left': 'the left', 'right': 'the right'}
+SIDE_WORDS = {'front': 'in front of', 'back': 'behind', 'left': 'to the left of',
+              'right': 'to the right of'}
+STAGE_LEDES = {
+    1: 'The bases, then the bottom of the run, where every route ends: the last tracks into '
+       'both catch dishes, including the first blue dish.',
+    2: 'A brown squiggle, the first wheel track and two pink horseshoes.',
+    3: 'The busiest stage: the tan double dish, a curl, a grey arc and a swoop.',
+    4: 'The second blue dish, the figure-8, the second wheel track, and two of Andrew\'s '
+       'starts: the funnel on H and the cup in front of I.',
+    5: 'The jump, a wheel holder and Andrew\'s other two starts: the funnel on G and the cup '
+       'to the right of F.',
+    6: 'The zigzag between A and B, and the top of the right-hand route.',
+    7: 'The second wheel holder, the yellow spiral and the top funnel. The long way down is '
+       'complete.',
+}
+
+
+# --------------------------------------------------------------------------------------------
+# Small pieces of markup
+# --------------------------------------------------------------------------------------------
+def info(key):
+    for table in (D.TRACK_PIECES, D.SINGLE_PIECES, D.EXTRA_PIECES, D.BASES):
+        if key in table:
+            return table[key]
+    raise KeyError(key)
+
+
+def name(key):
+    return info(key)[0]
+
+
+def colour(key):
+    return info(key)[1]
+
+
+def pc(p):
+    return f'<b class="p">{p}</b>'
+
+
+def chip(key):
+    return f'<span class="chip" style="background:{colour(key)}"></span>'
+
+
+def nm(key):
+    return f'{chip(key)}<b>{name(key)}</b>'
+
+
+def ink_on(hex_colour):
+    r, g, b = (int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
+    return '#111' if 0.299 * r + 0.587 * g + 0.114 * b > 140 else '#fff'
+
+
+def direction(a, b):
+    """Word for the way from pillar a to pillar b."""
+    (xa, ya, _), (xb, yb, _) = D.PILLARS[a], D.PILLARS[b]
+    for word, vec in D.DIRECTIONS.items():
+        if vec == (xb - xa, yb - ya):
+            return word
+    raise ValueError((a, b))
+
+
+def manual(steps):
+    return ('manual step ' if len(steps) == 1 else 'manual steps ') + ', '.join(map(str, steps))
+
+
+# --------------------------------------------------------------------------------------------
+# What each step says
+# --------------------------------------------------------------------------------------------
+def track_text(t):
+    """The pillar chips appear in the order start, finish (a side cup has only its finish)."""
+    s, f, piece = t['start'], t['finish'], t['piece']
+    n = nm(piece)
+    if t.get('cup'):
+        return (f'{n}: its open cup on {pc(f)}. The cup with a floor sticks straight out '
+                f'{SIDE_WORDS[t["cup"]]} {f}, level, with nothing under it. Put the '
+                f'{nm(t["topper"])} on that cup (manual step 19 shows one like it).')
+    if t.get('jump'):
+        return (f'{n}: its ring on {pc(s)}, the ramp pointing to {TO_WORDS[direction(s, f)]} so '
+                f'its down-pointing end hangs over the middle of {pc(f)}\'s funnel (manual '
+                f'step 22 shows the right way and the wrong way).')
+    beyond = TO_WORDS[direction(s, f)]
+    if piece == 'spiral_yellow':
+        return (f'{n}: outer ring on {pc(s)} (start), centre ring on {pc(f)} (finish). The web '
+                f'spreads out round {f}, over the corner.')
+    if piece == 'dish_blue':
+        return (f'{n}: spout ring on {pc(s)} (start), the dish\'s middle ring on {pc(f)} '
+                f'(finish), so {f} comes up through the middle. Clip an '
+                f'{nm("spokes_orange")} on top of the dish now (manual step 13).')
+    if piece == 'doubledish_tan':
+        return (f'{n}: one dish\'s ring on {pc(s)} (start), the other dish\'s ring on {pc(f)} '
+                f'(finish). The marble drops down {s} into the first dish.')
+    if piece == 'arc_grey':
+        return (f'{n}: end ring on {pc(s)} (start), middle ring on {pc(f)} (finish). The tail '
+                f'curls up past {f}, out to {beyond}.')
+    if piece == 'swoop_orange':
+        return (f'{n}: end ring on {pc(s)} (start), middle ring on {pc(f)} (finish). The spoon '
+                f'sticks out past {f}, to {beyond}.')
+    if piece == 'fig8_lightblue':
+        return f'{n}: one loop\'s ring on {pc(s)} (start), the other\'s on {pc(f)} (finish).'
+    if piece == 'twocup_white':
+        return (f'{n}: the cup with a floor on {pc(s)} (start), the open cup on {pc(f)} '
+                f'(finish).')
+    text = f'{n}: start end on {pc(s)}, finish end on {pc(f)}.'
+    if piece == 'halfcircle_pink':
+        text += f' Let the curve bulge out to {TO_WORDS[t["bulge"]]}, away from the middle.'
+    if piece == 'paddle_red':
+        text += (f' Clip a {nm("wheel_yellow")} into the dip (manual step 3) and flick it: it '
+                 f'should spin freely.')
+    if piece == 'curl_purple':
+        text += ' The loop curls round one of the two pillars; either way round is fine.'
+    return text
+
+
+def single_text(p, piece, extra):
+    if piece == 'holder_purple':
+        q = extra['toward']
+        return (f'{nm(piece)} on {pc(p)}, like a tube, its arm pointing toward {pc(q)}: along '
+                f'the track just below it. Clip a {nm("wheel_yellow")} into the slot near the '
+                f'pillar (manual step 23) so its paddles hang over the start of that track. '
+                f'Flick it: it should spin freely.')
+    return f'{nm(piece)} on top of {pc(p)}.'
+
+
+def hub_pillars():
+    """Pillars whose tube at a level goes through a blue dish's spoke-ring hub."""
+    return {(t['finish'], t['level'] + 1) for t in D.TRACKS if t['piece'] == 'dish_blue'}
+
+
+def tubes_text(level, pillars):
+    hubs = [p for p in pillars if (p, level) in hub_pillars()]
+    on_base = [p for p in pillars if D.base_levels(p) == level - 1
+               and D.PILLARS[p][2].startswith(('legs', 'block'))]
+    text = '<b>Tube</b> (any colour) on ' + ', '.join(pc(p) for p in pillars) + '.'
+    for p in hubs:
+        text += f' The tube on {p} goes down through the hub of the orange spoke ring.'
+    for p in on_base:
+        text += f' The tube on {p} sits on top of the {name(D.PILLARS[p][2])}.'
+    return text
+
+
+# --------------------------------------------------------------------------------------------
+# Maps
+# --------------------------------------------------------------------------------------------
+def X(x, scale=46, margin=22):
+    return margin + x * scale
+
+
+def Y(y, scale=46, margin=22):
+    return margin + (2 - y) * scale
+
+
+def arrow(a, b, colour_hex, dashed=False, attrs=''):
+    (x1, y1), (x2, y2) = a, b
+    dx, dy = x2 - x1, y2 - y1
+    length = (dx * dx + dy * dy) ** 0.5
+    ux, uy = dx / length, dy / length
+    sx, sy = x1 + ux * 15, y1 + uy * 15
+    ex, ey = x2 - ux * 16, y2 - uy * 16
+    bx, by = ex - ux * 8, ey - uy * 8
+    head = (f'{ex:.1f},{ey:.1f} {bx - uy * 6:.1f},{by + ux * 6:.1f} '
+            f'{bx + uy * 6:.1f},{by - ux * 6:.1f}')
+    dash = ' stroke-dasharray="5 4"' if dashed else ''
+    line = f'x1="{sx:.1f}" y1="{sy:.1f}" x2="{bx:.1f}" y2="{by:.1f}"'
+    return (f'<g class="arrow"{attrs}><line {line} stroke="#222" stroke-width="7" '
+            f'stroke-linecap="round"{dash}/><line {line} stroke="{colour_hex}" '
+            f'stroke-width="4.5" stroke-linecap="round"{dash}/>'
+            f'<polygon points="{head}" fill="{colour_hex}" stroke="#222" stroke-width="1.2"/></g>')
+
+
+def pillar_state(p, level):
+    item = FULL[p].get(level)
+    if level <= D.base_levels(p):
+        return 'base', colour(D.PILLARS[p][2])
+    if level > TOP[p]:
+        return 'done', None
+    if item['kind'] == 'tube':
+        return 'tube', '#d4d2cb'
+    return item['kind'], colour(item['piece'])
+
+
+def level_map(level):
+    parts = [f'<svg class="levelmap" data-level="{level}" viewBox="0 0 178 182" role="img" '
+             f'aria-label="Level {level} from above, front at the bottom">']
+    parts.append(f'<text x="{X(1)}" y="179" font-size="11" text-anchor="middle" '
+                 f'fill="#8a877e">front</text>')
+    for p, (x, y, _) in D.PILLARS.items():
+        for q, (u, v, _) in D.PILLARS.items():
+            if (u - x, v - y) in ((1, 0), (0, 1)):
+                parts.append(f'<line x1="{X(x)}" y1="{Y(y)}" x2="{X(u)}" y2="{Y(v)}" '
+                             f'stroke="#bdb9ae" stroke-width="1" stroke-dasharray="2 3"/>')
+    for t in D.TRACKS:
+        if t['level'] != level:
+            continue
+        f = (X(D.PILLARS[t['finish']][0]), Y(D.PILLARS[t['finish']][1]))
+        if t.get('cup'):
+            cx, cy = D.cup_position(t)
+            c = (X(cx), Y(cy))
+            parts.append(f'<circle class="cup" cx="{c[0]}" cy="{c[1]}" r="10" '
+                         f'fill="{colour(t["topper"])}" stroke="#222" stroke-width="1.5"/>')
+            parts.append(arrow(c, f, colour(t['piece']), attrs=f' data-track="{t["id"]}" '
+                               f'data-from="cup" data-to="{t["finish"]}"'))
+            continue
+        s = (X(D.PILLARS[t['start']][0]), Y(D.PILLARS[t['start']][1]))
+        parts.append(arrow(s, f, colour(t['piece']), dashed=bool(t.get('jump')),
+                           attrs=f' data-track="{t["id"]}" data-from="{t["start"]}" '
+                                 f'data-to="{t["finish"]}"'))
+    for p, (x, y, _) in D.PILLARS.items():
+        state, fill = pillar_state(p, level)
+        cx, cy = X(x), Y(y)
+        if state == 'done':
+            parts.append(f'<circle class="pillar" data-pillar="{p}" cx="{cx}" cy="{cy}" r="14" '
+                         f'fill="none" stroke="#b9b6ad" stroke-dasharray="3 3"/>'
+                         f'<text x="{cx}" y="{cy + 4.5}" font-size="13" text-anchor="middle" '
+                         f'fill="#b9b6ad">{p}</text>')
+            continue
+        opacity = ' fill-opacity="0.45"' if state == 'base' else ''
+        parts.append(f'<circle class="pillar" data-pillar="{p}" cx="{cx}" cy="{cy}" r="14" '
+                     f'fill="{fill}"{opacity} stroke="#222" stroke-width="1.5"/>'
+                     f'<text x="{cx}" y="{cy + 4.5}" font-size="13" font-weight="700" '
+                     f'text-anchor="middle" fill="{ink_on(fill) if state != "base" else "#111"}"'
+                     f'>{p}</text>')
+    parts.append('</svg>')
+    return ''.join(parts)
+
+
+def overview_map():
+    s, m = 64, 60
+    parts = ['<svg class="overview" viewBox="0 0 300 300" role="img" aria-label="The nine '
+             'pillars from above, front at the bottom">']
+    ax, ay = X(0, s, m), Y(2, s, m)
+    parts.append(f'<circle cx="{ax}" cy="{ay}" r="{s}" fill="{colour("spiral_yellow")}" '
+                 f'fill-opacity="0.18" stroke="#c9a800" stroke-dasharray="5 4"/>')
+    parts.append(f'<text x="{ax - 26}" y="{ay - 40}" font-size="10" fill="#8a6f00">spiral '
+                 f'(top)</text>')
+    parts.append('<text x="124" y="14" font-size="11" text-anchor="middle" fill="#8a877e">'
+                 'BACK</text>')
+    parts.append('<text x="124" y="296" font-size="11" text-anchor="middle" fill="#8a877e">'
+                 "FRONT: Andrew's side</text>")
+    for t in D.TRACKS:
+        if t.get('cup'):
+            cx, cy = D.cup_position(t)
+            x, y = X(cx, s, m), Y(cy, s, m)
+            parts.append(f'<circle cx="{x}" cy="{y}" r="11" fill="{colour(t["topper"])}" '
+                         f'stroke="#222"/><text x="{x}" y="{y + 24}" font-size="9" '
+                         f'text-anchor="middle" fill="#55524b">{name(t["topper"])}</text>')
+    for p, (x, y, base) in D.PILLARS.items():
+        cx, cy = X(x, s, m), Y(y, s, m)
+        catch = D.BASES[base][5]
+        if catch:
+            parts.append(f'<circle cx="{cx}" cy="{cy}" r="22" fill="{colour(base)}" '
+                         f'stroke="#8c7a45" stroke-width="1.5"/>')
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="14" fill="{colour(base)}" stroke="#222" '
+                     f'stroke-width="1.5"/><text x="{cx}" y="{cy + 5}" font-size="14" '
+                     f'font-weight="700" text-anchor="middle" fill="{ink_on(colour(base))}">'
+                     f'{p}</text><text x="{cx}" y="{cy + 34}" font-size="9.5" '
+                     f'text-anchor="middle" fill="#55524b">{name(base)}</text>')
+    parts.append('</svg>')
+    return ''.join(parts)
+
+
+# --------------------------------------------------------------------------------------------
+# Levels
+# --------------------------------------------------------------------------------------------
+def tick(key, body):
+    return f'<li{body[0]}><input type="checkbox" data-tick="{key}"><span>{body[1]}</span></li>'
+
+
+def level_block(level):
+    items = []
+    if level == 1:
+        bases = ' '.join(f'{p}:{b}' for p, (_, _, b) in D.PILLARS.items())
+        words = ', '.join(f'{pc(p)} {name(b)}' for p, (_, _, b) in D.PILLARS.items())
+        items.append(tick('L1-bases', (f' class="step" data-kind="bases" data-bases="{bases}"',
+                                       f'<b>Bases</b> where the map shows them: {words}.')))
+    for t in D.TRACKS:
+        if t['level'] == level:
+            attrs = (f' class="step" data-kind="track" data-track="{t["id"]}" '
+                     f'data-piece="{t["piece"]}" data-start="{t["start"] or ""}" '
+                     f'data-finish="{t["finish"]}" data-level="{level}"')
+            if t.get('cup'):
+                attrs += f' data-cup="{t["cup"]}" data-topper="{t["topper"]}"'
+            if t.get('jump'):
+                attrs += ' data-jump="1"'
+            if t.get('bulge'):
+                attrs += f' data-bulge="{t["bulge"]}"'
+            items.append(tick(f'{t["id"]}', (attrs, track_text(t))))
+    for p, lv, piece, extra in D.SINGLES:
+        if lv == level:
+            attrs = (f' class="step" data-kind="single" data-pillar="{p}" data-piece="{piece}" '
+                     f'data-level="{level}"')
+            if 'toward' in extra:
+                attrs += f' data-toward="{extra["toward"]}"'
+            items.append(tick(f'{p}{lv}', (attrs, single_text(p, piece, extra))))
+    tubes = [p for p in D.PILLARS if FULL[p].get(level, {}).get('kind') == 'tube']
+    if tubes:
+        items.append(tick(f'L{level}-tubes', (f' class="step" data-kind="tubes" data-pillars='
+                                               f'"{" ".join(tubes)}" data-level="{level}"',
+                                               tubes_text(level, tubes))))
+    resting = [p for p in D.PILLARS if 1 < level <= D.base_levels(p)]
+    finished = [p for p in D.PILLARS if level > TOP[p]]
+    notes = []
+    if resting:
+        notes.append('nothing on ' + ', '.join(resting) + (' (its base fills this level)'
+                                                          if len(resting) == 1 else
+                                                          ' (their bases fill this level)'))
+    if finished:
+        notes.append(', '.join(finished) + (' is' if len(finished) == 1 else ' are')
+                     + ' finished')
+    text = '; '.join(notes)
+    note = f'<p class="quiet">{text[:1].upper() + text[1:]}.</p>' if notes else ''
+    return (f'<div class="level" id="level-{level}"><div class="level-top">{level_map(level)}'
+            f'<div><h3>Level {level}</h3>{note}</div></div>'
+            f'<ul class="steps">{"".join(items)}</ul></div>')
+
+
+# --------------------------------------------------------------------------------------------
+# Tests
+# --------------------------------------------------------------------------------------------
+def start_words(start, stacks):
+    kind, ref = start.split(':')
+    if kind == 'cup':
+        t = D.TRACK_BY_ID[ref]
+        return f'the {name(t["topper"])} sticking out {SIDE_WORDS[t["cup"]]} {pc(t["finish"])}'
+    item = stacks[ref][max(stacks[ref])]
+    if item['kind'] == 'single' and item['piece'].startswith(('funnel', 'cup')):
+        return f'the {name(item["piece"])} on top of {pc(ref)}'
+    return f'the top of {pc(ref)}'
+
+
+VERBS = {
+    'spiral_yellow': 'spirals round the web to its centre and drops out on {f}',
+    'dish_blue': 'circles round the dish and drops through its middle on {f}',
+    'doubledish_tan': 'circles the first dish, crosses into the second and drops through its '
+                      'middle on {f}',
+    'chute_purple': 'shoots down the jump and flies into the funnel on {f}',
+    'paddle_red': 'rolls to {f}, spinning the yellow wheel',
+    'arc_grey': 'rolls to {f}, swings up the tail and back, and drops in',
+    'swoop_orange': 'rolls to {f}, runs up the spoon and back, and drops in',
+    'fig8_lightblue': 'loops round the figure-8 to {f}',
+    'curl_purple': 'runs round the curl to {f}',
+    'squiggle_brown': 'wiggles along to {f}',
+}
+
+
+def narrate(start, path, stacks):
+    """One sentence per track, in order, then where the marble ends up."""
+    top = D.tops(stacks)
+    kind, ref = start.split(':')
+    tids = [x for x in path if x in D.TRACK_BY_ID]
+    lines, pillar, above, after_jump = [], None, None, False
+    if kind == 'top':
+        pillar, above = ref, top[ref] + 1
+    for i, tid in enumerate(tids):
+        t = D.TRACK_BY_ID[tid]
+        n = name(t['piece'])
+        if t.get('cup'):
+            lines.append((tid, f'It rolls out of the cup along the {n} and drops into '
+                               f'{t["finish"]}.'))
+            pillar, above = t['finish'], t['level']
+            continue
+        holders = [lv for lv in range(t['level'] + 1, above)
+                   if stacks[pillar].get(lv, {}).get('piece') == 'holder_purple']
+        if i == 0 and above == t['level'] + 1:
+            how = f'It lands on the {n} on {pillar}'
+        elif i == 0:
+            how = f'It falls down {pillar} onto the {n}'
+        elif after_jump:
+            how = f'It drops through the funnel onto the {n}'
+        else:
+            how = f'It drops down {pillar} onto the {n}'
+        if holders:
+            how += ', flicking the wheel on the purple holder'
+        does = VERBS.get(t['piece'], 'rolls to {f}').format(f=t['finish'])
+        lines.append((tid, f'{how}, then {does}.'))
+        after_jump = bool(t.get('jump'))
+        pillar = t['finish']
+        above = top[pillar] + 1 if after_jump else t['level']
+    end = path[-1].split(':')[1]
+    return lines, end, f'It lands in {DISH_WORDS[end]}.'
+
+
+def test_block(stage_no, letter, test, stacks):
+    lines, end, last = narrate(test['start'], test['path'], stacks)
+    key = f'test-{stage_no}{letter}'
+    tids = ' '.join(tid for tid, _ in lines)
+    items = ''.join(f'<li data-track="{tid}">{text}</li>' for tid, text in lines)
+    return (f'<div class="test" id="{key}" data-stage="{stage_no}" data-start="{test["start"]}" '
+            f'data-path="{tids}" data-dish="{end}"><h3>Test {stage_no}{letter} '
+            f'<span class="quiet">· {len(lines)} track{"s" if len(lines) != 1 else ""}</span></h3>'
+            f'<p>Drop a marble into {start_words(test["start"], stacks)}.</p><ol>{items}'
+            f'<li data-end="{end}">{last}</li></ol><label class="pass"><input type="checkbox" '
+            f'data-tick="{key}"> It did all that</label></div>')
+
+
+TIPS = {
+    'paddle_red': 'Stops at a yellow wheel on a wheel track: press the wheel down into the dip '
+                  'and check it spins freely.',
+    'holder_purple': 'Stops under a purple holder\'s wheel: slide the wheel further out along '
+                     'the arm, so it only just brushes the marble.',
+    'dish_blue': 'Stays in a blue dish, or flies out: the spout ring and the middle ring must '
+                 'sit at the same level, and the orange spoke ring must not touch the marble.',
+    'doubledish_tan': 'Stays in the first tan dish: press both of its rings fully down so the '
+                      'two dishes sit level.',
+    'spiral_yellow': 'Flies off the spiral: push its outer ring fully down on B and check the '
+                     'web is not resting on anything.',
+    'chute_purple': 'Misses the funnel after the jump: turn the jump a little on E until its '
+                    'down-pointing end is over the middle of the funnel (manual step 22).',
+    'twocup_white': 'A side cup droops: press its open cup fully down on the pillar so the '
+                    'other cup sticks out level.',
+    'arc_grey': 'Rocks back and forth on a grey arc for a few seconds: that\'s normal; it '
+                'drops into the middle ring in the end.',
+    'swoop_orange': 'Rocks back and forth on an orange swoop for a moment: also normal.',
+    'halfcircle_pink': 'Catches on something on a pink horseshoe: swing the curve the other '
+                       'way round so it bulges out away from the run.',
+}
+GENERAL_TIPS = [
+    'Stops part-way along a track: that track isn\'t level, so its finish end is too high. '
+    'Count the levels under both ends against the build chart, and push every ring and tube '
+    'fully down.',
+    'Comes out somewhere unexpected: a track is on the wrong way round. Do the floor test on '
+    'it (see Get ready) and swap its ends.',
+    'Jumps out of a track or misses the next one: straighten the pillar it should drop down, '
+    'and press the joints together.',
+    'Falls onto the table: see which joint it left from; usually a ring not pushed fully onto '
+    'its pillar.',
+]
+
+
+def stage_section(stage):
+    no, (lo, hi) = stage['number'], stage['levels']
+    stacks = D.stacks_upto(hi)
+    tracks = [D.TRACK_BY_ID[t] for t in stage['tracks']]
+    pieces = []
+    for t in tracks:
+        if name(t['piece']) not in pieces:
+            pieces.append(name(t['piece']))
+    levels = ''.join(level_block(lv) for lv in range(lo, hi + 1))
+    tests = ''.join(test_block(no, chr(ord('a') + i), test, stacks)
+                    for i, test in enumerate(stage['tests']))
+    kinds = {t['piece'] for t in tracks} | {piece for p, lv, piece, _ in D.SINGLES
+                                           if lo <= lv <= hi}
+    tips = [TIPS[k] for k in TIPS if k in kinds] + GENERAL_TIPS
+    span = f'level {lo}' if lo == hi else f'levels {lo}–{hi}'
+    count = len(stage['tests'])
+    return (f'<section class="stage" id="stage-{no}"><div class="stage-head">'
+            f'<h2>Stage {no} · {span}</h2><span class="progress" data-progress="stage-{no}">'
+            f'</span></div><p class="lede">{STAGE_LEDES[no]}</p>'
+            f'<p class="quiet">{len(tracks)} track{"s" if len(tracks) != 1 else ""} this stage. '
+            f'Do each level in turn: everything on a level goes on before you start the next.'
+            f'</p>{levels}<h3>Test {"it" if count == 1 else "it: " + str(count) + " marbles"}'
+            f'</h3><p class="quiet">Drop marbles only where a test says: some pillars '
+            f'don\'t lead anywhere until later.</p>{tests}<details><summary>If a test goes '
+            f'wrong</summary><ul>{"".join(f"<li>{tip}</li>" for tip in tips)}</ul>'
+            f'</details></section>')
+
+
+# --------------------------------------------------------------------------------------------
+# Get ready, play, reference
+# --------------------------------------------------------------------------------------------
+def pieces_table():
+    used = {}
+    for t in D.TRACKS:
+        used[t['piece']] = used.get(t['piece'], 0) + 1
+        if t.get('topper'):
+            used[t['topper']] = used.get(t['topper'], 0) + 1
+    for _, _, piece, _ in D.SINGLES:
+        used[piece] = used.get(piece, 0) + 1
+    used['wheel_yellow'] = used.get('paddle_red', 0) + used.get('holder_purple', 0)
+    used['spokes_orange'] = used.get('dish_blue', 0)
+    rows = []
+    groups = [('Tracks', D.TRACK_PIECES), ('Toppers and wheels',
+                                           {**D.SINGLE_PIECES, **D.EXTRA_PIECES})]
+    for title, table in groups:
+        rows.append(f'<tr><td colspan="3"><h3>{title}</h3></td></tr>')
+        for key, (nme, col, count, steps, look) in table.items():
+            if not used.get(key):
+                continue
+            spare = f' <span class="quiet">({count - used[key]} stays in the box)</span>' \
+                if count > used[key] else ''
+            rows.append(f'<tr data-piece="{key}" data-used="{used[key]}"><td class="n">'
+                        f'{used[key]}×</td><td>{chip(key)}<b>{nme}</b>{spare}<br>'
+                        f'<span class="quiet">{look}; {manual(steps)}</span></td></tr>')
+    bases = {}
+    for _, _, b in D.PILLARS.values():
+        bases[b] = bases.get(b, 0) + 1
+    rows.append('<tr><td colspan="3"><h3>Bases</h3></td></tr>')
+    for key, n in bases.items():
+        nme, col, count, steps, lv, catch, look = D.BASES[key]
+        extra = ', catches the marbles' if catch else ''
+        rows.append(f'<tr data-base="{key}" data-used="{n}"><td class="n">{n}×</td><td>'
+                    f'{chip(key)}<b>{nme}</b><br><span class="quiet">{look}; fills {lv} '
+                    f'level{"s" if lv > 1 else ""}{extra}; {manual(steps)}</span></td></tr>')
+    tubes = D.tube_count(FULL)
+    rows.append(f'<tr data-piece="tube" data-used="{tubes}"><td class="n">{tubes}×</td><td>'
+                f'<b>tubes</b>, any colour <span class="quiet">({D.TUBES_IN_BOX - tubes} stay in '
+                f'the box)</span></td></tr>')
+    return f'<table class="pieces">{"".join(rows)}</table>'
+
+
+def get_ready():
+    lift = ', '.join(f'{part} ({step})' for part, step in D.LIFT_PARTS)
+    return f'''<section class="stage" id="stage-0"><div class="stage-head"><h2>Get ready</h2>
+<span class="progress" data-progress="stage-0"></span></div>
+<p class="lede">About fifteen minutes, before any building.</p>
+<ul class="steps">
+<li><input type="checkbox" data-tick="ready-lift"><span><b>Put the lift away.</b> This run has
+no motor: {lift}. The red disc and blue cone that held up the motor box are used here.</span></li>
+<li><input type="checkbox" data-tick="ready-sort"><span><b>Sort the pieces</b> below into
+piles. The manual's step numbers show what each one looks like.</span></li>
+<li><input type="checkbox" data-tick="ready-legs"><span><b>Clip the legs together:</b> the two
+pink halves make the pink legs (manual step 3), the two orange halves the orange legs (step
+6).</span></li>
+<li><input type="checkbox" data-tick="ready-floor"><span><b>The floor test.</b> Every track has
+a ring at each end. Hold a track level and drop a marble into each ring from above: at the
+<b>start</b> end the marble lands on a floor and rolls off along the track; at the
+<b>finish</b> end it falls straight through. On pieces with a ring part-way along (the grey
+arcs and orange swoops) the end ring is the start. Check any track whose way round you're
+unsure of: a track on backwards is the commonest mistake.</span></li>
+<li><input type="checkbox" data-tick="ready-level"><span><b>The level check.</b> The steps count
+<b>levels</b>: one tube-height each, counted up from the table. The bases fill the first ones:
+the blue cones, the discs and the tan dishes fill 1, the orange block and the orange legs 2,
+the pink legs 3. Check yours: put 2 tubes on each cone, disc and tan dish, 1 tube on the orange
+block and the orange legs, and nothing on the pink legs. All nine should now stand the same
+height. If one is a whole tube short, give that pillar an extra tube at the bottom when you
+build it. If one is a whole tube taller, give every other pillar an extra tube at the bottom
+instead. Then take the tubes off again.</span></li>
+<li><input type="checkbox" data-tick="ready-place"><span><b>Choose the spot:</b> the middle of
+the table, the front row (G, H, I) on Andrew's side. Leave room for the spiral, which spreads
+a track's length round A at the back-left, and for the two side cups, which stick out a
+track's length in front of I and to the right of F.</span></li>
+</ul>
+{overview_map()}
+<p class="quiet">The pillars stand a track's length apart; the tracks set the exact spacing,
+so nudge a base whenever a track won't quite reach. The two tan dishes, G and I, catch every
+marble.</p>
+<details><summary>The pieces this run uses</summary>{pieces_table()}</details>
+</section>'''
+
+
+def route_rows():
+    rows = []
+    order = ['top:B', 'top:C', 'top:E', 'top:G', 'top:H', 'cup:S1', 'cup:S2']
+    who = {'top:B': 'The long way down', 'top:C': 'Back-right', 'top:E': 'The jump',
+           'top:G': "Andrew's left funnel", 'top:H': "Andrew's middle funnel",
+           'cup:S1': "Andrew's front funnel", 'cup:S2': "Andrew's side cup"}
+    for s in order:
+        path = D.route(FULL, s)
+        n = sum(1 for x in path if x in D.TRACK_BY_ID)
+        end = path[-1].split(':')[1]
+        rows.append(f'<tr data-start="{s}" data-tracks="{n}" data-dish="{end}"><td class="n">'
+                    f'{n}</td><td><b>{who[s]}</b>: {start_words(s, FULL)}, to '
+                    f'{DISH_WORDS[end]}.</td></tr>')
+    others = []
+    for p in D.PILLARS:
+        s = 'top:' + p
+        if s not in order:
+            path = D.route(FULL, s)
+            n = sum(1 for x in path if x in D.TRACK_BY_ID)
+            others.append(f'<span data-start="{s}" data-tracks="{n}">{pc(p)} {n}</span>')
+    return (f'<table class="routes">{"".join(rows)}</table><p class="quiet">The tops of the '
+            f'other pillars work too (tracks to the dish): {", ".join(others)}.</p>')
+
+
+def long_way():
+    path = D.route(FULL, 'top:B')
+    items = ''.join(f'<li data-track="{tid}">{nm(D.TRACK_BY_ID[tid]["piece"])} '
+                    f'<span class="quiet">{D.TRACK_BY_ID[tid]["start"]} to '
+                    f'{D.TRACK_BY_ID[tid]["finish"]}</span></li>'
+                    for tid in path if tid in D.TRACK_BY_ID)
+    return f'<ol class="longway">{items}</ol>'
+
+
+def play():
+    options = ''.join(f'<option>{w}</option>' for w in (
+        'B (long way down)', 'C', 'E (jump)', 'G', 'H', 'front funnel', 'side cup'))
+    return f'''<section class="stage" id="play"><h2>Play</h2>
+<p class="lede">Seven ways in, four of them at Andrew's height.</p>
+{route_rows()}
+<h3>The long way down, track by track</h3>
+{long_way()}
+<p>It passes three of the four yellow wheels: the one under the spiral and the two wheel
+tracks. Andrew's left funnel on G turns the fourth.</p>
+<h3>The timing game</h3>
+<div class="card stopwatch"><label>Start point <select id="sw-start">{options}</select></label>
+<div class="sw-time" id="sw-time">0.0 s</div>
+<button class="go" id="sw-go" type="button">Start</button>
+<button id="sw-clear" type="button">Clear times</button>
+<ol id="sw-log"></ol></div>
+<ul>
+<li>Time the long way down three times: is it the same every time?</li>
+<li>Race: one marble into B's funnel, one into the top of C, together. Which dish wins?</li>
+<li>Make it slower: slide each wheel so its paddles brush the marble a little more, and time
+it again. Too far and the marble stops, so go a little at a time.</li>
+<li>Guess the dish: before each drop, Andrew guesses which dish the marble ends in.</li>
+</ul>
+</section>'''
+
+
+def chart():
+    head = '<tr><th class="lv"></th>' + ''.join(f'<th>{p}</th>' for p in D.PILLARS) + '</tr>'
+    rows = []
+    for lv in range(max(TOP.values()), 0, -1):
+        cells = [f'<th class="lv">{lv}</th>']
+        for p in D.PILLARS:
+            item = FULL[p].get(lv)
+            if lv <= D.base_levels(p):
+                b = D.PILLARS[p][2]
+                cells.append(f'<td class="base" data-pillar="{p}" data-level="{lv}" '
+                             f'data-kind="base" style="background:{colour(b)}" data-info="{p}, '
+                             f'level {lv}: the {name(b)}"></td>')
+            elif item is None:
+                cells.append(f'<td class="empty" data-pillar="{p}" data-level="{lv}" '
+                             f'data-kind="none"></td>')
+            elif item['kind'] == 'tube':
+                cells.append(f'<td class="tube" data-pillar="{p}" data-level="{lv}" '
+                             f'data-kind="tube" data-info="{p}, level {lv}: a tube">·</td>')
+            elif item['kind'] in ('start', 'finish'):
+                t = D.TRACK_BY_ID[item['track']]
+                other = t['finish'] if item['kind'] == 'start' else (t['start'] or 'its cup')
+                word = 'from' if item['kind'] == 'finish' else 'to'
+                col = colour(t['piece'])
+                cells.append(f'<td data-pillar="{p}" data-level="{lv}" data-kind="{item["kind"]}" '
+                             f'data-track="{t["id"]}" style="background:{col};color:{ink_on(col)}" '
+                             f'data-info="{p}, level {lv}: the {name(t["piece"])}, '
+                             f'{item["kind"]} end ({word} {other})">'
+                             f'{"S" if item["kind"] == "start" else "F"}</td>')
+            else:
+                col = colour(item['piece'])
+                mark = {'holder_purple': 'W', 'funnel_lime': 'V', 'funnel_pink': 'V',
+                        'cup_orange': 'U'}[item['piece']]
+                cells.append(f'<td data-pillar="{p}" data-level="{lv}" data-kind="single" '
+                             f'data-piece="{item["piece"]}" style="background:{col};'
+                             f'color:{ink_on(col)}" data-info="{p}, level {lv}: the '
+                             f'{name(item["piece"])}">{mark}</td>')
+        rows.append('<tr>' + ''.join(cells) + '</tr>')
+    return f'<table class="chart">{head}{"".join(rows)}</table>'
+
+
+def pillar_lists():
+    out = []
+    for p, (_, _, b) in D.PILLARS.items():
+        words = [f'{name(b)} (levels 1–{D.base_levels(p)})' if D.base_levels(p) > 1
+                 else f'{name(b)} (level 1)']
+        for lv in sorted(FULL[p]):
+            item = FULL[p][lv]
+            if item['kind'] == 'tube':
+                words.append(f'tube ({lv})')
+            elif item['kind'] in ('start', 'finish'):
+                words.append(f'{name(item["piece"])} {item["kind"]} ({lv})')
+            else:
+                words.append(f'{name(item["piece"])} ({lv})')
+        out.append(f'<li data-pillar="{p}">{pc(p)} {", ".join(words)}.</li>')
+    return f'<ul class="pillars">{"".join(out)}</ul>'
+
+
+def reference():
+    return f'''<section class="stage" id="reference"><h2>Build chart</h2>
+<p class="lede">Every pillar, level by level, from the table up. Tap a square to see what goes
+there.</p>
+<p class="quiet">S start end · F finish end · · tube · W wheel holder · V funnel · U cup.
+Colours are the pieces'.</p>
+{chart()}
+<p id="chart-info" class="quiet"></p>
+<details><summary>Pillar by pillar, from the bottom up</summary>{pillar_lists()}</details>
+<details><summary>What this assumes</summary><ul>
+<li>Every track reaches between neighbouring pillars, with both ends at the same level. That's
+how the manual's own model is built.</li>
+<li>The base heights in the level check. If yours differ, the level check says what to do.</li>
+<li>Sizes of the big pieces (the spiral, the dishes, the grey arcs' tails), judged from the
+manual's drawings, which is how the layout keeps them clear of each other. If two pieces
+touch, the tests will show it: nudge the curve, or swing the piece the other way round.</li>
+</ul></details>
+</section>'''
+
+
+def header():
+    tracks = len(D.TRACKS)
+    box = sum(v[2] for v in D.TRACK_PIECES.values())
+    longest = sum(1 for x in D.route(FULL, 'top:B') if x in D.TRACK_BY_ID)
+    tests = sum(len(s['tests']) for s in D.plan())
+    tubes = D.tube_count(FULL)
+    stages = ''.join(f'<a href="#stage-{i}">Stage {i}</a>' for i in range(1, len(D.STAGES) + 1))
+    return f'''<h1>The long way down</h1>
+<p class="lede">A marble run for the 310-piece Electronic Marble Run, built without the lift:
+a tower of nine pillars on a small table, with one long route past the spiral, a zigzag,
+three wheels, both squiggles and a blue dish, and four starts at Andrew's height. Built from the table up in seven stages; each stage ends with
+marble tests, so a mistake shows up while it's still easy to fix.</p>
+<ul class="facts">
+<li><b data-fact="tracks">{tracks}</b>of the {box} tracks</li>
+<li><b data-fact="long-way">{longest}</b>tracks on the long way down</li>
+<li><b data-fact="starts">7</b>places to start</li>
+<li><b data-fact="levels">{max(TOP.values())}</b>levels tall, about a tube each</li>
+<li><b data-fact="tests">{tests}</b>marble tests on the way</li>
+<li><b data-fact="tubes">{tubes}</b>tubes; the rest stay in the box</li>
+</ul>
+<nav class="toc"><a href="#stage-0">Get ready</a>{stages}<a href="#play">Play</a>
+<a href="#reference">Build chart</a></nav>
+<p class="quiet">Tick things off as you go; this page remembers them on this device.
+<button class="reset" id="reset-ticks" type="button">Untick everything</button></p>'''
+
+
+def content():
+    parts = [header(), get_ready()]
+    parts += [stage_section(stage) for stage in D.plan()]
+    parts += [play(), reference(),
+              '<footer>Designed from the manual of the Smyths Electronic Marble Run (product '
+              '242702). The layout is checked by a script that rolls a marble from every '
+              'start; the steps on this page are checked again, independently, by '
+              'test_design.py. Source: the marbles folder of the Research repository.'
+              '</footer>']
+    return '\n'.join(parts)
+
+
+def main():
+    errors = D.check()
+    if errors:
+        raise SystemExit('design.py fails its checks:\n' + '\n'.join(errors))
+    template = TEMPLATE.read_text(encoding='utf-8')
+    if template.count(SLOT) != 1:
+        raise SystemExit(f'template.html must contain {SLOT} exactly once')
+    OUT.write_text(template.replace(SLOT, content()), encoding='utf-8')
+    print(f'wrote {OUT.name}: {len(D.TRACKS)} tracks, {len(D.STAGES)} stages, '
+          f'{sum(len(s["tests"]) for s in D.plan())} tests')
+
+
+if __name__ == '__main__':
+    main()

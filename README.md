@@ -31,6 +31,7 @@ Most projects generate a **self-contained, phone-friendly web page**
 | [`hurling/`](hurling/) | GAA.ie Hurling Team of the Week, 2026 championship | [open](https://zenoonan.github.io/Research/hurling/) |
 | [`animation_workflow/`](animation_workflow/) | Interactive explainer of a 3D animation studio pipeline: one six-second shot of a little robot followed through all fourteen departments (story, storyboard, modelling, rigging, animation, FX, lighting, rendering, compositing…), rendered live in three.js | [open](https://zenoonan.github.io/Research/animation_workflow/) |
 | [`generals.bot/`](generals.bot/) | Guide to [generals.io](https://generals.io) and the [Generals bot competition](https://generals.bot), with a playable 12x12 game porting the real engine's rules | [open](https://zenoonan.github.io/Research/generals.bot/) |
+| [`marbles/`](marbles/) | "The long way down": a step-by-step build for the 310-piece Electronic Marble Run without its motor lift, using 41 of the box's 42 tracks. Built in seven stages from the table up, each ending with marble tests that show a mistake while it's still easy to fix; every step and test re-checked by an independent check | [open](https://zenoonan.github.io/Research/marbles/) |
 
 Each project folder has its own README with the model details, data notes,
 validation results and how to run it. The web-view links are GitHub Pages,
@@ -69,4 +70,4 @@ is merged.
 
 **Status**: Active
 
-**Last Updated**: 2026-12-05
+**Last Updated**: 2026-12-11
