@@ -2,8 +2,8 @@
   "season": 2026,
   "competition": "GAA.ie Hurler of the Week — 2026 Championship",
   "source": "Official GAA.ie 'Hurler of the Week' graphics (uploaded screenshots)",
-  "last_updated": "2026-10-10",
-  "data_status": "Hurler of the Week: the winner and three nominees for every week from 20 Apr to the 21 Jun quarter-finals, as supplied by the user. The semi-final (6 Jul) and final weeks are still to add.",
+  "last_updated": "2026-12-11",
+  "data_status": "Hurler of the Week: the winner and three nominees for all ten championship weeks, from 20 Apr to the All-Ireland final, as supplied by the user. The winner is decided by a public vote on the GAA's Instagram.",
   "weeks": [
     {
       "id": "hotw-2026-04-20",
@@ -228,6 +228,62 @@
       "confidence": "confirmed",
       "source": "",
       "abbr": "Qtr-F"
+    },
+    {
+      "id": "hotw-2026-07-06",
+      "date": "2026-07-06",
+      "label": "Hurler of the Week (6 Jul 2026)",
+      "round": "All-Ireland SHC Semi-Finals",
+      "player": "Gearóid Hegarty",
+      "club": "",
+      "county": "Limerick",
+      "opponent": "Clare",
+      "notes": "All-Ireland SHC semi-final v Clare.",
+      "nominees": [
+        {
+          "player": "Ronan Glennon",
+          "county": "Galway"
+        },
+        {
+          "player": "Gearóid Hegarty",
+          "county": "Limerick"
+        },
+        {
+          "player": "Peter Duggan",
+          "county": "Clare"
+        }
+      ],
+      "confidence": "confirmed",
+      "source": "",
+      "abbr": "Semi-F"
+    },
+    {
+      "id": "hotw-2026-07-20",
+      "date": "2026-07-20",
+      "label": "Hurler of the Week (All-Ireland Final)",
+      "round": "All-Ireland SHC Final",
+      "player": "Cathal O'Neill",
+      "club": "",
+      "county": "Limerick",
+      "opponent": "Galway",
+      "notes": "All-Ireland SHC final v Galway (played 19 Jul). Dated the Monday after, when the award is usually published.",
+      "nominees": [
+        {
+          "player": "Cathal O'Neill",
+          "county": "Limerick"
+        },
+        {
+          "player": "Cian Lynch",
+          "county": "Limerick"
+        },
+        {
+          "player": "Aaron Gillane",
+          "county": "Limerick"
+        }
+      ],
+      "confidence": "confirmed",
+      "source": "",
+      "abbr": "Final"
     }
   ]
 }
