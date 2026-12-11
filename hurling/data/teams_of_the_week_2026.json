@@ -2,8 +2,8 @@
   "season": 2026,
   "competition": "GAA.ie Hurling Team of the Week — 2026 Championship",
   "source": "Official GAA.ie 'Hurling Team of the Week' graphics (uploaded screenshots)",
-  "last_updated": "2026-10-10",
-  "data_status": "Team of the Week: transcribed from the official GAA.ie graphics (championship weeks only), with every county confirmed. 'Opponent' is the county the player's team faced that weekend. Six tier-2 selections (Joe McDonagh Cup / Christy Ring) have no opponent recorded yet. No graphic yet for 5 May or for the final.",
+  "last_updated": "2026-12-11",
+  "data_status": "Team of the Week: transcribed from the official GAA.ie graphics (championship weeks only), with every county confirmed. 'Opponent' is the county the player's team faced that weekend. Six tier-2 selections (Joe McDonagh Cup / Christy Ring) have no opponent recorded yet. There was no Team of the Week for 5 May (only one match was played that weekend), and none has been supplied for the final.",
   "notes": "Each week the GAA name a 15-player Hurling Team of the Week plus a Hurler of the Week. Positions follow standard hurling numbering 1-15. 'opponent' = the team the player's county faced in the round that earned the selection.",
   "positions": [
     { "no": 1, "name": "Goalkeeper" },
@@ -200,7 +200,7 @@
         { "no": 3, "position": "Full-back", "player": "Damien Cahalane", "club": "", "county": "Cork", "opponent": "Offaly", "notes": "", "confidence": "confirmed", "source": "" },
         { "no": 4, "position": "Left corner-back", "player": "Seán O'Donoghue", "club": "", "county": "Cork", "opponent": "Offaly", "notes": "", "confidence": "confirmed", "source": "" },
         { "no": 5, "position": "Right half-back", "player": "Niall O'Farrell", "club": "", "county": "Clare", "opponent": "Dublin", "notes": "", "confidence": "confirmed", "source": "" },
-        { "no": 6, "position": "Centre half-back", "player": "Robert Downey", "club": "", "county": "Cork", "opponent": "Offaly", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 6, "position": "Centre half-back", "player": "Rob Downey", "club": "", "county": "Cork", "opponent": "Offaly", "notes": "Shown as 'Robert Downey' on this week's graphic.", "confidence": "confirmed", "source": "" },
         { "no": 7, "position": "Left half-back", "player": "Mark Coleman", "club": "", "county": "Cork", "opponent": "Offaly", "notes": "", "confidence": "confirmed", "source": "" },
         { "no": 8, "position": "Midfield", "player": "Seán Rynne", "club": "", "county": "Clare", "opponent": "Dublin", "notes": "", "confidence": "confirmed", "source": "" },
         { "no": 9, "position": "Midfield", "player": "Tony Kelly", "club": "", "county": "Clare", "opponent": "Dublin", "notes": "", "confidence": "confirmed", "source": "" },
@@ -219,7 +219,7 @@
       "round": "All-Ireland SHC Semi-Finals",
       "abbr": "Semi-F",
       "confirmed": true,
-      "hurler_of_the_week": null,
+      "hurler_of_the_week": { "player": "Gearóid Hegarty", "county": "Limerick" },
       "source_url": "Uploaded GAA.ie Hurling Team of the Week graphic (6 Jul 2026)",
       "players": [
         { "no": 1, "position": "Goalkeeper", "player": "Darach Fahy", "club": "", "county": "Galway", "opponent": "Cork", "notes": "", "confidence": "confirmed", "source": "" },
