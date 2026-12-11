@@ -8,7 +8,8 @@ hotw = (here / 'data/hurlers_of_the_week_2026.json').read_text().strip()
 allstars = (here / 'data/allstars_2026.json').read_text().strip()
 
 start = html.index("Promise.all([")
-end = html.index("['viewMode','weekFilter','countyFilter','search']", start)
+# The data loading ends where the filter listeners start: keep this marker in step with index.html.
+end = html.index("['weekFilter','countyFilter','search']", start)
 inline = ("const d = " + team + ";\n"
           "const h = " + hotw + ";\n"
           "const a = " + allstars + ";\n"
