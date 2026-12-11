@@ -105,8 +105,9 @@ Keep player spellings identical across all three files (e.g. `Seán Rynne`, `Dó
 Built from the official GAA.ie graphics (supplied as screenshots), championship weeks only.
 Names are transcribed directly from each graphic and every county is confirmed.
 
-- **Team of the Week:** 8 weeks, 20 Apr to the 6 Jul semi-finals. There was no Team of the
-  Week for **5 May** (only one match was played) and none has been supplied for the **final**.
+- **Team of the Week:** all 8 weeks, 20 Apr to the 6 Jul semi-finals. There was no Team of the
+  Week for **5 May** (only one match was played) or for the **final**; those two weeks appear
+  only through Hurler of the Week.
 - **Hurler of the Week:** winner + nominees for all 10 weeks, 20 Apr to the final.
 - **All-Stars:** the full 2026 team, all 45 nominations and the 3 Hurler of the Year nominees.
 - **Opponents** come from the Munster/Leinster SHC and All-Ireland results. Six tier-2
