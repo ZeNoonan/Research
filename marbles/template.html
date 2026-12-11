@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The long way down: a marble run, step by step</title>
+<meta name="claude:search" content="A step-by-step build guide for a 310-piece marble run without its motor lift: nine pillars on a small table, built level by level in seven stages, each stage ending with marble tests that check every track just added. Each level has a map from above and steps to tick off; at the end come a stopwatch for timing runs and a tappable build chart. Like a toy instruction booklet with checkpoints.">
 <style>
-/* One reading column for a phone held at the table; everything from these tokens. */
+/* One reading column for a phone held at the table; everything from these tokens. A viewer
+   that sets data-theme on the root (claude.ai does) wins over the system setting. */
 :root {
   color-scheme: light;
   --page: #f6f4ee;
@@ -23,7 +25,7 @@
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme=light]) {
     color-scheme: dark;
     --page: #121211;
     --surface: #1d1c1a;
@@ -38,6 +40,21 @@
     --ok: #5cc483;
     --link: #8cb8ff;
   }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page: #121211;
+  --surface: #1d1c1a;
+  --ink: #f2f0ea;
+  --ink-2: #cdc9bf;
+  --muted: #9c988e;
+  --line: #36342f;
+  --chip: #f2f0ea;
+  --chip-ink: #121211;
+  --test: #2a2412;
+  --test-line: #8c7525;
+  --ok: #5cc483;
+  --link: #8cb8ff;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -119,6 +136,22 @@ footer { margin-top: 30px; color: var(--muted); font-size: 14px; }
   try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ } }
 
+  // Buttons that clear things ask for a second tap rather than a pop-up, which some viewers block.
+  function twoTap(button, ask, act) {
+    var label = button.textContent, armed = null;
+    button.addEventListener("click", function () {
+      if (armed === null) {
+        button.textContent = ask;
+        armed = setTimeout(function () { armed = null; button.textContent = label; }, 4000);
+        return;
+      }
+      clearTimeout(armed);
+      armed = null;
+      button.textContent = label;
+      act();
+    });
+  }
+
   // Ticks: every step and every test can be ticked off, and the page remembers them.
   var boxes = Array.prototype.slice.call(document.querySelectorAll("input[data-tick]"));
   function update() {
@@ -144,8 +177,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 14px; }
   update();
   var reset = document.getElementById("reset-ticks");
   if (reset) {
-    reset.addEventListener("click", function () {
-      if (!window.confirm("Untick every step and test?")) { return; }
+    twoTap(reset, "Tap again to untick everything", function () {
       boxes.forEach(function (cb) { cb.checked = false; });
       state.ticks = {};
       save();
@@ -196,8 +228,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 14px; }
         draw();
       }
     });
-    clear.addEventListener("click", function () {
-      if (!window.confirm("Clear all the times?")) { return; }
+    twoTap(clear, "Tap again to clear the times", function () {
       state.times = [];
       save();
       draw();
