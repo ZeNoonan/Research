@@ -1,9 +1,9 @@
 {
   "season": 2026,
   "competition": "GAA.ie Hurling Team of the Week — 2026 Championship",
-  "source": "Official GAA.ie 'Hurling Team of the Week' graphics (uploaded screenshots)",
-  "last_updated": "2026-12-11",
-  "data_status": "Team of the Week: transcribed from the official GAA.ie graphics (championship weeks only), with every county confirmed. 'Opponent' is the county the player's team faced that weekend. Six tier-2 selections (Joe McDonagh Cup / Christy Ring) have no opponent recorded yet. There was no Team of the Week for 5 May (only one match was played that weekend) or for the final.",
+  "source": "Official GAA.ie 'Hurling Team of the Week' graphics (uploaded screenshots); the final's team is built from media player ratings",
+  "last_updated": "2026-12-12",
+  "data_status": "Team of the Week: transcribed from the official GAA.ie graphics (championship weeks only), with every county confirmed. 'Opponent' is the county the player's team faced that weekend. Six tier-2 selections (Joe McDonagh Cup / Christy Ring) have no opponent recorded yet. There was no Team of the Week for 5 May (only one match was played that weekend). GAA.ie named none for the final either, so the final's team here is built from the player ratings of RTÉ, The Irish Times and the Irish Examiner: the best-rated goalkeeper, six backs, two midfielders and six forwards.",
   "notes": "Each week the GAA name a 15-player Hurling Team of the Week plus a Hurler of the Week. Positions follow standard hurling numbering 1-15. 'opponent' = the team the player's county faced in the round that earned the selection.",
   "positions": [
     { "no": 1, "name": "Goalkeeper" },
@@ -237,6 +237,76 @@
         { "no": 13, "position": "Right corner-forward", "player": "Tony Kelly", "club": "", "county": "Clare", "opponent": "Limerick", "notes": "", "confidence": "confirmed", "source": "" },
         { "no": 14, "position": "Full-forward", "player": "Jason Rabbitte", "club": "", "county": "Galway", "opponent": "Cork", "notes": "", "confidence": "confirmed", "source": "" },
         { "no": 15, "position": "Left corner-forward", "player": "Brian Hayes", "club": "", "county": "Cork", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" }
+      ]
+    },
+    {
+      "id": "ai-shc-final",
+      "label": "All-Ireland SHC Final (19 Jul 2026)",
+      "date": "2026-07-20",
+      "round": "All-Ireland SHC Final",
+      "abbr": "Final",
+      "confirmed": false,
+      "basis": "media-ratings",
+      "hurler_of_the_week": { "player": "Cathal O'Neill", "county": "Limerick" },
+      "source_url": "Not a GAA.ie team: GAA.ie named no Team of the Week for the final, so this one is built from the player ratings of RTÉ, The Irish Times and the Irish Examiner (see selection)",
+      "selection": {
+        "summary": "GAA.ie named no Team of the Week for the final. This one is built from the player ratings that RTÉ, The Irish Times and the Irish Examiner gave every starter.",
+        "method": "Each starter's mark is the average of the marks the three outlets gave them, out of 10 (a mark that could not be found is left out). The team is the best-rated goalkeeper, six backs, two midfielders and six forwards, by the line each player started in; each pick keeps their starting number where it is free. Substitutes are left out, as The Irish Times rated each bench as a group.",
+        "not_used": "The Limerick Leader and the Connacht Tribune rated only their own county, so they are not in the average.",
+        "outlets": [
+          { "key": "rte", "name": "RTÉ", "short": "RTÉ", "links": [{ "label": "Limerick", "url": "https://www.rte.ie/sport/hurling/2026/0719/1584093-limerick-ratings-hegarty-shines-as-treaty-have-too-much/" }, { "label": "Galway", "url": "https://www.rte.ie/sport/hurling/2026/0719/1584105-galway-ratings-credit-for-fahy-and-niland-on-tough-day/" }] },
+          { "key": "irish_times", "name": "The Irish Times", "short": "Times", "links": [{ "label": "Limerick", "url": "https://www.irishtimes.com/sport/gaelic-games/2026/07/19/limerick-player-ratings-cian-lynch-impresses-as-treaty-win-liam-maccarthy-cup/" }, { "label": "Galway", "url": "https://www.irishtimes.com/sport/gaelic-games/2026/07/19/galway-player-ratings-jason-rabbitte-talented-beyond-his-years-but-tribesmen-outclassed-all-over/" }] },
+          { "key": "irish_examiner", "name": "Irish Examiner", "short": "Examiner", "links": [{ "label": "Both teams", "url": "https://www.irishexaminer.com/sport/gaa/arid-41882344.html" }] }
+        ],
+        "ratings": [
+          { "player": "Nickie Quaid", "county": "Limerick", "named": 1, "rte": 7, "irish_times": 7, "irish_examiner": 7 },
+          { "player": "Seán Finn", "county": "Limerick", "named": 2, "rte": 6, "irish_times": 7, "irish_examiner": 7 },
+          { "player": "Mike Casey", "county": "Limerick", "named": 3, "rte": 6, "irish_times": 5, "irish_examiner": 6.5 },
+          { "player": "Barry Nash", "county": "Limerick", "named": 4, "rte": 7, "irish_times": 7, "irish_examiner": 8 },
+          { "player": "Diarmaid Byrnes", "county": "Limerick", "named": 5, "rte": 7.5, "irish_times": 8, "irish_examiner": 9 },
+          { "player": "William O'Donoghue", "county": "Limerick", "named": 6, "rte": 6, "irish_times": 8, "irish_examiner": 8 },
+          { "player": "Kyle Hayes", "county": "Limerick", "named": 7, "rte": 7, "irish_times": 8, "irish_examiner": 8.5 },
+          { "player": "Adam English", "county": "Limerick", "named": 8, "rte": 7.5, "irish_times": 8, "irish_examiner": 8 },
+          { "player": "Cian Lynch", "county": "Limerick", "named": 9, "rte": 7.5, "irish_times": 9, "irish_examiner": 9 },
+          { "player": "Gearóid Hegarty", "county": "Limerick", "named": 10, "rte": 8.5, "irish_times": 8, "irish_examiner": 9 },
+          { "player": "Aidan O'Connor", "county": "Limerick", "named": 11, "rte": 7.5, "irish_times": 7, "irish_examiner": 7 },
+          { "player": "Cathal O'Neill", "county": "Limerick", "named": 12, "rte": 8, "irish_times": 8, "irish_examiner": 8 },
+          { "player": "Aaron Gillane", "county": "Limerick", "named": 13, "rte": 7.5, "irish_times": 8, "irish_examiner": 8.5 },
+          { "player": "Shane O'Brien", "county": "Limerick", "named": 14, "rte": 6, "irish_times": 6, "irish_examiner": 6 },
+          { "player": "Peter Casey", "county": "Limerick", "named": 15, "rte": 7, "irish_times": 7, "irish_examiner": 8 },
+          { "player": "Darach Fahy", "county": "Galway", "named": 1, "rte": 7, "irish_times": 6, "irish_examiner": null },
+          { "player": "Joshua Ryan", "county": "Galway", "named": 2, "rte": 6, "irish_times": 5, "irish_examiner": 5 },
+          { "player": "Cillian Trayers", "county": "Galway", "named": 3, "rte": 5.5, "irish_times": 6, "irish_examiner": 6.5 },
+          { "player": "Darren Morrissey", "county": "Galway", "named": 4, "rte": 5.5, "irish_times": 6, "irish_examiner": 6.5 },
+          { "player": "Padraic Mannion", "county": "Galway", "named": 5, "rte": 5, "irish_times": null, "irish_examiner": null },
+          { "player": "Daithí Burke", "county": "Galway", "named": 6, "rte": 5.5, "irish_times": 7, "irish_examiner": 7 },
+          { "player": "Ronan Glennon", "county": "Galway", "named": 7, "rte": 4, "irish_times": 5, "irish_examiner": 5 },
+          { "player": "Tiernan Killeen", "county": "Galway", "named": 8, "rte": null, "irish_times": null, "irish_examiner": 5 },
+          { "player": "Gavin Lee", "county": "Galway", "named": 9, "rte": null, "irish_times": 5, "irish_examiner": null },
+          { "player": "Tom Monaghan", "county": "Galway", "named": 10, "rte": null, "irish_times": 6, "irish_examiner": 5.5 },
+          { "player": "Cathal Mannion", "county": "Galway", "named": 11, "rte": null, "irish_times": 5, "irish_examiner": 5 },
+          { "player": "Darragh Neary", "county": "Galway", "named": 12, "rte": 5, "irish_times": 6, "irish_examiner": 6.5 },
+          { "player": "Conor Whelan", "county": "Galway", "named": 13, "rte": null, "irish_times": 4, "irish_examiner": 5 },
+          { "player": "Jason Rabbitte", "county": "Galway", "named": 14, "rte": 6, "irish_times": 7, "irish_examiner": 7 },
+          { "player": "Aaron Niland", "county": "Galway", "named": 15, "rte": 7, "irish_times": 6, "irish_examiner": 6 }
+        ]
+      },
+      "players": [
+        { "no": 1, "position": "Goalkeeper", "player": "Nickie Quaid", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 2, "position": "Right corner-back", "player": "Seán Finn", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 3, "position": "Full-back", "player": "Daithí Burke", "club": "", "county": "Galway", "opponent": "Limerick", "notes": "Started at centre-back for Galway; moved to full-back here, as the three Limerick half-backs rated higher.", "confidence": "confirmed", "source": "" },
+        { "no": 4, "position": "Left corner-back", "player": "Barry Nash", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 5, "position": "Right half-back", "player": "Diarmaid Byrnes", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 6, "position": "Centre half-back", "player": "William O'Donoghue", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 7, "position": "Left half-back", "player": "Kyle Hayes", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 8, "position": "Midfield", "player": "Adam English", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 9, "position": "Midfield", "player": "Cian Lynch", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 10, "position": "Right half-forward", "player": "Gearóid Hegarty", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 11, "position": "Centre half-forward", "player": "Aidan O'Connor", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 12, "position": "Left half-forward", "player": "Cathal O'Neill", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "Man of the match: 1-4 from play, including the goal.", "confidence": "confirmed", "source": "" },
+        { "no": 13, "position": "Right corner-forward", "player": "Aaron Gillane", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" },
+        { "no": 14, "position": "Full-forward", "player": "Jason Rabbitte", "club": "", "county": "Galway", "opponent": "Limerick", "notes": "Galway's best-rated forward.", "confidence": "confirmed", "source": "" },
+        { "no": 15, "position": "Left corner-forward", "player": "Peter Casey", "club": "", "county": "Limerick", "opponent": "Galway", "notes": "", "confidence": "confirmed", "source": "" }
       ]
     }
   ]

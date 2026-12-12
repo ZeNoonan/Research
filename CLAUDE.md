@@ -57,7 +57,9 @@ Research/
 - **`hurling/`** — static, mobile-first app for the 2026 GAA.ie Hurling Team of the Week and
   Hurler of the Week, plus a comparison with the 2026 All-Stars. Data lives in three files in
   `hurling/data/` (teams, hurlers of the week, All-Stars) that join on exact player + county
-  spellings; `index.html` renders it. The live app is GitHub Pages
+  spellings; `index.html` renders it. The final's team is not GAA.ie's: it is built from
+  media player ratings, kept with their sources in that week's `selection` (a week with a
+  `basis` is drawn outlined and with its ratings table). The live app is GitHub Pages
   (`https://zenoonan.github.io/Research/hurling/`); each view has its own `#link` (`#grid`,
   `#by-week`, `#all-stars`…), so no element id may equal a view name. After any data or
   `index.html` change, run `python3 hurling/build_standalone.py` (works from any folder) to
@@ -512,6 +514,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-12 - hurling: the final's team from media ratings
+- Noted that the final's team is built from media player ratings, and where they are kept
 
 ### 2026-12-12 - marbles/ 3D page
 - Documented `3d.html`, its builder and template, and the independent check's new section on it

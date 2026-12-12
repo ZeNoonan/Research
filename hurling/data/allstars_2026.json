@@ -2,7 +2,7 @@
   "season": 2026,
   "competition": "PwC All-Stars Hurling 2026",
   "source": "Official 2026 PwC All-Stars hurling team, nominations and GAA/GPA Hurler of the Year nominees, as supplied by the user",
-  "last_updated": "2026-12-11",
+  "last_updated": "2026-12-12",
   "data_status": "All-Stars: the 15 winners (with previous All-Star years), the 45 nominees and the 3 Hurler of the Year nominees. Names are spelled as in the weekly data so the datasets line up.",
   "top_tier_counties": ["Clare", "Cork", "Limerick", "Tipperary", "Waterford", "Dublin", "Galway", "Kildare", "Kilkenny", "Offaly", "Wexford"],
   "top_tier_note": "The 11 counties in the 2026 Liam MacCarthy Cup (Munster and Leinster SHC). Every 2026 All-Star nominee came from one of them.",
@@ -10,7 +10,7 @@
     "champions": "Limerick",
     "runners_up": "Galway",
     "final": "2026-07-19",
-    "notes": "Limerick's share of the weekly picks is held down by the fixture list: they had a bye in round 1 and a bye to the semi-finals as Munster champions, and their 3 May game (v Clare) and the final had no Team of the Week."
+    "notes": "Limerick's share of GAA.ie's weekly picks is held down by the fixture list: they had a bye in round 1 and a bye to the semi-finals as Munster champions, and their 3 May game (v Clare) had no Team of the Week. GAA.ie named none for the final either; the final's team here is built from media player ratings."
   },
   "winners": [
     { "no": 1, "position": "Goalkeeper", "player": "Nickie Quaid", "county": "Limerick", "previous": [2020, 2022, 2024] },
