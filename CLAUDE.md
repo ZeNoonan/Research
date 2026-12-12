@@ -57,9 +57,13 @@ Research/
 - **`hurling/`** — static, mobile-first app for the 2026 GAA.ie Hurling Team of the Week and
   Hurler of the Week, plus a comparison with the 2026 All-Stars. Data lives in three files in
   `hurling/data/` (teams, hurlers of the week, All-Stars) that join on exact player + county
-  spellings; `index.html` renders it. After any data or `index.html` change, run
-  `python3 hurling/build_standalone.py` (works from any folder) to regenerate `standalone.html`
-  (the copy behind the shareable link). See `hurling/README.md`.
+  spellings; `index.html` renders it. The live app is GitHub Pages
+  (`https://zenoonan.github.io/Research/hurling/`); each view has its own `#link` (`#grid`,
+  `#by-week`, `#all-stars`…), so no element id may equal a view name. After any data or
+  `index.html` change, run `python3 hurling/build_standalone.py` (works from any folder) to
+  regenerate `standalone.html`, the data-inlined copy used to preview a branch before merge.
+  The build swaps out everything from `Promise.all([` up to the filter-listener line
+  `['weekFilter','countyFilter','search']`: keep that line as it is. See `hurling/README.md`.
 - **`expense/`** — Streamlit app (`finance_cash.py`) analysing Visa and current account bank
   exports. The repo is public, so **never commit real bank data**: the user's exports, mapping and
   balances live outside the repo, and only the generated `sample_data/` is tracked (`.gitignore`
@@ -514,6 +518,9 @@ _To be documented: How to get help, who to contact for specific areas_
 
 ### 2026-12-11 - Add marbles/
 - Documented the marble-run build, its rebuild routine and its independent check
+
+### 2026-12-11 - hurling: redesign and GitHub Pages
+- Noted the Pages URL, the view links and the marker line `build_standalone.py` depends on
 
 ### 2026-12-11 - hurling: All-Stars data and view
 - Noted the third data file and that the three files join on exact name + county spellings
