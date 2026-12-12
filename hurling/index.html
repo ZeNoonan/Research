@@ -90,10 +90,14 @@ body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--
 .jn.sm { width: 20px; height: 20px; border-radius: 4px; font-size: 13px; }
 .jn svg { width: 15px; height: 15px; }
 .jn.sm svg { width: 12px; height: 12px; }
+/* Picked from media ratings (the final, which had no GAA.ie team): an outlined square */
+.jn.rt { background: #fff; color: var(--pick); box-shadow: inset 0 0 0 2px var(--pick); }
 .ring { display: inline-block; flex: none; width: 28px; height: 28px; border: 2px solid var(--gold-ring); border-radius: 5px; }
 .ring.sm { width: 20px; height: 20px; border-radius: 4px; }
 .chip { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 4px; background: #e9edea; color: var(--ink); font-size: 13px; font-weight: 600; font-stretch: 87.5%; font-style: normal; white-space: nowrap; }
 .chip.ko { background: var(--brand); color: #fff; }
+.chip.rt { background: #fff; color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.rtg { display: inline-flex; align-items: center; height: 20px; padding: 0 5px; border-radius: 4px; background: #e9edea; color: var(--ink); font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .asp { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 32px; padding: 0 5px; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .asp.won { background: var(--as-won); }
 .asp.nom { background: var(--as-nom); }
@@ -143,6 +147,8 @@ thead .plc span { line-height: 1.2; white-space: normal; }
 .pc:focus-visible { outline-color: #fff; }
 .pc > .jn { position: absolute; top: -13px; left: 50%; width: 26px; height: 26px; transform: translateX(-50%); box-shadow: 0 0 0 2px #fff; }
 .pc > .asp, .pc > .tag { position: absolute; top: 5px; right: 5px; }
+.pc > .jn.rt { box-shadow: inset 0 0 0 2px var(--pick), 0 0 0 2px #fff; }
+.pc > .rtg { position: absolute; top: 5px; left: 5px; }
 .pc .nm { font-size: 15.5px; font-weight: 700; font-stretch: 87.5%; line-height: 1.12; overflow-wrap: anywhere; }
 .pc .co, .pc .op, .pc .st { color: var(--ink-2); font-size: 13.5px; line-height: 1.3; }
 .pc.dim { opacity: 0.3; }
@@ -178,6 +184,28 @@ thead .plc span { line-height: 1.2; white-space: normal; }
 .notes { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
 .notes li { margin: 5px 0; }
 .notes b { color: var(--ink); font-weight: 600; }
+/* The final's sheet: how its team was picked from the media's ratings */
+.sh-note { flex: 1 1 100%; max-width: 72ch; margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+.rt-sec { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 16px 52px; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line-2); }
+.rt-sec h3 { margin: 0 0 10px; font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1.12; }
+.rt-how { margin: 0 0 12px; font-size: 15.5px; }
+.rt-src { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+.rt-src a { color: var(--brand-2); }
+.rtt { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.rtt th, .rtt td { padding: 6px 0 6px 10px; border-bottom: 1px solid var(--line-2); text-align: right; vertical-align: middle; white-space: nowrap; }
+.rtt .s { width: 30px; padding-left: 0; text-align: left; }
+.rtt .p { width: 100%; text-align: left; white-space: normal; }
+.rtt thead th { border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13.5px; font-weight: 600; }
+.rtt .u th { padding: 18px 0 6px; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 15px; font-weight: 700; text-align: left; }
+.rtt .u span { margin-left: 8px; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
+.rtt tbody:first-of-type .u th { padding-top: 10px; }
+.rtt .p .nm { font-weight: 500; }
+.rtt .p .co { margin-left: 6px; color: var(--ink-2); font-size: 13.5px; }
+.rtt .in .nm { font-weight: 700; }
+.rtt .a { font-weight: 700; }
+.rtt tr:not(.in) .a, .rtt tr:not(.in) .m { color: var(--ink-2); }
+.rtt tr.cut td { border-top: 2px solid var(--rule); }
+.rtt .sht { display: none; }
 
 /* Honours boards: grouped by count, the count pinned beside its group */
 .board { border-top: 1px solid var(--line); }
@@ -294,6 +322,7 @@ thead .plc span { line-height: 1.2; white-space: normal; }
 .as-list { margin: 0; padding-left: 20px; }
 .as-list li { margin: 9px 0; line-height: 1.5; }
 .as-caveats li { color: var(--ink-2); font-size: 15px; }
+.as-list a { color: var(--brand-2); }
 
 .empty { padding: 36px 0 48px; color: var(--ink-2); font-size: 17px; }
 .empty p { margin: 0 0 12px; }
@@ -320,6 +349,7 @@ thead .plc span { line-height: 1.2; white-space: normal; }
   .figrow > div:nth-child(3) { padding-left: 0; border-left: 0; }
   .figrow > div:nth-child(n+3) { padding-top: 16px; border-top: 1px solid var(--line); }
   .sh-body { grid-template-columns: minmax(0, 1fr); }
+  .rt-sec { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 26px; padding-top: 22px; }
 }
 @media (max-width: 760px) {
   .top-in { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom: 18px; }
@@ -355,7 +385,14 @@ thead .plc span { line-height: 1.2; white-space: normal; }
   .pc { flex-basis: calc((100% - 12px) / 3); padding: 28px 4px 8px; }
   .pc .nm { font-size: 15px; }
   .pc > .asp, .pc > .tag { top: 4px; right: 4px; }
+  .pc > .rtg { top: 4px; left: 4px; }
   .hwbox { padding: 13px 14px; }
+  .rtt { font-size: 14.5px; }
+  .rtt th, .rtt td { padding-left: 8px; }
+  .rtt .s { width: 26px; padding-left: 0; }
+  .rtt .p .co { display: block; margin-left: 0; }
+  .rtt .lng { display: none; }
+  .rtt .sht { display: inline; }
   .sb-row { grid-template-columns: minmax(0, 1fr); }
   .wf { --sq: clamp(10px, calc((100vw - 196px) / 15), 15px); --sg: 3px; }
   .wf-row summary, .wf-headrow { grid-template-columns: 54px calc(15 * var(--sq) + 14 * var(--sg)) 1fr; gap: 8px; }
@@ -372,7 +409,7 @@ thead .plc span { line-height: 1.2; white-space: normal; }
   <div class="wrap top-in">
     <div>
       <h1>Hurling Team of the Week</h1>
-      <p>Every GAA.ie Team of the Week and Hurler of the Week from the 2026 championship, and how they lined up with the All-Stars.</p>
+      <p>Every GAA.ie Team of the Week and Hurler of the Week from the 2026 championship, a team for the final from the media's player ratings, and how they all lined up with the All-Stars.</p>
     </div>
     <dl class="figs" id="figs"></dl>
   </div>
@@ -423,7 +460,7 @@ thead .plc span { line-height: 1.2; white-space: normal; }
 
 <footer class="foot">
   <div class="wrap">
-    <p>Sources: the GAA.ie Hurling Team of the Week and Hurler of the Week graphics, and the 2026 PwC All-Stars. <span id="updated"></span></p>
+    <p>Sources: the GAA.ie Hurling Team of the Week and Hurler of the Week graphics; for the final, the player ratings of RTÉ, The Irish Times and the Irish Examiner; and the 2026 PwC All-Stars. <span id="updated"></span></p>
     <p class="flagnote" id="flagNote" hidden></p>
     <details id="about"><summary>About this data</summary><div id="aboutText"></div></details>
   </div>
@@ -474,10 +511,30 @@ function asPill(player, county) {
   return '';
 }
 
+// GAA.ie named no Team of the Week for the final, so that week's team is built from the
+// player ratings in its `selection`: each starter's mark is the average of the outlets'
+// marks, leaving out any that weren't found.
+function ratingsOf(w) {
+  const sel = w && w.selection;
+  if (!sel) return [];
+  return (sel.ratings || []).map(r => {
+    const marks = (sel.outlets || []).map(o => (typeof r[o.key] === 'number' ? r[o.key] : null));
+    const got = marks.filter(x => x !== null);
+    return Object.assign({}, r, { marks, n: got.length, avg: got.length ? got.reduce((s, x) => s + x, 0) / got.length : null });
+  });
+}
+const fmtAvg = x => (x === null ? '–' : x.toFixed(1));
+const outletName = o => o.name.replace(/^The /, '');
+const ratingTip = (r, w) => `average ${fmtAvg(r.avg)} (${w.selection.outlets.map((o, i) =>
+  `${outletName(o)} ${r.marks[i] === null ? '–' : r.marks[i]}`).join(', ')})`;
+const hasRated = () => ((DATA && DATA.weeks) || []).some(w => w.basis);
+
 function flatten(data) {
   const rows = [];
   (data.weeks || []).forEach(w => {
+    const rated = ratingsOf(w);
     (w.players || []).forEach(p => {
+      const rr = rated.find(x => pkey(x.player, x.county) === pkey(p.player, p.county));
       rows.push({
         weekId: w.id || w.date || w.label,
         weekLabel: w.label || w.date || w.id,
@@ -490,6 +547,8 @@ function flatten(data) {
         notes: p.notes || '',
         source: p.source || '',
         confidence: p.confidence || '',
+        basis: w.basis || '',
+        rating: rr ? { avg: rr.avg, tip: ratingTip(rr, w) } : null,
         // County must match too: there are two Brian Hayes (Cork and Dublin).
         hotw: !!(w.hurler_of_the_week && w.hurler_of_the_week.player === p.player &&
                  (w.hurler_of_the_week.county || '') === (p.county || ''))
@@ -542,7 +601,9 @@ const oneDp = x => (Number.isInteger(x) ? String(x) : x.toFixed(1));
 const byName = (a, b) => (a.player < b.player ? -1 : a.player > b.player ? 1 : 0);
 
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
-const chip = (abbr, tip) => `<i class="chip${isKO(abbr) ? ' ko' : ''}"${tip ? ` data-tip="${esc(tip)}"` : ''}>${esc(abbr)}</i>`;
+const chip = (abbr, tip, rt) => `<i class="chip${isKO(abbr) ? ' ko' : ''}${rt ? ' rt' : ''}"${tip ? ` data-tip="${esc(tip)}"` : ''}>${esc(abbr)}</i>`;
+// A pick's jersey square: gold for the Hurler of the Week, outlined if picked from media ratings.
+const jnClass = r => 'jn' + (r.hotw ? ' hw' : r.basis ? ' rt' : '');
 const hwBadge = wins => (wins.length ? `<i class="hwb" data-tip="${esc('Hurler of the Week: ' + wins.map(w => fmtDate(w.date)).join(', '))}">${STAR}${wins.length > 1 ? wins.length : ''}</i>` : '');
 
 // A hurling pitch, end line to end line: 13m, 20m, 45m and 65m lines, the halfway line,
@@ -564,8 +625,11 @@ const LEGEND = {
   rr: '<span><i class="chip">Rd 1</i>Round robin</span>',
   ko: '<span><i class="chip ko">Qtr-F</i>Knockout</span>',
   hwb: `<span><i class="hwb">${STAR}</i>Hurler of the Week</span>`,
-  as: '<span><i class="asp won">#1</i>All-Star, by team number</span><span><i class="asp nom">Nom</i>All-Star nominee</span>'
+  as: '<span><i class="asp won">#1</i>All-Star, by team number</span><span><i class="asp nom">Nom</i>All-Star nominee</span>',
+  rt: '<span><i class="jn sm rt">7</i>Final: picked from media ratings</span>',
+  rtc: '<span><i class="chip ko rt">Final</i>Picked from media ratings</span>'
 };
+const withRated = (keys, at, key) => (hasRated() ? [...keys.slice(0, at), key, ...keys.slice(at)] : keys);
 
 // ---------------------------------------------------------------------------------------
 // Views, and the links that pick them. Element ids never match these names, so following
@@ -660,7 +724,7 @@ function gridHead(weeks, countLabel) {
   });
   return `<tr class="gh"><th class="pl" rowspan="2"><div class="plc"><span>Player</span><span class="asc">All-Star</span><span class="num">${countLabel}</span></div></th>` +
     groups.map(g => `<th class="grp-h${g.ko ? ' ko' : ''}" colspan="${g.n}"><span>${g.ko ? 'Knockouts' : 'Round robin'}</span></th>`).join('') + '</tr>' +
-    '<tr class="wh">' + weeks.map(w => `<th class="wk${isKO(w.abbr) ? ' ko' : ''}" title="${esc(w.label || w.round || '')}">` +
+    '<tr class="wh">' + weeks.map(w => `<th class="wk${isKO(w.abbr) ? ' ko' : ''}" title="${esc((w.label || w.round || '') + (w.basis ? ': team picked from media ratings' : ''))}">` +
       `<span class="th-in"><span class="ab">${esc(w.abbr)}</span><span class="hd">${esc(fmtDate(w.date))}</span></span></th>`).join('') + '</tr>';
 }
 const playerCell = (player, county, n) =>
@@ -679,15 +743,16 @@ function renderMatrix() {
   const arr = [...map.values()].filter(e => hit(f, e.player, e.county))
     .sort((a, b) => b.n - a.n || b.hw - a.hw || a.player.localeCompare(b.player));
   setCount(`${plural(arr.length, 'player')} × ${weeks.length} weeks`);
-  setLegend(['pick', 'hw', 'as']);
+  setLegend(withRated(['pick', 'hw', 'as'], 2, 'rt'));
   if (!ROWS.length) return showEmpty('No team data loaded yet.');
   if (!arr.length) return showEmpty('No players match.');
   $('matrixHead').innerHTML = gridHead(weeks, 'Picks');
   $('matrixBody').innerHTML = arr.map(e => `<tr><td class="pl">${playerCell(e.player, e.county, e.n)}</td>` + weeks.map(w => {
     const r = e.by[w.id || w.date || w.label], cls = `wk${isKO(w.abbr) ? ' ko' : ''}`;
     if (!r) return `<td class="${cls}"></td>`;
-    const tip = `No. ${r.no}, ${r.position}${r.opponent ? ', v ' + r.opponent : ''}\n${fmtDate(r.date)}: ${r.round}${r.hotw ? '\nHurler of the Week' : ''}`;
-    return `<td class="${cls}"><span class="jn${r.hotw ? ' hw' : ''}" data-tip="${esc(tip)}">${esc(r.no)}</span></td>`;
+    const tip = `No. ${r.no}, ${r.position}${r.opponent ? ', v ' + r.opponent : ''}\n${fmtDate(r.date)}: ${r.round}${r.hotw ? '\nHurler of the Week' : ''}` +
+      (r.rating ? `\nPicked from media ratings: ${r.rating.tip}` : '');
+    return `<td class="${cls}"><span class="${jnClass(r)}" data-tip="${esc(tip)}">${esc(r.no)}</span></td>`;
   }).join('') + '</tr>').join('');
   $('matrixWrap').hidden = false;
 }
@@ -723,9 +788,11 @@ function renderHotwGrid() {
 function pitchCard(r, dim) {
   const a = asInfo(r.player, r.county);
   const tip = [`No. ${r.no}, ${r.position}`, r.hotw ? 'Hurler of the Week' : '',
-    a.status === 'won' ? `2026 All-Star, No. ${a.asNo}` : a.status === 'nom' ? '2026 All-Star nominee' : '', r.notes].filter(Boolean).join('\n');
+    a.status === 'won' ? `2026 All-Star, No. ${a.asNo}` : a.status === 'nom' ? '2026 All-Star nominee' : '',
+    r.rating ? `Media rating: ${r.rating.tip}` : '', r.notes].filter(Boolean).join('\n');
   const unsure = r.confidence && r.confidence !== 'confirmed' ? ` <em class="flag">${esc(r.confidence)}</em>` : '';
-  return `<div class="pc${dim ? ' dim' : ''}" tabindex="0" data-tip="${esc(tip)}"><span class="jn${r.hotw ? ' hw' : ''}">${esc(r.no)}</span>` +
+  return `<div class="pc${dim ? ' dim' : ''}" tabindex="0" data-tip="${esc(tip)}"><span class="${jnClass(r)}">${esc(r.no)}</span>` +
+    `${r.rating ? `<i class="rtg">${fmtAvg(r.rating.avg)}</i>` : ''}` +
     `${asPill(r.player, r.county)}<span class="nm">${esc(r.player)}</span><span class="co">${esc(r.county)}${unsure}</span>` +
     `<span class="op">${r.opponent ? 'v ' + esc(r.opponent) : '<em class="flag">opponent to confirm</em>'}</span></div>`;
 }
@@ -754,12 +821,46 @@ function sheetHtml(w, rows, hits) {
       `<p class="mini-t">${plural(n('won'), 'future All-Star')}, and ${n('nom')} more nominated${n('out') ? `. ${n('out')} from outside the Liam MacCarthy Cup` : ''}.</p></div>`;
   }
   const notes = rows.filter(r => r.notes);
-  return `<article class="sheet"><header class="sh-head">${chip(w.abbr)}<h2>${esc(fmtLong(w.date))}</h2><span class="rd">${esc(w.round || '')}</span></header>` +
+  return `<article class="sheet"><header class="sh-head">${chip(w.abbr, '', !!w.basis)}<h2>${esc(fmtLong(w.date))}</h2><span class="rd">${esc(w.round || '')}</span>` +
+    `${w.selection && w.selection.summary ? `<p class="sh-note">${esc(w.selection.summary)}</p>` : ''}</header>` +
     `<div class="sh-body"><div class="pitch">${PITCH_SVG}<div class="xv">${lines}</div></div><aside class="sh-side">${hwHtml}` +
     `<div class="mini"><h3>${plural(counties.length, 'county', 'counties')} in the team</h3><div class="cos">${counties.map(([c, k]) =>
       `<span class="co-chip"><b>${k}</b>${esc(c)}</span>`).join('')}</div></div>${asHtml}` +
     `${notes.length ? `<div class="mini"><h3>Notes</h3><ul class="notes">${notes.map(r => `<li><b>${esc(r.player)}:</b> ${esc(r.notes)}</li>`).join('')}</ul></div>` : ''}` +
-    '</aside></div></article>';
+    `</aside></div>${w.selection ? ratingsSec(w, rows) : ''}</article>`;
+}
+
+// How a team picked from media ratings was made: every starter's marks, unit by unit, the
+// picks first and a rule under them, so each cut can be checked by eye.
+const RATING_UNITS = [['Goalkeeper', [1]], ['Backs', [2, 3, 4, 5, 6, 7]], ['Midfield', [8, 9]], ['Forwards', [10, 11, 12, 13, 14, 15]]];
+function ratingsSec(w, rows) {
+  const sel = w.selection, outs = sel.outlets || [], all = ratingsOf(w);
+  const picked = new Map(rows.map(r => [pkey(r.player, r.county), r]));
+  const isIn = r => picked.has(pkey(r.player, r.county));
+  const body = RATING_UNITS.map(([unit, nos]) => {
+    const list = all.filter(r => nos.includes(r.named)).sort((a, b) => isIn(b) - isIn(a) ||
+      (b.avg === null ? -1 : b.avg) - (a.avg === null ? -1 : a.avg) || b.n - a.n || a.named - b.named);
+    if (!list.length) return '';
+    return `<tbody><tr class="u"><th colspan="${outs.length + 3}">${unit}<span>${plural(nos.length, 'pick')}</span></th></tr>` +
+      list.map((r, i) => {
+        const p = picked.get(pkey(r.player, r.county));
+        const cls = p ? 'in' : i && isIn(list[i - 1]) ? 'cut' : '';
+        return `<tr${cls ? ` class="${cls}"` : ''}><td class="s">${p ? `<i class="${jnClass(p)} sm">${esc(p.no)}</i>` : ''}</td>` +
+          `<td class="p"><span class="nm">${esc(r.player)}</span><span class="co">${esc(r.county)}</span></td>` +
+          r.marks.map(x => `<td class="m">${x === null ? '–' : esc(x)}</td>`).join('') + `<td class="a">${fmtAvg(r.avg)}</td></tr>`;
+      }).join('') + '</tbody>';
+  }).join('');
+  const src = outs.map(o => {
+    const links = o.links || [];
+    return links.length === 1 ? `<a href="${esc(links[0].url)}">${esc(o.name)}</a>`
+      : `${esc(o.name)} (${links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(', ')})`;
+  });
+  return `<section class="rt-sec"><div><h3>How this team was picked</h3><p class="rt-how">${esc(sel.method || '')}</p>` +
+    `${sel.not_used ? `<p class="rt-how">${esc(sel.not_used)}</p>` : ''}` +
+    `<p class="rt-src">Ratings: ${andList(src)}. A dash means no mark was found.</p></div>` +
+    `<div class="scroll"><table class="rtt"><thead><tr><th class="s"></th><th class="p">Starter</th>${outs.map(o =>
+      `<th class="m"><span class="lng">${esc(outletName(o))}</span><span class="sht">${esc(o.short || o.name)}</span></th>`).join('')}` +
+    `<th class="a"><span class="lng">Average</span><span class="sht">Avg</span></th></tr></thead>${body}</table></div></section>`;
 }
 
 function renderWeek() {
@@ -773,7 +874,7 @@ function renderWeek() {
     return sheetHtml(w, rows, filtering(f) ? new Set(hits) : null);
   }).join('');
   setCount(`${plural(picks, 'pick')} in ${plural(n, 'week')}`);
-  setLegend(['hw', 'as']);
+  setLegend(withRated(['hw', 'as'], 1, 'rt'));
   if (!ROWS.length) return showEmpty('No team data loaded yet.');
   if (!n) return showEmpty('No players match.');
   $('weeks').innerHTML = html;
@@ -804,12 +905,13 @@ function renderLeader() {
     .map(e => Object.assign(e, { n: e.picks.length, wins: hotwWinsOf(e.player, e.county) }))
     .sort((a, b) => b.n - a.n || b.wins.length - a.wins.length || a.player.localeCompare(b.player));
   setCount(`${plural(arr.length, 'player')}, ${plural(arr.reduce((s, e) => s + e.n, 0), 'pick')}`);
-  setLegend(['rr', 'ko', 'hwb', 'as']);
+  setLegend(withRated(['rr', 'ko', 'hwb', 'as'], 2, 'rtc'));
   if (!ROWS.length) return showEmpty('No team data loaded yet.');
   if (!arr.length) return showEmpty('No players match.');
   $('board').innerHTML = honours(arr, n => (n === 1 ? 'pick' : 'picks'),
     e => e.picks.slice().sort((a, b) => a.date.localeCompare(b.date)).map(r =>
-      chip(r.abbr, `${fmtDate(r.date)}: No. ${r.no}${r.opponent ? ', v ' + r.opponent : ''}${r.hotw ? '\nHurler of the Week' : ''}`)).join(''),
+      chip(r.abbr, `${fmtDate(r.date)}: No. ${r.no}${r.opponent ? ', v ' + r.opponent : ''}${r.hotw ? '\nHurler of the Week' : ''}` +
+        (r.rating ? `\nPicked from media ratings: ${r.rating.tip}` : ''), !!r.basis)).join(''),
     e => hwBadge(e.wins) + asPill(e.player, e.county));
   $('board').hidden = false;
 }
@@ -876,7 +978,7 @@ function allStarModel() {
     return byKey.get(k);
   };
   DATA.weeks.forEach(w => w.players.forEach(p =>
-    get(p.player, p.county).picks.push({ date: w.date, abbr: w.abbr, no: p.no, ko: isKO(w.abbr) })));
+    get(p.player, p.county).picks.push({ date: w.date, abbr: w.abbr, no: p.no, ko: isKO(w.abbr), rated: !!w.basis })));
   HOTW.weeks.forEach(w => {
     (w.nominees || []).forEach(n => get(n.player, n.county).noms.push(w));
     if (w.player) get(w.player, w.county).wins.push(w);
@@ -929,7 +1031,7 @@ function waffleRows(m) {
     }).join('');
     const aria = `${fmtDate(w.date)}, ${w.abbr}: ${count('won')} All-Stars, ${count('nom')} nominated, ` +
       `${count('none')} not nominated, ${count('out')} outside the Liam MacCarthy Cup`;
-    return `<details class="wf-row"><summary aria-label="${esc(aria)}"><span class="wf-wk">${chip(w.abbr)}<small>${esc(fmtDate(w.date))}</small></span>` +
+    return `<details class="wf-row"><summary aria-label="${esc(aria)}"><span class="wf-wk">${chip(w.abbr, w.basis ? 'Picked from media ratings' : '', !!w.basis)}<small>${esc(fmtDate(w.date))}</small></span>` +
       `<span class="wf-sqs">${dots}</span><span class="wf-n">${count('won')}</span></summary><div class="wf-names">${names}</div></details>`;
   }).join('');
 }
@@ -1085,6 +1187,11 @@ function renderAllStars() {
   const champNom = nominees.filter(p => p.county === champs).length;
   const [busiest, busiestPicks] = [...countyPicks.entries()].sort((a, b) => b[1] - a[1])[0];
   const busiestWon = winners.filter(p => p.county === busiest).length;
+  // The same count over GAA.ie's own teams only, leaving out any team built from media ratings.
+  const ratedWeeks = DATA.weeks.filter(w => w.basis);
+  const gaaPicks = new Map();
+  DATA.weeks.filter(w => !w.basis).forEach(w => w.players.forEach(x => gaaPicks.set(x.county, (gaaPicks.get(x.county) || 0) + 1)));
+  const [gaaBusiest, gaaBusiestPicks] = [...gaaPicks.entries()].sort((a, b) => b[1] - a[1])[0] || ['', 0];
 
   const hotwList = hotwWeeks().filter(w => w.player);
   const hwPlayer = w => m.byKey.get(pkey(w.player, w.county));
@@ -1108,6 +1215,9 @@ function renderAllStars() {
   const lowerPicks = DATA.weeks.reduce((s, w) => s + w.players.filter(x => !m.top.has(x.county)).length, 0);
   const noTeamWeeks = weeks.filter(s => !s.totw && s.hotw);
   const adj = abbr => ROUND_ADJ[abbr] || abbr;
+  // "the semi-final team"; the final's team is not a GAA.ie Team of the Week, so it is named as such.
+  const teamOf = w => (w.basis ? `the ${adj(w.abbr)}'s team` : `the ${adj(w.abbr)} team`);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   const head = `<header class="as-head"><h2>The weekly teams found the nominees; the knockouts picked the winners</h2>
     <p class="as-lede">${nomineesPicked.length} of the ${nominees.length} All-Star nominees had made a Team of the Week, and
@@ -1119,7 +1229,8 @@ function renderAllStars() {
     [winnersPicked.length, winners.length, 'All-Stars who made a Team of the Week',
       winnersUnpicked.length ? `Only ${andList(winnersUnpicked.map(p => p.player))} never did` : 'Every one of them'],
     [threeNom.length, three.length, 'Players picked 3+ times who were nominated', `…but only ${threeWon.length} of them won`],
-    [best.n, winners.length, `All-Stars in the ${adj(best.w.abbr)} Team of the Week`, `The ${adj(perWeek[0].w.abbr)} team had ${perWeek[0].n}`],
+    [best.n, winners.length, best.w.basis ? `All-Stars in ${teamOf(best.w)}` : `All-Stars in the ${adj(best.w.abbr)} Team of the Week`,
+      `${cap(teamOf(perWeek[0].w))} had ${perWeek[0].n}`],
     [champWon, winners.length, `All-Stars from ${champs}, the champions`, `From ${pct(champPicks, totalPicks)}% of the weekly picks`]
   ];
   const figrow = `<div class="figrow">${figs.map(([a, b, l, n]) =>
@@ -1129,24 +1240,40 @@ function renderAllStars() {
     <p class="as-sub">One dot per player in each week's Team of the Week, coloured by how they got on at the All-Stars.
       Tap a week to see the names.</p>
     <p class="as-take">The round-robin teams had ${oneDp(avg(perWeek.filter(x => !isKO(x.w.abbr))))} future All-Stars on average;
-      the knockout teams had ${oneDp(avg(perWeek.filter(x => isKO(x.w.abbr))))}. The ${adj(best.w.abbr)} team had
+      the knockout teams had ${oneDp(avg(perWeek.filter(x => isKO(x.w.abbr))))}. ${cap(teamOf(best.w))} had
       ${best.n}${best.n * 2 > winners.length ? ', more than half the All-Star team' : ''}.</p>`,
     `${outcomeLegend(['won', 'nom', 'none', 'out'])}<div class="wf">${waffleRows(m)}</div>`);
 
   const neverWon = neverPicked.filter(p => p.status === 'won');
-  const secLadder = asSec(`<h3>Picked often: a guide to nominations, not to winners</h3>
+  // Whether winning an All-Star moved with the number of picks as much as a nomination did,
+  // and whether the stage of the picks mattered more than their number.
+  const nomPcts = buckets.map(([, g]) => nomShare(g)), wonPcts = buckets.map(([, g]) => wonShare(g));
+  const spread = a => Math.max(...a) - Math.min(...a);
+  const winFlat = spread(wonPcts) < spread(nomPcts) / 2;
+  const winSteps = wonPcts[0] >= wonPcts[1] && wonPcts[1] >= wonPcts[2];
+  const winPeaksAtTwo = wonPcts[1] > wonPcts[0] && wonPcts[1] > wonPcts[2];
+  const countRatio = wonPcts[2] ? Math.max(wonPcts[0], wonPcts[1]) / wonPcts[2] : Infinity;
+  const koStages = andList([...new Set(DATA.weeks.map(w => w.abbr).filter(isKO))].map(a => (a === 'Final' ? 'the final' : STAGE_FROM[a])), 'or');
+  const ladderHead = winFlat ? 'Picked often: a guide to nominations, not to winners'
+    : winPeaksAtTwo ? 'Picked more than once: a guide to nominations and to winners' : 'Picked often: a guide to nominations and to winners';
+  const secLadder = asSec(`<h3>${ladderHead}</h3>
     <p class="as-sub">Players from the ${m.top.size} Liam MacCarthy Cup counties (every nominee came from one), grouped by how many
       Teams of the Week they made. Hover or tap a bar for the numbers.</p>
-    <p class="as-take">The more often a player was picked, the likelier a nomination (${buckets.map(([, g]) => asPct(nomShare(g))).join(' → ')}).
-      The chance of winning moved far less (${buckets.map(([, g]) => asPct(wonShare(g))).join(' → ')}).</p>
-    <p class="as-take">When they were picked mattered more. A pick in the provincial finals, quarter-finals or semi-finals went with
+    <p class="as-take">The more often a player was picked, the likelier a nomination (${nomPcts.map(asPct).join(' → ')}).
+      ${winFlat ? `The chance of winning moved far less (${wonPcts.map(asPct).join(' → ')}).`
+        : `${winSteps ? 'Winning followed suit' : winPeaksAtTwo ? 'Winning moved too, but only from one pick to two' : 'Winning moved too'}:
+          ${asPct(wonPcts[2])} of the players picked once won an All-Star, against ${asPct(wonPcts[1])} of those
+          picked twice and ${asPct(wonPcts[0])} of those picked three or more times.`}</p>
+    <p class="as-take">When they were picked mattered ${winRatio && winRatio >= countRatio ? 'more' : 'too'}. A pick in the ${koStages} went with
       ${winRatio ? `about ${winRatio} times` : 'a much higher'} the chance of winning an All-Star (${asPct(wonShare(ko))} v ${asPct(wonShare(rr))})${
       nomRatio && nomRatio >= 2 ? `, and more than twice the chance of a nomination (${asPct(nomShare(ko))} v ${asPct(nomShare(rr))})` : ''}.</p>
     <p class="as-sub" style="margin-top:14px">Nominated without ever being picked: ${neverPicked.length}${neverWon.length ? `, including ${plural(neverWon.length, 'All-Star')} (${names(neverWon)})` : ''}.</p>`,
     `${outcomeLegend(['won', 'nom', 'none'])}<p class="fig-h">By how often they were picked</p>${buckets.map(([label, g]) => stackRow(label, g)).join('')}
     <p class="fig-h">By when they were picked</p>${stackRow('Picked in a knockout week', ko)}${stackRow('Round-robin weeks only', rr)}`);
 
-  const onceNote = once.length
+  const onceNote = once.length === 1
+    ? `, though ${esc(once[0].player)} only once${once[0].picks[0].abbr === 'Final' ? ', in the final' : ''}`
+    : once.length
     ? `, but ${once.length} of them only once${once.every(p => finalists.includes(p.county)) ? ` (all from ${andList(finalists.map(esc))}, the two finalists)` : ''}`
     : '';
   const secXV = asSec(`<h3>The 2026 <span class="nw">All-Stars,</span> and how their season looked week by week</h3>
@@ -1155,7 +1282,7 @@ function renderAllStars() {
     <div class="lg"><span><i class="sw pick"></i>In the Team of the Week</span><span><i class="sw hotw"></i>Hurler of the Week</span>
       <span><i class="sw blank dot"></i>Hurler of the Week shortlist</span><span><i class="sw nototw"></i>No Team of the Week that week</span>
       <span><i class="tag">HotY</i>Hurler of the Year nominee</span></div>
-    <p class="as-take">${winnersPicked.length} of the ${winners.length} made a Team of the Week at some point${onceNote}${
+    <p class="as-take">${winnersPicked.length === winners.length ? `All ${winners.length}` : `${winnersPicked.length} of the ${winners.length}`} made a Team of the Week at some point${onceNote}${
       winnersUnpicked.length ? `, and ${names(winnersUnpicked)} never did` : ''}.</p>`,
     `<div class="pitch">${PITCH_SVG}<div class="xv">${formation(m, weeks)}</div></div>`);
 
@@ -1166,16 +1293,20 @@ function renderAllStars() {
     <p class="as-sub">In each line of the team, the players picked most often in that line, with knockout-round picks counting double
       and ties going to Hurler of the Week wins.</p>
     <p class="as-big">${s2.won}<small> of ${s2.n} right</small></p>
-    <p class="as-take">That team gets ${s2.won} of the ${s2.n} All-Stars right, though ${s2.nom} of its ${s2.n} were at least
-      nominated. Counting every pick the same gets ${s1.won}.</p>`,
+    <p class="as-take">That team gets ${s2.won} of the ${s2.n} All-Stars right, ${s2.nom === s2.n ? `and all ${s2.n} of its players were at least`
+      : `though ${s2.nom} of its ${s2.n} were at least`} nominated. Counting every pick the same gets ${s1.won}.</p>`,
     `${outcomeLegend(['won', 'nom', 'none'])}<div class="wxv">${wxv}</div>`);
 
   const secCounty = asSec(`<h3>The <span class="nw">All-Stars</span> followed the trophy</h3>
     <p class="as-sub">Each county's share of the ${totalPicks} weekly picks, the ${nominees.length} nominations and the ${winners.length} All-Stars.
       "Lower tiers" are the counties outside the Liam MacCarthy Cup.</p>
     <p class="as-take">${esc(champs)} went from ${pct(champPicks, totalPicks)}% of the weekly picks to ${pct(champNom, nominees.length)}% of the
-      nominations and ${pct(champWon, winners.length)}% of the All-Stars. ${esc(busiest)} had the most weekly picks
-      (${pct(busiestPicks, totalPicks)}%) and got ${plural(busiestWon, 'All-Star')}.</p>
+      nominations and ${pct(champWon, winners.length)}% of the All-Stars.${busiest !== champs
+      ? ` ${esc(busiest)} had the most weekly picks (${pct(busiestPicks, totalPicks)}%) and got ${plural(busiestWon, 'All-Star')}.`
+      : ratedWeeks.length && gaaBusiest !== champs
+      ? ` They also had the most weekly picks, but only once the final's team is counted: in GAA.ie's own teams,
+        ${esc(gaaBusiest)} had ${gaaBusiestPicks} to ${esc(champs)}'s ${gaaPicks.get(champs) || 0}, and got ${plural(winners.filter(p => p.county === gaaBusiest).length, 'All-Star')}.`
+      : ' No county had more weekly picks.'}</p>
     ${season.notes ? `<p class="as-sub" style="margin-top:12px">${esc(season.notes)}</p>` : ''}`,
     `<div class="scroll">${countyTable(m, totalPicks)}</div>`);
 
@@ -1208,22 +1339,35 @@ function renderAllStars() {
   winnersUnpicked.forEach(p => items.push(`<b>All-Star without a single weekly pick:</b> ${esc(p.player)} (${esc(p.county)}),
     a ${ordinal(p.previous.length + 1)} career All-Star.`));
   const nomOnly = neverPicked.filter(p => p.status === 'nom');
+  const nomOnlyCounties = new Set(nomOnly.map(p => p.county));
   if (nomOnly.length) items.push(`<b>Nominated without a weekly pick:</b> ${names(nomOnly)}${
-    nomOnly.every(p => finalists.includes(p.county)) ? ', all from the two finalists' : ''}.`);
+    !nomOnly.every(p => finalists.includes(p.county)) ? ''
+    : nomOnly.length === 2 && nomOnlyCounties.size === 2 ? ', one from each finalist'
+    : nomOnly.length === 2 ? `, both from ${esc(nomOnly[0].county)}`
+    : nomOnly.length > 2 ? ', all from the two finalists' : ''}.`);
   if (hwWinnersNotNom.length) items.push(`<b>Hurler of the Week, but no All-Star nomination:</b> ${andList(hwWinnersNotNom.map(p =>
     `${esc(p.player)} (${p.wins.map(w => fmtDate(w.date)).join(', ')})`))}.`);
   if (shortNotNom.length) items.push(`<b>Shortlisted for Hurler of the Week, not for an All-Star:</b> ${andList(shortNotNom.map(p =>
     `${esc(p.player)} (${esc(p.county)})`))}.`);
-  hoty.filter(p => !p.noms.length).forEach(p => items.push(`<b>The Hurler of the Year nominee the weekly picks barely noticed:</b>
-    ${esc(p.player)}, with ${plural(p.picks.length, 'pick')}${p.picks.length && !inKO(p) ? ', all in the round robin,' : ''} and never shortlisted for Hurler of the Week.`));
+  hoty.filter(p => !p.noms.length).forEach(p => items.push(`<b>${p.picks.length <= 2 ? 'The Hurler of the Year nominee the weekly picks barely noticed'
+    : 'Hurler of the Year nominee, never on a Hurler of the Week shortlist'}:</b> ${esc(p.player)}, with ${plural(p.picks.length, 'pick')}${
+    p.picks.length && !inKO(p) ? ', all in the round robin,' : ''}${p.picks.length <= 2 ? ' and never shortlisted for Hurler of the Week' : ''}.`));
 
+  const weekName = w => (w.abbr === 'Final' ? 'the final' : fmtDate(w.date));
+  const onlyRated = winners.filter(p => p.picks.length && p.picks.every(x => x.rated));
   const caveats = [
     `One season and ${winners.length} awards: these are patterns, not proof.`,
-    noTeamWeeks.length ? `There was no Team of the Week for ${andList(noTeamWeeks.map(s => (s.abbr === 'Final' ? 'the final' : fmtDate(s.date))))},
-      so those games only show up through Hurler of the Week.` : '',
+    ratedWeeks.length ? `GAA.ie named no Team of the Week for ${andList(ratedWeeks.map(weekName))}, so the team here is built from
+      ${andList(ratedWeeks[0].selection.outlets.map(o => esc(outletName(o))))} player ratings (see <a href="#by-week">By week</a>).${
+      onlyRated.length ? ` Without it, ${winnersPicked.length - onlyRated.length} of the ${winners.length} All-Stars made a Team of the Week:
+      ${names(onlyRated)} ${onlyRated.length === 1 ? 'was' : 'were'} only picked there.` : ''} Its marks come from the same sports
+      press that picks the All-Stars, so it is less independent of them than GAA.ie's teams.` : '',
+    noTeamWeeks.length ? `There was no Team of the Week for ${andList(noTeamWeeks.map(weekName))}, so ${
+      noTeamWeeks.length === 1 ? 'that week only shows' : 'those weeks only show'} up through Hurler of the Week.` : '',
     `The weekly teams cover every tier: ${lowerPicks} of the ${totalPicks} picks went to counties outside the Liam MacCarthy Cup,
       who don't feature in the All-Stars.`,
-    "Different judges: GAA.ie's editorial team picks the weekly team, fans vote for Hurler of the Week, a media panel picks the All-Stars and the players vote for Hurler of the Year."
+    `Different judges: GAA.ie's editorial team picks the weekly team${ratedWeeks.length ? ", the media's player ratings pick the final's" : ''},
+      fans vote for Hurler of the Week, a media panel picks the All-Stars and the players vote for Hurler of the Year.`
   ].filter(Boolean).map(s => `<li>${s}</li>`).join('');
   const secEnd = asSec(items.length ? `<h3>What the weekly picks missed</h3><ul class="as-list">${items.map(s => `<li>${s}</li>`).join('')}</ul>` : '',
     `<h3>Caveats</h3><ul class="as-list as-caveats">${caveats}</ul>`);
