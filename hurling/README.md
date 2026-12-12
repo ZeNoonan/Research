@@ -13,19 +13,21 @@ bookmark:
 
 | Tab | View | Link |
 |---|---|---|
-| Teams | **Grid**: player × week, the jersey number in each cell *(default)* | [`#grid`](https://zenoonan.github.io/Research/hurling/#grid) |
+| Teams | **Grid**: player × week, the jersey number in each cell; each player's All-Star result and total picks sit side by side next to the name *(default)* | [`#grid`](https://zenoonan.github.io/Research/hurling/#grid) |
 | Teams | **By week**: each week's XV laid out on a pitch, with that week's Hurler of the Week, counties, All-Star outcomes and notes | [`#by-week`](https://zenoonan.github.io/Research/hurling/#by-week) |
 | Teams | **Most picked**: honours board grouped by number of picks | [`#most-picked`](https://zenoonan.github.io/Research/hurling/#most-picked) |
 | Hurler of the Week | **By week**: the winner and the other two on the shortlist | [`#hotw`](https://zenoonan.github.io/Research/hurling/#hotw) |
-| Hurler of the Week | **Shortlists**: player × week; gold star = won, ring = shortlisted | [`#hotw-grid`](https://zenoonan.github.io/Research/hurling/#hotw-grid) |
+| Hurler of the Week | **Shortlists**: player × week; gold star = won, gold outline = shortlisted | [`#hotw-grid`](https://zenoonan.github.io/Research/hurling/#hotw-grid) |
 | Hurler of the Week | **Most wins**: honours board of winners | [`#hotw-wins`](https://zenoonan.github.io/Research/hurling/#hotw-wins) |
 | All-Stars | **Did the weekly picks predict them?** The comparison described below | [`#all-stars`](https://zenoonan.github.io/Research/hurling/#all-stars) |
 
-Visual cues used throughout: green circles are jersey numbers, gold marks the Hurler of the
-Week, dark-green round chips (`Prov-F`, `Qtr-F`, `Semi-F`) are knockout weeks, and the blue
-pills are All-Star outcomes (`#15` = on the 2026 All-Star team at No. 15, `nom` = nominated).
-Both grids scroll inside their own pane, so the week headings and the player column stay
-pinned. Hover over or tap any number, chip or card for the details.
+Visual cues used throughout: green squares are jersey numbers, gold marks the Hurler of the
+Week, dark-green round tags (`Prov-F`, `Qtr-F`, `Semi-F`) are knockout weeks, and the blue
+tags are All-Star outcomes (`#15` = on the 2026 All-Star team at No. 15, `Nom` = nominated).
+Both grids read like a table: the columns are **Player | All-Star | Picks** (or
+**Shortlisted**), then the weeks under "Round robin" and "Knockouts" headings, with the
+knockout columns shaded. Each grid scrolls inside its own pane, so the headings and those
+first three columns stay pinned. Hover over or tap any number, tag or card for the details.
 
 To preview a branch before it is merged, open its `standalone.html` (data baked in) through
 GitHub's HTML preview, e.g.
@@ -67,8 +69,9 @@ record, a county table and a Hurler of the Week timeline, each beside the text t
 ## Running it locally
 `index.html` loads its data with `fetch()`, so it must be served over HTTP (it won't load
 data from a `file://` path). Run `python3 -m http.server` inside the `hurling/` folder and
-open `http://localhost:8000/`, or open `standalone.html` directly. The fonts (Barlow and
-Barlow Condensed) come from Google Fonts; offline, the page falls back to system fonts.
+open `http://localhost:8000/`, or open `standalone.html` directly. The font (Archivo, at
+normal and semi-condensed widths) comes from Google Fonts; offline, the page falls back to
+system fonts.
 
 ## Data model
 **Team of the Week** — each week is an object in `weeks[]`:

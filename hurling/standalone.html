@@ -3,167 +3,179 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0c5c34">
+<meta name="theme-color" content="#0e3b2a">
 <meta name="description" content="Every GAA.ie Hurling Team of the Week and Hurler of the Week from the 2026 championship, and how they lined up with the 2026 All-Stars.">
 <title>Hurling Team of the Week 2026 (standalone)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
 <style>
-/* VOICE   everyday sports app: a match programme for the 2026 hurling championship, confident and tidy
-   IDEA    the GAA team sheet: each week's XV laid out on a pitch, an honours board for the leaders
-   PICTURE the jersey-number grid (the default view) and each week's XV drawn on a striped pitch
-   COLOUR  white ground; pitch-green bands; gold for Hurler of the Week; one blue ramp for the All-Stars
-   TYPE    Barlow Condensed for titles, numbers and jerseys; Barlow for text
-   LAYOUT  green band (title left, season figures right) over sticky tabs; the view fills the width below; phones stack in the same order */
+/* VOICE   work: a sports-data desk's season tracker, calm and exact
+   IDEA    the statistician's ledger for the 2026 championship: one table per question, each week's XV as a line-up graphic
+   PICTURE the pick grid (players x weeks, jersey numbers in filled cells) and each week's XV on a pitch
+   COLOUR  white ground and a deep-green masthead; pick green and Hurler of the Week gold (a validated pair); one blue ramp for the All-Stars
+   TYPE    Archivo throughout: semi-condensed for headings, names and figures, normal width for text
+   LAYOUT  compact masthead (title left, season figures right) over a white sticky tab bar; each view fills the width; phones stack in the same order */
 :root {
   color-scheme: light;
-  --band: #0c5c34;
-  --pick: #008a17;          /* in the Team of the Week (validated against the gold below) */
-  --pick-ink: #0b5a31;
-  --tint: #e6f2ea;
+  --brand: #0e3b2a;         /* masthead */
+  --brand-2: #155c3f;       /* active tab, links */
+  --pick: #2b7a4b;          /* in the Team of the Week (validated against the gold below) */
   --gold: #f2a600;          /* Hurler of the Week */
-  --gold-ink: #3d2a00;
+  --gold-ink: #2a1c00;
   --gold-ring: #b77d00;
-  --gold-tint: #fff5d9;
+  --gold-soft: #fdf5df;
   /* All-Star outcome: one hue, light to dark = how far a player got
      (picked in a weekly team, then nominated, then won). Validated as an ordinal ramp. */
   --as-none: #84b9f3;
   --as-nom: #2370cd;
   --as-won: #0e3d7e;
-  --ink: #12201a;
-  --ink-2: #56655c;
-  --line: #dfe6e1;
-  --row: #edf2ee;
-  --cond: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
-  --sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ink: #121a16;
+  --ink-2: #59645e;
+  --line: #dbe1dd;
+  --line-2: #edf0ee;
+  --rule: #b9c3bd;          /* under table headings */
+  --bg-2: #f4f6f5;
+  --sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --gut: max(16px, 4vw);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--sans); overflow-x: clip; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+:focus-visible { outline: 3px solid #1f6fd1; outline-offset: 2px; }
 .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nw { white-space: nowrap; }
 
-/* Header band */
-.top { background: var(--band); color: #fff; }
-.top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px 48px; padding-top: calc(env(safe-area-inset-top, 0px) + 30px); padding-bottom: 24px; }
-.top h1 { font: 700 clamp(36px, 5.4vw, 56px)/0.98 var(--cond); letter-spacing: -0.01em; margin: 0; }
-.top p { margin: 10px 0 0; max-width: 54ch; color: rgba(255, 255, 255, 0.86); }
+/* Masthead */
+.top { background: var(--brand); color: #fff; -webkit-font-smoothing: antialiased; }
+.top-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px 48px; padding-top: calc(env(safe-area-inset-top, 0px) + 28px); padding-bottom: 26px; }
+.top h1 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); font-weight: 700; font-stretch: 87.5%; line-height: 1.05; letter-spacing: -0.015em; }
+.top p { max-width: 60ch; margin: 8px 0 0; color: rgba(255, 255, 255, 0.78); line-height: 1.45; }
 .figs { display: grid; grid-template-columns: repeat(4, auto); margin: 0; }
-.figs div { display: flex; flex-direction: column-reverse; padding: 0 22px; border-left: 1px solid rgba(255, 255, 255, 0.22); }
-.figs div:first-child { border-left: 0; padding-left: 0; }
-.figs dd { margin: 0; font: 700 42px/1 var(--cond); }
-.figs dt { margin-top: 4px; font-size: 13.5px; color: rgba(255, 255, 255, 0.8); white-space: nowrap; }
+.figs div { display: flex; flex-direction: column-reverse; padding: 2px 20px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
+.figs div:first-child { padding-left: 0; border-left: 0; }
+.figs dd { margin: 0; font-size: 30px; font-weight: 700; font-stretch: 87.5%; line-height: 1; font-variant-numeric: tabular-nums; }
+.figs dt { margin-top: 6px; color: rgba(255, 255, 255, 0.74); font-size: 13.5px; white-space: nowrap; }
 
-/* Tabs: sections, then the views in each section */
-.nav { position: sticky; top: 0; z-index: 20; background: var(--band); color: #fff; border-top: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15); }
+/* Tab bar: sections on the left, the views in the current section on the right */
+.nav { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 1px 3px rgba(16, 32, 24, 0.06); }
 .nav-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
-.tabs { display: flex; gap: 26px; }
-.tabs a { padding: 14px 0 11px; border-bottom: 3px solid transparent; color: rgba(255, 255, 255, 0.7); text-decoration: none; font: 600 21px/1 var(--cond); white-space: nowrap; }
-.tabs a:hover { color: #fff; }
-.tabs a.on { color: #fff; border-bottom-color: #fff; }
-.subtabs { display: flex; margin: 6px 0; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, 0.24); }
-.subtabs a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 18px; border-radius: 999px; color: rgba(255, 255, 255, 0.88); text-decoration: none; font: 600 15px/1 var(--sans); white-space: nowrap; }
-.subtabs a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
-.subtabs a.on { background: #fff; color: var(--band); }
+.tabs { display: flex; gap: 28px; }
+.tabs a { display: flex; align-items: center; height: 56px; padding-top: 3px; border-bottom: 3px solid transparent; color: var(--ink-2); text-decoration: none; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a.on { color: var(--ink); border-bottom-color: var(--brand-2); }
+.subtabs { display: flex; padding: 3px; border-radius: 8px; background: #edf0ee; }
+.subtabs a { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+.subtabs a:hover { color: var(--ink); }
+.subtabs a.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(16, 32, 24, 0.16), 0 0 0 1px rgba(16, 32, 24, 0.05); }
 
 /* Filters */
-.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 22px 0 12px; }
-.fld { flex: 0 1 220px; }
-.fld.search { flex: 1 1 240px; max-width: 340px; }
-.fld select, .fld input { width: 100%; height: 44px; padding: 0 38px 0 14px; border: 1px solid #c9d4cd; border-radius: 12px; background-color: #fff; color: var(--ink); font: 500 16px var(--sans); -webkit-appearance: none; appearance: none; }
-.fld select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2356655c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; cursor: pointer; }
-.fld input { padding-left: 40px; padding-right: 10px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%2356655c' stroke-width='2'/%3E%3Cpath d='M11 11l3.5 3.5' stroke='%2356655c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 14px center; }
-.fld select:hover, .fld input:hover { border-color: #9fb0a5; }
-.count { margin: 0 0 0 auto; color: var(--ink-2); font-size: 14.5px; }
-.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 14px; color: var(--ink-2); font-size: 14px; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 20px 0 12px; }
+.fld { flex: 0 1 210px; }
+.fld.search { flex: 1 1 240px; max-width: 320px; }
+.fld select, .fld input { width: 100%; height: 42px; padding: 0 34px 0 12px; border: 1px solid #c6cec9; border-radius: 6px; background-color: #fff; color: var(--ink); font: 500 16px var(--sans); -webkit-appearance: none; appearance: none; }
+.fld select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2359645e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; cursor: pointer; }
+.fld input { padding-left: 38px; padding-right: 10px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%2359645e' stroke-width='1.8'/%3E%3Cpath d='M11 11l3.5 3.5' stroke='%2359645e' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 13px center; }
+.fld select:hover, .fld input:hover { border-color: #97a59d; }
+.count { margin: 0 0 0 auto; color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; color: var(--ink-2); font-size: 13.5px; }
 .legend > span { display: inline-flex; align-items: center; gap: 7px; }
 
-/* Shared marks: jersey number, shortlist ring, round chip, All-Star pill, Hurler of the Week badge */
-.jn { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--pick); color: #fff; font: 700 16px/1 var(--cond); font-style: normal; }
+/* Shared marks: jersey number, shortlist box, round tag, All-Star tag, Hurler of the Week badge */
+.jn { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 5px; background: var(--pick); color: #fff; font-size: 14px; font-weight: 700; font-stretch: 87.5%; font-style: normal; line-height: 1; font-variant-numeric: tabular-nums; }
 .jn.hw { background: var(--gold); color: var(--gold-ink); }
 .jn.asn { background: var(--as-won); }
-.jn.sm { width: 22px; height: 22px; font-size: 13.5px; }
-.jn svg { width: 16px; height: 16px; }
+.jn.sm { width: 20px; height: 20px; border-radius: 4px; font-size: 13px; }
+.jn svg { width: 15px; height: 15px; }
 .jn.sm svg { width: 12px; height: 12px; }
-.ring { display: inline-block; flex: none; width: 18px; height: 18px; border: 3px solid var(--gold-ring); border-radius: 50%; }
-.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: var(--tint); color: var(--pick-ink); font: 600 14px/1 var(--cond); font-style: normal; white-space: nowrap; }
-.chip.ko { background: var(--band); color: #fff; }
-.asp { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 30px; padding: 0 7px; border-radius: 999px; color: #fff; font: 700 13.5px/1 var(--cond); font-style: normal; white-space: nowrap; }
+.ring { display: inline-block; flex: none; width: 28px; height: 28px; border: 2px solid var(--gold-ring); border-radius: 5px; }
+.ring.sm { width: 20px; height: 20px; border-radius: 4px; }
+.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 4px; background: #e9edea; color: var(--ink); font-size: 13px; font-weight: 600; font-stretch: 87.5%; font-style: normal; white-space: nowrap; }
+.chip.ko { background: var(--brand); color: #fff; }
+.asp { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 32px; padding: 0 5px; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .asp.won { background: var(--as-won); }
 .asp.nom { background: var(--as-nom); }
-.hwb { display: inline-flex; align-items: center; gap: 2px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); font: 700 14.5px/1 var(--cond); font-style: normal; white-space: nowrap; }
-.hwb svg { width: 13px; height: 13px; }
-.tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; background: #e4edf9; color: var(--as-won); font: 700 13.5px/1 var(--cond); font-style: normal; }
+.hwb { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 6px; border-radius: 4px; background: var(--gold); color: var(--gold-ink); font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; white-space: nowrap; }
+.hwb svg { width: 12px; height: 12px; }
+.tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; background: #e4edf9; color: var(--as-won); font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; }
 .flag { color: #8a5a00; font-style: normal; font-weight: 600; }
 
-/* Grids (players x weeks): the grid scrolls inside its own pane so headings and names stay pinned */
-.gridwrap { overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100vh - var(--nav-h, 100px) - 20px); max-height: calc(100svh - var(--nav-h, 100px) - 20px); min-height: 320px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
-#matrix { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
-#matrix th, #matrix td { height: 50px; padding: 0 4px; border-bottom: 1px solid var(--row); background: #fff; text-align: center; vertical-align: middle; white-space: nowrap; }
-#matrix thead th { position: sticky; top: 0; z-index: 2; height: auto; padding: 12px 4px 10px; border-bottom: 1px solid var(--line); font-weight: 600; vertical-align: bottom; }
-#matrix .wk { min-width: 56px; }
-#matrix th.ko, #matrix td.ko { background: #f4f9f5; }
-.th-in { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.th-in .hd { color: var(--ink-2); font-size: 13.5px; }
-#matrix .pl { position: sticky; left: 0; z-index: 1; padding: 6px 14px 6px 16px; text-align: left; box-shadow: 1px 0 0 var(--line); }
-#matrix thead .pl { z-index: 3; color: var(--ink-2); font-size: 13.5px; }
-.plc { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* Grids (players x weeks): the grid scrolls inside its own pane, so the headings and the
+   player block (name, All-Star, count) stay pinned */
+.gridwrap { overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100vh - var(--nav-h, 100px) - 20px); max-height: calc(100svh - var(--nav-h, 100px) - 20px); min-height: 320px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+#matrix { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+#matrix th, #matrix td { padding: 0 4px; background: #fff; text-align: center; vertical-align: middle; white-space: nowrap; }
+#matrix td { height: 48px; border-bottom: 1px solid var(--line-2); }
+#matrix thead th { position: sticky; top: 0; z-index: 2; color: var(--ink-2); font-size: 13px; font-weight: 600; font-stretch: 87.5%; }
+#matrix .gh .grp-h { height: 30px; padding: 0; }
+#matrix .grp-h { color: var(--ink); font-weight: 700; text-align: left; }
+#matrix .grp-h span { display: block; margin: 0 6px; padding: 5px 2px 0; border-bottom: 1px solid var(--rule); line-height: 23px; }
+#matrix .wh th { top: 30px; padding: 6px 4px 8px; border-bottom: 1px solid var(--rule); }
+#matrix .wk { min-width: 54px; }
+#matrix th.ko, #matrix td.ko { background: var(--bg-2); }
+.th-in { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.th-in .ab { color: var(--ink); font-size: 13.5px; font-weight: 700; font-stretch: 87.5%; }
+.th-in .hd { font-weight: 500; }
+/* width: 1px keeps the pinned block as narrow as its longest name, so spare width goes to the weeks */
+#matrix .pl { position: sticky; left: 0; z-index: 1; width: 1px; padding: 0 12px 0 14px; text-align: left; box-shadow: 1px 0 0 var(--line); }
+#matrix thead .pl { z-index: 3; padding-bottom: 8px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+.plc { display: grid; grid-template-columns: minmax(max-content, 1fr) 52px 40px; align-items: center; column-gap: 8px; }
+.plc .asc { justify-self: center; }
+.plc .num { justify-self: end; text-align: right; }
+thead .plc span { line-height: 1.2; white-space: normal; }
 .who { display: flex; flex-direction: column; min-width: 0; }
-.who .nm { font-weight: 600; }
-.who .co { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13.5px; }
-.tot { min-width: 22px; font: 700 21px/1 var(--cond); text-align: right; }
-#matrix tbody tr:hover td { background: #eef6f1; }
+.who .nm { font-weight: 600; font-stretch: 87.5%; line-height: 1.25; }
+.who .co { color: var(--ink-2); font-size: 13.5px; line-height: 1.3; }
+.tot { font-size: 17px; font-weight: 700; font-stretch: 87.5%; }
+#matrix tbody tr:hover td { background: #eef5f1; }
 #matrix tbody tr:last-child td { border-bottom: 0; }
-#matrix td.wk:empty::after { content: ''; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #cdd8d0; vertical-align: middle; }
+#matrix td.wk:empty::after { content: ''; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: #c9d2cc; vertical-align: middle; }
 
 /* The pitch: each week's XV in formation */
-.pitch { position: relative; overflow: hidden; padding: 30px 14px 22px; border-radius: 18px; background: repeating-linear-gradient(180deg, #1e7c44 0 64px, #22864a 64px 128px); }
+.pitch { position: relative; overflow: hidden; padding: 30px 12px 20px; border-radius: 8px; background: repeating-linear-gradient(180deg, #1d5d3b 0 56px, #206540 56px 112px); }
 .pitch > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pitch > svg * { vector-effect: non-scaling-stroke; }
-.xv { position: relative; display: grid; gap: 26px; }
-.xv-line { display: flex; justify-content: center; gap: 12px; }
-.pc { position: relative; display: flex; flex-direction: column; align-items: center; flex: 0 1 172px; min-width: 0; padding: 28px 8px 10px; border-radius: 12px; background: #fff; text-align: center; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.14); }
-.pc > .jn { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); box-shadow: 0 0 0 3px #fff; }
-.pc > .asp, .pc > .tag { position: absolute; top: 6px; right: 6px; }
-.pc .nm { font: 600 17px/1.08 var(--cond); overflow-wrap: anywhere; }
+.xv { position: relative; display: grid; gap: 24px; }
+.xv-line { display: flex; justify-content: center; gap: 10px; }
+.pc { position: relative; display: flex; flex-direction: column; align-items: center; flex: 0 1 168px; min-width: 0; padding: 28px 8px 9px; border-radius: 6px; background: #fff; text-align: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24); }
+.pc:focus-visible { outline-color: #fff; }
+.pc > .jn { position: absolute; top: -13px; left: 50%; width: 26px; height: 26px; transform: translateX(-50%); box-shadow: 0 0 0 2px #fff; }
+.pc > .asp, .pc > .tag { position: absolute; top: 5px; right: 5px; }
+.pc .nm { font-size: 15.5px; font-weight: 700; font-stretch: 87.5%; line-height: 1.12; overflow-wrap: anywhere; }
 .pc .co, .pc .op, .pc .st { color: var(--ink-2); font-size: 13.5px; line-height: 1.3; }
 .pc.dim { opacity: 0.3; }
 .strip { display: flex; gap: 2px; width: 100%; margin: 7px 0 5px; }
-.strip i { position: relative; flex: 1 1 0; height: 9px; border-radius: 2px; background: #e3e9e5; }
-.strip i.nototw { background: #fff; box-shadow: inset 0 0 0 1px #aab6ae; }
+.strip i { position: relative; flex: 1 1 0; height: 9px; border-radius: 2px; background: #e3e8e5; }
+.strip i.nototw { background: #fff; box-shadow: inset 0 0 0 1px #aab5ae; }
 .strip i.pick { background: var(--pick); }
 .strip i.win { background: var(--gold); box-shadow: none; }
 .strip i.pick.nom::after { background: #fff; }
 
 /* Team of the Week: one sheet per week */
-.sheet { padding: 26px 0 32px; border-top: 1px solid var(--line); }
-.sheet:first-child { padding-top: 4px; border-top: 0; }
+.sheet { padding: 28px 0 34px; border-top: 1px solid var(--line); }
+.sheet:first-child { padding-top: 6px; border-top: 0; }
 .sh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 26px; }
-.sh-head .chip { height: 28px; padding: 0 10px; font-size: 17px; }
-.sh-head h2 { margin: 0; font: 700 34px/1 var(--cond); }
-.sh-head .rd { color: var(--ink-2); }
-.sh-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 28px 32px; align-items: start; }
+.sh-head h2 { margin: 0; font-size: 28px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; letter-spacing: -0.01em; }
+.sh-head .rd { color: var(--ink-2); font-size: 15px; }
+.sh-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px 32px; align-items: start; }
 .sh-side { display: grid; gap: 22px; }
-.hwbox { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 16px; border-radius: 16px; background: var(--gold-tint); }
-.star { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); }
-.star svg { width: 26px; height: 26px; }
-.hwbox .star { width: 52px; height: 52px; }
-.hwbox .lbl { display: block; color: #6b4a00; font-size: 14px; font-weight: 600; }
-.hwbox .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font: 700 27px/1.05 var(--cond); }
-.hwbox .co { display: block; margin-top: 2px; color: var(--ink-2); }
-.hwbox .also { display: block; margin-top: 8px; color: var(--ink-2); font-size: 14.5px; }
-.mini h3 { margin: 0 0 9px; color: var(--ink-2); font: 600 14.5px/1.3 var(--sans); }
+.hwbox { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 16px; border: 1px solid #f0dfb0; border-radius: 8px; background: var(--gold-soft); }
+.star { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: var(--gold); color: var(--gold-ink); }
+.star svg { width: 22px; height: 22px; }
+.hwbox .lbl { display: block; color: #6b4a00; font-size: 13.5px; font-weight: 600; }
+.hwbox .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; }
+.hwbox .co { display: block; margin-top: 3px; color: var(--ink-2); font-size: 15px; }
+.hwbox .also { display: block; margin-top: 8px; color: var(--ink-2); font-size: 14px; }
+.mini h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
 .cos { display: flex; flex-wrap: wrap; gap: 6px; }
-.co-chip { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 5px; border-radius: 999px; background: #f0f5f1; font-size: 15px; }
-.co-chip b { display: inline-grid; place-items: center; min-width: 23px; height: 23px; padding: 0 4px; border-radius: 999px; background: #fff; font: 700 15px/1 var(--cond); }
+.co-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px 0 4px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--bg-2); font-size: 14.5px; }
+.co-chip b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 4px; background: #fff; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dots { display: flex; flex-wrap: wrap; gap: 5px; }
-.dots .wf-sq { width: 18px; height: 18px; }
+.dots .wf-sq { width: 16px; height: 16px; }
 .mini-t { margin: 9px 0 0; font-size: 15px; }
-.notes { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14.5px; }
+.notes { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
 .notes li { margin: 5px 0; }
 .notes b { color: var(--ink); font-weight: 600; }
 
@@ -171,114 +183,113 @@ body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--
 .board { border-top: 1px solid var(--line); }
 .grp { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 24px; padding: 16px 0 10px; border-bottom: 1px solid var(--line); }
 .grp-n { position: sticky; top: calc(var(--nav-h, 100px) + 14px); align-self: start; }
-.grp-n b { display: block; color: var(--band); font: 700 66px/0.85 var(--cond); }
-.grp-n span { display: block; margin-top: 6px; color: var(--ink-2); font-size: 14.5px; line-height: 1.3; }
+.grp-n b { display: block; font-size: 52px; font-weight: 700; font-stretch: 87.5%; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.grp-n span { display: block; margin-top: 6px; color: var(--ink-2); font-size: 14px; line-height: 1.3; }
 .grp-n span:nth-of-type(1) { margin-top: 8px; color: var(--ink); font-weight: 600; }
-.brow { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr) auto; align-items: center; gap: 6px 16px; padding: 10px 0; border-top: 1px solid var(--row); }
+.brow { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr) auto; align-items: center; gap: 6px 16px; padding: 9px 0; border-top: 1px solid var(--line-2); }
 .brow:first-child { border-top: 0; }
 .bwho { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; min-width: 0; }
-.bwho .nm { font-size: 16.5px; font-weight: 600; }
-.bwho .co { color: var(--ink-2); }
+.bwho .nm { font-size: 16px; font-weight: 600; }
+.bwho .co { color: var(--ink-2); font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .badges { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 84px; }
 
 /* Hurler of the Week cards */
 .hw-sec + .hw-sec { margin-top: 30px; }
-.hw-sec > h2 { margin: 0 0 12px; font: 700 26px/1 var(--cond); }
-.hwcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.hwc { display: grid; align-content: start; gap: 12px; padding: 16px 18px 15px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
-.hwc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ink-2); font-size: 15px; }
+.hw-sec > h2 { margin: 0 0 12px; font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; }
+.hwcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.hwc { display: grid; align-content: start; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.hwc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ink-2); font-size: 14.5px; }
 .hwc-top b { color: var(--ink); font-weight: 600; }
-.hwc-win { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
-.hwc-win .nm { display: block; font: 700 29px/1 var(--cond); }
-.hwc-win .co { display: block; margin-top: 3px; color: var(--ink-2); }
+.hwc-win { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.hwc-win .nm { display: block; font-size: 24px; font-weight: 700; font-stretch: 87.5%; line-height: 1.05; }
+.hwc-win .co { display: block; margin-top: 3px; color: var(--ink-2); font-size: 15px; }
 .hwc .dim { opacity: 0.35; }
-.hwc-also { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-top: 11px; border-top: 1px solid var(--row); color: var(--ink-2); font-size: 15px; }
+.hwc-also { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-top: 11px; border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: 14.5px; }
 .hwc-also > span { display: inline-flex; align-items: center; gap: 6px; }
 .hwc-also b { color: var(--ink); font-weight: 600; }
-.hwc-also .hl b { background: var(--gold-tint); box-shadow: 0 0 0 3px var(--gold-tint); border-radius: 3px; }
-.hwc-note { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+.hwc-also .hl b { border-radius: 3px; background: var(--gold-soft); box-shadow: 0 0 0 3px var(--gold-soft); }
+.hwc-note { margin: 0; color: var(--ink-2); font-size: 14px; }
 
 /* All-Stars view */
-.as-head { padding: 6px 0 0; }
-.nw { white-space: nowrap; }
-.as-head h2 { max-width: 34ch; margin: 0 0 12px; font: 700 clamp(32px, 4.6vw, 50px)/1.02 var(--cond); letter-spacing: -0.01em; }
-.as-lede { max-width: 68ch; margin: 0; font-size: 17.5px; line-height: 1.55; }
+.as-head { padding: 30px 0 0; }
+.as-head h2 { max-width: 30ch; margin: 0 0 12px; font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; font-stretch: 87.5%; line-height: 1.08; letter-spacing: -0.015em; }
+.as-lede { max-width: 70ch; margin: 0; font-size: 17px; line-height: 1.55; }
 .figrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 28px 0 0; border-top: 2px solid var(--ink); }
 .figrow > div { padding: 14px 20px 26px; border-left: 1px solid var(--line); }
 .figrow > div:first-child { padding-left: 0; border-left: 0; }
-.figrow .v { color: var(--as-won); font: 700 48px/1 var(--cond); }
+.figrow .v { color: var(--as-won); font-size: 40px; font-weight: 700; font-stretch: 87.5%; line-height: 1; font-variant-numeric: tabular-nums; }
 .figrow .v small, .as-big small { color: var(--ink-2); font-size: 0.5em; font-weight: 600; }
-.figrow .l { margin-top: 6px; font-weight: 600; line-height: 1.3; }
+.figrow .l { margin-top: 8px; font-weight: 600; line-height: 1.3; }
 .figrow .n { margin-top: 4px; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
 .as-sec { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 16px 52px; padding: 36px 0; border-top: 1px solid var(--line); }
-.as-sec h3 { margin: 0 0 10px; font: 700 29px/1.05 var(--cond); }
-.as-sub { margin: 0 0 12px; color: var(--ink-2); font-size: 15.5px; }
+.as-sec h3 { margin: 0 0 10px; font-size: 24px; font-weight: 700; font-stretch: 87.5%; line-height: 1.12; letter-spacing: -0.005em; }
+.as-sub { margin: 0 0 12px; color: var(--ink-2); font-size: 15px; }
 .as-take { margin: 14px 0 0; font-size: 16.5px; }
-.as-big { margin: 6px 0 0; color: var(--as-won); font: 700 64px/1 var(--cond); }
-.fig-h { margin: 22px 0 4px; color: var(--ink-2); font-size: 14.5px; font-weight: 600; }
+.as-big { margin: 6px 0 0; color: var(--as-won); font-size: 52px; font-weight: 700; font-stretch: 87.5%; line-height: 1; }
+.fig-h { margin: 22px 0 4px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
 .fig-h:first-child { margin-top: 0; }
-.lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; color: var(--ink-2); font-size: 14px; }
+.lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; color: var(--ink-2); font-size: 13.5px; }
 .lg span { display: inline-flex; align-items: center; gap: 7px; }
 .sw { position: relative; display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; }
 .sw.won, .seg.won, .wf-sq.won, .bar.won { background: var(--as-won); }
 .sw.nom, .seg.nom, .wf-sq.nom, .bar.nom { background: var(--as-nom); }
 .sw.none, .seg.none, .wf-sq.none, .bar.none { background: var(--as-none); }
-.sw.out, .wf-sq.out { background: #fff; box-shadow: inset 0 0 0 1.5px #a9b5ad; }
+.sw.out, .wf-sq.out { background: #fff; box-shadow: inset 0 0 0 1.5px #a9b4ad; }
 .sw.pick, .sw.hotw, .sw.blank, .sw.nototw { border-radius: 3px; }
 .sw.pick { background: var(--pick); }
 .sw.hotw { background: var(--gold); }
-.sw.blank { background: #e3e9e5; }
-.sw.nototw { background: #fff; box-shadow: inset 0 0 0 1px #aab6ae; }
+.sw.blank { background: #e3e8e5; }
+.sw.nototw { background: #fff; box-shadow: inset 0 0 0 1px #aab5ae; }
 .sw.dot::after, .strip i.nom::after { content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--ink); }
-/* 100% stacked bars with rounded ends and 2px gaps */
+/* 100% stacked bars, 2px gaps between the parts */
 .sb-row { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); align-items: center; gap: 6px 16px; margin: 12px 0; }
 .sb-lbl { font-size: 15px; font-weight: 600; line-height: 1.3; }
 .sb-lbl span { display: block; color: var(--ink-2); font-size: 13.5px; font-weight: 400; }
-.sb { display: flex; gap: 2px; height: 32px; overflow: hidden; border-radius: 999px; }
-.seg { display: flex; align-items: center; justify-content: center; min-width: 0; color: #fff; font: 700 16px/1 var(--cond); }
+.sb { display: flex; gap: 2px; height: 30px; overflow: hidden; border-radius: 4px; }
+.seg { display: flex; align-items: center; justify-content: center; min-width: 0; color: #fff; font-size: 14.5px; font-weight: 700; font-stretch: 87.5%; }
 .seg.none { color: #0b2340; }
 /* One dot per player in each week's team. The dots column has a fixed width so the header row lines up. */
 .wf { --sq: 20px; --sg: 4px; }
 .wf-row summary, .wf-headrow { display: grid; grid-template-columns: 70px calc(15 * var(--sq) + 14 * var(--sg)) 1fr; align-items: center; gap: 14px; }
-.wf-row summary { padding: 6px 0; border-radius: 10px; cursor: pointer; list-style: none; }
+.wf-row summary { padding: 6px 0; border-radius: 6px; cursor: pointer; list-style: none; }
 .wf-row summary::-webkit-details-marker { display: none; }
-.wf-row summary:hover { background: #f3f7f4; }
+.wf-row summary:hover { background: var(--bg-2); }
 .wf-headrow { padding-bottom: 2px; color: var(--ink-2); font-size: 13.5px; }
 .wf-wk { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .wf-wk small { color: var(--ink-2); font-size: 13px; }
 .wf-sqs { display: flex; gap: var(--sg); }
 .wf-sq { display: block; width: var(--sq); height: var(--sq); border-radius: 50%; }
-.wf-n { color: var(--as-won); font: 700 24px/1 var(--cond); }
+.wf-n { color: var(--as-won); font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1; }
 .wf-names { padding: 4px 0 12px 84px; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
 .wf-names b { color: var(--ink); font-weight: 600; }
 /* "Pick the All-Stars from the weekly teams" */
-.wxv-line { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--row); }
+.wxv-line { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--line-2); }
 .wxv-line:first-child { border-top: 0; }
 .wxv-line .ln { color: var(--ink-2); font-size: 14.5px; }
 .wxv-p { display: inline-flex; align-items: center; gap: 7px; margin: 1px 16px 1px 0; }
 .wxv-p small { color: var(--ink-2); font-size: 14px; }
 /* Tables in the All-Stars view (the county one has a bar in each cell, on one shared scale) */
 .scroll { overflow-x: auto; }
-.ct { width: 100%; border-collapse: collapse; font-size: 15px; }
-.ct th, .ct td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--row); text-align: left; vertical-align: middle; }
-.ct thead th { border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.ct { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ct th, .ct td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: middle; }
+.ct thead th { border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .ct td.cn { font-weight: 600; white-space: nowrap; }
 .ct td.cn span { color: var(--ink-2); font-weight: 400; }
 .ct .sw { margin-right: 5px; vertical-align: -1px; }
 .bc { display: flex; align-items: center; gap: 6px; }
-.bar { display: block; flex: none; height: 12px; border-radius: 999px; }
-.bl { color: var(--ink-2); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.bar { display: block; flex: none; height: 12px; border-radius: 0 3px 3px 0; }
+.bl { color: var(--ink-2); font-size: 13.5px; }
 /* Hurler of the Week timeline: same width tiles, so the two rows line up week for week */
-.hw-group h4 { margin: 16px 0 8px; color: var(--ink-2); font: 600 14.5px var(--sans); }
-.hw-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.hw-chip { display: flex; flex-direction: column; padding: 8px 10px 9px; border-radius: 12px; font-size: 13.5px; line-height: 1.3; }
+.hw-group h4 { margin: 16px 0 8px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.hw-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.hw-chip { display: flex; flex-direction: column; padding: 8px 10px 9px; border-radius: 6px; font-size: 13.5px; line-height: 1.3; }
 .hw-chip.won { background: var(--as-won); color: #fff; }
 .hw-chip.nom { background: var(--as-nom); color: #fff; }
 .hw-chip.none { background: var(--as-none); color: #0b2340; }
 .hw-chip .d { display: flex; justify-content: space-between; gap: 4px; opacity: 0.88; }
-.hw-chip .p { margin-top: 2px; font: 700 19px/1.05 var(--cond); }
-.hw-chip .p small { font-size: 14px; font-weight: 600; }
+.hw-chip .p { margin-top: 2px; font-size: 17px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; }
+.hw-chip .p small { font-size: 13.5px; font-weight: 600; }
 .hw-chip .c { opacity: 0.88; }
 .as-list { margin: 0; padding-left: 20px; }
 .as-list li { margin: 9px 0; line-height: 1.5; }
@@ -286,18 +297,18 @@ body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--
 
 .empty { padding: 36px 0 48px; color: var(--ink-2); font-size: 17px; }
 .empty p { margin: 0 0 12px; }
-.empty button { height: 42px; padding: 0 18px; border: 1px solid #c9d4cd; border-radius: 999px; background: #fff; color: var(--ink); font: 600 15px var(--sans); cursor: pointer; }
-.empty button:hover { border-color: #9fb0a5; }
+.empty button { height: 40px; padding: 0 16px; border: 1px solid #c6cec9; border-radius: 6px; background: #fff; color: var(--ink); font: 600 15px var(--sans); cursor: pointer; }
+.empty button:hover { border-color: #97a59d; }
 
-.foot { margin-top: 48px; background: var(--tint); }
-.foot .wrap { padding-top: 24px; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); color: #3c4a42; font-size: 15px; }
+.foot { margin-top: 48px; border-top: 1px solid var(--line); background: var(--bg-2); }
+.foot .wrap { padding-top: 22px; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); color: #3f4a44; font-size: 14.5px; }
 .foot p { margin: 0 0 10px; }
 .foot .flagnote { color: #7a4d00; }
-.foot summary { color: var(--pick-ink); font-weight: 600; cursor: pointer; }
-.foot details p { margin: 8px 0 0; max-width: 90ch; }
+.foot summary { color: var(--brand-2); font-weight: 600; cursor: pointer; }
+.foot details p { max-width: 90ch; margin: 8px 0 0; }
 
 /* One tooltip for the whole page: hover on desktop, tap on phones, focus for keyboards */
-#tip { position: fixed; z-index: 50; max-width: 280px; padding: 8px 11px; border-radius: 10px; background: #10231a; color: #f1f5f2; font: 500 13.5px/1.45 var(--sans); white-space: pre-line; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+#tip { position: fixed; z-index: 50; max-width: 280px; padding: 8px 11px; border-radius: 6px; background: #121a16; color: #f1f5f2; font: 500 13.5px/1.45 var(--sans); white-space: pre-line; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
 
 @media (min-width: 901px) {
   /* Each section's text stays beside its chart while the chart scrolls past. */
@@ -311,54 +322,54 @@ body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--
   .sh-body { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .top .wrap { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: calc(env(safe-area-inset-top, 0px) + 22px); padding-bottom: 18px; }
+  .top-in { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom: 18px; }
+  .top p { font-size: 15px; }
   .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .figs div { padding: 0 10px; }
-  .figs dd { font-size: 32px; }
+  .figs dd { font-size: 24px; }
   .figs dt { font-size: 13px; line-height: 1.25; white-space: normal; }
   .tabs { gap: 22px; }
-  .subtabs { width: 100%; margin: 2px 0 10px; }
+  .tabs a { height: 48px; }
+  .subtabs { width: 100%; margin: 0 0 10px; }
   .subtabs a { flex: 1 1 0; padding: 0 6px; }
   .fld, .fld.search { flex: 1 1 140px; max-width: none; }
   .count { width: 100%; margin: 0; }
   .hwcards { grid-template-columns: minmax(0, 1fr); }
+  .as-head { padding-top: 22px; }
 }
 @media (max-width: 640px) {
-  .grp { grid-template-columns: 64px minmax(0, 1fr); gap: 0 12px; }
-  .grp-n b { font-size: 50px; }
+  .grp { grid-template-columns: 60px minmax(0, 1fr); gap: 0 12px; }
+  .grp-n b { font-size: 40px; }
   .grp-n span { font-size: 13.5px; }
   .brow { grid-template-columns: minmax(0, 1fr) auto; }
   .brow .chips { grid-column: 1 / -1; }
   .brow .badges { grid-row: 1; grid-column: 2; min-width: 0; }
   #matrix { font-size: 14.5px; }
-  #matrix .wk { min-width: 48px; }
-  #matrix .pl { padding: 6px 10px 6px 12px; }
-  .plc { gap: 10px; }
+  #matrix .wk { min-width: 46px; }
+  #matrix .pl { padding: 0 8px 0 10px; }
+  .plc { grid-template-columns: minmax(max-content, 1fr) 40px 30px; column-gap: 6px; }
 }
 @media (max-width: 560px) {
   .pitch { padding: 28px 6px 18px; }
   .xv-line { gap: 6px; }
   .pc { flex-basis: calc((100% - 12px) / 3); padding: 28px 4px 8px; }
-  .pc .nm { font-size: 16px; }
+  .pc .nm { font-size: 15px; }
   .pc > .asp, .pc > .tag { top: 4px; right: 4px; }
-  .hwbox { grid-template-columns: 44px minmax(0, 1fr); padding: 14px; }
-  .hwbox .star { width: 44px; height: 44px; }
+  .hwbox { padding: 13px 14px; }
   .sb-row { grid-template-columns: minmax(0, 1fr); }
   .wf { --sq: clamp(10px, calc((100vw - 196px) / 15), 15px); --sg: 3px; }
   .wf-row summary, .wf-headrow { grid-template-columns: 54px calc(15 * var(--sq) + 14 * var(--sg)) 1fr; gap: 8px; }
   .wf-names { padding-left: 0; }
   .wxv-line { grid-template-columns: minmax(0, 1fr); }
   .hw-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hwc { padding: 14px 15px 13px; }
-  .hwc-win { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; }
-  .hwc-win .star { width: 44px; height: 44px; }
-  .hwc-win .nm { font-size: 26px; }
+  .hwc { padding: 13px 14px; }
+  .hwc-win .nm { font-size: 22px; }
 }
 </style>
 </head>
 <body>
 <header class="top" id="top">
-  <div class="wrap">
+  <div class="wrap top-in">
     <div>
       <h1>Hurling Team of the Week</h1>
       <p>Every GAA.ie Team of the Week and Hurler of the Week from the 2026 championship, and how they lined up with the All-Stars.</p>
@@ -396,7 +407,7 @@ body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--
 
   <div class="gridwrap" id="matrixWrap" hidden>
     <table id="matrix">
-      <thead><tr id="matrixHead"></tr></thead>
+      <thead id="matrixHead"></thead>
       <tbody id="matrixBody"></tbody>
     </table>
   </div>
@@ -459,7 +470,7 @@ function asInfo(player, county) {
 function asPill(player, county) {
   const a = asInfo(player, county);
   if (a.status === 'won') return `<i class="asp won" data-tip="2026 All-Star, No. ${a.asNo}">#${a.asNo}</i>`;
-  if (a.status === 'nom') return '<i class="asp nom" data-tip="2026 All-Star nominee">nom</i>';
+  if (a.status === 'nom') return '<i class="asp nom" data-tip="2026 All-Star nominee">Nom</i>';
   return '';
 }
 
@@ -537,7 +548,7 @@ const hwBadge = wins => (wins.length ? `<i class="hwb" data-tip="${esc('Hurler o
 // A hurling pitch, end line to end line: 13m, 20m, 45m and 65m lines, the halfway line,
 // both rectangles and the arc at each 20m line. Stretched to fit, so strokes don't scale.
 const PITCH_SVG = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="none" stroke="#fff" stroke-opacity="0.4" stroke-width="1.5">
+  <g fill="none" stroke="#fff" stroke-opacity="0.32" stroke-width="1.5">
     <rect x="2.5" y="1.6" width="95" height="96.8"/>
     <path d="M2.5 10.3H97.5M2.5 15H97.5M2.5 31.6H97.5M2.5 45H97.5M2.5 50H97.5M2.5 55H97.5M2.5 68.4H97.5M2.5 85H97.5M2.5 89.7H97.5"/>
     <rect x="39.4" y="1.6" width="21.2" height="8.7"/><rect x="42.2" y="1.6" width="15.6" height="3"/>
@@ -549,11 +560,11 @@ const LEGEND = {
   pick: '<span><i class="jn sm">7</i>Jersey number</span>',
   hw: '<span><i class="jn sm hw">7</i>Hurler of the Week</span>',
   star: `<span><i class="jn sm hw">${STAR}</i>Hurler of the Week</span>`,
-  ring: '<span><i class="ring"></i>Shortlisted</span>',
+  ring: '<span><i class="ring sm"></i>Shortlisted</span>',
   rr: '<span><i class="chip">Rd 1</i>Round robin</span>',
   ko: '<span><i class="chip ko">Qtr-F</i>Knockout</span>',
   hwb: `<span><i class="hwb">${STAR}</i>Hurler of the Week</span>`,
-  as: '<span><i class="asp won">#1</i>All-Star, by team number</span><span><i class="asp nom">nom</i>Nominated</span>'
+  as: '<span><i class="asp won">#1</i>All-Star, by team number</span><span><i class="asp nom">Nom</i>All-Star nominee</span>'
 };
 
 // ---------------------------------------------------------------------------------------
@@ -639,10 +650,22 @@ function render() {
 // whose height changes as it wraps.
 function syncNav() { document.documentElement.style.setProperty('--nav-h', $('nav').offsetHeight + 'px'); }
 
-const weekTh = (abbr, date, label) =>
-  `<th class="wk${isKO(abbr) ? ' ko' : ''}" title="${esc(label || '')}"><span class="th-in">${chip(abbr)}<span class="hd">${esc(fmtDate(date))}</span></span></th>`;
+// The grids' heading: the pinned player block (name, All-Star, count) spans two rows; over
+// the weeks, a row naming the stage (round robin, knockouts), then a row per week.
+function gridHead(weeks, countLabel) {
+  const groups = [];
+  weeks.forEach(w => {
+    const ko = isKO(w.abbr), g = groups[groups.length - 1];
+    if (g && g.ko === ko) g.n++; else groups.push({ ko, n: 1 });
+  });
+  return `<tr class="gh"><th class="pl" rowspan="2"><div class="plc"><span>Player</span><span class="asc">All-Star</span><span class="num">${countLabel}</span></div></th>` +
+    groups.map(g => `<th class="grp-h${g.ko ? ' ko' : ''}" colspan="${g.n}"><span>${g.ko ? 'Knockouts' : 'Round robin'}</span></th>`).join('') + '</tr>' +
+    '<tr class="wh">' + weeks.map(w => `<th class="wk${isKO(w.abbr) ? ' ko' : ''}" title="${esc(w.label || w.round || '')}">` +
+      `<span class="th-in"><span class="ab">${esc(w.abbr)}</span><span class="hd">${esc(fmtDate(w.date))}</span></span></th>`).join('') + '</tr>';
+}
 const playerCell = (player, county, n) =>
-  `<div class="plc"><span class="who"><span class="nm">${esc(player)}</span><span class="co">${esc(county)}${asPill(player, county)}</span></span><b class="tot">${n}</b></div>`;
+  `<div class="plc"><span class="who"><span class="nm">${esc(player)}</span><span class="co">${esc(county)}</span></span>` +
+  `<span class="asc">${asPill(player, county)}</span><b class="tot num">${n}</b></div>`;
 
 function renderMatrix() {
   const f = getF(), weeks = DATA.weeks || [];
@@ -656,11 +679,10 @@ function renderMatrix() {
   const arr = [...map.values()].filter(e => hit(f, e.player, e.county))
     .sort((a, b) => b.n - a.n || b.hw - a.hw || a.player.localeCompare(b.player));
   setCount(`${plural(arr.length, 'player')} × ${weeks.length} weeks`);
-  setLegend(['pick', 'hw', 'ko', 'as']);
+  setLegend(['pick', 'hw', 'as']);
   if (!ROWS.length) return showEmpty('No team data loaded yet.');
   if (!arr.length) return showEmpty('No players match.');
-  $('matrixHead').innerHTML = '<th class="pl"><div class="plc"><span>Player</span><span>Picks</span></div></th>' +
-    weeks.map(w => weekTh(w.abbr, w.date, w.label)).join('');
+  $('matrixHead').innerHTML = gridHead(weeks, 'Picks');
   $('matrixBody').innerHTML = arr.map(e => `<tr><td class="pl">${playerCell(e.player, e.county, e.n)}</td>` + weeks.map(w => {
     const r = e.by[w.id || w.date || w.label], cls = `wk${isKO(w.abbr) ? ' ko' : ''}`;
     if (!r) return `<td class="${cls}"></td>`;
@@ -682,11 +704,10 @@ function renderHotwGrid() {
   const arr = [...map.values()].filter(e => hit(f, e.player, e.county))
     .sort((a, b) => b.noms - a.noms || b.wins - a.wins || a.player.localeCompare(b.player));
   setCount(`${plural(arr.length, 'player')} shortlisted × ${weeks.length} weeks`);
-  setLegend(['star', 'ring', 'ko', 'as']);
+  setLegend(['star', 'ring', 'as']);
   if (!map.size) return showEmpty('No Hurler of the Week data yet.');
   if (!arr.length) return showEmpty('No players match.');
-  $('matrixHead').innerHTML = '<th class="pl"><div class="plc"><span>Player</span><span>Noms</span></div></th>' +
-    weeks.map(w => weekTh(w.abbr, w.date, w.label)).join('');
+  $('matrixHead').innerHTML = gridHead(weeks, 'Short&shy;listed');
   $('matrixBody').innerHTML = arr.map(e => `<tr><td class="pl">${playerCell(e.player, e.county, e.noms)}</td>` + weeks.map(w => {
     const v = e.by[w.id], cls = `wk${isKO(w.abbr) ? ' ko' : ''}`;
     if (!v) return `<td class="${cls}"></td>`;
@@ -996,7 +1017,7 @@ function countyTable(m, totalPicks) {
     `<span class="bar ${cls[i]}" style="width:calc((100% - 40px) * ${(n / t / max).toFixed(4)})"></span>` +
     `<span class="bl">${pct(n, t)}%</span></div></td>`;
   return `<table class="ct"><thead><tr><th>County</th><th><i class="sw none"></i>Weekly picks</th>` +
-    `<th><i class="sw nom"></i>Nominees</th><th><i class="sw won"></i>All&#8209;Stars</th></tr></thead><tbody>` +
+    `<th><i class="sw nom"></i>Nominees</th><th><i class="sw won"></i><span class="nw">All-Stars</span></th></tr></thead><tbody>` +
     rows.map(r => `<tr><td class="cn">${esc(r.c)}</td>${r.v.map(([n, t], i) => cell(n, t, i)).join('')}</tr>`).join('') +
     '</tbody></table>';
 }
