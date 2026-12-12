@@ -4,7 +4,7 @@ index.html is the build, step by step. This file reads the steps off the page, s
 pillars itself and rolls its own marbles, then checks:
 
 1. the page: template.html with only the instructions written in, loading nothing from
-   anywhere else;
+   anywhere else and linking only to its own sections and the 3D page's stages;
 2. the steps: every level of every pillar filled exactly once, from its base to its top, with
    nothing inside a base; every track between neighbouring pillars, both ends at one level;
    toppers on top; a tube above each blue dish's centre; a wheel holder right above the start
@@ -21,10 +21,15 @@ pillars itself and rolls its own marbles, then checks:
 7. the pictures: each level's map draws exactly that level's tracks, pointing the way the
    marble rolls, and greys out the finished pillars; every square of the build chart;
 8. the claims: the facts at the top, the table of starts, the long way down, the parts list
-   and the pillar-by-pillar lists.
+   and the pillar-by-pillar lists;
+9. the 3D page: template_3d.html with only the stages written in, loading nothing but one
+   pinned three.js; its scene places the same pieces, in the same colours and sizes, at the
+   same levels on the same pillars as the build page; its tests roll where the build page's
+   do; each level shows the build page's map and steps word for word; each build-page stage
+   links to its own 3D view.
 
-Independence is the point. This file never imports design.py or build_site.py and uses only the
-standard library: its own parser, its own stacking, its own marble, its own clearance check. A
+Independence is the point. This file never imports design.py, build_site.py or build_3d.py and
+uses only the standard library: its own parser, its own stacking, its own marble, its own clearance check. A
 check that reuses the design's code repeats the design's mistakes. The first sketch of this
 layout passed its own checker with a grey arc's tail rising into the blue dish above it; the
 clearance check in section 2 is here because of that.
@@ -35,6 +40,7 @@ clearance check in section 2 is here because of that.
 Exit status 0 means every check passed (with --self-test: every planted fault was caught).
 """
 import argparse
+import json
 import math
 import re
 import sys
@@ -292,7 +298,7 @@ def check_page(page, template):
         head, tail = template.split(SLOT)
         if not (page.startswith(head) and page.endswith(tail)):
             errs.append('index.html is not template.html with only the content written in')
-    for pattern in (r'\bsrc\s*=', r'href\s*=\s*"(?!#)', r'@import', r'url\(', r'<link\b',
+    for pattern in (r'\bsrc\s*=', r'href\s*=\s*"(?!#|3d\.html#stage-\d+")', r'@import', r'url\(', r'<link\b',
                     r'<iframe\b', r'https?://'):
         if re.search(pattern, page, re.I):
             errs.append(f'the page loads or links to something outside it ({pattern})')
@@ -772,10 +778,226 @@ def check_claims(run, used, bases):
 
 
 # --------------------------------------------------------------------------------------------
+# 9. The 3D page
+# --------------------------------------------------------------------------------------------
+# All the 3D page may load from outside: three.js and its orbit controls, one pinned version
+THREE_JS = ['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
+            'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js']
+# the scene's names for the estimates in SIZE
+SCENE_SIZE = {'spiral_radius': 'spiral', 'dish_radius': 'dish', 'double_dish_radius': 'double_dish',
+              'tail_length': 'tail', 'tail_rise': 'tail_rise', 'spoon_length': 'spoon',
+              'horseshoe_radius': 'horseshoe', 'curl_radius': 'curl', 'fig8_radius': 'fig8',
+              'funnel_radius': 'funnel', 'cup_radius': 'cup', 'holder_arm': 'arm',
+              'ring_radius': 'ring'}
+SCENE_RE = re.compile(r'(<script type="application/json" id="scene">)(.*?)(</script>)', re.S)
+
+
+def words(node):
+    return ' '.join(node.text().split())
+
+
+def shape(node):
+    """A node and everything in it, as nested tuples: two pages' copies compare equal."""
+    kids = tuple(' '.join(c.split()) if isinstance(c, str) else shape(c)
+                 for c in node.children if not isinstance(c, str) or c.strip())
+    return node.tag, tuple(sorted(node.attrs.items())), kids
+
+
+def scene_items(scene, errs):
+    """The scene's pieces, keyed like the build page's: what each is and where."""
+    got = {}
+    for it in scene.get('items', []):
+        if it['kind'] == 'track':
+            cup = tuple(float(v) for v in it['cupAt']) if it.get('cupAt') else None
+            key = f'track {it["id"]}'
+            val = (it['piece'], it.get('start'), it['finish'], it['level'], it.get('cup'),
+                   it.get('topper'), bool(it.get('jump')), it.get('bulge'), cup)
+        elif it['kind'] == 'single':
+            key, val = f'{it["piece"]} on {it["pillar"]}{it["level"]}', (it.get('toward'),)
+        elif it['kind'] == 'tube':
+            key, val = f'tube on {it["pillar"]}{it["level"]}', ()
+        else:
+            errs.append(f'the 3D scene has an item of unknown kind {it["kind"]!r}')
+            continue
+        if key in got:
+            errs.append(f'the 3D page places the {key} twice')
+        got[key] = val
+    return got
+
+
+def check_3d(run, page, page3d, template3d):
+    errs = []
+    # each build-page stage sends you to its own 3D view
+    for sec in run.root.find(lambda n: n.tag == 'section' and re.fullmatch(r'stage-[1-9]\d*', n.get('id') or '')):
+        no = sec.get('id').split('-')[1]
+        hrefs = [a.get('href') for a in sec.find(lambda n: n.tag == 'a' and (n.get('href') or '').startswith('3d.html'))]
+        if hrefs != [f'3d.html#stage-{no}']:
+            errs.append(f'stage {no} on the build page links to {hrefs or "no 3D view"}, not to its own')
+    # template_3d.html with only the content written in; from outside, three.js and nothing else
+    if template3d.count(SLOT) != 1:
+        return errs + ['template_3d.html must have one content slot']
+    head, tail = template3d.split(SLOT)
+    if not (page3d.startswith(head) and page3d.endswith(tail)):
+        return errs + ['3d.html is not template_3d.html with only the content written in']
+    loads = re.findall(r'<script\b[^>]*\bsrc\s*=\s*"([^"]*)"', page3d)
+    if loads != THREE_JS:
+        errs.append(f'the 3D page loads {loads}, not only three.js 0.128.0')
+    rest = re.sub(r'<script src="[^"]*"></script>', '', page3d)
+    for pattern in (r'\bsrc\s*=', r'@import', r'url\(', r'<link\b', r'<iframe\b', r'https?://',
+                    r'\bfetch\b', r'XMLHttpRequest', r'\bimport\s*\('):
+        if re.search(pattern, rest, re.I):
+            errs.append(f'the 3D page loads something besides three.js ({pattern})')
+    root3 = parse(page3d)
+    for node in root3.find(lambda n: n.get('href') is not None):
+        if not re.fullmatch(r'#stage-\d+|index\.html#stage-\d+', node.get('href')):
+            errs.append(f'the 3D page links to {node.get("href")}')
+    m = SCENE_RE.search(page3d[len(head):len(page3d) - len(tail)])
+    if not m:
+        return errs + ['the 3D page has no scene']
+    scene = json.loads(m.group(2))
+    ids = [it['id'] for it in scene.get('items', [])]
+    if len(ids) != len(set(ids)):
+        errs.append('two pieces in the 3D scene share an id')
+
+    # where the pillars stand and what they stand on
+    pillars = scene.get('pillars', {})
+    if set(pillars) != set(run.pos):
+        errs.append(f'the 3D page has pillars {sorted(pillars)}, the maps {sorted(run.pos)}')
+    for p, q in pillars.items():
+        if p not in run.pos:
+            continue
+        if abs(q['x'] - run.pos[p][0]) > 1e-9 or abs(q['y'] - run.pos[p][1]) > 1e-9:
+            errs.append(f'in 3D pillar {p} stands at ({q["x"]}, {q["y"]}), on the maps at {run.pos[p]}')
+        base = run.bases.get(p)
+        _, levels, catches = BASES_IN_BOX.get(base, (0, None, None))
+        if (q['base'], q['levels'], q['catches']) != (base, levels, catches):
+            errs.append(f'in 3D pillar {p} stands on {q["base"]} ({q["levels"]} levels), on the '
+                        f'build page on {base} ({levels})')
+
+    # the same pieces at the same levels on the same pillars
+    want = {}
+    for t in run.tracks.values():
+        want[f'track {t["id"]}'] = (t['piece'], t['start'], t['finish'], t['level'], t['cup'],
+                                    t['topper'], t['jump'], t['bulge'],
+                                    run.cup_pos(t) if t['cup'] else None)
+    for x in run.singles:
+        want[f'{x["piece"]} on {x["pillar"]}{x["level"]}'] = (x['toward'],)
+    for p, lv in run.tubes:
+        want[f'tube on {p}{lv}'] = ()
+    got = scene_items(scene, errs)
+    for k in sorted(set(want) - set(got)):
+        errs.append(f'the 3D page leaves out the {k}')
+    for k in sorted(set(got) - set(want)):
+        errs.append(f'the 3D page adds a {k} that the build page does not place')
+    for k in sorted(set(want) & set(got)):
+        if want[k] != got[k]:
+            errs.append(f'the {k} in 3D is {got[k]}, on the build page {want[k]}')
+
+    # in the parts list's names and colours, at the estimated sizes
+    pieces = scene.get('pieces', {})
+    for tr in run.root.find(lambda n: n.tag == 'tr' and (n.get('data-piece') or n.get('data-base'))):
+        key = tr.get('data-piece') or tr.get('data-base')
+        chip = tr.find(lambda n: n.tag == 'span' and n.has_class('chip'))
+        b = tr.find(lambda n: n.tag == 'b')
+        if not chip or not b:
+            continue
+        nm, col = b[0].text(), chip[0].get('style', '').split('background:')[-1].strip().lower()
+        q = pieces.get(key)
+        if q is None:
+            errs.append(f'the 3D page has no {nm}')
+        elif q['name'] != nm or q['colour'].lower() != col:
+            errs.append(f'the {nm} is drawn as {q["name"]} in {q["colour"]} in 3D, {col} on the build page')
+    for it in scene.get('items', []):
+        for key in (it.get('piece'), it.get('topper')):
+            if key and key not in pieces:
+                errs.append(f'the 3D scene has no colour for {key}')
+    geo = scene.get('geometry', {})
+    for k, mine in SCENE_SIZE.items():
+        if geo.get(k) != SIZE[mine]:
+            errs.append(f'the 3D page draws {k} as {geo.get(k)}; the estimate is {SIZE[mine]}')
+
+    # the same stages, and tests that roll where the build page's do
+    cards = {d.get('id'): d for d in run.root.find(lambda n: n.tag == 'div' and n.has_class('test'))}
+    stages = scene.get('stages', [])
+    if [x['number'] for x in stages] != sorted(run.stage_top):
+        errs.append(f'the 3D page has stages {[x["number"] for x in stages]}, the build page '
+                    f'{sorted(run.stage_top)}')
+    for x in stages:
+        no = x['number']
+        levels = sorted(lv for lv, n in run.stage_of.items() if n == no)
+        if not levels:
+            continue
+        if x['levels'] != [levels[0], levels[-1]]:
+            errs.append(f'stage {no} is levels {x["levels"]} in 3D, {levels[0]}-{levels[-1]} on the build page')
+        mine = sorted(k for k, d in cards.items() if d.get('data-stage') == str(no))
+        if sorted(f'test-{t["id"]}' for t in x['tests']) != mine:
+            errs.append(f'stage {no} has tests {[t["id"] for t in x["tests"]]} in 3D, {mine} on the build page')
+        st = run.stacks(upto=levels[-1], errors=[])
+        for t in x['tests']:
+            card = cards.get(f'test-{t["id"]}')
+            if card is not None:
+                said = (card.get('data-start'), card.get('data-path').split(), card.get('data-dish'))
+                if (t['start'], t['path'], t['dish']) != said:
+                    errs.append(f'test {t["id"]} in 3D starts {t["start"]} and runs {t["path"]} to '
+                                f'{t["dish"]}; the build page says {said}')
+            rolled = run.roll(st, t['start'])
+            if rolled != t['path'] + ['dish:' + t['dish']]:
+                errs.append(f'test {t["id"]} in 3D runs {t["path"]} to {t["dish"]}, but a marble goes {rolled}')
+
+    # each level panel: the build page's map, note and steps; each test panel: its cards
+    order, expect = [], []
+    for no in sorted(run.stage_top):
+        expect += [(no, f'level-{lv}') for lv in sorted(lv for lv, n in run.stage_of.items() if n == no)]
+        expect.append((no, 'test'))
+    for sec in root3.find(lambda n: n.tag == 'section' and n.has_class('panel')):
+        no, step = int(sec.get('data-stage')), sec.get('data-step')
+        order.append((no, step))
+        if step.startswith('level-'):
+            lv = int(step.split('-')[1])
+            div = run.levels.get(lv)
+            if div is None or run.stage_of.get(lv) != no:
+                continue
+            maps = [shape(x) for x in div.find(lambda n: n.tag == 'svg')]
+            if [shape(x) for x in sec.find(lambda n: n.tag == 'svg')] != maps:
+                errs.append(f"level {lv}: the 3D page's map is not the build page's")
+            notes = [words(n) for n in div.find(lambda n: n.tag == 'p' and n.has_class('quiet'))]
+            notes3 = [words(n) for n in sec.find(lambda n: n.tag == 'p' and n.has_class('quiet'))
+                      if not words(n).startswith('The map is this level')]
+            steps = [(tuple(sorted(li.attrs.items())), words(li))
+                     for li in div.find(lambda n: n.tag == 'li' and n.has_class('step'))]
+            steps3 = [(tuple(sorted(li.attrs.items())), words(li)) for li in sec.find(lambda n: n.tag == 'li')]
+            if steps3 != steps or notes3 != notes:
+                errs.append(f"level {lv}: the 3D page's steps are not the build page's, word for word")
+        elif step == 'test':
+            mine = sorted(k for k, d in cards.items() if d.get('data-stage') == str(no))
+            cards3 = sec.find(lambda n: n.tag == 'div' and n.has_class('test'))
+            if sorted(c.get('id') for c in cards3) != mine:
+                errs.append(f'stage {no}: the 3D page shows tests {[c.get("id") for c in cards3]}, '
+                            f'the build page {mine}')
+            for c3 in cards3:
+                c = cards.get(c3.get('id'))
+                if c is None:
+                    continue
+                said = [(n.tag, words(n)) for n in c.walk() if n.tag in ('h3', 'p', 'li')]
+                said3 = [(n.tag, words(n)) for n in c3.walk() if n.tag in ('h3', 'p', 'li')]
+                if said3 != said or c3.attrs != c.attrs:
+                    errs.append(f"{c3.get('id')}: the 3D page's card is not the build page's")
+                rolls = [b.get('data-roll') for b in c3.find(lambda n: n.tag == 'button')]
+                if rolls != [c3.get('id')[len('test-'):]]:
+                    errs.append(f"{c3.get('id')}: its button in 3D rolls {rolls}")
+    if order != expect:
+        errs.append(f"the 3D page steps through {order}, not the build page's levels and tests")
+    links = [a.get('href') for a in root3.find(lambda n: n.tag == 'a' and n.get('data-stage-link'))]
+    if links != [f'#stage-{no}' for no in sorted(run.stage_top)]:
+        errs.append(f"the 3D page's stage links are {links}")
+    return errs
+
+
+# --------------------------------------------------------------------------------------------
 # Running
 # --------------------------------------------------------------------------------------------
-def checks(page, template):
-    """All checks on one page; returns {section: [errors]}."""
+def checks(page, template, page3d, template3d):
+    """All checks on the build page and the 3D page; returns {section: [errors]}."""
     out = {'1 page': check_page(page, template)}
     try:
         run = Run(parse(page))
@@ -787,15 +1009,20 @@ def checks(page, template):
         out['6 words'] = check_words(run)
         out['7 pictures'] = check_pictures(run)
         out['8 claims'] = check_claims(run, used, bases)
+        out['9 3D page'] = check_3d(run, page, page3d, template3d)
     except (KeyError, ValueError, IndexError, TypeError, AttributeError) as exc:
         out['reading the page'] = [f'{type(exc).__name__}: {exc}']
     return out
 
 
+def read_pages():
+    return [(HERE / name).read_text(encoding='utf-8')
+            for name in ('index.html', 'template.html', '3d.html', 'template_3d.html')]
+
+
 def run_checks():
-    page = (HERE / 'index.html').read_text(encoding='utf-8')
-    template = (HERE / 'template.html').read_text(encoding='utf-8')
-    results = checks(page, template)
+    page, template, page3d, template3d = read_pages()
+    results = checks(page, template, page3d, template3d)
     bad = 0
     for section, errs in results.items():
         print(f'{section}: {"ok" if not errs else str(len(errs)) + " problem(s)"}')
@@ -804,9 +1031,11 @@ def run_checks():
         bad += len(errs)
     run = Run(parse(page))
     st = run.stacks(errors=[])
+    levels3d, rolls3d = page3d.count('data-step="level-'), page3d.count('data-roll="')
     print(f'\n{len(run.tracks)} tracks, {len(run.tubes)} tubes, '
           f'{len(run.root.find(lambda n: n.tag == "div" and n.has_class("test")))} tests; '
-          f'the long way down runs {len([x for x in run.roll(st, "top:B") if x in run.tracks])} tracks')
+          f'the long way down runs {len([x for x in run.roll(st, "top:B") if x in run.tracks])} tracks; '
+          f'the 3D page shows {levels3d} levels and {rolls3d} tests to roll')
     print('all checks passed' if not bad else f'{bad} problem(s)')
     return 0 if not bad else 1
 
@@ -972,6 +1201,68 @@ def plant_parts_count(page):
     return page.replace(m.group(0), f'<tr data-piece="{m.group(1)}" data-used="{int(m.group(2)) + 1}">', 1)
 
 
+def scene_edit(page3d, edit):
+    m = SCENE_RE.search(page3d)
+    scene = json.loads(m.group(2))
+    edit(scene)
+    text = json.dumps(scene, separators=(',', ':')).replace('<', '\\u003c')
+    return page3d[:m.start(2)] + text + page3d[m.end(2):]
+
+
+def scene_item(scene, iid):
+    return next(it for it in scene['items'] if it['id'] == iid)
+
+
+def panel_edit(page3d, step, old, new):
+    """Replace the first `old` inside the 3D panel for `step` (level-N or test)."""
+    i = page3d.index(f'data-step="{step}"')
+    j = page3d.index('</section>', i)
+    k = page3d.index(old, i)
+    if k > j:
+        raise ValueError(f'{old!r} is not in the panel for {step}')
+    return page3d[:k] + new + page3d[k + len(old):]
+
+
+def plant_3d_level(page3d):
+    return scene_edit(page3d, lambda s: scene_item(s, 'L8').update(level=scene_item(s, 'L8')['level'] + 1))
+
+
+def plant_3d_tube(page3d):
+    return scene_edit(page3d, lambda s: s['items'].remove(next(it for it in s['items'] if it['kind'] == 'tube')))
+
+
+def plant_3d_pillar(page3d):
+    return scene_edit(page3d, lambda s: s['pillars']['A'].update(x=s['pillars']['A']['x'] + 1))
+
+
+def plant_3d_colour(page3d):
+    return scene_edit(page3d, lambda s: s['pieces']['s_yellow'].update(colour='#000000'))
+
+
+def plant_3d_size(page3d):
+    return scene_edit(page3d, lambda s: s['geometry'].update(dish_radius=0.5))
+
+
+def plant_3d_path(page3d):
+    return scene_edit(page3d, lambda s: s['stages'][0]['tests'][0]['path'].pop())
+
+
+def plant_3d_script(page3d):
+    return page3d.replace('<h1>', '<script src="https://example.com/extra.js"></script><h1>', 1)
+
+
+def plant_3d_map(page3d):
+    return panel_edit(page3d, 'level-2', 'data-to="G"', 'data-to="D"')
+
+
+def plant_3d_step(page3d):
+    return panel_edit(page3d, 'level-2', 'finish end on', 'finish end beside')
+
+
+def plant_3d_link(page):
+    return page.replace('href="3d.html#stage-2"', 'href="3d.html#stage-3"', 1)
+
+
 PLANTS = [  # what is planted, how, and words the check must say about it
     ('a track put on the wrong way round', plant_swap_ends, 'the marble goes'),
     ('a test promising the wrong dish', plant_wrong_dish, 'the marble goes'),
@@ -993,29 +1284,42 @@ PLANTS = [  # what is planted, how, and words the check must say about it
     ('the jump aimed at a pillar with no funnel', plant_jump_off_target, 'does not land in a funnel'),
     ('a side cup sticking out onto a pillar', plant_cup_on_pillar, 'where a pillar stands'),
     ('the parts list miscounted', plant_parts_count, 'the parts list says'),
+    # on the 3D page, or in the build page's links to it
+    ('a 3D track a level too high', plant_3d_level, 'in 3D is', '3d'),
+    ('a 3D tube left out', plant_3d_tube, 'leaves out the tube', '3d'),
+    ('a 3D pillar moved', plant_3d_pillar, 'stands at', '3d'),
+    ('a 3D piece in the wrong colour', plant_3d_colour, 'is drawn as', '3d'),
+    ('a 3D dish drawn the wrong size', plant_3d_size, 'draws dish_radius', '3d'),
+    ('a 3D test cut short', plant_3d_path, 'but a marble goes', '3d'),
+    ('the 3D page loading another script', plant_3d_script, 'not only three.js', '3d'),
+    ('a 3D map drawn differently', plant_3d_map, "map is not the build page's", '3d'),
+    ('a 3D step in other words', plant_3d_step, 'word for word', '3d'),
+    ('a stage linked to the wrong 3D view', plant_3d_link, 'not to its own'),
 ]
 
 
 def self_test():
-    page = (HERE / 'index.html').read_text(encoding='utf-8')
-    template = (HERE / 'template.html').read_text(encoding='utf-8')
-    clean = checks(page, template)
+    page, template, page3d, template3d = read_pages()
+    clean = checks(page, template, page3d, template3d)
     if any(clean.values()):
         print('the page itself fails its checks; run without --self-test first')
         return 1
     missed = 0
-    for label, plant, expect in PLANTS:
+    for label, plant, expect, *where in PLANTS:
+        on_3d = where == ['3d']
+        before = page3d if on_3d else page
         try:
-            bad = plant(page)
-        except (AttributeError, ValueError, IndexError) as exc:
+            bad = plant(before)
+        except (AttributeError, ValueError, IndexError, KeyError, StopIteration) as exc:
             print(f'  could not plant {label}: {exc}')
             missed += 1
             continue
-        if bad == page:
+        if bad == before:
             print(f'  planting {label} changed nothing')
             missed += 1
             continue
-        found = [f'{k}: {e}' for k, v in checks(bad, template).items() for e in v]
+        pages = (page, template, bad, template3d) if on_3d else (bad, template, page3d, template3d)
+        found = [f'{k}: {e}' for k, v in checks(*pages).items() for e in v]
         hit = [e for e in found if expect in e]
         if hit:
             print(f'  caught: {label}  [{hit[0]}]')

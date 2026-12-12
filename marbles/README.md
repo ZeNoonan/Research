@@ -3,6 +3,9 @@
 **The build page: <https://zenoonan.github.io/Research/marbles/>** (live once this folder is
 merged to the default branch). It is made to be followed on a phone at the table.
 
+**The same build in 3D: <https://zenoonan.github.io/Research/marbles/3d.html>**, for when the
+flat maps are hard to picture (see [In 3D](#in-3d)).
+
 A marble run for the Smyths **Electronic Marble Run** (310 pieces, product 242702), built
 **without the motor lift** on a small, low kids' table about 60 cm square, with Andrew (3).
 It uses **41 of the box's 42 tracks**: one long route past the yellow spiral, a zigzag, three
@@ -68,6 +71,21 @@ ways in, a stopwatch that keeps your times (by start point), and games: time the
 race B against C, slow it down with the wheels, guess the dish. The **build chart** shows every
 level of every pillar; tap a square to see what goes there.
 
+## In 3D
+
+`3d.html` shows each stage as a model you can turn round and zoom. It steps through a stage the
+way the build page does, one level at a time, and each level's pieces drop into place in their
+colours, named, with the earlier pieces paler. Under the picture are that level's 2D map and its
+steps, word for word as on the build page, so the map and the model can be read side by side.
+**Look from above** turns the model to match the map, front at the bottom. After the last
+level, each of the stage's tests can be rolled: a red marble with a ring round it runs the
+route, lighting up each track as it goes, while the test's lines light up below.
+
+Each stage on the build page links to its view (*See Stage N in 3D*). The shapes are drawn
+simply, at the estimated sizes the design uses (`GEOMETRY`), so check each piece against its
+picture in the manual. The page draws with three.js 0.128.0, loaded from jsDelivr, so it needs
+an internet connection and WebGL; without them it says so, and the maps and steps still work.
+
 Two checks before building, both on the page under *Get ready*:
 
 - **The floor test.** Drop a marble into each end of a track held level: the start end has a
@@ -85,11 +103,15 @@ Two checks before building, both on the page under *Get ready*:
 | `build_site.py` | Writes `index.html` from the design: steps, level maps, tests, build chart |
 | `template.html` | The page's style and script (ticks, stopwatch, chart); `build_site.py` fills its content slot |
 | `index.html` | The build page. Generated: don't edit by hand |
-| `test_design.py` | The independent check of the page (below) |
+| `build_3d.py` | Writes `3d.html` from the design and `build_site.py`'s steps and maps; `build_site.py` runs it |
+| `template_3d.html` | The 3D page's style and its three.js drawing; `build_3d.py` fills its content slot |
+| `3d.html` | Each stage in 3D. Generated: don't edit by hand |
+| `test_design.py` | The independent check of both pages (below) |
 
 ## Rebuild and check
 
-After any change to `design.py`, `build_site.py` or `template.html`:
+After any change to `design.py`, `build_site.py`, `build_3d.py`, `template.html` or
+`template_3d.html`:
 
 ```bash
 python3 design.py
@@ -108,7 +130,8 @@ python3 test_design.py --self-test
 ```
 
 `design.py` prints the build chart and the route from every starting point and exits 1 if a
-rule fails; `build_site.py` refuses to build from a design that fails. `test_design.py` must
+rule fails; `build_site.py` refuses to build from a design that fails, and writes `3d.html`
+straight after `index.html`. `test_design.py` must
 end "all checks passed", and `--self-test` must catch every planted fault. Standard library
 only.
 
@@ -137,9 +160,21 @@ parser, its own stacking, its own marble and its own clearance check. It **never
 `design.py` or `build_site.py`: a check that reuses the design's code repeats the design's
 mistakes. It also re-rolls every test on the part of the run built by then, and checks the
 words (each step names its piece and its pillars, start first), the maps, the build chart and
-every figure at the top of the page. `--self-test` plants 20 faults in copies of the page (a
-track on backwards, a missing tube, a wheel holder moved, a test removed, a grey arc's tail
-rising into a blue dish, and more); each must be caught by the check meant for it.
+every figure at the top of the page.
+
+It then checks `3d.html` against the build page, with the same independence (it never imports
+`build_3d.py` either): the page is `template_3d.html` with only the stages written in and loads
+nothing but the pinned three.js; its scene stands the same pillars in the same places on the
+same bases and places every track, topper, holder and tube at the same level as the build
+page's steps, in the parts list's names and colours and at the test's own size estimates; its
+tests start, run and end where the build page's do, and its own marble rolls them again; each
+level shows the build page's map and steps word for word; and each stage on the build page
+links to its own 3D view.
+
+`--self-test` plants 30 faults in copies of the pages (a track on backwards, a missing tube, a
+wheel holder moved, a test removed, a grey arc's tail rising into a blue dish, a 3D track a
+level out, a 3D map drawn differently, a stage linked to the wrong 3D view, and more); each
+must be caught by the check meant for it.
 
 ## What comes from the manual, and what is estimated
 
@@ -186,3 +221,5 @@ drooping side cup.
   only track left over is one orange swoop.
 - Each stage's tests were made to pass the toppers and wheel holders that stage adds, as well
   as its tracks. That added stage 5's test from G's funnel, the only one past G's wheel holder.
+- The flat maps proved hard to picture, so `3d.html` was added: the same steps, maps and tests,
+  with each stage built up in 3D beside them.
