@@ -1,10 +1,12 @@
-"""Build index.html, the step-by-step page, from the design in design.py.
+"""Build index.html, the step-by-step page, from the design in design.py; then 3d.html.
 
     python3 build_site.py
 
 The page is template.html with the instructions written into its <!--CONTENT--> slot. Every
 step, map arrow, chart square and marble test carries its facts as data- attributes as well as
 words, so test_design.py can rebuild the run from the page alone and check the two agree.
+Once index.html is written, build_3d.py writes 3d.html, reusing this file's maps, steps and
+test cards.
 """
 from pathlib import Path
 
@@ -286,13 +288,14 @@ def tick(key, body):
     return f'<li{body[0]}><input type="checkbox" data-tick="{key}"><span>{body[1]}</span></li>'
 
 
-def level_block(level):
+def level_items(level):
+    """The steps for one level, in order: (tick key, attributes, words)."""
     items = []
     if level == 1:
         bases = ' '.join(f'{p}:{b}' for p, (_, _, b) in D.PILLARS.items())
         words = ', '.join(f'{pc(p)} {name(b)}' for p, (_, _, b) in D.PILLARS.items())
-        items.append(tick('L1-bases', (f' class="step" data-kind="bases" data-bases="{bases}"',
-                                       f'<b>Bases</b> where the map shows them: {words}.')))
+        items.append(('L1-bases', f' class="step" data-kind="bases" data-bases="{bases}"',
+                      f'<b>Bases</b> where the map shows them: {words}.'))
     for t in D.TRACKS:
         if t['level'] == level:
             attrs = (f' class="step" data-kind="track" data-track="{t["id"]}" '
@@ -304,19 +307,24 @@ def level_block(level):
                 attrs += ' data-jump="1"'
             if t.get('bulge'):
                 attrs += f' data-bulge="{t["bulge"]}"'
-            items.append(tick(f'{t["id"]}', (attrs, track_text(t))))
+            items.append((f'{t["id"]}', attrs, track_text(t)))
     for p, lv, piece, extra in D.SINGLES:
         if lv == level:
             attrs = (f' class="step" data-kind="single" data-pillar="{p}" data-piece="{piece}" '
                      f'data-level="{level}"')
             if 'toward' in extra:
                 attrs += f' data-toward="{extra["toward"]}"'
-            items.append(tick(f'{p}{lv}', (attrs, single_text(p, piece, extra))))
+            items.append((f'{p}{lv}', attrs, single_text(p, piece, extra)))
     tubes = [p for p in D.PILLARS if FULL[p].get(level, {}).get('kind') == 'tube']
     if tubes:
-        items.append(tick(f'L{level}-tubes', (f' class="step" data-kind="tubes" data-pillars='
-                                               f'"{" ".join(tubes)}" data-level="{level}"',
-                                               tubes_text(level, tubes))))
+        items.append((f'L{level}-tubes', f' class="step" data-kind="tubes" data-pillars='
+                                         f'"{" ".join(tubes)}" data-level="{level}"',
+                      tubes_text(level, tubes)))
+    return items
+
+
+def level_note(level):
+    """The quiet line under a level's heading: pillars resting on their bases, or finished."""
     resting = [p for p in D.PILLARS if 1 < level <= D.base_levels(p)]
     finished = [p for p in D.PILLARS if level > TOP[p]]
     notes = []
@@ -328,10 +336,14 @@ def level_block(level):
         notes.append(', '.join(finished) + (' is' if len(finished) == 1 else ' are')
                      + ' finished')
     text = '; '.join(notes)
-    note = f'<p class="quiet">{text[:1].upper() + text[1:]}.</p>' if notes else ''
+    return f'<p class="quiet">{text[:1].upper() + text[1:]}.</p>' if notes else ''
+
+
+def level_block(level):
+    items = ''.join(tick(key, (attrs, text)) for key, attrs, text in level_items(level))
     return (f'<div class="level" id="level-{level}"><div class="level-top">{level_map(level)}'
-            f'<div><h3>Level {level}</h3>{note}</div></div>'
-            f'<ul class="steps">{"".join(items)}</ul></div>')
+            f'<div><h3>Level {level}</h3>{level_note(level)}</div></div>'
+            f'<ul class="steps">{items}</ul></div>')
 
 
 # --------------------------------------------------------------------------------------------
@@ -400,7 +412,7 @@ def narrate(start, path, stacks):
     return lines, end, f'It lands in {DISH_WORDS[end]}.'
 
 
-def test_block(stage_no, letter, test, stacks):
+def test_card(stage_no, letter, test, stacks, footer):
     lines, end, last = narrate(test['start'], test['path'], stacks)
     key = f'test-{stage_no}{letter}'
     tids = ' '.join(tid for tid, _ in lines)
@@ -409,8 +421,14 @@ def test_block(stage_no, letter, test, stacks):
             f'data-path="{tids}" data-dish="{end}"><h3>Test {stage_no}{letter} '
             f'<span class="quiet">· {len(lines)} track{"s" if len(lines) != 1 else ""}</span></h3>'
             f'<p>Drop a marble into {start_words(test["start"], stacks)}.</p><ol>{items}'
-            f'<li data-end="{end}">{last}</li></ol><label class="pass"><input type="checkbox" '
-            f'data-tick="{key}"> It did all that</label></div>')
+            f'<li data-end="{end}">{last}</li></ol>{footer}</div>')
+
+
+def test_block(stage_no, letter, test, stacks):
+    key = f'test-{stage_no}{letter}'
+    return test_card(stage_no, letter, test, stacks,
+                     f'<label class="pass"><input type="checkbox" data-tick="{key}"> It did all '
+                     f'that</label>')
 
 
 TIPS = {
@@ -466,6 +484,7 @@ def stage_section(stage):
     return (f'<section class="stage" id="stage-{no}"><div class="stage-head">'
             f'<h2>Stage {no} · {span}</h2><span class="progress" data-progress="stage-{no}">'
             f'</span></div><p class="lede">{STAGE_LEDES[no]}</p>'
+            f'<p class="see3d"><a href="3d.html#stage-{no}">See Stage {no} in 3D</a></p>'
             f'<p class="quiet">{len(tracks)} track{"s" if len(tracks) != 1 else ""} this stage. '
             f'Do each level in turn: everything on a level goes on before you start the next.'
             f'</p>{levels}<h3>Test {"it" if count == 1 else "it: " + str(count) + " marbles"}'
@@ -706,6 +725,8 @@ def header():
 a tower of nine pillars on a small table, with one long route past the spiral, a zigzag,
 three wheels, both squiggles and a blue dish, and four starts at Andrew's height. Built from the table up in seven stages; each stage ends with
 marble tests, so a mistake shows up while it's still easy to fix.</p>
+<p class="see3d"><a href="3d.html#stage-1">See it in 3D</a> <span class="quiet">Hard to picture
+from the maps? Each stage builds up there level by level, and a marble rolls the tests.</span></p>
 <ul class="facts">
 <li><b data-fact="tracks">{tracks}</b>of the {box} tracks</li>
 <li><b data-fact="long-way">{longest}</b>tracks on the long way down</li>
@@ -742,6 +763,8 @@ def main():
     OUT.write_text(template.replace(SLOT, content()), encoding='utf-8')
     print(f'wrote {OUT.name}: {len(D.TRACKS)} tracks, {len(D.STAGES)} stages, '
           f'{sum(len(s["tests"]) for s in D.plan())} tests')
+    import build_3d   # here, not at the top: build_3d imports this module
+    build_3d.main()
 
 
 if __name__ == '__main__':

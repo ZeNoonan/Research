@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-11
+**Last Updated**: 2026-12-12
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -44,7 +44,7 @@ Research/
 ├── golf/                     # Project folder
 ├── hurling/                  # GAA hurling Team/Hurler of the Week app (see below)
 ├── kelly_sim/                # Project folder
-├── marbles/                  # "Long way down" marble-run build: design, build page, independent check (see below)
+├── marbles/                  # "Long way down" marble-run build: design, build page, 3D page, independent check (see below)
 ├── march_madness/            # Project folder
 ├── nfl_report/               # NFL five-factor system: site, bet ledger, weekly routine (see below)
 ├── premier_league_handicap/  # Handicap-adjusted Premier League: site and weekly routine (see below)
@@ -148,15 +148,19 @@ Research/
   seven stages from the table up, each ending with marble tests. `design.py` holds the layout and
   checks its rules (stacking, neighbouring pillars, clearance from piece sizes estimated off the
   manual's drawings, every route ending in a catch dish, each stage's tests covering what it
-  adds); `build_site.py` writes the GitHub Pages `index.html` from `template.html`. After any
-  change to `design.py`, `build_site.py` or `template.html`:
-  - run `python3 design.py` and `python3 build_site.py`;
+  adds); `build_site.py` writes the GitHub Pages `index.html` from `template.html`, then runs
+  `build_3d.py`, which writes `3d.html` (each stage in 3D, three.js 0.128.0 from jsDelivr) from
+  `template_3d.html`, reusing `build_site.py`'s maps, steps and test cards. After any change to
+  `design.py`, `build_site.py`, `build_3d.py`, `template.html` or `template_3d.html`:
+  - run `python3 design.py` and `python3 build_site.py` (it writes both pages);
   - run `python3 test_design.py`, which must end "all checks passed", and
     `python3 test_design.py --self-test`, which must catch every planted fault.
 
   The test reads the steps back off the page, stacks the pillars and rolls its own marbles
   **without importing the pipeline**; keep it that way: the first sketch passed its own checker
-  with a track's tail rising into the dish above it. The manual is not in the repo; the base
+  with a track's tail rising into the dish above it. It checks `3d.html` against `index.html`
+  the same way (scene, maps, steps, tests, links, and nothing loaded but the pinned three.js);
+  render changes to `template_3d.html` still need a look in a browser. The manual is not in the repo; the base
   heights and piece sizes are estimates, which the page's level check and marble tests confirm.
   See `marbles/README.md`.
 - **`march_madness/`** — Aaron Brown's "Quants go mad in March" bracket model (his 2019
@@ -504,6 +508,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-12 - marbles/ 3D page
+- Documented `3d.html`, its builder and template, and the independent check's new section on it
 
 ### 2026-12-11 - Add marbles/
 - Documented the marble-run build, its rebuild routine and its independent check

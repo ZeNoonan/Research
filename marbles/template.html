@@ -116,6 +116,11 @@ table.chart td.base { opacity: 0.75; }
 .stopwatch select, .stopwatch button { font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
 .stopwatch button.go { background: var(--ok); color: #fff; border-color: var(--ok); min-width: 120px; font-weight: 700; }
 .stopwatch ol { text-align: left; max-width: 420px; margin: 10px auto 0; }
+.see3d { margin: 4px 0 12px; }
+.see3d a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; margin-right: 8px; border-radius: 10px; background: var(--link); color: #fff; font-weight: 700; text-decoration: none; }
+:root[data-theme=dark] .see3d a { color: #121211; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .see3d a { color: #121211; } }
+.see3d a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 button.reset { font: inherit; font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
 footer { margin-top: 30px; color: var(--muted); font-size: 14px; }
 @media (max-width: 360px) {
