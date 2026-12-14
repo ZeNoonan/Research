@@ -6,11 +6,14 @@ days, each reaching back only 24 months, in the bank's CSV layout (leading
 spaces in the header, dd/mm/yyyy dates, amounts like "6,941.59", the current
 account Balance printed on the last transaction of each day). Every download
 also catches its last day part-way through - one made at 10am holds fewer of
-that day's transactions than one made at 9pm.
+that day's transactions than one made at 9pm. The bank names each export after
+the minute it was made, so the latest pair, downloaded in the same minute, is
+saved as the browser saves them: the second one gets " (1)" on the end.
 
 Also writes coding_mapping.xlsx (Sheet1 Description -> Coding, Sheet2 Coding ->
 Alt_Coding) and finance_config.json, with the opening balances at the start
-date and the latest Visa balance worked out from the generated history.
+date and, in visa_balances, the Visa balance at each Visa download, all worked
+out from the generated history.
 
 Run:  python generate_sample_data.py      (rewrites ./sample_data)
 """
@@ -29,11 +32,12 @@ HISTORY_START = date(2023, 10, 1)
 HISTORY_END = date(2026, 10, 11)
 START_DATE = date(2024, 2, 1)   # the fixed start date written to finance_config.json
 
-# When each sample export was "downloaded" - the same rhythm as the real ones
+# When each sample export was "downloaded" - the same rhythm as the real ones, the
+# latest current account and Visa exports in the same minute
 CURRENT_ACCOUNT_DOWNLOADS = [datetime(2025, 12, 1, 10, 29), datetime(2026, 4, 1, 21, 9),
                              datetime(2026, 8, 1, 17, 9), datetime(2026, 10, 11, 12, 30)]
 VISA_DOWNLOADS = [datetime(2026, 1, 19, 10, 28), datetime(2026, 5, 27, 21, 10),
-                  datetime(2026, 9, 28, 17, 13), datetime(2026, 10, 11, 12, 31)]
+                  datetime(2026, 9, 28, 17, 13), datetime(2026, 10, 11, 12, 30)]
 
 CURRENT_ACCOUNT_HEADER = ['Posted Account', ' Posted Transactions Date', ' Description1', ' Description2',
                           ' Description3', ' Debit Amount', ' Credit Amount', 'Balance', 'Posted Currency',
@@ -89,8 +93,8 @@ CODING_SHEET2 = [  # Coding -> Alt_Coding (friendlier names; several codings can
 ]
 
 
-def simulate_history(seed=7):
-    """Every transaction on both accounts, in the order they happened.
+def simulate_history(seed=7, end=HISTORY_END):
+    """Every transaction on both accounts up to `end`, in the order they happened.
 
     Returns {'Visa': df, 'Current_Account': df}, each with Date, Description,
     cash_in, cash_out and balance_after (the account balance after that row).
@@ -110,7 +114,7 @@ def simulate_history(seed=7):
         return float(rng.uniform(low, high))
 
     day = HISTORY_START
-    while day <= HISTORY_END:
+    while day <= end:
         # Current account
         if day.day == 1:
             add('Current_Account', day, 'D/D AVANT MONEY MORTGAGE', cash_out=1450.00)
@@ -180,7 +184,12 @@ def money(value):
 
 def write_export(history, account, downloaded_at, folder):
     rows = downloaded_rows(history, downloaded_at)
-    path = folder / f'Transaction_Export_{downloaded_at:%d.%m.%Y_%H.%M}.csv'
+    name = f'Transaction_Export_{downloaded_at:%d.%m.%Y_%H.%M}'
+    path = folder / f'{name}.csv'
+    copy = 0
+    while path.exists():   # another export made in the same minute: the browser adds " (1)", " (2)"...
+        copy += 1
+        path = folder / f'{name} ({copy}).csv'
     with path.open('w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
         if account == 'Current_Account':
@@ -212,19 +221,23 @@ def write_sample_data(out_dir=OUT_DIR, seed=7):
     exports_dir.mkdir(parents=True, exist_ok=True)
     for old in exports_dir.glob('*.csv'):
         old.unlink()
+    visa_balances = []
     for account, downloads in [('Current_Account', CURRENT_ACCOUNT_DOWNLOADS), ('Visa', VISA_DOWNLOADS)]:
         for downloaded_at in downloads:
-            write_export(history[account], account, downloaded_at, exports_dir)
+            path = write_export(history[account], account, downloaded_at, exports_dir)
+            if account == 'Visa':
+                # The balance the bank showed at the download, added to visa_balances that visit
+                balance = downloaded_rows(history[account], downloaded_at)['balance_after'].iloc[-1]
+                visa_balances.append({'file': path.name, 'balance': float(balance)})
 
     with pd.ExcelWriter(Path(out_dir) / 'coding_mapping.xlsx') as writer:
         pd.DataFrame(CODING_SHEET1, columns=['Description', 'Coding']).to_excel(writer, sheet_name='Sheet1', index=False)
         pd.DataFrame(CODING_SHEET2, columns=['Coding', 'Alt_Coding']).to_excel(writer, sheet_name='Sheet2', index=False)
 
-    latest_visa = downloaded_rows(history['Visa'], VISA_DOWNLOADS[-1])
     config = {
         'start_date': START_DATE.isoformat(),
         'opening_balances': {account: opening_balance(history[account], START_DATE) for account in history},
-        'visa_closing_balance': float(latest_visa['balance_after'].iloc[-1]),
+        'visa_balances': visa_balances,
     }
     (Path(out_dir) / 'finance_config.json').write_text(json.dumps(config, indent=2) + '\n')
     return history

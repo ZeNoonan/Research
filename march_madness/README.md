@@ -15,12 +15,24 @@ between the published and fixed formulas.
 
 **Open the live tutorial:
 <https://zenoonan.github.io/Research/march_madness/value_tutorial.html>**
-(source: [`value_tutorial.html`](value_tutorial.html)) — an in-depth tutorial
-on the **Value factor**: why variance wins pools, the full derivation of the
-ΔEV/ΔVar/ratio pipeline, a two-team toy example small enough to check by hand
-(with live sliders), a step-by-step trace of the calculation for any 2019
-team and round (fixed or as-published formulas, replaying both bugs), and a
-"value frontier" chart of all 64 teams against the ratio boundary.
+(source: [`value_tutorial.html`](value_tutorial.html)) — the **Value
+factor, step by step in Excel**. One pick (Texas Tech in the Sweet 16 column
+by default; any team and round can be chosen) is built up as a spreadsheet in
+nine steps: line up the slot's teams, the field's hit rate (`SUMPRODUCT`), the
+favorite (`MAX`, `INDEX`/`MATCH`, `AVERAGEIF`), the expected-points cost, a
+three-row "swing" table whose last column adds up to the variance, the same
+table for the favorite, the extra variance, the path total and the ratio test.
+Every cell is clickable: a formula bar shows its formula, the same formula
+with the numbers plugged in, and boxes around the cells it uses. Each step
+explains *why* it is there, quoting Brown's paper. Also: the whole path laid
+out like Brown's 'Slot calculations' tab, his actual formulas for the chosen
+pick, a sortable board of all 64 teams, a one-game sandbox with editable input
+cells, and the two workbook bugs explained as Excel mistakes.
+
+The same sheets are in a real workbook,
+[`value_walkthrough.xlsx`](value_walkthrough.xlsx) (Texas Tech, Sweet 16;
+every formula live, linked to copies of Brown's input tabs at their original
+addresses).
 
 (The GitHub file links above show the pages' *source code*; the
 `zenoonan.github.io` links are the rendered, interactive pages.)
@@ -108,14 +120,27 @@ everywhere, win probability within 1.4×10⁻⁹.
 extract_model.py         xlsx -> data/model_2019.json, + --report verification
 fix_workbook.py          writes March_Madness_20190318_fixed.xlsx
 build_site.py            data/model_2019.json -> index.html
-build_value_tutorial.py  data/model_2019.json -> value_tutorial.html
+value_sheets.py          the tutorial's sheet layouts (cells and formulas), shared
+                         by the page and the workbook
+build_value_tutorial.py  data/model_2019.json + value_sheets.py -> value_tutorial.html
+build_value_workbook.py  data/model_2019.json + value_sheets.py -> value_walkthrough.xlsx
 data/                    extracted model inputs
 reference/               original workbook + Aaron Brown's paper
 ```
 
 Rebuild: `python3 extract_model.py && python3 build_site.py &&
-python3 build_value_tutorial.py` (extraction needs `openpyxl`; the two site
-builders are stdlib-only).
+python3 build_value_tutorial.py && python3 build_value_workbook.py`
+(extraction and the workbook need `openpyxl`; the two site builders are
+stdlib-only). openpyxl saves formulas without their computed values: Excel
+recalculates on open, but previewers that only show stored values (phone
+previews) show blanks until the file has been recalculated once, for example
+in LibreOffice. The committed workbook has been recalculated.
+
+The tutorial page computes every cell from its formula with a small built-in
+formula engine. It was checked against `extract_model.py`'s verified slot
+calculations for all 64 teams × 6 rounds, its formulas for Brown's cells were
+checked against both workbooks (7,680 cells), and the workbook recalculates
+in LibreOffice with zero errors and the same values.
 
 ## Next — validation against actual results
 

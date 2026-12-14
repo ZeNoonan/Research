@@ -4,5 +4,22 @@
     "Visa": -1264.67,
     "Current_Account": 7620.48
   },
-  "visa_closing_balance": -606.18
+  "visa_balances": [
+    {
+      "file": "Transaction_Export_19.01.2026_10.28.csv",
+      "balance": -1145.66
+    },
+    {
+      "file": "Transaction_Export_27.05.2026_21.10.csv",
+      "balance": -704.63
+    },
+    {
+      "file": "Transaction_Export_28.09.2026_17.13.csv",
+      "balance": -1597.35
+    },
+    {
+      "file": "Transaction_Export_11.10.2026_12.30 (1).csv",
+      "balance": -606.18
+    }
+  ]
 }

@@ -42,3 +42,8 @@ week,home,away,kind,side,line,odds,stake,result,note,created,id
 11,Bears,Saints,single,Saints,11.5,1.9092,25,W,,2026-11-22T12:00:01.000Z,w11-saints
 11,Panthers,Ravens,single,Ravens,2.5,1.9176,25,W,,2026-11-22T12:00:02.000Z,w11-ravens
 12,Cowboys,Eagles,single,Eagles,8.5,1.9176,25,W,,2026-11-26T12:00:00.000Z,w12-eagles
+12,Bengals,Saints,single,Saints,9.5,2.0,25,L,,2026-11-29T12:00:00.000Z,w12-saints
+12,Colts,Giants,single,Colts,6.5,1.8772,25,W,,2026-11-29T12:00:01.000Z,w12-colts
+12,Jaguars,Titans,single,Titans,14.5,1.88,25,L,,2026-11-29T12:00:02.000Z,w12-titans
+12,49ers,Seahawks,single,Seahawks,2.5,1.93,25,L,,2026-11-29T12:00:03.000Z,w12-seahawks
+12,Cardinals,Commanders,single,Cardinals,6.5,1.98,25,L,,2026-11-29T12:00:04.000Z,w12-cardinals

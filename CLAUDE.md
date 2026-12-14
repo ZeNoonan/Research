@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-05
+**Last Updated**: 2026-12-12
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -36,6 +36,7 @@ Research/
 ├── README.md                 # Repository readme
 ├── index.html                # Root landing page
 ├── .gitignore
+├── TB/                       # Intercompany consolidation worked example: web page, CSVs, Python, workbook, independent check (see below)
 ├── VAR/                      # Brown's three VaR backtests on the NASDAQ: site and independent check (see below)
 ├── baseball_var/             # Project folder
 ├── bets/                     # Shared log of the user's actual bets, every sport (see below)
@@ -43,6 +44,7 @@ Research/
 ├── golf/                     # Project folder
 ├── hurling/                  # GAA hurling Team/Hurler of the Week app (see below)
 ├── kelly_sim/                # Project folder
+├── marbles/                  # "Long way down" marble-run build: design, build page, 3D page, independent check (see below)
 ├── march_madness/            # Project folder
 ├── nfl_report/               # NFL five-factor system: site, bet ledger, weekly routine (see below)
 ├── premier_league_handicap/  # Handicap-adjusted Premier League: site and weekly routine (see below)
@@ -53,16 +55,28 @@ Research/
 
 ### Key Directories
 - **`hurling/`** — static, mobile-first app for the 2026 GAA.ie Hurling Team of the Week and
-  Hurler of the Week. Data lives in `hurling/data/*.json`; `index.html` renders it.
-  After any data or `index.html` change, run `python3 build_standalone.py` inside `hurling/`
-  to regenerate `standalone.html` (the copy behind the shareable link). See `hurling/README.md`.
+  Hurler of the Week, plus a comparison with the 2026 All-Stars. Data lives in three files in
+  `hurling/data/` (teams, hurlers of the week, All-Stars) that join on exact player + county
+  spellings; `index.html` renders it. The final's team is not GAA.ie's: it is built from
+  media player ratings, kept with their sources in that week's `selection` (a week with a
+  `basis` is drawn outlined and with its ratings table). The live app is GitHub Pages
+  (`https://zenoonan.github.io/Research/hurling/`); each view has its own `#link` (`#grid`,
+  `#by-week`, `#all-stars`…), so no element id may equal a view name. After any data or
+  `index.html` change, run `python3 hurling/build_standalone.py` (works from any folder) to
+  regenerate `standalone.html`, the data-inlined copy used to preview a branch before merge.
+  The build swaps out everything from `Promise.all([` up to the filter-listener line
+  `['weekFilter','countyFilter','search']`: keep that line as it is. See `hurling/README.md`.
 - **`expense/`** — Streamlit app (`finance_cash.py`) analysing Visa and current account bank
   exports. The repo is public, so **never commit real bank data**: the user's exports, mapping and
   balances live outside the repo, and only the generated `sample_data/` is tracked (`.gitignore`
   enforces this). Regenerate sample data with `python3 generate_sample_data.py`; run
   `pytest test_finance.py` inside `expense/`. The user runs **Streamlit 1.45** locally, so run the
   tests under `streamlit==1.45.1` (in a venv) as well as the latest before relying on any newer
-  Streamlit API: `width='stretch'` passed the latest and crashed theirs. See `expense/README.md`.
+  Streamlit API: `width='stretch'` passed the latest and crashed theirs. The user also edits
+  `finance_cash.py` and `bank_exports.py` locally, against their real exports, so the repo can
+  fall behind: before changing either, ask whether their copy has moved on. When they send it,
+  take it as the base and bring the tests, sample data and README in line, leaving out any real
+  balance or transaction text it quotes. See `expense/README.md`.
 - **`rugby_urc/`** — the URC five-factor against-the-spread system, run weekly through the
   2026-27 season. Each week: reconcile and load the scraped round (`import_turnovers.py`), the
   user's entry sheet (`entry_sheet.py import`), then run `season_report.py`, `shadow_factors.py`,
@@ -117,6 +131,63 @@ Research/
   percentile follows the article's rank rule, `p × (n + 1)`, not numpy's default: the
   default breaks on 1.12% of ideal days and once overstated that method's failure, and a
   check built on the same numpy call would have agreed with it. See `VAR/README.md`.
+- **`TB/`** — intercompany consolidation worked example: three companies, invented figures.
+  `data/` holds the account map, the company TBs and the markup, cut down to the intercompany
+  accounts at the user's request (no share capital, investments, loans or interest); `consolidate.py`
+  generates the eliminations (never typed), consolidates in two layers and runs thirteen checks into
+  `output/`; `build_workbook.py` builds `ic_consolidation.xlsx` with live formulas;
+  `build_site.py` builds the GitHub Pages `index.html` from `template.html`, and the page redoes
+  the consolidation in the browser (its `tb-engine` script ports `consolidate.py`). After any
+  change to `data/`:
+  - run `python3 consolidate.py`, `python3 build_workbook.py` and `python3 build_site.py`;
+  - recalculate the workbook (open and save it in Excel, or LibreOffice): openpyxl writes no
+    values, and the test checks the values the spreadsheet worked out;
+  - run `python3 test_pipeline.py`, which must end "All checks passed", and
+    `python3 test_pipeline.py --self-test`, which must catch every planted fault.
+
+  After a change to `template.html`, run `build_site.py` and both tests. The test recomputes
+  every published figure, CSVs, workbook and page alike, **without importing the pipeline**;
+  keep it that way. It runs the page's engine script under Node (needed) on the example and on
+  each problem, so a change to `consolidate.py` needs the same change in the engine. The engine's
+  `by_pair` (the Consolidation tab's colours, one per pair of companies) is the page's own and
+  has no counterpart in `consolidate.py`; the test recomputes it line by line. It also
+  runs the README's three "Try it" problems through `consolidate.py` and expects exactly checks
+  4, 5, 6, 9, 10 / 4, 5 / 4, 6, 9, 10 to fail.
+  See `TB/README.md`.
+- **`marbles/`** — "the long way down", a build for the Smyths Electronic Marble Run (310
+  pieces) without its motor lift, on the user's small kids' table: 41 of the 42 tracks, built in
+  seven stages from the table up, each ending with marble tests. `design.py` holds the layout and
+  checks its rules (stacking, neighbouring pillars, clearance from piece sizes estimated off the
+  manual's drawings, every route ending in a catch dish, each stage's tests covering what it
+  adds); `build_site.py` writes the GitHub Pages `index.html` from `template.html`, then runs
+  `build_3d.py`, which writes `3d.html` (each stage in 3D, three.js 0.128.0 from jsDelivr) from
+  `template_3d.html`, reusing `build_site.py`'s maps, steps and test cards. After any change to
+  `design.py`, `build_site.py`, `build_3d.py`, `template.html` or `template_3d.html`:
+  - run `python3 design.py` and `python3 build_site.py` (it writes both pages);
+  - run `python3 test_design.py`, which must end "all checks passed", and
+    `python3 test_design.py --self-test`, which must catch every planted fault.
+
+  The test reads the steps back off the page, stacks the pillars and rolls its own marbles
+  **without importing the pipeline**; keep it that way: the first sketch passed its own checker
+  with a track's tail rising into the dish above it. It checks `3d.html` against `index.html`
+  the same way (scene, maps, steps, tests, links, and nothing loaded but the pinned three.js);
+  render changes to `template_3d.html` still need a look in a browser. The manual is not in the repo; the base
+  heights and piece sizes are estimates, which the page's level check and marble tests confirm.
+  See `marbles/README.md`.
+- **`march_madness/`** — Aaron Brown's "Quants go mad in March" bracket model (his 2019
+  workbook, kept in `reference/`), re-implemented and verified, with two Value-pipeline bugs
+  fixed. Two GitHub Pages pages: `index.html` (the model) and `value_tutorial.html` (the
+  Value factor built step by step as an Excel sheet), plus the workbook
+  `value_walkthrough.xlsx`. The tutorial's sheet layouts live once, as data, in
+  `value_sheets.py`: the page lays them out in JavaScript and computes every cell with its own
+  formula engine, the workbook builder lays them out in Python, so a change to the layout
+  logic (`instantiate` and the context builders) must be made in both. After any change:
+  - run `python3 build_site.py`, `python3 build_value_tutorial.py` and
+    `python3 build_value_workbook.py` (`python3 extract_model.py --report` first if the
+    source workbook or the extraction changed; it re-checks the model cell by cell);
+  - recalculate `value_walkthrough.xlsx` (open and save it in Excel, or LibreOffice):
+    openpyxl writes no values, and phone previews show only stored values.
+  See `march_madness/README.md`.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -449,8 +520,41 @@ _To be documented: How to get help, who to contact for specific areas_
 
 ## Changelog
 
+### 2026-12-12 - hurling: the final's team from media ratings
+- Noted that the final's team is built from media player ratings, and where they are kept
+
+### 2026-12-12 - marbles/ 3D page
+- Documented `3d.html`, its builder and template, and the independent check's new section on it
+
+### 2026-12-11 - Add marbles/
+- Documented the marble-run build, its rebuild routine and its independent check
+
+### 2026-12-11 - hurling: redesign and GitHub Pages
+- Noted the Pages URL, the view links and the marker line `build_standalone.py` depends on
+
+### 2026-12-11 - hurling: All-Stars data and view
+- Noted the third data file and that the three files join on exact name + county spellings
+
+### 2026-12-07 - TB/ pair colours
+- Noted the page's split by pair, which colours the Consolidation tab and is checked by the test
+
+### 2026-12-07 - TB/ cut down to intercompany
+- Noted that TB/'s example keeps only the intercompany accounts: two layers, thirteen checks
+
+### 2026-12-07 - expense/ local copies
+- Noted that the user edits the app's two main files locally, and how to bring their copies in
+
 ### 2026-12-05 - rugby_urc/ one current entry sheet
 - Send the user the fresh entry sheet after every update; older copies cannot undo newer lines
+
+### 2026-12-05 - march_madness/ notes
+- Documented the Value tutorial, its workbook, their shared sheet layouts and the recalculation step
+
+### 2026-12-05 - TB/ web page
+- Documented `TB/build_site.py`, the GitHub Pages page, and the test's check of its engine
+
+### 2026-12-05 - Add TB/
+- Documented the intercompany consolidation example, its build steps and its independent check
 
 ### 2026-11-17 - expense/ Streamlit version
 - Noted that the user runs Streamlit 1.45 locally and the app must be tested against it

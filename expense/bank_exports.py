@@ -29,12 +29,6 @@ EXPORT_COLUMNS = {
                       'Balance': 'Current_acc_Balance'},
 }
 
-# What identifies a transaction across downloads. Balance is left out on purpose:
-# a download made part-way through a day prints a balance on what was, at the
-# time, that day's last transaction - a later download shows it without one.
-TRANSACTION_KEY = ['Date', 'Description', 'cash_in', 'cash_out']
-
-
 def to_number(values):
     """'6,941.59' -> 6941.59; blank -> NaN."""
     return pd.to_numeric(values.astype(str).str.replace(',', '', regex=False).str.strip(), errors='coerce')
@@ -68,13 +62,21 @@ def read_export(path):
     return account, df.reset_index(drop=True)
 
 
-def downloaded_at(path):
-    """When an export was made: from the bank's file name
-    (Transaction_Export_28.09.2026_17.13.csv), else the file's modified time."""
+def downloaded_at(path, last_date=pd.NaT):
+    """When an export was made.
+
+    Visa file names carry it (Transaction_Export_28.09.2026_17.13.csv). Current
+    account names carry the right time but some other date - downloads made on
+    28 Sep, 2 Nov and 16 Nov 2026 were named 01.08.2026, 01.10.2026 and
+    01.10.2026 - so a name dated before the file's own last transaction, which
+    can't be when it was downloaded, gives way to the file's modified time.
+    """
     match = re.search(r'(\d{2})\.(\d{2})\.(\d{4})_(\d{2})\.(\d{2})', path.name)
     if match:
         day, month, year, hour, minute = map(int, match.groups())
-        return datetime(year, month, day, hour, minute)
+        named = datetime(year, month, day, hour, minute)
+        if pd.isna(last_date) or named.date() >= last_date.date():
+            return named
     return datetime.fromtimestamp(path.stat().st_mtime)
 
 
@@ -99,7 +101,7 @@ def load_exports(folder):
             'Rows': 0 if df is None else len(df),
             'First date': pd.NaT if df is None or df.empty else df['Date'].min(),
             'Last date': pd.NaT if df is None or df.empty else df['Date'].max(),
-            'Downloaded': downloaded_at(path),
+            'Downloaded': downloaded_at(path, pd.NaT if df is None or df.empty else df['Date'].max()),
             'transactions': df,
         })
 
@@ -117,33 +119,34 @@ def stitch(downloads):
 
     `downloads` is a list of DataFrames from read_export, oldest download first.
 
-    Two downloads that both cover a day list that day's transactions
-    identically, so dropping repeated rows looks like the answer - but a day can
-    genuinely hold two identical transactions (two 4.50 coffees in the same
-    cafe), and both must stay. So each row is first numbered by how many times
-    the same transaction has already appeared in its own file (0, 1, 2...), and
-    duplicates are dropped on transaction + number. The second coffee is
-    number 1 in every download that has it, so it is kept, while the overlap
-    between downloads is counted once.
+    A download lists every day from its first transaction to its last as the bank
+    had them at that moment, so each day is taken whole from the newest download
+    that reaches it, and older downloads only fill in days no newer one covers.
+    Nothing is matched row by row, so a day that genuinely holds two identical
+    transactions (two 4.50 coffees in the same cafe) keeps both, a day a download
+    caught part-way through is completed by the next download, and when the bank
+    revises a transaction the newest version is the one used. Revisions happen: a
+    download made the evening a transaction is processed can list it provisionally.
+    The 16 Nov 2026 Visa download had 'TESCO STORES nnnn' where the next day's had
+    'TESCO STORES   nnnn', and the 15 Mar 2026 one had twenty purchases dated
+    12-15 Mar that every later download dates 16 Mar. Matching rows across
+    downloads, as this used to, counts those twice.
 
-    The same rule completes a partial day: a download made at lunchtime is
-    missing that afternoon's transactions, and the next download supplies them.
-    Where several downloads hold a transaction, the latest download's copy is kept.
+    This relies on downloads starting at the beginning of a day, as every one so
+    far has; if one ever didn't, the app's balance checks would show it.
     """
-    numbered = []
-    for file_order, df in enumerate(downloads):
-        df = df.copy()
-        df['occurrence'] = df.groupby(TRANSACTION_KEY, dropna=False).cumcount()
-        df['file_order'] = file_order
-        df['row_order'] = range(len(df))
-        numbered.append(df)
-
-    combined = pd.concat(numbered, ignore_index=True)
-    stitched = combined.drop_duplicates(TRANSACTION_KEY + ['occurrence'], keep='last')
-    # Within a day, rows that only an older download has go first: a newer
-    # download that starts part-way through a day is missing its earliest rows
-    stitched = stitched.sort_values(['Date', 'file_order', 'row_order'], kind='stable')
-    return stitched.drop(columns=['occurrence', 'file_order', 'row_order']).reset_index(drop=True)
+    taken, newer_spans = [], []
+    for df in reversed(downloads):
+        if df.empty:
+            continue
+        covered = pd.Series(False, index=df.index)
+        for first, last in newer_spans:
+            covered |= df['Date'].between(first, last)
+        taken.append(df[~covered])
+        newer_spans.append((df['Date'].min(), df['Date'].max()))
+    stitched = pd.concat(taken[::-1] or downloads, ignore_index=True)
+    # A stable sort keeps each day in its download's own order, so a day's last row is its latest
+    return stitched.sort_values('Date', kind='stable', ignore_index=True)
 
 
 def coverage_gaps(files):

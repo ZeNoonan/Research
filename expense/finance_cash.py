@@ -18,7 +18,9 @@ st.set_page_config(layout="wide",page_title = "Finance Cash Flow Analysis")
 #   exports/              every Transaction_Export_*.csv ever downloaded, Visa and current account
 #                         together. Never edit or delete them: they hold the history the bank drops
 #   coding_mapping.xlsx   Sheet1 Description -> Coding, Sheet2 Coding -> Alt_Coding
-#   finance_config.json   fixed start date, opening balances at that date, latest Visa balance
+#   finance_config.json   fixed start date, opening balances at that date, and visa_balances: the Visa
+#                         balance the bank showed at each Visa download, with that export's file name.
+#                         Add one each visit, never overwrite - the app checks them all (see Reconciliation)
 # README.md has the routine for each visit to the bank.
 MY_DATA_DIR = Path('C:/Users/Darragh/Documents/Finance')
 SAMPLE_DATA_DIR = Path(__file__).resolve().parent / 'sample_data'
@@ -33,7 +35,16 @@ if not config_path.exists():
     st.error(f"No finance_config.json in {DATA_DIR}. Copy the one in sample_data and put in your own "
              "start date and opening balances (see README.md).")
     st.stop()
-config = json.loads(config_path.read_text())
+try:
+    config = json.loads(config_path.read_text(encoding='utf-8-sig'))
+except json.JSONDecodeError as error:
+    st.error(f"finance_config.json isn't valid JSON - {error.msg} on line {error.lineno}. The usual causes: a "
+             "comma missing between two entries or an extra one after the last, the ... placeholder left in, "
+             "or a number written with a thousands comma or €.")
+    lines = error.doc.splitlines()
+    if lines:
+        st.code(lines[min(error.lineno, len(lines)) - 1] + '\n' + ' ' * (error.colno - 1) + '^')
+    st.stop()
 START_DATE = pd.Timestamp(config['start_date'])
 
 # -----------------------
@@ -342,35 +353,132 @@ if bank_balances.empty:
 closing_balance_current_account = bank_balances.iloc[-1]
 closing_date = bank_balances.index[-1]
 
-# The Visa export has no balance column, so its closing balance is typed in (update the default in finance_config.json)
-closing_balance_visa = st.number_input("Visa Closing Balance", value=float(config['visa_closing_balance']), format="%.2f")
+# The Visa export has no balance column, so the balance the bank shows when you download the Visa export
+# goes into visa_balances in finance_config.json, with that export's file name. Each one is checked by
+# rebuilding the history from the exports you had then, as this app would have that evening, so every
+# one keeps being checked as new downloads arrive. (The bank's balance leaves out pending transactions,
+# and so does the download.)
+visa_files = export_files[export_files['Account'] == bank_exports.VISA].reset_index(drop=True)
+visa_downloads = exports[bank_exports.VISA]  # same order as visa_files: oldest download first
 
-# Each account reconciled separately, so a shortfall on one can't hide behind the other
+
+def money(value):
+    return '-' if abs(value) < 0.005 else f'{value:,.2f}'
+
+
+def as_number(value):
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return np.nan
+
+
+visa_entries = config.get('visa_balances') or []
+if isinstance(visa_entries, dict):
+    visa_entries = [visa_entries]
+if not isinstance(visa_entries, list):
+    st.error('visa_balances should be a list of entries: [{"file": "...", "balance": -250.75}, ...]')
+    visa_entries = []
+if 'visa_closing_balance' in config and not visa_entries:
+    st.error("finance_config.json still has visa_closing_balance: it has been replaced by visa_balances (see below)")
+visa_checks = {}
+for position, entry in enumerate(visa_entries, start=1):
+    if not isinstance(entry, dict):
+        st.error(f'visa_balances entry {position} should look like {{"file": "...", "balance": -250.75}}')
+        continue
+    file, balance = entry.get('file'), as_number(entry.get('balance'))
+    unknown = sorted(set(entry) - {'file', 'balance', 'note'})
+    if unknown:
+        st.warning(f"visa_balances entry {position}: {', '.join(unknown)} isn't read - only file, balance and note are")
+    if not file:
+        st.error(f'visa_balances entry {position} has no "file": name the Visa export the balance goes with')
+    elif file not in visa_files['File'].tolist():
+        st.error(f"visa_balances entry {position}: there's no Visa export called {file} in exports/")
+    elif np.isnan(balance):
+        st.error(f"visa_balances entry {position} ({file}): the balance is missing or isn't a number - "
+                 "write it like -250.75")
+    elif file in visa_checks:
+        st.error(f"visa_balances has two balances for {file}: keep the one the bank showed and delete the other")
+    else:
+        order = visa_files.index[visa_files['File'] == file][0]
+        then = bank_exports.stitch(visa_downloads[:order + 1])
+        then = then[then['Date'] >= START_DATE]
+        visa_checks[file] = {'order': order, 'Downloaded': visa_files.loc[order, 'Downloaded'], 'Bank': balance,
+                             'Transactions': (then['cash_in'] - then['cash_out']).sum()}
+
+if visa_checks:
+    visa_check = pd.DataFrame.from_dict(visa_checks, orient='index').sort_values('order')
+    visa_check['Calculated'] = visa_opening_balance + visa_check['Transactions']
+    visa_check['Difference'] = visa_check['Bank'] - visa_check['Calculated']
+    latest_visa = visa_check.iloc[-1]
+
+# Each account reconciled separately, so a shortfall on one can't hide behind the other.
+# Visa is checked at its latest balance in visa_balances (left out until there is one)
 reconciliation = pd.DataFrame({
     'Opening Balance': [visa_opening_balance, current_acc_opening_balance],
-    'Transactions': [visa_transactions['amount'].sum(), current_acc_transactions['amount'].sum()],
-    'Actual Closing Balance': [closing_balance_visa, closing_balance_current_account],
-}, index=['Visa', 'Current Account'])
+    'Transactions': [latest_visa['Transactions'] if visa_checks else np.nan, current_acc_transactions['amount'].sum()],
+    'Actual Closing Balance': [latest_visa['Bank'] if visa_checks else np.nan, closing_balance_current_account],
+}, index=['Visa', 'Current Account']).dropna()
 reconciliation.loc['Total'] = reconciliation.sum()
 reconciliation['Expected Closing Balance'] = reconciliation['Opening Balance'] + reconciliation['Transactions']
 reconciliation['Difference'] = reconciliation['Actual Closing Balance'] - reconciliation['Expected Closing Balance']
 reconciliation = reconciliation[['Opening Balance', 'Transactions', 'Expected Closing Balance',
                                  'Actual Closing Balance', 'Difference']]
 
-st.write(f"Opening balances at {START_DATE:%d %b %Y}. Current account closing balance: the last one "
-         f"the bank printed, on {closing_date:%d %b %Y}.")
-st.dataframe(reconciliation.style.format(lambda v: '-' if abs(v) < 0.005 else f'{v:,.2f}'))
+visa_closing = (f"Visa, the one the bank showed at the download of {latest_visa['Downloaded']:%d %b %Y %H:%M}; "
+                if visa_checks else "")
+st.write(f"Opening balances at {START_DATE:%d %b %Y}. Closing balances: {visa_closing}current account, the last "
+         f"one the bank printed, on {closing_date:%d %b %Y}.")
+st.dataframe(reconciliation.style.format(money))
 
+# An earlier Visa balance that agrees proves the opening balance, so the hint about it would mislead
+visa_agreed_before = bool(visa_checks) and (visa_check['Difference'].abs() < 0.005).any()
 if np.isclose(reconciliation['Difference'], 0, atol=0.01).all():
     st.success(f"✅ Reconciliation PASSED - Balances match!")
 else:
     st.error(f"❌ Reconciliation FAILED")
-    for account in ['Visa', 'Current Account']:
+    for account in reconciliation.index.drop('Total'):
         row = reconciliation.loc[account]
-        if not np.isclose(row['Difference'], 0, atol=0.01):
-            st.write(f"- {account} is out by €{row['Difference']:,.2f}. If its closing balance is right, "
-                     f"its opening balance at {START_DATE:%d %b %Y} would have to be "
-                     f"€{row['Actual Closing Balance'] - row['Transactions']:,.2f}.")
+        if np.isclose(row['Difference'], 0, atol=0.01):
+            continue
+        message = f"- {account} is out by €{row['Difference']:,.2f}."
+        if not (account == 'Visa' and visa_agreed_before):
+            message += (f" If its closing balance is right, its opening balance at {START_DATE:%d %b %Y} would "
+                        f"have to be €{row['Actual Closing Balance'] - row['Transactions']:,.2f}.")
+        st.write(message)
+
+# Every Visa balance in visa_balances, each against the exports there were when it was read. The first
+# one that disagrees shows which download brought the problem in - or which balance was typed in wrong
+if visa_checks:
+    st.write("Each balance in visa_balances, against the history rebuilt from the Visa exports there were then:")
+    visa_table = visa_check.assign(Downloaded=visa_check['Downloaded'].dt.strftime('%d %b %Y %H:%M'))
+    visa_table = visa_table.rename_axis('File').reset_index().set_index('Downloaded')
+    st.dataframe(visa_table[['Bank', 'Calculated', 'Difference', 'File']]
+                 .style.format(money, subset=['Bank', 'Calculated', 'Difference']))
+    disagree = visa_check[visa_check['Difference'].abs() > 0.005]
+    if disagree.empty:
+        st.success(f"✅ Visa agrees with every balance in visa_balances ({len(visa_check)})")
+    else:
+        first = disagree.iloc[0]
+        agreed = visa_check[(visa_check['order'] < first['order']) & (visa_check['Difference'].abs() <= 0.005)]
+        since = f"agrees up to the download of {agreed['Downloaded'].iloc[-1]:%d %b %Y} but " if len(agreed) else ""
+        st.error(f"❌ Visa {since}disagrees at the download of {first['Downloaded']:%d %b %Y %H:%M}: that balance "
+                 "was typed in wrong, or the exports up to then are missing something")
+        if abs(first['Bank'] + first['Calculated']) < 0.005:
+            st.write("That balance is the calculated one with its sign flipped: money owed on the card is negative.")
+
+newest_visa = visa_files['File'].iloc[-1]
+if newest_visa not in visa_checks:
+    snippet = f'{{"file": "{newest_visa}", "balance": ...}}'
+    if visa_entries:
+        where, snippet = "straight after the last entry in visa_balances", ', ' + snippet
+    elif 'visa_balances' in config:
+        where = "between the [ ] of visa_balances"
+    else:
+        where, snippet = "after the } that closes opening_balances", f',\n"visa_balances": [{snippet}]'
+    st.info(f"Add the Visa balance the bank showed when you downloaded {newest_visa} (not counting pending "
+            f"transactions, negative when you owe it): paste this {where}, with the balance in place of the ...")
+    st.code(snippet, language='json')
 
 # The current account can also be checked day by day: the bank prints its balance at the
 # end of each day, so the first day that disagrees is where a transaction is missing or doubled
@@ -501,9 +609,8 @@ def apply_color_negative(series):
 # Apply styling
 styled_df = display_df.style.format(format_values).apply(apply_color_negative, axis=1)
 
-# Tables and charts get no width argument. The default (full width, faceted charts at their natural
-# width) is the same in every Streamlit from 1.45 on, but asking for full width differs by version:
-# use_container_width=True in older ones, width='stretch' in newer ones, and the wrong one crashes
+# Tables and charts fill the page width by default. Don't add width='stretch' to these calls:
+# Streamlit 1.45 (the stream_4 env) only accepts a number of pixels there and raises a TypeError
 st.dataframe(styled_df)
 
 # -----------------------
