@@ -24,7 +24,8 @@ depends on hold:
 12. the model runs on the closing line, and on the opening line until then;
 13. an entry sheet can never erase a stored value: not a column it lacks (an
     older export), and not a blank cell (a sheet exported before the latest
-    results were loaded); nor can an older copy change a played match's line;
+    results were loaded); nor can an older copy change a played match's line,
+    or a line loaded after the copy was made;
 14. LGT is the turnovers-conceded differential - zero-sum, and blind to
     turnovers won;
 15. a whole past season loads from the scrape: quoted lines kept, the rest
@@ -50,6 +51,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -501,6 +503,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
         data = Path(tmp)
         entry_sheet.DATA_DIR = entry_sheet.HERE = data
+        entry_sheet.ENTRY_DIR = data / "entry"      # no stamped export until (g)
         old_layout = ["line_source", "home_turnovers_won", "away_turnovers_won"]
         results = ["home_score", "away_score", "home_turnovers_conceded",
                    "away_turnovers_conceded", "home_turnovers_won", "away_turnovers_won"]
@@ -609,6 +612,79 @@ def main() -> int:
         sheet.to_csv(data / "cut.csv", index=False)
         entry_sheet.import_sheet(2026, data / "cut.csv")
         passed &= check("a fixture missing from the sheet is kept", stored().equals(before))
+
+        # (g) one current copy. A line loaded from a screenshot after a copy of
+        # the sheet was made must survive that copy coming back.
+        from openpyxl import load_workbook
+
+        def type_into(path: Path, match: tuple, col: str, value) -> None:
+            book = load_workbook(path)
+            rows = book["Fixtures"]
+            head = [c.value for c in rows[1]]
+            for row in rows.iter_rows(min_row=2):
+                cells = dict(zip(head, row))
+                if (cells["home"].value, cells["away"].value) == match:
+                    cells[col].value = value
+            book.save(path)
+
+        def line(match: tuple, col: str) -> str:
+            got = stored()
+            return got[(got["home"] == match[0]) & (got["away"] == match[1])][col].iloc[0]
+
+        def load(path: Path, **flags) -> str:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                entry_sheet.import_sheet(2026, path, **flags)
+            return out.getvalue()
+
+        clock = entry_sheet._now
+        season.to_csv(data / "season_2026.csv", index=False)
+        r2 = season[season["round"] == 2]
+        first, second = [tuple(r2.iloc[i][["home", "away"]]) for i in (0, 1)]
+        was = float(line(first, "closing_line"))
+        entry_sheet._now = lambda: "2026-09-21 09:00:00 UTC"
+        with contextlib.redirect_stdout(io.StringIO()):
+            entry_sheet.export(2026, False)
+        shutil.copy(data / "entry" / "urc_2026_entry.xlsx", data / "laptop.xlsx")
+        passed &= check("an export is stamped with its version",
+                        entry_sheet.sheet_version(data / "laptop.xlsx")
+                        == "2026-09-21 09:00:00 UTC")
+        # Friday: a screenshot moves the first match's close, and a new copy is made.
+        moved_line = season.copy()
+        at = moved_line.index[(moved_line["home"] == first[0]) & (moved_line["away"] == first[1])]
+        moved_line.loc[at, "closing_line"] = was - 2
+        moved_line.to_csv(data / "season_2026.csv", index=False)
+        entry_sheet._now = lambda: "2026-09-25 18:00:00 UTC"
+        with contextlib.redirect_stdout(io.StringIO()):
+            entry_sheet.export(2026, False)
+        # Saturday: the laptop's older copy comes back, with a new opening line typed.
+        type_into(data / "laptop.xlsx", second, "opening_line", -9.5)
+        said = load(data / "laptop.xlsx")
+        passed &= check("an older copy cannot undo a line loaded since",
+                        float(line(first, "closing_line")) == was - 2
+                        and "OLDER than the latest" in said and "kept" in said)
+        passed &= check("but a new line in it is applied",
+                        float(line(second, "opening_line")) == -9.5)
+        load(data / "laptop.xlsx", accept_older=True)
+        passed &= check("and --accept-older applies its changed line",
+                        float(line(first, "closing_line")) == was)
+        # The latest copy, typed into, is applied as it stands.
+        moved_line.to_csv(data / "season_2026.csv", index=False)
+        latest = data / "entry" / "urc_2026_entry.xlsx"
+        shutil.copy(latest, data / "current.xlsx")
+        type_into(data / "current.xlsx", first, "closing_line", was - 3)
+        said = load(data / "current.xlsx")
+        passed &= check("the latest copy's changes are applied",
+                        float(line(first, "closing_line")) == was - 3
+                        and "the latest" in said)
+        moved_line.to_csv(data / "season_2026.csv", index=False)
+        sheet = moved_line.copy()
+        sheet.loc[at, "closing_line"] = was + 4
+        sheet.to_csv(data / "plain.csv", index=False)
+        load(data / "plain.csv")
+        passed &= check("a sheet with no version counts as an older copy",
+                        float(line(first, "closing_line")) == was - 2)
+        entry_sheet._now = clock
 
     print("\n14. LGT is the conceded differential, not own conceded minus own won")
     with tempfile.TemporaryDirectory() as tmp:

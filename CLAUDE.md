@@ -85,6 +85,11 @@ Research/
   passed": it recomputes every published figure (report, shadow votes, site, bet tracker)
   **without importing the pipeline**; keep it that way. `python3 test_pipeline.py` checks the
   plumbing on generated data. See `rugby_urc/README.md`, *Each week* and *Tests*.
+  Lines arrive as entry sheets or bookmaker screenshots. **After any update, run
+  `entry_sheet.py export` and send the user the fresh `rugby_urc/entry/urc_2026_entry.xlsx`**:
+  it is the one current copy they type into. Each export is version-stamped, and an older copy
+  cannot change a stored line for an unplayed match (listed instead: ask the user, then
+  `--accept-older` if theirs is newer). See the README, *Lines from the phone or the laptop*.
   **Before setting up 2027-28**, ask the user whether the power factor keeps its rule or switches
   to the 3-point version (shadow factor `power_3`), then move `POWER_RULE_DECIDED_FOR` in
   `season_report.py` on; `season_report.py`, `import_fixtures.py` and the site raise it once the
@@ -538,6 +543,9 @@ _To be documented: How to get help, who to contact for specific areas_
 
 ### 2026-12-07 - expense/ local copies
 - Noted that the user edits the app's two main files locally, and how to bring their copies in
+
+### 2026-12-05 - rugby_urc/ one current entry sheet
+- Send the user the fresh entry sheet after every update; older copies cannot undo newer lines
 
 ### 2026-12-05 - march_madness/ notes
 - Documented the Value tutorial, its workbook, their shared sheet layouts and the recalculation step
