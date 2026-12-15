@@ -192,21 +192,21 @@ Week,Day,Date,Time,Winner/tie,venue_marker,Loser/tie,Pts,Pts.1,TOW,TOL
 13,Sun,2026-12-06,4:25PM,Minnesota Vikings,,Carolina Panthers,30.0,17.0,1.0,0.0
 13,Sun,2026-12-06,8:20PM,Pittsburgh Steelers,,Houston Texans,13.0,10.0,1.0,1.0
 13,Mon,2026-12-07,8:15PM,Seattle Seahawks,,Dallas Cowboys,36.0,10.0,0.0,3.0
-14,Thu,2026-12-10,8:15PM,Minnesota Vikings,@,New England Patriots,,,,
-14,Sun,2026-12-13,1:00PM,Atlanta Falcons,@,Cleveland Browns,,,,
-14,Sun,2026-12-13,1:00PM,Chicago Bears,@,Miami Dolphins,,,,
-14,Sun,2026-12-13,1:00PM,Indianapolis Colts,@,Philadelphia Eagles,,,,
-14,Sun,2026-12-13,1:00PM,Denver Broncos,@,New York Jets,,,,
-14,Sun,2026-12-13,1:00PM,Houston Texans,@,Washington Commanders,,,,
-14,Sun,2026-12-13,1:00PM,New Orleans Saints,@,Carolina Panthers,,,,
-14,Sun,2026-12-13,1:00PM,Tennessee Titans,@,Detroit Lions,,,,
-14,Sun,2026-12-13,1:00PM,Tampa Bay Buccaneers,@,Baltimore Ravens,,,,
-14,Sun,2026-12-13,4:05PM,Los Angeles Chargers,@,Las Vegas Raiders,,,,
-14,Sun,2026-12-13,4:25PM,Kansas City Chiefs,@,Cincinnati Bengals,,,,
-14,Sun,2026-12-13,4:25PM,New York Giants,@,Seattle Seahawks,,,,
-14,Sun,2026-12-13,4:25PM,Los Angeles Rams,@,San Francisco 49ers,,,,
-14,Sun,2026-12-13,8:20PM,Buffalo Bills,@,Green Bay Packers,,,,
-14,Mon,2026-12-14,8:15PM,Pittsburgh Steelers,@,Jacksonville Jaguars,,,,
+14,Thu,2026-12-10,8:15PM,Minnesota Vikings,@,New England Patriots,10.0,9.0,3.0,2.0
+14,Sun,2026-12-13,1:00PM,Cleveland Browns,,Atlanta Falcons,27.0,13.0,1.0,0.0
+14,Sun,2026-12-13,1:00PM,Chicago Bears,@,Miami Dolphins,29.0,23.0,1.0,0.0
+14,Sun,2026-12-13,1:00PM,Indianapolis Colts,@,Philadelphia Eagles,27.0,0.0,1.0,2.0
+14,Sun,2026-12-13,1:00PM,Denver Broncos,@,New York Jets,24.0,22.0,1.0,0.0
+14,Sun,2026-12-13,1:00PM,Washington Commanders,,Houston Texans,22.0,19.0,0.0,1.0
+14,Sun,2026-12-13,1:00PM,Carolina Panthers,,New Orleans Saints,52.0,35.0,0.0,2.0
+14,Sun,2026-12-13,1:00PM,Detroit Lions,,Tennessee Titans,31.0,24.0,0.0,0.0
+14,Sun,2026-12-13,1:00PM,Tampa Bay Buccaneers,@,Baltimore Ravens,33.0,32.0,1.0,3.0
+14,Sun,2026-12-13,4:05PM,Los Angeles Chargers,@,Las Vegas Raiders,41.0,18.0,1.0,0.0
+14,Sun,2026-12-13,1:00PM,Cincinnati Bengals,,Kansas City Chiefs,30.0,20.0,1.0,3.0
+14,Sun,2026-12-13,4:25PM,Seattle Seahawks,,New York Giants,38.0,10.0,0.0,2.0
+14,Sun,2026-12-13,4:25PM,San Francisco 49ers,,Los Angeles Rams,27.0,12.0,0.0,2.0
+14,Sun,2026-12-13,8:20PM,Buffalo Bills,@,Green Bay Packers,40.0,37.0,2.0,0.0
+14,Mon,2026-12-14,8:15PM,Jacksonville Jaguars,,Pittsburgh Steelers,27.0,9.0,2.0,1.0
 15,Thu,2026-12-17,8:15PM,San Francisco 49ers,@,Los Angeles Chargers,,,,
 15,Sat,2026-12-19,5:00PM,Seattle Seahawks,@,Philadelphia Eagles,,,,
 15,Sat,2026-12-19,8:20PM,Chicago Bears,@,Buffalo Bills,,,,
