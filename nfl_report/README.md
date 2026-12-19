@@ -15,7 +15,6 @@
    no week-8 bets are logged yet; the system's week-8 picks were Lions −3.5 W,
    Titans +12.5 W, Ravens +3.5 L and Eagles +6.5 L, plus week 9's Thursday
    Ravens +10 L). Week 12's Wednesday Packers +2.5 and all of week 13 were not bet.
-   Also your week-14 slips, if you bet that week.
 
 ### Every week, to keep 2026–27 running
 
