@@ -1,6 +1,8 @@
-# This repo is public: real bank exports, mappings and balances must never be committed.
+# This repo is public: real bank exports, mappings, keyword rules and balances must never be committed.
 # Only the made-up files in sample_data/ are tracked.
 *.csv
 *.xlsx
 finance_config.json
+keyword_rules.json
 !sample_data/**
+__pycache__/

@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -18,54 +19,73 @@ st.set_page_config(layout="wide",page_title = "Finance Cash Flow Analysis")
 #   exports/              every Transaction_Export_*.csv ever downloaded, Visa and current account
 #                         together. Never edit or delete them: they hold the history the bank drops
 #   coding_mapping.xlsx   Sheet1 Description -> Coding, Sheet2 Coding -> Alt_Coding
+#   keyword_rules.json    "text": "Coding", for whatever the mapping doesn't code (see Keyword-based coding below)
 #   finance_config.json   fixed start date, opening balances at that date, and visa_balances: the Visa
 #                         balance the bank showed at each Visa download, with that export's file name.
-#                         Add one each visit, never overwrite - the app checks them all (see Reconciliation)
+#                         Add one each visit - the app checks the latest and shows the last two (see Reconciliation)
 # README.md has the routine for each visit to the bank.
-MY_DATA_DIR = Path('C:/Users/Darragh/Documents/Finance')
+# The FINANCE_DATA_DIR environment variable, when set, points somewhere else: the tests use it to keep off your data
+MY_DATA_DIR = Path(os.environ.get('FINANCE_DATA_DIR', Path.home() / 'Documents' / 'Finance'))
 SAMPLE_DATA_DIR = Path(__file__).resolve().parent / 'sample_data'
 
-use_sample_data = st.sidebar.checkbox('Use sample data', value=not MY_DATA_DIR.exists())
+# Where your data folder isn't there (another computer, or the tests), the made-up sample data is shown instead
+use_sample_data = not MY_DATA_DIR.exists()
 DATA_DIR = SAMPLE_DATA_DIR if use_sample_data else MY_DATA_DIR
 if use_sample_data:
-    st.info(f"Showing made-up sample data from {SAMPLE_DATA_DIR}")
+    st.info(f"There's no {MY_DATA_DIR}, so this is made-up sample data from {SAMPLE_DATA_DIR}")
+
+
+def read_json(path, usual_causes):
+    """What a JSON file in the data folder holds. One that can't be read gets an error saying where, and
+    the app stops"""
+    try:
+        return json.loads(path.read_text(encoding='utf-8-sig'))
+    except UnicodeDecodeError:
+        st.error(f"{path.name} isn't saved as UTF-8: open it in an editor and save it again as UTF-8.")
+        st.stop()
+    except json.JSONDecodeError as error:
+        st.error(f"{path.name} isn't valid JSON - {error.msg} on line {error.lineno}. The usual causes: "
+                 f"{usual_causes}.")
+        lines = error.doc.splitlines()
+        if lines:
+            st.code(lines[min(error.lineno, len(lines)) - 1] + '\n' + ' ' * (error.colno - 1) + '^')
+        st.stop()
+
 
 config_path = DATA_DIR / 'finance_config.json'
 if not config_path.exists():
     st.error(f"No finance_config.json in {DATA_DIR}. Copy the one in sample_data and put in your own "
              "start date and opening balances (see README.md).")
     st.stop()
-try:
-    config = json.loads(config_path.read_text(encoding='utf-8-sig'))
-except json.JSONDecodeError as error:
-    st.error(f"finance_config.json isn't valid JSON - {error.msg} on line {error.lineno}. The usual causes: a "
-             "comma missing between two entries or an extra one after the last, the ... placeholder left in, "
-             "or a number written with a thousands comma or €.")
-    lines = error.doc.splitlines()
-    if lines:
-        st.code(lines[min(error.lineno, len(lines)) - 1] + '\n' + ' ' * (error.colno - 1) + '^')
-    st.stop()
+config = read_json(config_path, "a comma missing between two entries or an extra one after the last, the ... "
+                                "placeholder left in, or a number written with a thousands comma or €")
 START_DATE = pd.Timestamp(config['start_date'])
 
 # -----------------------
 # Load every export and stitch the downloads together
 # -----------------------
-# The bank only exports the last 24 months, so each download starts on a different day.
-# Instead of reading one file per account, every download in exports/ is read and
-# bank_exports rebuilds one continuous history from them all, counting the overlaps once.
+# Each download reaches back only so far (24 months until late 2026; by default a few weeks or
+# months since, different for each account), so each one starts on a different day.
+# Instead of reading one file per account, every download in exports/ is read (which account
+# each is comes from its column headings, never its name) and bank_exports rebuilds one
+# continuous history from them all, counting the overlaps once.
 # Everything before START_DATE is then dropped, so the opening balances never move.
 exports, export_files = bank_exports.load_exports(DATA_DIR / 'exports')
 
 st.subheader("Bank Exports Used")
 st.write(f"Fixed start date: **{START_DATE:%d %b %Y}** (from finance_config.json)")
-st.dataframe(export_files, hide_index=True, column_config={
+st.dataframe(export_files.drop(columns='Same as'), hide_index=True, column_config={
+    'Pending': st.column_config.NumberColumn(
+        help="Pending card transactions in the file, left out: the balance the bank shows leaves them out "
+             "too, and a later download has them once they're processed"),
     'First date': st.column_config.DateColumn(format='D MMM YYYY'),
     'Last date': st.column_config.DateColumn(format='D MMM YYYY'),
     'Downloaded': st.column_config.DatetimeColumn(format='D MMM YYYY HH:mm'),
 })
 
 if export_files['Account'].str.startswith('skipped').any():
-    st.warning("Some files in exports/ were skipped - see the Account column above")
+    st.warning("Some files in exports/ were skipped - the Account column above says why. If the bank has "
+               "renamed a column, add the new name to EXPORT_COLUMNS in bank_exports.py")
 
 account_labels = {bank_exports.VISA: 'Visa', bank_exports.CURRENT_ACCOUNT: 'Current account'}
 for account, label in account_labels.items():
@@ -80,10 +100,48 @@ for account, label in account_labels.items():
         st.warning(f"{label}: no export covers {covered_to:%d %b %Y} to {resumes:%d %b %Y}. "
                    "If there were transactions in between, they are missing.")
 
-last_dates = export_files.groupby('Account')['Last date'].max()
-if abs(last_dates[bank_exports.VISA] - last_dates[bank_exports.CURRENT_ACCOUNT]) > pd.Timedelta(days=3):
-    st.warning(f"Visa runs to {last_dates[bank_exports.VISA]:%d %b %Y} but the current account to "
-               f"{last_dates[bank_exports.CURRENT_ACCOUNT]:%d %b %Y} - download both so the months line up")
+# An account whose latest download is identical to one made on an earlier day, and ends days before it,
+# was most likely given the old export again: the current account's made at 21:03 on 15 Dec 2026 was the
+# 8 Dec one, byte for byte (see bank_exports.stale_repeat)
+in_a_sentence = {bank_exports.VISA: 'the Visa', bank_exports.CURRENT_ACCOUNT: 'the current account'}
+stale = {}
+for account in account_labels:
+    files = export_files[export_files['Account'] == account]
+    repeat = bank_exports.stale_repeat(files)
+    if repeat:
+        stale[account] = repeat
+        latest, original = repeat
+        st.warning(f"{latest['File']} is identical to {original['File']}, downloaded "
+                   f"{original['Downloaded']:%d %b %Y %H:%M}, so {in_a_sentence[account]} still ends on "
+                   f"{files['Last date'].max():%d %b %Y}. Unless nothing has gone through it since, the bank has "
+                   "given you the old export: download it again, and if the same comes back, set the dates in "
+                   "the bank's form.")
+
+# When the accounts' transactions end days apart, the last months only have one of them. Downloaded on
+# different days, download both. Downloaded the same day, there's nothing to do: an account can just have
+# had nothing through it, as the current account often goes a week. Either way, when the account behind
+# was given an old export, the warning above says why
+last_dates = export_files.groupby('Account')['Last date'].max()[list(account_labels)]
+download_days = export_files.groupby('Account')['Downloaded'].max()[list(account_labels)].dt.normalize()
+if last_dates.notna().all() and last_dates.max() - last_dates.min() > pd.Timedelta(days=3):
+    behind, ahead = last_dates.idxmin(), last_dates.idxmax()
+    if behind not in stale and download_days.nunique() > 1:
+        st.warning(f"Visa runs to {last_dates[bank_exports.VISA]:%d %b %Y} but the current account to "
+                   f"{last_dates[bank_exports.CURRENT_ACCOUNT]:%d %b %Y} - download both so the months line up")
+    elif behind not in stale:
+        st.info(f"{in_a_sentence[behind].capitalize()}'s transactions end on {last_dates[behind]:%d %b %Y} and "
+                f"{in_a_sentence[ahead]}'s on {last_dates[ahead]:%d %b %Y}, though both were downloaded on "
+                f"{download_days.iloc[0]:%d %b %Y}: nothing has gone through {in_a_sentence[behind]} since, unless "
+                "the bank gave you an old export.")
+
+# The bank's default date range differs by account and has changed before, so instead of assuming
+# one, the app measures how far back the latest exports reached and works out when the next
+# download has to be made for that range to still overlap what you have
+due = bank_exports.download_by(export_files)
+reached = ' and '.join(f"{row['Reach']} days ({account_labels[account]})" for account, row in due.iterrows())
+st.info(f"Download both again by **{due['Due'].min():%d %b %Y}**, so the bank's default date range still "
+        f"overlaps what you have by two weeks: the latest exports reached back {reached}. If you're later "
+        "than that, set an earlier start date in the bank's form.")
 
 visa_transactions = bank_exports.stitch(exports[bank_exports.VISA])
 current_acc_transactions = bank_exports.stitch(exports[bank_exports.CURRENT_ACCOUNT])
@@ -116,7 +174,7 @@ current_acc_transactions['source'] = 'Current_Account'
 # Parsing to numeric and fillna
 # -----------------------
 
-# Done in bank_exports.read_export: the thousand separators ("6,941.59") are stripped
+# Done in bank_exports.read_export: the thousand separators ("5,276.83") are stripped
 # from cash_in, cash_out and Balance before converting to numbers.
 
 
@@ -204,83 +262,26 @@ uncoded_transactions = transactions_merged[
 
 
 # -----------------------
-# Keyword-based coding rules and in lowercase for matching
+# Keyword-based coding rules, for whatever the mapping doesn't code
 # -----------------------
-KEYWORD_RULES = {
-    'tesco': 'Groceries',
-    'aldi': 'Groceries',
-    'dunnes': 'Groceries',
-    'lidl': 'Groceries',
-    'centra': 'Groceries',
-    'supervalu': 'Groceries',
-    'sv': 'Groceries',
-    'netflix': 'netflix',
-    'spotify': 'Spotify/Computer/Newspaper',
-    'uber': 'Transport',
-    'bolt': 'Transport',
-    'fuel': 'Transport',
-    'luas': 'Transport',
-    'electric': 'Utilities',
-    'gas': 'Utilities',
-    'internet': 'Utilities',
-    'greyhound': 'Utilities',
-    'phone': 'phone',
-    'amazon': 'amazon',
-    'amzn': 'amazon',
-    'claude': 'amazon',
-    ' car ': 'Car',
-    'car': 'Car',
-    'maxol': 'Car',
-    'mizuno': 'Clothes',
-    'autoservice': 'Car',
-    'butlers': 'Café',
-    'brewery': 'Social',
-    'cafe': 'Café',
-    'fee-qtr': 'Bank/Visa Charges',
-    'independent.ie': 'Spotify/Computer/Newspaper',
-    'garden': 'Household Sundries',
-    'point cash': 'ATM Withdrawal',
-    'bus stop': 'Café',
-    'penneys': 'Clothes',
-    'wimbledon' : 'UK',
-    'golf' : 'Golf',
-    'pierced' : 'Anna',
-    'cloud picker' : 'Café',
-    'mangan' : 'Social',
-    'regatta' : 'Clothes',
-    'organic' : 'Groceries',
-    'ryanair' : 'Holidays',
-    'gatwick' : 'UK',
-    'coffee' : 'Café',
-    'armour' : 'Clothes',
-    'temple hair' : 'Beauty/Hair',
-    'temple' : 'Take-Away',
-    'art and hobby' : 'Anna',
-    'supermac' : 'Take-Away',
-    'smyths toys' : 'Presents',
-    'revolut' : 'Social',
-    'hubbard' : 'Café',
-    'kildare village' : 'Clothes',
-    'symths' : 'Social',
-    'blooming' : 'Presents',
-    'searsons' : 'Social',
-    'puma' : 'Clothes',
-    'account fee' : 'Bank/Visa Charges',
-    'gran canaria' : 'Holidays',
-    'aeropuerto' : 'Holidays',
-    'wildlands' : 'Holidays',
-    'aer lingus' : 'Holidays',
-    'youtube' : 'TV',
-    'debbie' : 'Andrew',
-    'brownes' : 'Café',
-    'sourdough' : 'Café',
-    'jewellers' : 'Present',
-    'third space' : 'Café',
-    'irish rail' : 'Social',
-    'harvey norman' : 'Household Sundries',
-    'river island' : 'Clothes',
-    
-}
+# They're in keyword_rules.json in the data folder, not here: they name family, shops and places, and the
+# repo is public. Each rule is "text": "Coding". A description containing the text, in any case, gets that
+# Coding, and the first rule that matches wins, so put longer, more particular texts first
+rules_path = DATA_DIR / 'keyword_rules.json'
+if rules_path.exists():
+    KEYWORD_RULES = read_json(rules_path, 'a comma missing between two rules or an extra one after the last, '
+                                          'or a quote missing')
+    if not isinstance(KEYWORD_RULES, dict) or not all(
+            text.strip() and isinstance(coding, str) and coding.strip() for text, coding in KEYWORD_RULES.items()):
+        st.error('keyword_rules.json should be {"text": "Coding", ...}, with every text and Coding in quotes '
+                 'and none of them empty')
+        st.stop()
+    # In lower case, as the descriptions are matched, so a text typed in capitals matches too
+    KEYWORD_RULES = {text.lower(): coding for text, coding in KEYWORD_RULES.items()}
+else:
+    KEYWORD_RULES = {}
+    st.info(f"There's no keyword_rules.json in {DATA_DIR}, so only coding_mapping.xlsx codes the transactions. "
+            "To code by keyword too, copy the one in sample_data there and put in your own rules (see README.md).")
 
 
 # So focus on the uncoded transactions dataframe
@@ -354,16 +355,21 @@ closing_balance_current_account = bank_balances.iloc[-1]
 closing_date = bank_balances.index[-1]
 
 # The Visa export has no balance column, so the balance the bank shows when you download the Visa export
-# goes into visa_balances in finance_config.json, with that export's file name. Each one is checked by
-# rebuilding the history from the exports you had then, as this app would have that evening, so every
-# one keeps being checked as new downloads arrive. (The bank's balance leaves out pending transactions,
-# and so does the download.)
+# goes into visa_balances in finance_config.json, with that export's file name. Each one is compared with
+# the history rebuilt from the exports you had then, as this app would have had it that evening. (The
+# bank's balance leaves out pending transactions. Since Dec 2026 the download lists them, but bank_exports
+# leaves them out too. It can also leave out the ones processed on the day of the download: see below.)
 visa_files = export_files[export_files['Account'] == bank_exports.VISA].reset_index(drop=True)
 visa_downloads = exports[bank_exports.VISA]  # same order as visa_files: oldest download first
 
 
 def money(value):
     return '-' if abs(value) < 0.005 else f'{value:,.2f}'
+
+
+def that_days(count):
+    """The words for the transactions processed on the day of a download: what to call them, then 'them'."""
+    return ('the transaction', 'it') if count == 1 else (f'the {count} transactions', 'them')
 
 
 def as_number(value):
@@ -387,13 +393,23 @@ for position, entry in enumerate(visa_entries, start=1):
         st.error(f'visa_balances entry {position} should look like {{"file": "...", "balance": -250.75}}')
         continue
     file, balance = entry.get('file'), as_number(entry.get('balance'))
+    # Windows hides the .csv on the end of the names, so a name without it is taken to mean it
+    if isinstance(file, str) and file and not file.lower().endswith('.csv'):
+        file += '.csv'
     unknown = sorted(set(entry) - {'file', 'balance', 'note'})
     if unknown:
         st.warning(f"visa_balances entry {position}: {', '.join(unknown)} isn't read - only file, balance and note are")
     if not file:
         st.error(f'visa_balances entry {position} has no "file": name the Visa export the balance goes with')
     elif file not in visa_files['File'].tolist():
-        st.error(f"visa_balances entry {position}: there's no Visa export called {file} in exports/")
+        # The two exports made in the same minute differ only by " (1)", so the other one is easily named
+        message = f"visa_balances entry {position}: there's no Visa export called {file} in exports/"
+        if file in export_files.loc[export_files['Account'] == bank_exports.CURRENT_ACCOUNT, 'File'].tolist():
+            message += " - that's the current account export"
+        nearest = get_close_matches(file, visa_files['File'].tolist(), n=1)
+        if nearest:
+            message += f". Did you mean {nearest[0]}?"
+        st.error(message)
     elif np.isnan(balance):
         st.error(f"visa_balances entry {position} ({file}): the balance is missing or isn't a number - "
                  "write it like -250.75")
@@ -401,13 +417,27 @@ for position, entry in enumerate(visa_entries, start=1):
         st.error(f"visa_balances has two balances for {file}: keep the one the bank showed and delete the other")
     else:
         order = visa_files.index[visa_files['File'] == file][0]
+        downloaded = visa_files.loc[order, 'Downloaded']
         then = bank_exports.stitch(visa_downloads[:order + 1])
         then = then[then['Date'] >= START_DATE]
-        visa_checks[file] = {'order': order, 'Downloaded': visa_files.loc[order, 'Downloaded'], 'Bank': balance,
-                             'Transactions': (then['cash_in'] - then['cash_out']).sum()}
+        amount = then['cash_in'] - then['cash_out']
+        on_the_day = then['Date'] >= downloaded.normalize()
+        visa_checks[file] = {'order': order, 'Downloaded': downloaded, 'Bank': balance,
+                             'Transactions': amount.sum(), 'On the day': amount[on_the_day].sum(),
+                             'Rows on the day': int(on_the_day.sum())}
 
 if visa_checks:
     visa_check = pd.DataFrame.from_dict(visa_checks, orient='index').sort_values('order')
+    # The bank processes card transactions on weekdays, and a download made in the evening can list that
+    # day's while the balance the bank shows doesn't include them yet: at 20:53 on 7 Dec 2026 and 21:03 on
+    # 15 Dec 2026 it was short of exactly those. So a balance that agrees with the history up to the day
+    # before the download, and not with all of it, is compared with that. The transactions are counted
+    # all the same: the next balance includes them
+    everything = visa_opening_balance + visa_check['Transactions']
+    before_the_day = everything - visa_check['On the day']
+    visa_check['Left out'] = (((visa_check['Bank'] - before_the_day).abs() <= 0.005)
+                              & ((visa_check['Bank'] - everything).abs() > 0.005))
+    visa_check['Transactions'] -= visa_check['On the day'].where(visa_check['Left out'], 0)
     visa_check['Calculated'] = visa_opening_balance + visa_check['Transactions']
     visa_check['Difference'] = visa_check['Bank'] - visa_check['Calculated']
     latest_visa = visa_check.iloc[-1]
@@ -425,8 +455,13 @@ reconciliation['Difference'] = reconciliation['Actual Closing Balance'] - reconc
 reconciliation = reconciliation[['Opening Balance', 'Transactions', 'Expected Closing Balance',
                                  'Actual Closing Balance', 'Difference']]
 
-visa_closing = (f"Visa, the one the bank showed at the download of {latest_visa['Downloaded']:%d %b %Y %H:%M}; "
-                if visa_checks else "")
+visa_closing = ""
+if visa_checks:
+    visa_closing = f"Visa, the one the bank showed at the download of {latest_visa['Downloaded']:%d %b %Y %H:%M}"
+    if latest_visa['Left out']:
+        visa_closing += (f", which didn't yet include {that_days(latest_visa['Rows on the day'])[0]} processed that "
+                         "day (see below)")
+    visa_closing += "; "
 st.write(f"Opening balances at {START_DATE:%d %b %Y}. Closing balances: {visa_closing}current account, the last "
          f"one the bank printed, on {closing_date:%d %b %Y}.")
 st.dataframe(reconciliation.style.format(money))
@@ -443,32 +478,57 @@ else:
             continue
         message = f"- {account} is out by €{row['Difference']:,.2f}."
         if not (account == 'Visa' and visa_agreed_before):
+            needed = row['Actual Closing Balance'] - row['Transactions']
             message += (f" If its closing balance is right, its opening balance at {START_DATE:%d %b %Y} would "
-                        f"have to be €{row['Actual Closing Balance'] - row['Transactions']:,.2f}.")
+                        f"have to be €{needed:,.2f}")
+            if account == 'Visa' and abs(latest_visa['On the day']) >= 0.005:
+                message += (f", or €{needed + latest_visa['On the day']:,.2f} if it leaves out "
+                            f"{that_days(latest_visa['Rows on the day'])[0]} processed on the day of the download")
+            message += "."
         st.write(message)
 
-# Every Visa balance in visa_balances, each against the exports there were when it was read. The first
-# one that disagrees shows which download brought the problem in - or which balance was typed in wrong
+# The latest two Visa balances in visa_balances, each against the exports there were when it was read.
+# Only the latest one decides: when it agrees, the history as it stands is complete, and an earlier one
+# that doesn't was typed in wrong, or was short of something a later download has since filled in
 if visa_checks:
-    st.write("Each balance in visa_balances, against the history rebuilt from the Visa exports there were then:")
-    visa_table = visa_check.assign(Downloaded=visa_check['Downloaded'].dt.strftime('%d %b %Y %H:%M'))
+    shown = visa_check.tail(2)
+    st.write("The latest two balances in visa_balances, each against the history rebuilt from the Visa exports "
+             "there were then:")
+    visa_table = shown.assign(Downloaded=shown['Downloaded'].dt.strftime('%d %b %Y %H:%M'))
     visa_table = visa_table.rename_axis('File').reset_index().set_index('Downloaded')
     st.dataframe(visa_table[['Bank', 'Calculated', 'Difference', 'File']]
                  .style.format(money, subset=['Bank', 'Calculated', 'Difference']))
-    disagree = visa_check[visa_check['Difference'].abs() > 0.005]
-    if disagree.empty:
-        st.success(f"✅ Visa agrees with every balance in visa_balances ({len(visa_check)})")
+    if latest_visa['Left out']:   # the latest only, as only the latest decides
+        named, them = that_days(latest_visa['Rows on the day'])
+        st.caption(f"The bank's balance at {latest_visa['Downloaded']:%d %b %Y %H:%M} didn't yet include {named} it "
+                   f"processed that day ({latest_visa['On the day']:,.2f}), which the download lists, so Calculated "
+                   f"and the reconciliation's Visa row leave {them} out too. All Transactions and the monthly tables "
+                   f"include {them}, and the next Visa balance will.")
+    if abs(latest_visa['Difference']) <= 0.005:
+        st.success(f"✅ Visa agrees with the latest balance in visa_balances, from the download of "
+                   f"{latest_visa['Downloaded']:%d %b %Y %H:%M}")
     else:
-        first = disagree.iloc[0]
-        agreed = visa_check[(visa_check['order'] < first['order']) & (visa_check['Difference'].abs() <= 0.005)]
+        agreed = visa_check.iloc[:-1][visa_check['Difference'].iloc[:-1].abs() <= 0.005]
         since = f"agrees up to the download of {agreed['Downloaded'].iloc[-1]:%d %b %Y} but " if len(agreed) else ""
-        st.error(f"❌ Visa {since}disagrees at the download of {first['Downloaded']:%d %b %Y %H:%M}: that balance "
-                 "was typed in wrong, or the exports up to then are missing something")
-        if abs(first['Bank'] + first['Calculated']) < 0.005:
-            st.write("That balance is the calculated one with its sign flipped: money owed on the card is negative.")
+        st.error(f"❌ Visa {since}disagrees with the latest balance in visa_balances, from the download of "
+                 f"{latest_visa['Downloaded']:%d %b %Y %H:%M}: that balance was typed in wrong, or the exports up "
+                 "to then are missing something")
+        before_the_day = latest_visa['Calculated'] - latest_visa['On the day']
+        if abs(latest_visa['On the day']) >= 0.005:
+            named, them = that_days(latest_visa['Rows on the day'])
+            st.write(f"The download lists {named} the bank processed that day, which its balance can leave out: "
+                     f"without {them} the history comes to {before_the_day:,.2f}.")
+        flipped = [figure for figure in (latest_visa['Calculated'], before_the_day)
+                   if abs(latest_visa['Bank'] + figure) < 0.005]
+        if flipped:
+            st.write(f"That balance is {flipped[0]:,.2f} with its sign flipped: money owed on the card is negative.")
 
+# Identical exports are one and the same, so a balance for any of them will do. None is asked for while
+# the Visa export looks like an old one served again: today's balance wouldn't match it
 newest_visa = visa_files['File'].iloc[-1]
-if newest_visa not in visa_checks:
+first_of = visa_files['Same as'].fillna(visa_files['File'])   # each export's first identical one
+alike = visa_files.loc[first_of == first_of.iloc[-1], 'File']
+if bank_exports.VISA not in stale and not alike.isin(list(visa_checks)).any():
     snippet = f'{{"file": "{newest_visa}", "balance": ...}}'
     if visa_entries:
         where, snippet = "straight after the last entry in visa_balances", ', ' + snippet
@@ -585,22 +645,21 @@ display_df.columns = [str(col) for col in display_df.columns]
 # -----------------------
 # Styling functions
 # -----------------------
+# Amounts that cancel out, like a Visa repayment and its receipt, can sum to a speck such as -0.00000000000006
+# rather than 0, which showed as a red '-0'. Anything under half a cent counts as nothing, and anything
+# else that would round to 0, like a 30c charge, is shown to the cent
 def format_values(val):
-    """Format values: negative in red, zero as dash, no decimals"""
-    if pd.isna(val):
+    """Format values: zero (or near enough) as a dash, no decimals unless it would show as 0"""
+    if pd.isna(val) or abs(val) < 0.005:
         return '-'
-    elif val == 0:
-        return '-'
-    else:
-        return f'{val:,.0f}'
+    whole = f'{val:,.0f}'
+    return f'{val:,.2f}' if whole in ('0', '-0') else whole
 
 def color_negative(val):
     """Return CSS for negative values (red)"""
-    if pd.isna(val) or val == 0:
+    if pd.isna(val) or val > -0.005:
         return ''
-    elif val < 0:
-        return 'color: red'
-    return ''
+    return 'color: red'
 
 def apply_color_negative(series):
     """Apply color styling to a series"""
@@ -629,7 +688,9 @@ if selected_category:
         transactions_merged['Coding'] == selected_category
     ].sort_values('Date', ascending=False)
     
-    st.write(f"**{selected_category}** - {len(category_transactions)} transactions, Total: €{category_transactions['amount'].sum():,.2f}")
+    total = category_transactions['amount'].sum()
+    total = 0.0 if abs(total) < 0.005 else total   # not -0.00, when they cancel out
+    st.write(f"**{selected_category}** - {len(category_transactions)} transactions, Total: €{total:,.2f}")
     st.dataframe(category_transactions[['Date', 'Description', 'amount', 'source']])
 
 # -----------------------

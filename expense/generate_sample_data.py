@@ -3,17 +3,26 @@
 Builds three years of fake transactions for a Visa card and a current account,
 then writes them out the way the bank does: several downloads made on different
 days, each reaching back only 24 months, in the bank's CSV layout (leading
-spaces in the header, dd/mm/yyyy dates, amounts like "6,941.59", the current
+spaces in the header, dd/mm/yyyy dates, amounts like "5,276.83", the current
 account Balance printed on the last transaction of each day). Every download
 also catches its last day part-way through - one made at 10am holds fewer of
 that day's transactions than one made at 9pm. The bank names each export after
 the minute it was made, so the latest pair, downloaded in the same minute, is
 saved as the browser saves them: the second one gets " (1)" on the end.
 
+That latest pair is made the way the bank has made them since Dec 2026 (see
+write_export): shorter default ranges (4 months for the current account, 7
+weeks for the Visa), new layouts for both, pending card transactions in the
+Visa one, and a Visa range that starts part-way through its first day.
+
 Also writes coding_mapping.xlsx (Sheet1 Description -> Coding, Sheet2 Coding ->
-Alt_Coding) and finance_config.json, with the opening balances at the start
-date and, in visa_balances, the Visa balance at each Visa download, all worked
-out from the generated history.
+Alt_Coding), keyword_rules.json (text -> Coding, for what the mapping doesn't
+code) and finance_config.json, with the opening balances at the start date
+and, in visa_balances, the Visa balance at each Visa download, all worked out
+from the generated history.
+
+Every shop and place in it is made up or a chain found all over: the repo is
+public, so none may come from your own exports or keyword rules.
 
 Run:  python generate_sample_data.py      (rewrites ./sample_data)
 """
@@ -43,24 +52,36 @@ CURRENT_ACCOUNT_HEADER = ['Posted Account', ' Posted Transactions Date', ' Descr
                           ' Description3', ' Debit Amount', ' Credit Amount', 'Balance', 'Posted Currency',
                           'Transaction Type', 'Local Currency Amount', 'Local Currency']
 VISA_HEADER = ['Masked Card Number', ' Transaction Date', ' Processed', ' Description', ' Paid out', ' Paid in']
+# The layouts since Dec 2026
+CURRENT_ACCOUNT_HEADER_2026 = ['Posted Account', ' Posted Transactions Date', ' Description', ' Debit Amount',
+                               ' Credit Amount', 'Balance', 'Transaction Type']
+VISA_HEADER_2026 = ['Masked Card Number', ' Transaction date/time', ' Processed', ' Description', ' Paid out',
+                    ' Paid in', ' Posted Currency', ' Transaction Type', ' Category']
+
+# How far back a download reaches: 24 months until late 2026, and since then, by default, this
+REACH = pd.DateOffset(months=24)
+REACH_2026 = {'Current_Account': pd.DateOffset(months=4), 'Visa': pd.DateOffset(weeks=7)}
+# Card transactions made shortly before the latest Visa download and not yet processed: (description,
+# amount, hours before the download). They are in that export but not in the history
+PENDING = [('COFFEE ANGEL', 4.50, 1), ('SUPERVALU 2093', 23.10, 3)]
 
 # (probability per day, descriptions, amount range) for day-to-day Visa spending
 VISA_SPENDING = [
-    (0.35, ['TESCO STORES 3245', 'ALDI STORES 112', 'LIDL IRELAND GMBH', 'SUPERVALU RATHMINES',
+    (0.35, ['TESCO STORES 3245', 'ALDI STORES 112', 'LIDL IRELAND GMBH', 'SUPERVALU 2093',
             'DUNNES STORES CORNELSCOURT'], (15, 140)),
     (0.15, ['UBER *TRIP', 'BOLT.EU/O/2401', 'LUAS TICKET MACHINE'], (3, 30)),
     (0.07, ['AMZN MKTP DE*2041', 'AMZN MKTP DE*7730', 'AMZN MKTP DE*5512'], (10, 80)),
-    (0.06, ['SEARSONS BAR', 'MANGAN BROS', 'ROTHAR BREWERY'], (15, 90)),
+    (0.06, ['THE BRAMBLE BAR', 'THE KESTREL INN', 'ROTHAR BREWERY'], (15, 90)),
     (0.06, ['MAXOL SERVICE STATION', 'CIRCLE K FUEL'], (40, 90)),
-    (0.05, ['SUPERMACS GALWAY', 'JUST EAT DUBLIN'], (12, 45)),
+    (0.05, ['SUPERMACS 0815', 'JUST EAT DUBLIN'], (12, 45)),
     (0.04, ['BOOTS IRELAND'], (6, 40)),
     (0.04, ['SUMUP *MARKET STALL', 'SQ *THE LOCAL SPOT', 'PAYPAL *EBAY'], (5, 60)),
-    (0.03, ['PENNEYS MARY ST', 'RIVER ISLAND', 'REGATTA OUTDOOR'], (20, 120)),
-    (0.03, ['ELM PARK GOLF CLUB'], (30, 60)),
-    (0.01, ['HALLMARK CARDS DUNDRUM'], (4, 15)),
+    (0.03, ['PENNEYS 0142', 'RIVER ISLAND', 'REGATTA OUTDOOR'], (20, 120)),
+    (0.03, ['HERON GOLF CLUB'], (30, 60)),
+    (0.01, ['HALLMARK CARDS 0217'], (4, 15)),
     (0.004, ['RYANAIR 0461234', 'AER LINGUS 0532'], (150, 600)),
 ]
-CAFES = ['BUTLERS CHOCOLATE CAFE', 'COFFEE ANGEL', 'THIRD SPACE SMITHFIELD', 'BROWNES DELI']
+CAFES = ['BUTLERS CHOCOLATE CAFE', 'COFFEE ANGEL', 'LANTERN CAFE', 'THE WILLOW CAFE']
 COFFEE_PRICES = [3.50, 4.20, 4.50, 4.80]
 
 # (day of month, description, amount) for Visa subscriptions
@@ -91,6 +112,19 @@ CODING_SHEET2 = [  # Coding -> Alt_Coding (friendlier names; several codings can
     ('Golf', 'Golf'), ('Holidays', 'Holidays'), ('Pharmacy', 'Health'),
     ('Household Sundries', 'Household Bills'),
 ]
+# keyword_rules.json: a description containing the text, in any case, gets the Coding; the first that matches
+# wins. The descriptions the mapping doesn't have are coded this way, as in real use
+KEYWORD_RULES = {
+    'tesco': 'Groceries', 'aldi': 'Groceries', 'dunnes': 'Groceries', 'lidl': 'Groceries', 'supervalu': 'Groceries',
+    'netflix': 'netflix', 'spotify': 'Spotify/Computer/Newspaper',
+    'uber': 'Transport', 'bolt': 'Transport', 'fuel': 'Transport', 'luas': 'Transport',
+    'electric': 'Utilities', 'gas': 'Utilities', 'amzn': 'amazon', 'claude': 'amazon',
+    'car': 'Car', 'maxol': 'Car', 'butlers': 'Café', 'brewery': 'Social', 'cafe': 'Café',
+    'fee-qtr': 'Bank/Visa Charges', 'point cash': 'ATM Withdrawal', 'penneys': 'Clothes', 'golf': 'Golf',
+    'kestrel': 'Social', 'regatta': 'Clothes', 'ryanair': 'Holidays', 'coffee': 'Café', 'supermac': 'Take-Away',
+    'revolut': 'Social', 'bramble': 'Social', 'account fee': 'Bank/Visa Charges', 'aer lingus': 'Holidays',
+    'youtube': 'TV', 'river island': 'Clothes',
+}
 
 
 def simulate_history(seed=7, end=HISTORY_END):
@@ -129,9 +163,9 @@ def simulate_history(seed=7, end=HISTORY_END):
             add('Current_Account', day, 'D/D FLOGAS NATURAL GAS', cash_out=amount(90, 210))
         if day.day == 21:
             add('Current_Account', day, 'D/D VIRGIN MEDIA IRELAND', cash_out=65.00)
-            add('Current_Account', day, 'D/D THREE IRELAND', cash_out=30.00)
+            add('Current_Account', day, 'D/D THREE IRELAND', cash_out=32.50)
         if day.day == 25:
-            add('Current_Account', day, 'ACME LTD SALARY', cash_in=6941.59 if day.month == 12 else 4180.00)
+            add('Current_Account', day, 'ACME LTD SALARY', cash_in=5276.83 if day.month == 12 else 4180.00)
         if day.day == 26:
             add('Current_Account', day, 'SO CREDIT UNION SAVINGS', cash_out=300.00)
         if day.day == 28 and day.month in (1, 4, 7, 10):
@@ -168,22 +202,41 @@ def simulate_history(seed=7, end=HISTORY_END):
     return {account: pd.DataFrame(account_rows) for account, account_rows in rows.items()}
 
 
-def downloaded_rows(history, downloaded_at):
-    """The rows a download made at `downloaded_at` contains: the previous 24
-    months, plus only part of the download day itself."""
+def downloaded_rows(history, downloaded_at, reach=REACH, partial_first_day=False):
+    """The rows a download made at `downloaded_at` contains: the days back to
+    `reach` before it, plus only part of the download day itself.
+
+    With `partial_first_day`, only the later half of the first day's rows too.
+    The Visa range goes by when a purchase was made, and the app by when it was
+    processed, so a range starting at a time of day misses the purchases made
+    just before it that were processed on its first day.
+    """
     download_day = pd.Timestamp(downloaded_at.date())
-    first_day = download_day - pd.DateOffset(months=24)
-    rows = history[(history['Date'] >= first_day) & (history['Date'] < download_day)]
+    first_day = download_day - reach
+    first = history[history['Date'] == first_day]
+    if partial_first_day:
+        first = first.tail(len(first) // 2)
+    rows = history[(history['Date'] > first_day) & (history['Date'] < download_day)]
     on_the_day = history[history['Date'] == download_day]
-    return pd.concat([rows, on_the_day.head(len(on_the_day) * downloaded_at.hour // 24)])
+    return pd.concat([first, rows, on_the_day.head(len(on_the_day) * downloaded_at.hour // 24)])
 
 
 def money(value):
     return f'{value:,.2f}' if value else ''
 
 
-def write_export(history, account, downloaded_at, folder):
-    rows = downloaded_rows(history, downloaded_at)
+def plain_money(value):
+    return f'{value:.2f}' if value else ''
+
+
+def write_export(history, account, downloaded_at, folder, reach=REACH, layout_2026=False):
+    """Write the export a download made at `downloaded_at` would give.
+
+    With `layout_2026`, in the layouts the bank has used since Dec 2026 (see
+    current_account_rows_2026 and visa_rows_2026), the Visa range starting
+    part-way through its first day, and with pending transactions in the Visa.
+    """
+    rows = downloaded_rows(history, downloaded_at, reach, partial_first_day=layout_2026 and account == 'Visa')
     name = f'Transaction_Export_{downloaded_at:%d.%m.%Y_%H.%M}'
     path = folder / f'{name}.csv'
     copy = 0
@@ -192,7 +245,10 @@ def write_export(history, account, downloaded_at, folder):
         path = folder / f'{name} ({copy}).csv'
     with path.open('w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
-        if account == 'Current_Account':
+        if account == 'Current_Account' and layout_2026:
+            writer.writerow(CURRENT_ACCOUNT_HEADER_2026)
+            writer.writerows(current_account_rows_2026(rows))
+        elif account == 'Current_Account':
             writer.writerow(CURRENT_ACCOUNT_HEADER)
             last_of_day = ~rows['Date'].duplicated(keep='last')
             for row, is_last in zip(rows.itertuples(), last_of_day):
@@ -200,12 +256,62 @@ def write_export(history, account, downloaded_at, folder):
                                  money(row.cash_out), money(row.cash_in),
                                  money(row.balance_after) if is_last else '', 'EUR',
                                  'Debit' if row.cash_out else 'Credit', money(row.cash_out or row.cash_in), 'EUR'])
+        elif layout_2026:
+            writer.writerow(VISA_HEADER_2026)
+            writer.writerows(visa_rows_2026(rows, downloaded_at))
         else:
             writer.writerow(VISA_HEADER)
             for row in rows.itertuples():
                 writer.writerow(['************4417', f'{row.Date - pd.Timedelta(days=1):%d/%m/%Y}',
                                  f'{row.Date:%d/%m/%Y}', row.Description, money(row.cash_out), money(row.cash_in)])
     return path
+
+
+def current_account_rows_2026(rows):
+    """The current account layout since Dec 2026.
+
+    Two-digit years, no thousands separators, and the days newest first but each
+    day's rows in the order they happened. A direct debit's mandate reference
+    gets a 0.00 row of its own after it, and the first of each month starts
+    with two 0.00 notes about the overdraft rate. The day's closing balance is
+    on its last row, often one of those; on a day with more than one
+    transaction, the balance after the first one is printed too.
+    """
+    lines = []
+    for day, day_rows in sorted(rows.groupby('Date'), key=lambda item: item[0], reverse=True):
+        day_lines = []
+        if day.day == 1:
+            day_lines += [[f'{day:%d/%m/%y}', note, '', '0.00', '', 'Credit']
+                          for note in ['Interest Rate', 'Lending @ 9.99%']]
+        for number, row in enumerate(day_rows.itertuples()):
+            printed = len(day_rows) > 1 and number == 0
+            day_lines.append([f'{day:%d/%m/%y}', row.Description, plain_money(row.cash_out),
+                              plain_money(row.cash_in), plain_money(row.balance_after) if printed else '',
+                              'Debit' if row.cash_out else 'Credit'])
+            if row.Description.startswith('D/D '):
+                reference = f'IE{day:%y%m%d}{len(lines) + len(day_lines):08d}'
+                day_lines.append([f'{day:%d/%m/%y}', reference, '', '0.00', '', 'Credit'])
+        day_lines[-1][4] = plain_money(day_rows['balance_after'].iloc[-1]) or '0.00'
+        lines += day_lines
+    return [['931122-00012345'] + line for line in lines]
+
+
+def visa_rows_2026(rows, downloaded_at):
+    """The Visa layout since Dec 2026: everything newest first, the time and day each purchase was made,
+    a Transaction Type, and the purchases still pending at the top, with no type."""
+    pending = [['************4417', f'{downloaded_at - timedelta(hours=hours):%H:%M, %d/%m/%Y}',
+                f'{downloaded_at:%d/%m/%Y}', description, money(amount), '', 'EUR', '', 'General']
+               for description, amount, hours in PENDING]
+    processed = []
+    for number, row in enumerate(rows.itertuples()):
+        made = row.Date - pd.Timedelta(days=1) + pd.Timedelta(hours=8 + number % 12, minutes=number * 7 % 60)
+        if row.cash_in:
+            kind = 'Bill Payment' if 'PAYMENT' in row.Description else 'Refund'
+        else:
+            kind = 'Fees and charges' if 'FEE' in row.Description else 'Purchase'
+        processed.append(['************4417', f'{made:%H:%M, %d/%m/%Y}', f'{row.Date:%d/%m/%Y}', row.Description,
+                          money(row.cash_out), money(row.cash_in), 'EUR', kind, 'General'])
+    return pending + processed[::-1]
 
 
 def opening_balance(history, start_date):
@@ -215,7 +321,7 @@ def opening_balance(history, start_date):
 
 
 def write_sample_data(out_dir=OUT_DIR, seed=7):
-    """Write exports/, coding_mapping.xlsx and finance_config.json; return the full history."""
+    """Write exports/, coding_mapping.xlsx, keyword_rules.json and finance_config.json; return the full history."""
     history = simulate_history(seed)
     exports_dir = Path(out_dir) / 'exports'
     exports_dir.mkdir(parents=True, exist_ok=True)
@@ -224,15 +330,21 @@ def write_sample_data(out_dir=OUT_DIR, seed=7):
     visa_balances = []
     for account, downloads in [('Current_Account', CURRENT_ACCOUNT_DOWNLOADS), ('Visa', VISA_DOWNLOADS)]:
         for downloaded_at in downloads:
-            path = write_export(history[account], account, downloaded_at, exports_dir)
+            latest = downloaded_at == downloads[-1]   # made the way the bank has made them since Dec 2026
+            path = write_export(history[account], account, downloaded_at, exports_dir,
+                                reach=REACH_2026[account] if latest else REACH, layout_2026=latest)
             if account == 'Visa':
-                # The balance the bank showed at the download, added to visa_balances that visit
+                # The balance the bank showed at the download, added to visa_balances that visit. It
+                # leaves out pending transactions. It includes everything the download lists, though the
+                # real bank's can leave out what it processed that day; the app accepts that too (test 21)
                 balance = downloaded_rows(history[account], downloaded_at)['balance_after'].iloc[-1]
                 visa_balances.append({'file': path.name, 'balance': float(balance)})
 
     with pd.ExcelWriter(Path(out_dir) / 'coding_mapping.xlsx') as writer:
         pd.DataFrame(CODING_SHEET1, columns=['Description', 'Coding']).to_excel(writer, sheet_name='Sheet1', index=False)
         pd.DataFrame(CODING_SHEET2, columns=['Coding', 'Alt_Coding']).to_excel(writer, sheet_name='Sheet2', index=False)
+    (Path(out_dir) / 'keyword_rules.json').write_text(json.dumps(KEYWORD_RULES, indent=2, ensure_ascii=False) + '\n',
+                                                      encoding='utf-8')
 
     config = {
         'start_date': START_DATE.isoformat(),
