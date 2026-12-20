@@ -366,7 +366,7 @@ def commentary(bt):
     """
     a, b, c = bt.methods
     relied_on = {
-        "A passes Test 1, but only just": a.pass1 and a.borderline[0],
+        "A's Test 1 is a close call, whichever way it falls": a.borderline[0],
         "A fails Tests 2 and 3 decisively":
             not (a.pass2 or a.pass3 or a.borderline[1] or a.borderline[2]),
         "B fails all three tests decisively": not (any(b.passes) or any(b.borderline)),
@@ -383,11 +383,18 @@ def commentary(bt):
         raise RuntimeError("commentary() no longer matches the results: " + "; ".join(stale))
 
     expected = f"{a.expected_breaks:.0f}"
+    # A's break count sits near the 5% line, so new data moves it across and
+    # back; the sentence follows the verdict rather than being rewritten.
+    if a.pass1:
+        count_call = (f"inside tolerance but only just (p = {a.kupiec_p:.3f}). "
+                      f"It fails on when they come.")
+    else:
+        count_call = (f"just outside tolerance (p = {a.kupiec_p:.3f}), a close call. "
+                      f"Its clear failure is when they come.")
     return [
         f"Historical simulation, built the way the article specifies, gets the "
         f"number of breaks roughly right: {a.n_breaks} against {expected} expected, "
-        f"inside tolerance but only just (p = {a.kupiec_p:.3f}). It fails on when "
-        f"they come. {a.next_day_breaks} breaks landed the day after another break, "
+        f"{count_call} {a.next_day_breaks} breaks landed the day after another break, "
         f"where independence predicts about {a.next_day_expected:.0f}; "
         f"{a.within10_breaks} came within ten days of one, where it predicts "
         f"{a.within10_expected:.0f}. Volatility clusters, and a three-year window "

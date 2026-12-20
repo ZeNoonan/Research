@@ -599,7 +599,10 @@ def check_prose(ck, truth, data, calls):
         v = verdict(key, test)
         return v.get("pass") is False and v.get("borderline") is False
     claims = {
-        "A passes Test 1, but only just": verdict("A", 1).get("pass") and verdict("A", 1).get("borderline"),
+        "A's Test 1 is a close call, whichever way it falls": verdict("A", 1).get("borderline"),
+        "the first paragraph gives A's Test 1 verdict the right way round":
+            ("inside tolerance but only just" if verdict("A", 1).get("pass") else "just outside tolerance")
+            in str((data.get("commentary") or [""])[0]),
         "A fails Tests 2 and 3 decisively": decisive_fail("A", 2) and decisive_fail("A", 3),
         "B fails all three tests decisively": all(decisive_fail("B", t) for t in (1, 2, 3)),
         "C passes Test 1 comfortably": verdict("C", 1).get("pass") and not verdict("C", 1).get("borderline"),
@@ -841,6 +844,15 @@ def fault_prose_figure(case, truth):
     count = str(method(case, "A")["t1"]["breaks"])
     case.data["commentary"][0] = case.data["commentary"][0].replace(count, str(spreadsheet_breaks(truth)), 1)
 
+def fault_prose_verdict(case, truth):
+    """the commentary giving A's Test 1 verdict the wrong way round"""
+    text = case.data["commentary"][0]
+    if "inside tolerance but only just" in text:
+        text = text.replace("inside tolerance but only just", "just outside tolerance")
+    else:
+        text = text.replace("just outside tolerance", "inside tolerance but only just")
+    case.data["commentary"][0] = text
+
 def fault_holiday_filled(case, truth):
     """a holiday filled in with the previous close, as a day with no move"""
     line = next(i for i, row in enumerate(case.rows)
@@ -882,7 +894,7 @@ FAULTS = [
     fault_p_values_swapped, fault_expected_clusters, fault_verdict_flipped,
     fault_borderline_dropped, fault_level_average, fault_permutation_p,
     fault_expected_breaks, fault_loss_sign, fault_days_late, fault_recalibration_stale,
-    fault_prose_figure, fault_holiday_filled, fault_date_day_first, fault_price_typo,
+    fault_prose_figure, fault_prose_verdict, fault_holiday_filled, fault_date_day_first, fault_price_typo,
     fault_stale_page, fault_outside_script, fault_report_stale, fault_week_missing,
 ]
 
