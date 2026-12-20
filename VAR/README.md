@@ -31,19 +31,22 @@ dataset:
 | B | Parametric (RiskMetrics) | EWMA variance: 0.94 × yesterday's variance + 0.06 × today's move²; VaR = 2.33σ |
 | C | Brown's "Bayesian" VaR | Start from 2.33 × 3-year standard deviation. After a break, **double** the estimate; otherwise take 0.94 × yesterday's estimate + 0.06 × the simple estimate |
 
-## Results (1974-01-29 to 2026-11-17, 13,314 predictions, 133 breaks expected)
+## Results (1974-01-29 to 2026-12-18, 13,336 predictions, 133 breaks expected)
 
 | Method | Breaks | Test 1: frequency | Test 2: random in time | Test 3: independent of level |
 |---|---|---|---|---|
-| A. Historical simulation (3yr, 1st pct) | 156 | PASS (borderline, p = 0.053) | FAIL | FAIL |
-| B. Parametric EWMA (0.94, 2.33σ) | 273 | FAIL | FAIL | FAIL |
-| C. Brown's Bayesian VaR (double on break) | 135 | **PASS** | **PASS** (borderline, p = 0.064) | FAIL (borderline, p = 0.018) |
+| A. Historical simulation (3yr, 1st pct) | 157 | FAIL (borderline, p = 0.045) | FAIL | FAIL |
+| B. Parametric EWMA (0.94, 2.33σ) | 274 | FAIL | FAIL | FAIL |
+| C. Brown's Bayesian VaR (double on break) | 136 | **PASS** | **PASS** (borderline, p = 0.067) | FAIL (borderline, p = 0.020) |
 
 A test passes at p ≥ 0.05. *Borderline* marks a p-value between 0.01 and
 0.10, where a 1% or a 10% tolerance would have given the other answer.
 
-**Historical simulation** gets the number of breaks roughly right — 156
-against 133, inside tolerance but only just. It fails on *when* they come:
+**Historical simulation** gets the number of breaks roughly right — 157
+against 133. That is now just outside tolerance: its Test 1 p-value has sat
+right at the 5% line through each data update (0.052, 0.053, now 0.045), so
+treat it as a close call either way. It fails clearly on *when*
+they come:
 15 breaks landed the day after another break where independence predicts
 about 2, and 66 within ten days of one where it predicts 17. Volatility
 clusters, and a three-year window cannot see it.
@@ -51,12 +54,12 @@ clusters, and a three-year window cannot see it.
 **Parametric EWMA** reacts within days but breaks twice as often as it
 should, and its breaks still cluster. Both textbook methods also break
 disproportionately when they say things are safe: VaR on break days averages
-9% (A) and 19% (B) below the overall average.
+9% (A) and 18% (B) below the overall average.
 
-**Brown's double-on-break rule**, with no tuning at all, has 135 breaks
+**Brown's double-on-break rule**, with no tuning at all, has 136 breaks
 against 133 expected, and most of the clustering is gone (4 next-day breaks
 against 1.4 expected). It passes Test 2, narrowly. It does not pass Test 3
-on this series: its VaR on break days averages 10% below its overall
+on this series: its VaR on break days averages 9% below its overall
 average, where the article's S&P 500 run erred slightly the other way. It is
 the only one of the three that no test rejects decisively — but a
 non-rubber-stamp backtest reports two passes and a narrow fail, not three
@@ -65,7 +68,7 @@ passes.
 The pattern is the article's, less dramatically than on its S&P 500 data
 (where historical simulation had 314 breaks against 199 and Brown's rule
 passed all three). Recalibrating the textbook methods to give exactly the
-expected break count — the article's "two out of three?" exercise: the 0.82
+expected break count — the article's "two out of three?" exercise: the 0.81
 percentile, or 2.95σ — fixes Test 1 by construction and leaves Tests 2 and 3
 failing. The break count is not the problem; the clustering is.
 
@@ -75,6 +78,12 @@ drop on 5 November. Historical simulation and Brown's rule each broke once,
 on 5 November. EWMA broke four times in three weeks, from 16 October to
 5 November: its breaks cluster again. No verdict changed. The page's *2026*
 button shows the year.
+
+The weeks added in December (18 November to 18 December, 0.2 breaks
+expected) swung hard: −5.3% on 20 November, then +6.5% on 23 November.
+All three methods broke once, on 20 November. That one break moved
+historical simulation's Test 1 from a borderline pass to a borderline fail;
+nothing else changed.
 
 Full numbers and p-values: the [live page](https://zenoonan.github.io/Research/VAR/)
 or **[results/backtest_report.md](results/backtest_report.md)**.
@@ -158,11 +167,11 @@ VAR/
 ## Data notes
 
 - Source: FRED `NASDAQCOM` (NASDAQ Composite index, daily close),
-  1971-02-05 to 2026-11-17: 14,552 rows, of which 487 are blank.
+  1971-02-05 to 2026-12-18: 14,574 rows, of which 487 are blank.
 - Blank observations (market holidays) are dropped, per FRED convention —
   the return across a holiday is treated as an ordinary one-day return.
-  FRED's file has no row at all for Labor Day 2026 (7 September), where every
-  other holiday is a blank row. It comes to the same thing, and
+  FRED's file has no row at all for Labor Day or Thanksgiving 2026
+  (7 September, 26 November), where every earlier holiday is a blank row. It comes to the same thing, and
   `test_pipeline.py` treats a weekday with no row as a blank and lists any it
   finds.
 - Returns are simple daily percentage changes; dollar loss is
