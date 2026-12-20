@@ -85,6 +85,13 @@ All three methods broke once, on 20 November. That one break moved
 historical simulation's Test 1 from a borderline pass to a borderline fail;
 nothing else changed.
 
+The page also counts Brown's breaks year by year. They are far from even: 8
+in 2008 and 6 in each of 1980, 1987, 1998, 2000 and 2020, but none at all in
+13 years, including every year from 2002 to 2006, where chance alone would
+give about 4 empty years. The empty run is the three-year baseline at work:
+in 2002 and 2003 the window still held the dot-com crash, so the VaR sat
+near $60,000 while the worst day lost $42,000, 69% of that day's VaR.
+
 Full numbers and p-values: the [live page](https://zenoonan.github.io/Research/VAR/)
 or **[results/backtest_report.md](results/backtest_report.md)**.
 

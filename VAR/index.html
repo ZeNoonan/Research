@@ -199,6 +199,8 @@ canvas { display: block; width: 100%; touch-action: pan-y; }
 }
 .sw-dot { background: var(--dot); }
 .sw-break { background: var(--break); }
+.sw-bar { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--k); vertical-align: baseline; }
+.sw-dash { display: inline-block; width: 16px; height: 0; margin-right: 6px; border-top: 2px dashed var(--ink-2); vertical-align: middle; }
 .sw-line {
   display: inline-block; width: 16px; height: 0; margin-right: 6px;
   border-top: 2px solid var(--k); vertical-align: middle;
@@ -325,6 +327,15 @@ footer p { margin: 0 0 8px; max-width: 70ch; }
     <div class="legend" id="legend3"></div>
     <div class="chartbox"><canvas id="strip"></canvas><div class="tip" id="tip3" hidden></div></div>
     <p class="cap">One tick per break. Bunched ticks are Test 2 failing before any arithmetic.</p>
+
+    <h3>Brown's rule, breaks per year</h3>
+    <div class="legend">
+      <span><i class="sw-bar" style="--k: var(--c)"></i>C Brown's Bayesian VaR</span>
+      <span><i class="sw-dash"></i>Expected: 1% of the year's trading days</span>
+    </div>
+    <div class="chartbox"><canvas id="years"></canvas><div class="tip" id="tip4" hidden></div></div>
+    <p class="cap" id="years-cap">Tap or hover on a year for its count. A run of empty years after a
+    crisis is the three-year window still holding the crisis, so the VaR sits well above the losses.</p>
   </section>
 
   <section aria-labelledby="h-detail">
@@ -949,6 +960,82 @@ wire(strip.cv, function (ev) {
   strip.hover = null; $("tip3").hidden = true; restore(strip);
 });
 
+/* ---------- 4. Brown's rule: breaks per year ---------- */
+var yearChart = { cv: $("years"), pad: { l: 30, r: 10, t: 16, b: 22 }, hover: null };
+var CK = METHODS.findIndex(function (m) { return m.key === "C"; });
+var YEARS = [], daysInYear = {};
+DAYS.forEach(function (d) {
+  var y = dateOf(d).getUTCFullYear();
+  if (!daysInYear[y]) { daysInYear[y] = 0; YEARS.push(y); }
+  daysInYear[y] += 1;
+});
+function yearBreaks(y) { return byYear[y] ? byYear[y][CK] : 0; }
+function drawYears() {
+  var T = tokens(), c = yearChart, g = c.g = prep(c.cv, narrow() ? 200 : 250), ctx = g.ctx;
+  var top = Math.max.apply(null, YEARS.map(yearBreaks));
+  var yMax = Math.max(4, top + 1), step = yMax > 8 ? 4 : 2;
+  c.d0 = Date.UTC(YEARS[0], 0, 1) / DAY_MS;
+  c.d1 = Date.UTC(YEARS[YEARS.length - 1] + 1, 0, 1) / DAY_MS;
+  var sc = c.sc = frame(ctx, g, c.pad, T, c.d0, c.d1, yMax, step, function (v) { return String(v); });
+  var slot = sc.pw / YEARS.length, bw = Math.max(1.5, Math.min(14, slot - 2));
+  c.slot = slot;
+  YEARS.forEach(function (y) {
+    var n = yearBreaks(y), x0 = sc.x(Date.UTC(y, 0, 1) / DAY_MS), xm = x0 + slot / 2;
+    if (n > 0) {
+      var y0 = sc.y(0), y1 = sc.y(n), r = Math.min(3, bw / 2);
+      ctx.fillStyle = T.series[CK];
+      ctx.beginPath();
+      ctx.moveTo(xm - bw / 2, y0); ctx.lineTo(xm - bw / 2, y1 + r);
+      ctx.quadraticCurveTo(xm - bw / 2, y1, xm - bw / 2 + r, y1);
+      ctx.lineTo(xm + bw / 2 - r, y1); ctx.quadraticCurveTo(xm + bw / 2, y1, xm + bw / 2, y1 + r);
+      ctx.lineTo(xm + bw / 2, y0); ctx.closePath(); ctx.fill();
+    }
+    if (n === top) {
+      ctx.fillStyle = T.ink; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText(String(n), xm, sc.y(n) - 3);
+    }
+  });
+  /* expected: 1% of each year's trading days */
+  ctx.save(); ctx.strokeStyle = T.ink2; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  YEARS.forEach(function (y, j) {
+    var x0 = sc.x(Date.UTC(y, 0, 1) / DAY_MS), yy = sc.y(S.var_level * daysInYear[y]);
+    if (j === 0) ctx.moveTo(x0, yy); else ctx.lineTo(x0, yy);
+    ctx.lineTo(x0 + slot, yy);
+  });
+  ctx.stroke(); ctx.restore();
+  var empty = YEARS.filter(function (y) { return yearBreaks(y) === 0; }).length;
+  c.cv.setAttribute("aria-label", "Breaks per year for Brown's Bayesian VaR, " + YEARS[0] + " to " +
+    YEARS[YEARS.length - 1] + ": most in a year " + top + ", years with none " + empty + ".");
+  snapshot(c);
+  if (c.hover != null) hoverYears(c.hover);
+}
+function hoverYears(y) {
+  var T = tokens(), c = yearChart, ctx;
+  var x0 = c.sc.x(Date.UTC(y, 0, 1) / DAY_MS);
+  c.hover = y;
+  restore(c);
+  ctx = c.g.ctx;
+  ctx.save(); ctx.globalAlpha = 0.14; ctx.fillStyle = T.ink2;
+  ctx.fillRect(x0, c.pad.t, c.slot, c.g.h - c.pad.t - c.pad.b);
+  ctx.restore();
+  var n = yearBreaks(y), tip = $("tip4");
+  tip.textContent = "";
+  tip.appendChild(el("b", { text: String(y) }));
+  tip.appendChild(tipRow(CK, "C breaks", String(n)));
+  tip.appendChild(tipRow(null, "Expected", (S.var_level * daysInYear[y]).toFixed(1)));
+  tip.appendChild(tipRow(null, "Trading days", String(daysInYear[y])));
+  placeTip(tip, c.cv.parentNode, c.cv, x0 + c.slot / 2);
+}
+wire(yearChart.cv, function (ev) {
+  var day = Math.max(yearChart.d0, Math.min(yearChart.d1 - 1, pointerDay(yearChart, ev)));
+  var y = dateOf(day).getUTCFullYear();
+  if (daysInYear[y]) hoverYears(y);
+}, function () {
+  if (yearChart.hover == null) return;
+  yearChart.hover = null; $("tip4").hidden = true; restore(yearChart);
+});
+
 /* legends for the two all-years charts */
 ["legend2", "legend3"].forEach(function (id) {
   METHODS.forEach(function (m, k) {
@@ -960,15 +1047,16 @@ $("legend2").appendChild(el("span", null,
   el("i", { class: "sw-line", style: "--k: var(--baseline)" }), "1% of days so far"));
 
 /* ---------- draw, and redraw when the box or the theme changes ---------- */
-function drawAll() { drawPanels(); drawCum(); drawStrip(); }
+function drawAll() { drawPanels(); drawCum(); drawStrip(); drawYears(); }
 setRange(0);
 drawCum();
 drawStrip();
+drawYears();
 
 var pending = 0, lastWidth = $("panels").clientWidth;
 function schedule() {
   if (pending) return;
-  pending = requestAnimationFrame(function () { pending = 0; setRange(view.range); drawCum(); drawStrip(); });
+  pending = requestAnimationFrame(function () { pending = 0; setRange(view.range); drawCum(); drawStrip(); drawYears(); });
 }
 if (window.ResizeObserver) {
   new ResizeObserver(function () {
