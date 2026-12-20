@@ -6,16 +6,12 @@
 
 ### ⚠️ Needed now
 
-1. **After Monday 30 Nov's Panthers @ Buccaneers, before Thursday 3 Dec's
-   Chiefs @ Rams (8:15pm ET):** week 12's remaining pro-football-reference rows,
-   **the 12 games from Friday's Broncos @ Steelers to Monday's**, with
-   `TOW`/`TOL`, plus a fresh nflverse export. Wednesday's and Thanksgiving's
-   four games are already in.
-2. **When convenient:** the next screenshot of your Settled bets, scrolled down
-   past *PHI Eagles +3.5*. A won slip is cut off at the bottom of the last one,
-   and no week-8 bets are logged yet. The system's week-8 picks were Lions −3.5
-   (W), Titans +12.5 (W), Ravens +3.5 (L) and Eagles +6.5 (L), plus week 9's
-   Thursday Ravens +10 (L).
+1. **After Monday 21 Dec's Patriots @ Chiefs, before Thursday 24 Dec's
+   Texans @ Eagles (8:15pm ET):** week 15's pro-football-reference rows,
+   **all 16 games including Thursday's and Saturday's**, with `TOW`/`TOL`,
+   plus a fresh nflverse export. Week 16 then has three Christmas Day games.
+2. Nothing else outstanding: every week's bets are in (week 12's Wednesday
+   Packers +2.5 and all of week 13 were not bet).
 
 ### Every week, to keep 2026–27 running
 

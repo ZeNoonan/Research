@@ -1083,6 +1083,71 @@ def check_site_tracker(check: Checks, page: Page, label: str, bets: list[dict],
           f"{len(rows)} bets")
 
 
+def check_spot_card(check: Checks, page: Page, root: Path,
+                    seasons: dict[int, list[Match]]) -> None:
+    """The latest spot-check card: both clubs' turnover counts and margins, their
+    covers match by match, and the five votes added up to the System #."""
+    year = max(seasons)
+    path = root / "data" / "spot_checks.csv"
+    if not path.exists():
+        return
+    with open(path, newline="", encoding="utf-8") as f:
+        drawn = [r for r in csv.DictReader(f) if r["season"] == str(year)]
+    if not drawn:
+        return
+    latest = max(drawn, key=lambda r: int(r["round"]))
+    rnd, team = int(latest["round"]), latest["team"]
+    m = next((x for x in seasons[year] if x.round == rnd and team in (x.home, x.away)
+              and x.listed), None)
+    if m is None:
+        return
+    other = m.away if team == m.home else m.home
+    text = page.words("spot-check")
+    tables = [tb["rows"] for tb in page.tables
+              if tb["section"] == "spot-check" and tb["heading"].startswith("Spot check")]
+    earlier = sorted((x for y in (year - 1, year) for x in seasons.get(y, ())
+                      if x.day < m.day), key=lambda x: (x.day, x.round))
+    problems = []
+    for i, club in enumerate((team, other)):
+        home = club == m.home
+        mine = [x for x in earlier if club in (x.home, x.away)]
+        if mine:
+            prev = mine[-1]
+            at_home = prev.home == club
+            own = prev.home_conceded if at_home else prev.away_conceded
+            theirs = prev.away_conceded if at_home else prev.home_conceded
+            if own is not None and theirs is not None:
+                want = (f"Conceded: {club} {own}, {prev.away if at_home else prev.home} "
+                        f"{theirs}. LGT = {own} \u2212 {theirs} = {own - theirs:+d}")
+                if want not in text:
+                    problems.append(f"{club}'s turnovers: expected '{want}'")
+        stdc = m.home_stdc if home else m.away_stdc
+        if f"{club} : STDC = {stdc:+d}" not in text:
+            problems.append(f"{club}'s STDC: expected {stdc:+d}")
+        rows = []
+        for x in (x for x in mine if x.season == year and x.listed):
+            at_home = x.home == club
+            score = (f"{x.home_score if at_home else x.away_score}\u2013"
+                     f"{x.away_score if at_home else x.home_score}" if x.played else "\u2014")
+            rows.append([str(x.round), f"{x.away if at_home else x.home} "
+                         f"({'h' if at_home else 'a'})",
+                         f"{float(x.line if at_home else -x.line):+g}", score,
+                         f"{cover(x) * (1 if at_home else -1):+d}"])
+        shown = tables[i] if i < len(tables) else []
+        if shown != rows:
+            problems.append(f"{club}'s covers table: page {shown}, recomputed {rows}")
+    if not m.held:
+        side = 1 if team == m.home else -1
+        n = sum(v * side > 0 for v in m.votes)
+        k = sum(v * side < 0 for v in m.votes)
+        want = (f"{n} vote{'s' if n != 1 else ''} for {team} and {k} for {other}. "
+                f"System # {m.system:+d}")
+        if want not in text:
+            problems.append(f"the tally: expected '{want}'")
+    check("the spot-check card matches, both clubs", problems,
+          f"round {rnd}, {team} v {other}")
+
+
 def check_site(check: Checks, root: Path, seasons: dict[int, list[Match]]) -> None:
     path = root / "index.html"
     if not path.exists():
@@ -1099,6 +1164,7 @@ def check_site(check: Checks, root: Path, seasons: dict[int, list[Match]]) -> No
         want = f"Round {todo[0].round}'s handicaps. {count} match"
         check("the lead card names the next round to price",
               [] if want in page.words("top") else [f"expected to read: {want}..."])
+    check_spot_card(check, page, root, seasons)
     for year in sorted(seasons, reverse=True):
         label = f"{year}-{(year + 1) % 100:02d}"
         if not check.quiet:
@@ -1248,6 +1314,11 @@ def self_test() -> int:
          lambda root: _swap_text(root / "index.html",
                                  r"(Power, 3-point home edge.*?<td>)(\d+)(\u2013\d+<br>)",
                                  lambda m: m.group(1) + str(int(m.group(2)) + 1) + m.group(3))),
+        ("the opponent's covers on the spot-check card",
+         "the spot-check card matches, both clubs",
+         lambda root: _swap_text(root / "index.html",
+                                 r"(STDC = <strong>[+-]\d+</strong>.*?STDC = <strong>)([+-]\d+)",
+                                 lambda m: m.group(1) + f"{int(m.group(2)) + 1:+d}")),
         ("the record on the site", "the season's tiles match",
          lambda root: _swap_text(root / "index.html",
                                  r'(<div class="k">Record</div><div class="v ">)(\d+)',

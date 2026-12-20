@@ -2,203 +2,539 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0e3b2a">
+<meta name="description" content="Every GAA.ie Hurling Team of the Week and Hurler of the Week from the 2026 championship, and how they lined up with the 2026 All-Stars.">
 <title>Hurling Team of the Week 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
 <style>
-  :root {
-    --green: #0a6b3b;
-    --green-dark: #074d2a;
-    --accent: #f4c430;
-    --bg: #f5f7f5;
-    --line: #e0e4e0;
-    --text: #1a1a1a;
-    --muted: #667;
-  }
-  * { box-sizing: border-box; }
-  /* The phone card layout sets display:block on tables, which would otherwise beat the [hidden] attribute. */
-  [hidden] { display: none !important; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    -webkit-text-size-adjust: 100%;
-  }
-  header {
-    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
-    color: #fff;
-    padding: 20px 16px;
-    text-align: center;
-  }
-  header h1 { margin: 0 0 4px; font-size: 22px; }
-  header p { margin: 0; font-size: 13px; opacity: 0.85; }
-  .controls {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    background: #fff;
-    border-bottom: 1px solid var(--line);
-    padding: 10px 12px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  .controls select, .controls input {
-    font-size: 16px; /* >=16px stops iOS zoom-on-focus */
-    padding: 8px 10px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #fff;
-    flex: 1 1 140px;
-    min-width: 0;
-  }
-  .count { font-size: 12px; color: var(--muted); width: 100%; }
-  main { padding: 12px; max-width: 1100px; margin: 0 auto; }
+/* VOICE   work: a sports-data desk's season tracker, calm and exact
+   IDEA    the statistician's ledger for the 2026 championship: one table per question, each week's XV as a line-up graphic
+   PICTURE the pick grid (players x weeks, jersey numbers in filled cells) and each week's XV on a pitch
+   COLOUR  white ground and a deep-green masthead; pick green and Hurler of the Week gold (a validated pair); one blue ramp for the All-Stars
+   TYPE    Archivo throughout: semi-condensed for headings, names and figures, normal width for text
+   LAYOUT  compact masthead (title left, season figures right) over a white sticky tab bar; each view fills the width; phones stack in the same order */
+:root {
+  color-scheme: light;
+  --brand: #0e3b2a;         /* masthead */
+  --brand-2: #155c3f;       /* active tab, links */
+  --pick: #2b7a4b;          /* in the Team of the Week (validated against the gold below) */
+  --gold: #f2a600;          /* Hurler of the Week */
+  --gold-ink: #2a1c00;
+  --gold-ring: #b77d00;
+  --gold-soft: #fdf5df;
+  /* All-Star outcome: one hue, light to dark = how far a player got
+     (picked in a weekly team, then nominated, then won). Validated as an ordinal ramp. */
+  --as-none: #84b9f3;
+  --as-nom: #2370cd;
+  --as-won: #0e3d7e;
+  --ink: #121a16;
+  --ink-2: #59645e;
+  --line: #dbe1dd;
+  --line-2: #edf0ee;
+  --rule: #b9c3bd;          /* under table headings */
+  --bg-2: #f4f6f5;
+  --sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --gut: max(16px, 4vw);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--sans); overflow-x: clip; }
+:focus-visible { outline: 3px solid #1f6fd1; outline-offset: 2px; }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding-left: max(var(--gut), env(safe-area-inset-left, 0px)); padding-right: max(var(--gut), env(safe-area-inset-right, 0px)); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nw { white-space: nowrap; }
 
-  /* Wide-screen table */
-  /* No overflow:hidden here: it turns the table into the sticky container and breaks the sticky header. */
-  table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  thead th {
-    background: var(--green); color: #fff; text-align: left;
-    padding: 10px 12px; font-size: 13px; position: sticky; top: var(--controls-h, 58px); z-index: 4;
-  }
-  thead th:first-child { border-top-left-radius: 10px; }
-  thead th:last-child { border-top-right-radius: 10px; }
-  tbody td { padding: 10px 12px; border-top: 1px solid var(--line); font-size: 14px; vertical-align: top; }
-  tbody tr:nth-child(even) { background: #fafbfa; }
-  .pos-no { display:inline-block; min-width: 22px; text-align:center; background: var(--green); color:#fff; border-radius: 6px; padding: 1px 4px; font-size: 12px; font-weight: 700; }
-  .hotw-badge { background: var(--accent); color:#222; font-size: 11px; font-weight:700; padding: 1px 6px; border-radius: 6px; margin-left: 6px; }
-  /* Must out-rank the even-row stripe above, or headings on even rows (e.g. when filtered) go white-on-grey. */
-  tbody tr.week-head { background: var(--green-dark); color:#fff; }
-  .week-head td { font-weight: 700; font-size: 14px; padding: 10px 12px; }
-  .week-head .sub { font-weight: 400; opacity: 0.85; font-size: 12px; }
+/* Masthead */
+.top { background: var(--brand); color: #fff; -webkit-font-smoothing: antialiased; }
+.top-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 18px 48px; padding-top: calc(env(safe-area-inset-top, 0px) + 28px); padding-bottom: 26px; }
+.top h1 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); font-weight: 700; font-stretch: 87.5%; line-height: 1.05; letter-spacing: -0.015em; }
+.top p { max-width: 60ch; margin: 8px 0 0; color: rgba(255, 255, 255, 0.78); line-height: 1.45; }
+.figs { display: grid; grid-template-columns: repeat(4, auto); margin: 0; }
+.figs div { display: flex; flex-direction: column-reverse; padding: 2px 20px; border-left: 1px solid rgba(255, 255, 255, 0.18); }
+.figs div:first-child { padding-left: 0; border-left: 0; }
+.figs dd { margin: 0; font-size: 30px; font-weight: 700; font-stretch: 87.5%; line-height: 1; font-variant-numeric: tabular-nums; }
+.figs dt { margin-top: 6px; color: rgba(255, 255, 255, 0.74); font-size: 13.5px; white-space: nowrap; }
 
-  /* Phone: stacked cards (only for the .cards tables, not the matrix) */
-  @media (max-width: 680px) {
-    .cards thead { display: none; }
-    .cards, .cards tbody, .cards tr, .cards td { display: block; width: 100%; }
-    .cards { background: transparent; box-shadow: none; }
-    .cards tbody tr { background: #fff; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; padding: 6px 4px; }
-    .cards tbody tr:nth-child(even) { background: #fff; }
-    .cards tbody td { border: none; padding: 4px 12px; font-size: 14px; }
-    .cards tbody td::before {
-      content: attr(data-label);
-      display: inline-block; width: 90px; color: var(--muted); font-size: 12px; font-weight: 600;
-    }
-    .cards tbody tr.week-head { background: var(--green-dark); border: none; border-radius: 8px; margin: 14px 0 8px; }
-    .week-head td { display:block; color:#fff; }
-    .cards tbody tr.week-head td::before { content: none; }
-    /* Skip empty fields (e.g. no club recorded) so cards stay compact. */
-    .cards tbody td:empty { display: none; }
-  }
-  .empty { text-align:center; color: var(--muted); padding: 40px 16px; line-height: 1.6; }
-  footer { text-align:center; color: var(--muted); font-size: 12px; padding: 20px; }
-  .banner { background: #fff7e6; border: 1px solid #f0c36d; color: #5a4500; font-size: 12px; line-height: 1.5; padding: 8px 14px; margin: 12px; border-radius: 8px; }
-  .banner summary { cursor: pointer; font-weight: 700; color: #7a3b00; }
-  .banner p { margin: 6px 0 2px; }
-  .src a { color: var(--green-dark); text-decoration: none; font-size: 12px; }
-  .src a:hover { text-decoration: underline; }
-  .conf { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; }
-  .conf.high { background: #d8f0dc; color: #0a6b3b; }
-  .conf.medium { background: #fdf0cf; color: #8a6d1a; }
-  .conf.low { background: #fbe0e0; color: #a23030; }
-  .conf.unconfirmed { background: #fbe0e0; color: #a23030; }
-  .opp { color: var(--muted); }
-  .rank { display:inline-block; min-width: 22px; text-align:center; background: var(--green-dark); color:#fff; border-radius: 6px; padding: 1px 6px; font-size: 12px; font-weight: 700; }
-  /* Matrix / dataframe view */
-  /* The grid scrolls inside its own pane so the week headings and player column stay pinned. */
-  .matrix-wrap { overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100vh - var(--controls-h, 80px) - 24px); min-height: 280px; background:#fff; border: 1px solid var(--line); border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,0.08); }
-  #matrix { width: auto; min-width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 0; box-shadow: none; }
-  #matrix th, #matrix td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-top: 0; padding: 6px 8px; font-size: 13px; text-align: center; white-space: nowrap; vertical-align: middle; }
-  #matrix thead th { background: var(--green); color:#fff; position: sticky; top: 0; z-index: 2; border-radius: 0; }
-  #matrix th.player, #matrix td.player { text-align: left; position: sticky; left: 0; background:#fff; font-weight: 600; z-index: 1; }
-  #matrix tbody tr:nth-child(even) td { background: #fafbfa; }
-  #matrix tbody tr:nth-child(even) td.player { background: #fafbfa; }
-  #matrix thead th.player { background: var(--green); top: 0; left: 0; z-index: 3; }
-  #matrix .wk-abbr { display:block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; opacity: 0.85; }
-  #matrix .wk-date { display:block; }
-  #matrix td.cell-on { background: #e3f3e8 !important; color: var(--green-dark); font-weight: 700; }
-  #matrix td.cell-win { background: #fdebb0 !important; color: #7a5b00; font-weight: 700; }
-  #matrix td.total { font-weight: 700; }
-  #matrix .muted-co { color: var(--muted); font-weight: 400; font-size: 11px; }
-  .cnt { font-weight: 700; font-size: 15px; }
+/* Tab bar: sections on the left, the views in the current section on the right */
+.nav { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); box-shadow: 0 1px 3px rgba(16, 32, 24, 0.06); }
+.nav-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
+.tabs { display: flex; gap: 28px; }
+.tabs a { display: flex; align-items: center; height: 56px; padding-top: 3px; border-bottom: 3px solid transparent; color: var(--ink-2); text-decoration: none; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a.on { color: var(--ink); border-bottom-color: var(--brand-2); }
+.subtabs { display: flex; padding: 3px; border-radius: 8px; background: #edf0ee; }
+.subtabs a { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border-radius: 6px; color: var(--ink-2); text-decoration: none; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+.subtabs a:hover { color: var(--ink); }
+.subtabs a.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(16, 32, 24, 0.16), 0 0 0 1px rgba(16, 32, 24, 0.05); }
+
+/* Filters */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 20px 0 12px; }
+.fld { flex: 0 1 210px; }
+.fld.search { flex: 1 1 240px; max-width: 320px; }
+.fld select, .fld input { width: 100%; height: 42px; padding: 0 34px 0 12px; border: 1px solid #c6cec9; border-radius: 6px; background-color: #fff; color: var(--ink); font: 500 16px var(--sans); -webkit-appearance: none; appearance: none; }
+.fld select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2359645e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 13px center; cursor: pointer; }
+.fld input { padding-left: 38px; padding-right: 10px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='5' fill='none' stroke='%2359645e' stroke-width='1.8'/%3E%3Cpath d='M11 11l3.5 3.5' stroke='%2359645e' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 13px center; }
+.fld select:hover, .fld input:hover { border-color: #97a59d; }
+.count { margin: 0 0 0 auto; color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; color: var(--ink-2); font-size: 13.5px; }
+.legend > span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Shared marks: jersey number, shortlist box, round tag, All-Star tag, Hurler of the Week badge */
+.jn { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 5px; background: var(--pick); color: #fff; font-size: 14px; font-weight: 700; font-stretch: 87.5%; font-style: normal; line-height: 1; font-variant-numeric: tabular-nums; }
+.jn.hw { background: var(--gold); color: var(--gold-ink); }
+.jn.asn { background: var(--as-won); }
+.jn.sm { width: 20px; height: 20px; border-radius: 4px; font-size: 13px; }
+.jn svg { width: 15px; height: 15px; }
+.jn.sm svg { width: 12px; height: 12px; }
+/* Picked from media ratings (the final, which had no GAA.ie team): an outlined square */
+.jn.rt { background: #fff; color: var(--pick); box-shadow: inset 0 0 0 2px var(--pick); }
+.ring { display: inline-block; flex: none; width: 28px; height: 28px; border: 2px solid var(--gold-ring); border-radius: 5px; }
+.ring.sm { width: 20px; height: 20px; border-radius: 4px; }
+.chip { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border-radius: 4px; background: #e9edea; color: var(--ink); font-size: 13px; font-weight: 600; font-stretch: 87.5%; font-style: normal; white-space: nowrap; }
+.chip.ko { background: var(--brand); color: #fff; }
+.chip.rt { background: #fff; color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); }
+.rtg { display: inline-flex; align-items: center; height: 20px; padding: 0 5px; border-radius: 4px; background: #e9edea; color: var(--ink); font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.asp { display: inline-flex; align-items: center; justify-content: center; height: 20px; min-width: 32px; padding: 0 5px; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.asp.won { background: var(--as-won); }
+.asp.nom { background: var(--as-nom); }
+.hwb { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 6px; border-radius: 4px; background: var(--gold); color: var(--gold-ink); font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; white-space: nowrap; }
+.hwb svg { width: 12px; height: 12px; }
+.tag { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; background: #e4edf9; color: var(--as-won); font-size: 13px; font-weight: 700; font-stretch: 87.5%; font-style: normal; }
+.flag { color: #8a5a00; font-style: normal; font-weight: 600; }
+
+/* Grids (players x weeks): the grid scrolls inside its own pane, so the headings and the
+   player block (name, All-Star, count) stay pinned */
+.gridwrap { overflow: auto; -webkit-overflow-scrolling: touch; max-height: calc(100vh - var(--nav-h, 100px) - 20px); max-height: calc(100svh - var(--nav-h, 100px) - 20px); min-height: 320px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+#matrix { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+#matrix th, #matrix td { padding: 0 4px; background: #fff; text-align: center; vertical-align: middle; white-space: nowrap; }
+#matrix td { height: 48px; border-bottom: 1px solid var(--line-2); }
+#matrix thead th { position: sticky; top: 0; z-index: 2; color: var(--ink-2); font-size: 13px; font-weight: 600; font-stretch: 87.5%; }
+#matrix .gh .grp-h { height: 30px; padding: 0; }
+#matrix .grp-h { color: var(--ink); font-weight: 700; text-align: left; }
+#matrix .grp-h span { display: block; margin: 0 6px; padding: 5px 2px 0; border-bottom: 1px solid var(--rule); line-height: 23px; }
+#matrix .wh th { top: 30px; padding: 6px 4px 8px; border-bottom: 1px solid var(--rule); }
+#matrix .wk { min-width: 54px; }
+#matrix th.ko, #matrix td.ko { background: var(--bg-2); }
+.th-in { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.th-in .ab { color: var(--ink); font-size: 13.5px; font-weight: 700; font-stretch: 87.5%; }
+.th-in .hd { font-weight: 500; }
+/* width: 1px keeps the pinned block as narrow as its longest name, so spare width goes to the weeks */
+#matrix .pl { position: sticky; left: 0; z-index: 1; width: 1px; padding: 0 12px 0 14px; text-align: left; box-shadow: 1px 0 0 var(--line); }
+#matrix thead .pl { z-index: 3; padding-bottom: 8px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+.plc { display: grid; grid-template-columns: minmax(max-content, 1fr) 52px 40px; align-items: center; column-gap: 8px; }
+.plc .asc { justify-self: center; }
+.plc .num { justify-self: end; text-align: right; }
+thead .plc span { line-height: 1.2; white-space: normal; }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.who .nm { font-weight: 600; font-stretch: 87.5%; line-height: 1.25; }
+.who .co { color: var(--ink-2); font-size: 13.5px; line-height: 1.3; }
+.tot { font-size: 17px; font-weight: 700; font-stretch: 87.5%; }
+#matrix tbody tr:hover td { background: #eef5f1; }
+#matrix tbody tr:last-child td { border-bottom: 0; }
+#matrix td.wk:empty::after { content: ''; display: inline-block; width: 3px; height: 3px; border-radius: 50%; background: #c9d2cc; vertical-align: middle; }
+
+/* The pitch: each week's XV in formation */
+.pitch { position: relative; overflow: hidden; padding: 30px 12px 20px; border-radius: 8px; background: repeating-linear-gradient(180deg, #1d5d3b 0 56px, #206540 56px 112px); }
+.pitch > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pitch > svg * { vector-effect: non-scaling-stroke; }
+.xv { position: relative; display: grid; gap: 24px; }
+.xv-line { display: flex; justify-content: center; gap: 10px; }
+.pc { position: relative; display: flex; flex-direction: column; align-items: center; flex: 0 1 168px; min-width: 0; padding: 28px 8px 9px; border-radius: 6px; background: #fff; text-align: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24); }
+.pc:focus-visible { outline-color: #fff; }
+.pc > .jn { position: absolute; top: -13px; left: 50%; width: 26px; height: 26px; transform: translateX(-50%); box-shadow: 0 0 0 2px #fff; }
+.pc > .asp, .pc > .tag { position: absolute; top: 5px; right: 5px; }
+.pc > .jn.rt { box-shadow: inset 0 0 0 2px var(--pick), 0 0 0 2px #fff; }
+.pc > .rtg { position: absolute; top: 5px; left: 5px; }
+.pc .nm { font-size: 15.5px; font-weight: 700; font-stretch: 87.5%; line-height: 1.12; overflow-wrap: anywhere; }
+.pc .co, .pc .op, .pc .st { color: var(--ink-2); font-size: 13.5px; line-height: 1.3; }
+.pc.dim { opacity: 0.3; }
+.strip { display: flex; gap: 2px; width: 100%; margin: 7px 0 5px; }
+.strip i { position: relative; flex: 1 1 0; height: 9px; border-radius: 2px; background: #e3e8e5; }
+.strip i.nototw { background: #fff; box-shadow: inset 0 0 0 1px #aab5ae; }
+.strip i.pick { background: var(--pick); }
+.strip i.win { background: var(--gold); box-shadow: none; }
+.strip i.pick.nom::after { background: #fff; }
+
+/* Team of the Week: one sheet per week */
+.sheet { padding: 28px 0 34px; border-top: 1px solid var(--line); }
+.sheet:first-child { padding-top: 6px; border-top: 0; }
+.sh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 26px; }
+.sh-head h2 { margin: 0; font-size: 28px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; letter-spacing: -0.01em; }
+.sh-head .rd { color: var(--ink-2); font-size: 15px; }
+.sh-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 24px 32px; align-items: start; }
+.sh-side { display: grid; gap: 22px; }
+.hwbox { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 14px 16px; border: 1px solid #f0dfb0; border-radius: 8px; background: var(--gold-soft); }
+.star { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: var(--gold); color: var(--gold-ink); }
+.star svg { width: 22px; height: 22px; }
+.hwbox .lbl { display: block; color: #6b4a00; font-size: 13.5px; font-weight: 600; }
+.hwbox .nm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 2px; font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; }
+.hwbox .co { display: block; margin-top: 3px; color: var(--ink-2); font-size: 15px; }
+.hwbox .also { display: block; margin-top: 8px; color: var(--ink-2); font-size: 14px; }
+.mini h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+.cos { display: flex; flex-wrap: wrap; gap: 6px; }
+.co-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px 0 4px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--bg-2); font-size: 14.5px; }
+.co-chip b { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 4px; background: #fff; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dots { display: flex; flex-wrap: wrap; gap: 5px; }
+.dots .wf-sq { width: 16px; height: 16px; }
+.mini-t { margin: 9px 0 0; font-size: 15px; }
+.notes { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 14px; }
+.notes li { margin: 5px 0; }
+.notes b { color: var(--ink); font-weight: 600; }
+/* The final's sheet: how its team was picked from the media's ratings */
+.sh-note { flex: 1 1 100%; max-width: 72ch; margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+.rt-sec { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 16px 52px; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line-2); }
+.rt-sec h3 { margin: 0 0 10px; font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1.12; }
+.rt-how { margin: 0 0 12px; font-size: 15.5px; }
+.rt-src { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+.rt-src a { color: var(--brand-2); }
+.rtt { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.rtt th, .rtt td { padding: 6px 0 6px 10px; border-bottom: 1px solid var(--line-2); text-align: right; vertical-align: middle; white-space: nowrap; }
+.rtt .s { width: 30px; padding-left: 0; text-align: left; }
+.rtt .p { width: 100%; text-align: left; white-space: normal; }
+.rtt thead th { border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13.5px; font-weight: 600; }
+.rtt .u th { padding: 18px 0 6px; border-bottom: 1px solid var(--rule); color: var(--ink); font-size: 15px; font-weight: 700; text-align: left; }
+.rtt .u span { margin-left: 8px; color: var(--ink-2); font-size: 13.5px; font-weight: 500; }
+.rtt tbody:first-of-type .u th { padding-top: 10px; }
+.rtt .p .nm { font-weight: 500; }
+.rtt .p .co { margin-left: 6px; color: var(--ink-2); font-size: 13.5px; }
+.rtt .in .nm { font-weight: 700; }
+.rtt .a { font-weight: 700; }
+.rtt tr:not(.in) .a, .rtt tr:not(.in) .m { color: var(--ink-2); }
+.rtt tr.cut td { border-top: 2px solid var(--rule); }
+.rtt .sht { display: none; }
+
+/* Honours boards: grouped by count, the count pinned beside its group */
+.board { border-top: 1px solid var(--line); }
+.grp { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 24px; padding: 16px 0 10px; border-bottom: 1px solid var(--line); }
+.grp-n { position: sticky; top: calc(var(--nav-h, 100px) + 14px); align-self: start; }
+.grp-n b { display: block; font-size: 52px; font-weight: 700; font-stretch: 87.5%; line-height: 0.9; font-variant-numeric: tabular-nums; }
+.grp-n span { display: block; margin-top: 6px; color: var(--ink-2); font-size: 14px; line-height: 1.3; }
+.grp-n span:nth-of-type(1) { margin-top: 8px; color: var(--ink); font-weight: 600; }
+.brow { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr) auto; align-items: center; gap: 6px 16px; padding: 9px 0; border-top: 1px solid var(--line-2); }
+.brow:first-child { border-top: 0; }
+.bwho { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; min-width: 0; }
+.bwho .nm { font-size: 16px; font-weight: 600; }
+.bwho .co { color: var(--ink-2); font-size: 15px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.badges { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 84px; }
+
+/* Hurler of the Week cards */
+.hw-sec + .hw-sec { margin-top: 30px; }
+.hw-sec > h2 { margin: 0 0 12px; font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; }
+.hwcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.hwc { display: grid; align-content: start; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.hwc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--ink-2); font-size: 14.5px; }
+.hwc-top b { color: var(--ink); font-weight: 600; }
+.hwc-win { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.hwc-win .nm { display: block; font-size: 24px; font-weight: 700; font-stretch: 87.5%; line-height: 1.05; }
+.hwc-win .co { display: block; margin-top: 3px; color: var(--ink-2); font-size: 15px; }
+.hwc .dim { opacity: 0.35; }
+.hwc-also { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-top: 11px; border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: 14.5px; }
+.hwc-also > span { display: inline-flex; align-items: center; gap: 6px; }
+.hwc-also b { color: var(--ink); font-weight: 600; }
+.hwc-also .hl b { border-radius: 3px; background: var(--gold-soft); box-shadow: 0 0 0 3px var(--gold-soft); }
+.hwc-note { margin: 0; color: var(--ink-2); font-size: 14px; }
+
+/* All-Stars view */
+.as-head { padding: 30px 0 0; }
+.as-head h2 { max-width: 30ch; margin: 0 0 12px; font-size: clamp(28px, 3.6vw, 40px); font-weight: 700; font-stretch: 87.5%; line-height: 1.08; letter-spacing: -0.015em; }
+.as-lede { max-width: 70ch; margin: 0; font-size: 17px; line-height: 1.55; }
+.figrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 28px 0 0; border-top: 2px solid var(--ink); }
+.figrow > div { padding: 14px 20px 26px; border-left: 1px solid var(--line); }
+.figrow > div:first-child { padding-left: 0; border-left: 0; }
+.figrow .v { color: var(--as-won); font-size: 40px; font-weight: 700; font-stretch: 87.5%; line-height: 1; font-variant-numeric: tabular-nums; }
+.figrow .v small, .as-big small { color: var(--ink-2); font-size: 0.5em; font-weight: 600; }
+.figrow .l { margin-top: 8px; font-weight: 600; line-height: 1.3; }
+.figrow .n { margin-top: 4px; color: var(--ink-2); font-size: 14.5px; line-height: 1.4; }
+.as-sec { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 16px 52px; padding: 36px 0; border-top: 1px solid var(--line); }
+.as-sec h3 { margin: 0 0 10px; font-size: 24px; font-weight: 700; font-stretch: 87.5%; line-height: 1.12; letter-spacing: -0.005em; }
+.as-sub { margin: 0 0 12px; color: var(--ink-2); font-size: 15px; }
+.as-take { margin: 14px 0 0; font-size: 16.5px; }
+.as-big { margin: 6px 0 0; color: var(--as-won); font-size: 52px; font-weight: 700; font-stretch: 87.5%; line-height: 1; }
+.fig-h { margin: 22px 0 4px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.fig-h:first-child { margin-top: 0; }
+.lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; color: var(--ink-2); font-size: 13.5px; }
+.lg span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { position: relative; display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; }
+.sw.won, .seg.won, .wf-sq.won, .bar.won { background: var(--as-won); }
+.sw.nom, .seg.nom, .wf-sq.nom, .bar.nom { background: var(--as-nom); }
+.sw.none, .seg.none, .wf-sq.none, .bar.none { background: var(--as-none); }
+.sw.out, .wf-sq.out { background: #fff; box-shadow: inset 0 0 0 1.5px #a9b4ad; }
+.sw.pick, .sw.hotw, .sw.blank, .sw.nototw { border-radius: 3px; }
+.sw.pick { background: var(--pick); }
+.sw.hotw { background: var(--gold); }
+.sw.blank { background: #e3e8e5; }
+.sw.nototw { background: #fff; box-shadow: inset 0 0 0 1px #aab5ae; }
+.sw.dot::after, .strip i.nom::after { content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--ink); }
+/* 100% stacked bars, 2px gaps between the parts */
+.sb-row { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); align-items: center; gap: 6px 16px; margin: 12px 0; }
+.sb-lbl { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.sb-lbl span { display: block; color: var(--ink-2); font-size: 13.5px; font-weight: 400; }
+.sb { display: flex; gap: 2px; height: 30px; overflow: hidden; border-radius: 4px; }
+.seg { display: flex; align-items: center; justify-content: center; min-width: 0; color: #fff; font-size: 14.5px; font-weight: 700; font-stretch: 87.5%; }
+.seg.none { color: #0b2340; }
+/* One dot per player in each week's team. The dots column has a fixed width so the header row lines up. */
+.wf { --sq: 20px; --sg: 4px; }
+.wf-row summary, .wf-headrow { display: grid; grid-template-columns: 70px calc(15 * var(--sq) + 14 * var(--sg)) 1fr; align-items: center; gap: 14px; }
+.wf-row summary { padding: 6px 0; border-radius: 6px; cursor: pointer; list-style: none; }
+.wf-row summary::-webkit-details-marker { display: none; }
+.wf-row summary:hover { background: var(--bg-2); }
+.wf-headrow { padding-bottom: 2px; color: var(--ink-2); font-size: 13.5px; }
+.wf-wk { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.wf-wk small { color: var(--ink-2); font-size: 13px; }
+.wf-sqs { display: flex; gap: var(--sg); }
+.wf-sq { display: block; width: var(--sq); height: var(--sq); border-radius: 50%; }
+.wf-n { color: var(--as-won); font-size: 22px; font-weight: 700; font-stretch: 87.5%; line-height: 1; }
+.wf-names { padding: 4px 0 12px 84px; color: var(--ink-2); font-size: 14.5px; line-height: 1.5; }
+.wf-names b { color: var(--ink); font-weight: 600; }
+/* "Pick the All-Stars from the weekly teams" */
+.wxv-line { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 14px; padding: 9px 0; border-top: 1px solid var(--line-2); }
+.wxv-line:first-child { border-top: 0; }
+.wxv-line .ln { color: var(--ink-2); font-size: 14.5px; }
+.wxv-p { display: inline-flex; align-items: center; gap: 7px; margin: 1px 16px 1px 0; }
+.wxv-p small { color: var(--ink-2); font-size: 14px; }
+/* Tables in the All-Stars view (the county one has a bar in each cell, on one shared scale) */
+.scroll { overflow-x: auto; }
+.ct { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ct th, .ct td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--line-2); text-align: left; vertical-align: middle; }
+.ct thead th { border-bottom: 1px solid var(--rule); color: var(--ink-2); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.ct td.cn { font-weight: 600; white-space: nowrap; }
+.ct td.cn span { color: var(--ink-2); font-weight: 400; }
+.ct .sw { margin-right: 5px; vertical-align: -1px; }
+.bc { display: flex; align-items: center; gap: 6px; }
+.bar { display: block; flex: none; height: 12px; border-radius: 0 3px 3px 0; }
+.bl { color: var(--ink-2); font-size: 13.5px; }
+/* Hurler of the Week timeline: same width tiles, so the two rows line up week for week */
+.hw-group h4 { margin: 16px 0 8px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.hw-chips { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.hw-chip { display: flex; flex-direction: column; padding: 8px 10px 9px; border-radius: 6px; font-size: 13.5px; line-height: 1.3; }
+.hw-chip.won { background: var(--as-won); color: #fff; }
+.hw-chip.nom { background: var(--as-nom); color: #fff; }
+.hw-chip.none { background: var(--as-none); color: #0b2340; }
+.hw-chip .d { display: flex; justify-content: space-between; gap: 4px; opacity: 0.88; }
+.hw-chip .p { margin-top: 2px; font-size: 17px; font-weight: 700; font-stretch: 87.5%; line-height: 1.1; }
+.hw-chip .p small { font-size: 13.5px; font-weight: 600; }
+.hw-chip .c { opacity: 0.88; }
+.as-list { margin: 0; padding-left: 20px; }
+.as-list li { margin: 9px 0; line-height: 1.5; }
+.as-caveats li { color: var(--ink-2); font-size: 15px; }
+.as-list a { color: var(--brand-2); }
+
+.empty { padding: 36px 0 48px; color: var(--ink-2); font-size: 17px; }
+.empty p { margin: 0 0 12px; }
+.empty button { height: 40px; padding: 0 16px; border: 1px solid #c6cec9; border-radius: 6px; background: #fff; color: var(--ink); font: 600 15px var(--sans); cursor: pointer; }
+.empty button:hover { border-color: #97a59d; }
+
+.foot { margin-top: 48px; border-top: 1px solid var(--line); background: var(--bg-2); }
+.foot .wrap { padding-top: 22px; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); color: #3f4a44; font-size: 14.5px; }
+.foot p { margin: 0 0 10px; }
+.foot .flagnote { color: #7a4d00; }
+.foot summary { color: var(--brand-2); font-weight: 600; cursor: pointer; }
+.foot details p { max-width: 90ch; margin: 8px 0 0; }
+
+/* One tooltip for the whole page: hover on desktop, tap on phones, focus for keyboards */
+#tip { position: fixed; z-index: 50; max-width: 280px; padding: 8px 11px; border-radius: 6px; background: #121a16; color: #f1f5f2; font: 500 13.5px/1.45 var(--sans); white-space: pre-line; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+
+@media (min-width: 901px) {
+  /* Each section's text stays beside its chart while the chart scrolls past. */
+  .as-sec > div:first-child { position: sticky; top: calc(var(--nav-h, 60px) + 24px); }
+}
+@media (max-width: 900px) {
+  .as-sec { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 30px 0; }
+  .figrow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .figrow > div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .figrow > div:nth-child(n+3) { padding-top: 16px; border-top: 1px solid var(--line); }
+  .sh-body { grid-template-columns: minmax(0, 1fr); }
+  .rt-sec { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 26px; padding-top: 22px; }
+}
+@media (max-width: 760px) {
+  .top-in { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: calc(env(safe-area-inset-top, 0px) + 20px); padding-bottom: 18px; }
+  .top p { font-size: 15px; }
+  .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .figs div { padding: 0 10px; }
+  .figs dd { font-size: 24px; }
+  .figs dt { font-size: 13px; line-height: 1.25; white-space: normal; }
+  .tabs { gap: 22px; }
+  .tabs a { height: 48px; }
+  .subtabs { width: 100%; margin: 0 0 10px; }
+  .subtabs a { flex: 1 1 0; padding: 0 6px; }
+  .fld, .fld.search { flex: 1 1 140px; max-width: none; }
+  .count { width: 100%; margin: 0; }
+  .hwcards { grid-template-columns: minmax(0, 1fr); }
+  .as-head { padding-top: 22px; }
+}
+@media (max-width: 640px) {
+  .grp { grid-template-columns: 60px minmax(0, 1fr); gap: 0 12px; }
+  .grp-n b { font-size: 40px; }
+  .grp-n span { font-size: 13.5px; }
+  .brow { grid-template-columns: minmax(0, 1fr) auto; }
+  .brow .chips { grid-column: 1 / -1; }
+  .brow .badges { grid-row: 1; grid-column: 2; min-width: 0; }
+  #matrix { font-size: 14.5px; }
+  #matrix .wk { min-width: 46px; }
+  #matrix .pl { padding: 0 8px 0 10px; }
+  .plc { grid-template-columns: minmax(max-content, 1fr) 40px 30px; column-gap: 6px; }
+}
+@media (max-width: 560px) {
+  .pitch { padding: 28px 6px 18px; }
+  .xv-line { gap: 6px; }
+  .pc { flex-basis: calc((100% - 12px) / 3); padding: 28px 4px 8px; }
+  .pc .nm { font-size: 15px; }
+  .pc > .asp, .pc > .tag { top: 4px; right: 4px; }
+  .pc > .rtg { top: 4px; left: 4px; }
+  .hwbox { padding: 13px 14px; }
+  .rtt { font-size: 14.5px; }
+  .rtt th, .rtt td { padding-left: 8px; }
+  .rtt .s { width: 26px; padding-left: 0; }
+  .rtt .p .co { display: block; margin-left: 0; }
+  .rtt .lng { display: none; }
+  .rtt .sht { display: inline; }
+  .sb-row { grid-template-columns: minmax(0, 1fr); }
+  .wf { --sq: clamp(10px, calc((100vw - 196px) / 15), 15px); --sg: 3px; }
+  .wf-row summary, .wf-headrow { grid-template-columns: 54px calc(15 * var(--sq) + 14 * var(--sg)) 1fr; gap: 8px; }
+  .wf-names { padding-left: 0; }
+  .wxv-line { grid-template-columns: minmax(0, 1fr); }
+  .hw-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hwc { padding: 13px 14px; }
+  .hwc-win .nm { font-size: 22px; }
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>🏑 Hurling Team of the Week — 2026</h1>
-  <p id="subtitle">GAA.ie Team of the Week &amp; Hurler of the Week — 2026 Championship</p>
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <div>
+      <h1>Hurling Team of the Week</h1>
+      <p>Every GAA.ie Team of the Week and Hurler of the Week from the 2026 championship, a team for the final from the media's player ratings, and how they all lined up with the All-Stars.</p>
+    </div>
+    <dl class="figs" id="figs"></dl>
+  </div>
 </header>
-<details class="banner" id="banner" hidden>
-  <summary>ℹ About this data</summary>
-  <div id="bannerText"></div>
-</details>
 
-<div class="controls">
-  <select id="viewMode" aria-label="View">
-    <option value="matrix">Teams: grid (player × week)</option>
-    <option value="week">Teams: by week</option>
-    <option value="leader">Teams: most selected</option>
-    <option value="hotw">Hurler of the Week: by week</option>
-    <option value="hotwGrid">Hurler of the Week: nominations grid</option>
-    <option value="hotwLead">Hurler of the Week: most awards</option>
-  </select>
-  <select id="weekFilter" aria-label="Week"><option value="">All weeks</option></select>
-  <select id="countyFilter" aria-label="County"><option value="">All counties</option></select>
-  <input id="search" type="search" placeholder="Search player…" aria-label="Search player">
-  <div class="count" id="count"></div>
-</div>
+<nav class="nav" id="nav" aria-label="Views">
+  <div class="wrap nav-in">
+    <div class="tabs" id="secTabs">
+      <a href="#grid" data-sec="teams">Teams</a>
+      <a href="#hotw" data-sec="hotw">Hurler of the Week</a>
+      <a href="#all-stars" data-sec="allstars">All-Stars</a>
+    </div>
+    <div class="subtabs" id="subTabs">
+      <a href="#grid" data-sec="teams">Grid</a>
+      <a href="#by-week" data-sec="teams">By week</a>
+      <a href="#most-picked" data-sec="teams">Most picked</a>
+      <a href="#hotw" data-sec="hotw">By week</a>
+      <a href="#hotw-grid" data-sec="hotw">Shortlists</a>
+      <a href="#hotw-wins" data-sec="hotw">Most wins</a>
+    </div>
+  </div>
+</nav>
 
-<main>
-  <table id="tbl" class="cards" hidden>
-    <thead>
-      <tr>
-        <th>Pos</th><th>Position</th><th>Player</th><th>Club</th><th>County</th><th>Opponent</th><th>Week</th><th>Round / notes</th>
-      </tr>
-    </thead>
-    <tbody id="body"></tbody>
-  </table>
-  <table id="lead" class="cards" hidden>
-    <thead>
-      <tr>
-        <th>#</th><th>Player</th><th>County</th><th>Selections</th><th>HotW</th><th>Weeks</th>
-      </tr>
-    </thead>
-    <tbody id="leadBody"></tbody>
-  </table>
-  <div class="matrix-wrap" id="matrixWrap" hidden>
+<main class="wrap">
+  <div class="filters" id="filters">
+    <label class="fld" id="weekFld"><span class="sr">Week</span><select id="weekFilter"><option value="">All weeks</option></select></label>
+    <label class="fld"><span class="sr">County</span><select id="countyFilter"><option value="">All counties</option></select></label>
+    <label class="fld search"><span class="sr">Search player</span><input id="search" type="search" placeholder="Search player" autocomplete="off"></label>
+    <p class="count" id="count"></p>
+  </div>
+  <div class="legend" id="legend" hidden></div>
+
+  <div class="gridwrap" id="matrixWrap" hidden>
     <table id="matrix">
-      <thead><tr id="matrixHead"></tr></thead>
+      <thead id="matrixHead"></thead>
       <tbody id="matrixBody"></tbody>
     </table>
   </div>
-  <table id="hotw" class="cards" hidden>
-    <thead>
-      <tr><th>Week</th><th>Hurler of the Week</th><th>County</th><th>Opponent</th><th>Round / notes</th></tr>
-    </thead>
-    <tbody id="hotwBody"></tbody>
-  </table>
-  <table id="hotwLead" class="cards" hidden>
-    <thead>
-      <tr><th>#</th><th>Player</th><th>County</th><th>Awards</th><th>Weeks</th></tr>
-    </thead>
-    <tbody id="hotwLeadBody"></tbody>
-  </table>
-  <div class="empty" id="empty" hidden></div>
+  <div id="weeks" hidden></div>
+  <div class="board" id="board" hidden></div>
+  <div id="hotwCards" hidden></div>
+  <div id="allstars" hidden></div>
+  <div class="empty" id="empty">
+    <p id="emptyMsg">Loading the 2026 data…</p>
+    <button type="button" id="clearBtn" hidden>Clear filters</button>
+  </div>
 </main>
 
-<footer>Data: GAA.ie Hurling Team of the Week & Hurler of the Week · <span id="updated"></span></footer>
+<footer class="foot">
+  <div class="wrap">
+    <p>Sources: the GAA.ie Hurling Team of the Week and Hurler of the Week graphics; for the final, the player ratings of RTÉ, The Irish Times and the Irish Examiner; and the 2026 PwC All-Stars. <span id="updated"></span></p>
+    <p class="flagnote" id="flagNote" hidden></p>
+    <details id="about"><summary>About this data</summary><div id="aboutText"></div></details>
+  </div>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
 
 <script>
 let DATA = null;
 let ROWS = [];
 let HOTW = null;
+let AS = null;
+let AS_STATUS = new Map();
+const $ = id => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// The three datasets are joined on player + county. Accents and apostrophe styles are
+// normalised so "Sean O’Donoghue" still finds "Seán O'Donoghue" (and searches ignore accents).
+function norm(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'").toLowerCase().trim();
+}
+function pkey(player, county) { return norm(player) + '|' + norm(county); }
+
+function buildAllStars() {
+  AS_STATUS = new Map();
+  if (!AS) return;
+  const put = (player, county, v) => {
+    const k = pkey(player, county);
+    AS_STATUS.set(k, Object.assign(AS_STATUS.get(k) || { asNo: null, hoty: false, previous: [] }, v));
+  };
+  (AS.nominees || []).forEach(n => put(n.player, n.county, {}));
+  (AS.winners || []).forEach(w => put(w.player, w.county, { asNo: w.no, previous: w.previous || [] }));
+  (AS.hurler_of_the_year_nominees || []).forEach(x => put(x.player, x.county, { hoty: true }));
+}
+
+function asInfo(player, county) {
+  const e = AS_STATUS.get(pkey(player, county));
+  return e ? { status: e.asNo ? 'won' : 'nom', asNo: e.asNo, hoty: e.hoty, previous: e.previous }
+           : { status: 'none', asNo: null, hoty: false, previous: [] };
+}
+
+function asPill(player, county) {
+  const a = asInfo(player, county);
+  if (a.status === 'won') return `<i class="asp won" data-tip="2026 All-Star, No. ${a.asNo}">#${a.asNo}</i>`;
+  if (a.status === 'nom') return '<i class="asp nom" data-tip="2026 All-Star nominee">Nom</i>';
+  return '';
+}
+
+// GAA.ie named no Team of the Week for the final, so that week's team is built from the
+// player ratings in its `selection`: each starter's mark is the average of the outlets'
+// marks, leaving out any that weren't found.
+function ratingsOf(w) {
+  const sel = w && w.selection;
+  if (!sel) return [];
+  return (sel.ratings || []).map(r => {
+    const marks = (sel.outlets || []).map(o => (typeof r[o.key] === 'number' ? r[o.key] : null));
+    const got = marks.filter(x => x !== null);
+    return Object.assign({}, r, { marks, n: got.length, avg: got.length ? got.reduce((s, x) => s + x, 0) / got.length : null });
+  });
+}
+const fmtAvg = x => (x === null ? '–' : x.toFixed(1));
+const outletName = o => o.name.replace(/^The /, '');
+const ratingTip = (r, w) => `average ${fmtAvg(r.avg)} (${w.selection.outlets.map((o, i) =>
+  `${outletName(o)} ${r.marks[i] === null ? '–' : r.marks[i]}`).join(', ')})`;
+const hasRated = () => ((DATA && DATA.weeks) || []).some(w => w.basis);
 
 function flatten(data) {
   const rows = [];
   (data.weeks || []).forEach(w => {
+    const rated = ratingsOf(w);
     (w.players || []).forEach(p => {
+      const rr = rated.find(x => pkey(x.player, x.county) === pkey(p.player, p.county));
       rows.push({
         weekId: w.id || w.date || w.label,
         weekLabel: w.label || w.date || w.id,
@@ -209,8 +545,10 @@ function flatten(data) {
         player: p.player || '', club: p.club || '', county: p.county || '',
         opponent: p.opponent || '',
         notes: p.notes || '',
-        source: p.source || w.source_url || '',
+        source: p.source || '',
         confidence: p.confidence || '',
+        basis: w.basis || '',
+        rating: rr ? { avg: rr.avg, tip: ratingTip(rr, w) } : null,
         // County must match too: there are two Brian Hayes (Cork and Dublin).
         hotw: !!(w.hurler_of_the_week && w.hurler_of_the_week.player === p.player &&
                  (w.hurler_of_the_week.county || '') === (p.county || ''))
@@ -221,387 +559,883 @@ function flatten(data) {
 }
 
 // The Hurler of the Week file is the source of truth for winners, so team rows take their
-// badge from it: a team week matches the HotW week dated within two days of it.
+// badge from it: a team week matches the Hurler of the Week dated within two days of it.
+function hotwFor(date) {
+  const t = Date.parse(date), DAY = 864e5;
+  return ((HOTW && HOTW.weeks) || []).find(x => x.player && Math.abs(Date.parse(x.date) - t) <= 2 * DAY) || null;
+}
 function markHotw() {
-  const wins = ((HOTW && HOTW.weeks) || []).filter(w => w.player);
-  const DAY = 86400000;
   ROWS.forEach(r => {
-    const t = Date.parse(r.date);
-    const w = wins.find(x => Math.abs(Date.parse(x.date) - t) <= 2 * DAY);
+    const w = hotwFor(r.date);
     if (w) r.hotw = (w.player === r.player && (w.county || '') === r.county);
   });
 }
+const hotwWeeks = () => ((HOTW && HOTW.weeks) || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+const hotwWinsOf = (player, county) => hotwWeeks().filter(w => w.player === player && (w.county || '') === (county || ''));
 
-function isUrl(s) { return /^https?:\/\//.test(s || ''); }
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function fmtDate(s) {
+  const p = String(s || '').split('-');
+  return p.length === 3 ? parseInt(p[2], 10) + ' ' + MONTHS[parseInt(p[1], 10) - 1].slice(0, 3) : (s || '');
+}
+function fmtLong(s) {
+  const p = String(s || '').split('-');
+  return p.length === 3 ? parseInt(p[2], 10) + ' ' + MONTHS[parseInt(p[1], 10) - 1] : (s || '');
+}
+
+const KO_ABBR = new Set(['Prov-F', 'Qtr-F', 'Semi-F', 'Final']);
+const isKO = abbr => KO_ABBR.has(abbr);
+const ROUND_ADJ = { 'Rd 1': 'opening-round', 'Rd 2': 'round-2', 'Rd 3': 'round-3', 'Rd 4': 'round-4', 'Rd 5': 'round-5',
+  'Prov-F': 'provincial-final', 'Qtr-F': 'quarter-final', 'Semi-F': 'semi-final', 'Final': 'final' };
+const STAGE_FROM = { 'Prov-F': 'provincial finals', 'Qtr-F': 'quarter-finals', 'Semi-F': 'semi-finals', 'Final': 'final' };
+const XV_LINES = [['Goalkeeper', [1], 1], ['Full-back line', [2, 3, 4], 3], ['Half-back line', [5, 6, 7], 3],
+  ['Midfield', [8, 9], 2], ['Half-forward line', [10, 11, 12], 3], ['Full-forward line', [13, 14, 15], 3]];
+const OUTCOME = { won: 'Won an All-Star', nom: 'Nominated', none: 'Not nominated', out: 'Outside the Liam MacCarthy Cup' };
+
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : (many || one + 's'));
+const ordinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+const surname = name => name.split(' ').slice(1).join(' ') || name;
+const andList = (a, word = 'and') => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' ' + word + ' ' + a[a.length - 1]);
+const oneDp = x => (Number.isInteger(x) ? String(x) : x.toFixed(1));
+const byName = (a, b) => (a.player < b.player ? -1 : a.player > b.player ? 1 : 0);
+
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+const chip = (abbr, tip, rt) => `<i class="chip${isKO(abbr) ? ' ko' : ''}${rt ? ' rt' : ''}"${tip ? ` data-tip="${esc(tip)}"` : ''}>${esc(abbr)}</i>`;
+// A pick's jersey square: gold for the Hurler of the Week, outlined if picked from media ratings.
+const jnClass = r => 'jn' + (r.hotw ? ' hw' : r.basis ? ' rt' : '');
+const hwBadge = wins => (wins.length ? `<i class="hwb" data-tip="${esc('Hurler of the Week: ' + wins.map(w => fmtDate(w.date)).join(', '))}">${STAR}${wins.length > 1 ? wins.length : ''}</i>` : '');
+
+// A hurling pitch, end line to end line: 13m, 20m, 45m and 65m lines, the halfway line,
+// both rectangles and the arc at each 20m line. Stretched to fit, so strokes don't scale.
+const PITCH_SVG = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+  <g fill="none" stroke="#fff" stroke-opacity="0.32" stroke-width="1.5">
+    <rect x="2.5" y="1.6" width="95" height="96.8"/>
+    <path d="M2.5 10.3H97.5M2.5 15H97.5M2.5 31.6H97.5M2.5 45H97.5M2.5 50H97.5M2.5 55H97.5M2.5 68.4H97.5M2.5 85H97.5M2.5 89.7H97.5"/>
+    <rect x="39.4" y="1.6" width="21.2" height="8.7"/><rect x="42.2" y="1.6" width="15.6" height="3"/>
+    <rect x="39.4" y="89.7" width="21.2" height="8.7"/><rect x="42.2" y="95.4" width="15.6" height="3"/>
+    <path d="M35.5 15A14.5 8.7 0 0 0 64.5 15M35.5 85A14.5 8.7 0 0 1 64.5 85"/>
+  </g></svg>`;
+
+const LEGEND = {
+  pick: '<span><i class="jn sm">7</i>Jersey number</span>',
+  hw: '<span><i class="jn sm hw">7</i>Hurler of the Week</span>',
+  star: `<span><i class="jn sm hw">${STAR}</i>Hurler of the Week</span>`,
+  ring: '<span><i class="ring sm"></i>Shortlisted</span>',
+  rr: '<span><i class="chip">Rd 1</i>Round robin</span>',
+  ko: '<span><i class="chip ko">Qtr-F</i>Knockout</span>',
+  hwb: `<span><i class="hwb">${STAR}</i>Hurler of the Week</span>`,
+  as: '<span><i class="asp won">#1</i>All-Star, by team number</span><span><i class="asp nom">Nom</i>All-Star nominee</span>',
+  rt: '<span><i class="jn sm rt">7</i>Final: picked from media ratings</span>',
+  rtc: '<span><i class="chip ko rt">Final</i>Picked from media ratings</span>'
+};
+const withRated = (keys, at, key) => (hasRated() ? [...keys.slice(0, at), key, ...keys.slice(at)] : keys);
+
+// ---------------------------------------------------------------------------------------
+// Views, and the links that pick them. Element ids never match these names, so following
+// a link never scrolls the page to an element.
+const ROUTES = {
+  'grid':        { sec: 'teams', view: renderMatrix },
+  'by-week':     { sec: 'teams', view: renderWeek },
+  'most-picked': { sec: 'teams', view: renderLeader },
+  'hotw':        { sec: 'hotw', view: renderHotw },
+  'hotw-grid':   { sec: 'hotw', view: renderHotwGrid },
+  'hotw-wins':   { sec: 'hotw', view: renderHotwLead },
+  'all-stars':   { sec: 'allstars', view: renderAllStars }
+};
+const lastRoute = { teams: 'grid', hotw: 'hotw', allstars: 'all-stars' };
+const currentRoute = () => { const r = location.hash.slice(1); return ROUTES[r] ? r : 'grid'; };
+
+function getF() { return { wk: $('weekFilter').value, co: $('countyFilter').value, q: norm($('search').value) }; }
+const filtering = f => !!(f.co || f.q);
+const hit = (f, player, county) => (!f.co || county === f.co) && (!f.q || norm(player).includes(f.q));
+const setCount = t => { $('count').textContent = t; };
+const setLegend = keys => { $('legend').innerHTML = keys.map(k => LEGEND[k]).join(''); $('legend').hidden = false; };
+function showEmpty(msg) {
+  const f = getF();
+  $('emptyMsg').textContent = msg;
+  $('clearBtn').hidden = !(filtering(f) || f.wk);
+  $('empty').hidden = false;
+}
 
 function populateFilters() {
-  const wf = document.getElementById('weekFilter');
-  const cf = document.getElementById('countyFilter');
+  const wf = $('weekFilter'), cf = $('countyFilter');
   (DATA.weeks || []).forEach(w => {
     const o = document.createElement('option');
-    o.value = w.id || w.date || w.label; o.textContent = w.label || w.date || w.id;
+    o.value = w.id || w.date || w.label;
+    o.textContent = w.abbr ? `${fmtDate(w.date)} (${w.abbr})` : (w.label || w.date);
     wf.appendChild(o);
   });
   const counties = new Set(ROWS.map(r => r.county).filter(Boolean));
-  ((HOTW && HOTW.weeks) || []).forEach(w => { if (w.county) counties.add(w.county); });
+  ((HOTW && HOTW.weeks) || []).forEach(w => {
+    if (w.county) counties.add(w.county);
+    (w.nominees || []).forEach(n => { if (n.county) counties.add(n.county); });
+  });
   [...counties].sort().forEach(c => {
     const o = document.createElement('option'); o.value = c; o.textContent = c; cf.appendChild(o);
   });
 }
 
-function fmtDate(s) {
-  if (!s) return '';
-  const m = {'01':'Jan','02':'Feb','03':'Mar','04':'Apr','05':'May','06':'Jun','07':'Jul','08':'Aug','09':'Sep','10':'Oct','11':'Nov','12':'Dec'};
-  const p = String(s).split('-');
-  return p.length === 3 ? (parseInt(p[2],10) + ' ' + (m[p[1]] || p[1])) : s;
-}
-
-function hideAllViews() {
-  ['tbl','lead','matrixWrap','hotw','hotwLead'].forEach(id => { document.getElementById(id).hidden = true; });
-}
-
-let lastMode = null;
+let seenRoute = null;
 
 function render() {
-  const mode = document.getElementById('viewMode').value;
-  document.getElementById('weekFilter').disabled = (mode !== 'week');
-  hideAllViews();
-  if (mode !== lastMode) {
-    // Both grids share one scroll pane; start each view from its top-left corner.
-    const wrap = document.getElementById('matrixWrap');
-    wrap.scrollTop = 0; wrap.scrollLeft = 0;
-    lastMode = mode;
+  if (!DATA) return;
+  const route = currentRoute(), sec = ROUTES[route].sec;
+  lastRoute[sec] = route;
+  document.querySelectorAll('#secTabs a').forEach(a => {
+    a.href = '#' + lastRoute[a.dataset.sec];
+    a.classList.toggle('on', a.dataset.sec === sec);
+    if (a.dataset.sec === sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('#subTabs a').forEach(a => {
+    a.hidden = a.dataset.sec !== sec;
+    a.classList.toggle('on', a.getAttribute('href') === '#' + route);
+    if (a.getAttribute('href') === '#' + route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  $('subTabs').hidden = sec === 'allstars';
+  // The All-Stars view is a whole-season comparison, so the filters don't apply there.
+  $('filters').hidden = sec === 'allstars';
+  $('weekFld').hidden = route !== 'by-week';
+  ['matrixWrap', 'weeks', 'board', 'hotwCards', 'allstars', 'empty', 'legend'].forEach(id => { $(id).hidden = true; });
+  ROUTES[route].view();
+  syncNav();
+  if (route !== seenRoute) {
+    // Both grids share one scroll pane; start each from its top-left corner. This must run
+    // after the pane is shown: browsers ignore scroll changes on hidden elements.
+    $('matrixWrap').scrollTop = 0; $('matrixWrap').scrollLeft = 0;
+    // A new view starts just under the header, or where it is if the header is still in sight.
+    const top = $('top').offsetHeight;
+    if (seenRoute !== null && window.scrollY > top) window.scrollTo(0, top);
+    seenRoute = route;
   }
-  if (mode === 'leader') renderLeader();
-  else if (mode === 'matrix') renderMatrix();
-  else if (mode === 'hotw') renderHotw();
-  else if (mode === 'hotwGrid') renderHotwGrid();
-  else if (mode === 'hotwLead') renderHotwLead();
-  else renderWeek();
-  syncControlsHeight();
 }
 
-function renderWeek() {
-  document.getElementById('tbl').hidden = false;
-  const wk = document.getElementById('weekFilter').value;
-  const co = document.getElementById('countyFilter').value;
-  const q = document.getElementById('search').value.trim().toLowerCase();
-  const body = document.getElementById('body');
-  const empty = document.getElementById('empty');
-  body.innerHTML = '';
+// Sticky things (the grid pane's height, the honours-board numbers) sit under the tab bar,
+// whose height changes as it wraps.
+function syncNav() { document.documentElement.style.setProperty('--nav-h', $('nav').offsetHeight + 'px'); }
 
-  let filtered = ROWS.filter(r =>
-    (!wk || r.weekId === wk) && (!co || r.county === co) &&
-    (!q || r.player.toLowerCase().includes(q) || r.club.toLowerCase().includes(q))
-  );
-
-  document.getElementById('count').textContent =
-    filtered.length + ' selection' + (filtered.length === 1 ? '' : 's') +
-    ' · ' + new Set(filtered.map(r => r.weekId)).size + ' week(s)';
-
-  if (!ROWS.length) {
-    document.getElementById('tbl').hidden = true;
-    empty.hidden = false;
-    empty.innerHTML = 'No team data loaded yet.<br>Populate <code>data/teams_of_the_week_2026.json</code> to see the table.';
-    return;
-  }
-  empty.hidden = true;
-  document.getElementById('tbl').hidden = false;
-
-  let lastWeek = null;
-  filtered.forEach(r => {
-    if (!wk && r.weekId !== lastWeek) {
-      lastWeek = r.weekId;
-      const tr = document.createElement('tr');
-      tr.className = 'week-head';
-      tr.innerHTML = `<td colspan="8">${r.weekLabel}${r.round ? ` <span class="sub">— ${r.round}</span>` : ''}</td>`;
-      body.appendChild(tr);
-    }
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td data-label="Pos"><span class="pos-no">${r.no ?? ''}</span></td>
-      <td data-label="Position">${r.position}</td>
-      <td data-label="Player">${r.player}${r.hotw ? '<span class="hotw-badge">Hurler of the Week</span>' : ''}</td>
-      <td data-label="Club">${r.club}</td>
-      <td data-label="County">${r.county}</td>
-      <td data-label="Opponent">${r.opponent ? '<span class="opp">v ' + r.opponent + '</span>' : ''}</td>
-      <td data-label="Week">${fmtDate(r.date) || r.weekLabel}${r.abbr ? ' · ' + r.abbr : ''}</td>
-      <td data-label="Notes">${r.notes}${(r.confidence && r.confidence !== 'confirmed') ? ` <span class="conf ${r.confidence}">${r.confidence}</span>` : ''}${isUrl(r.source) ? ` <span class="src"><a href="${r.source}" target="_blank" rel="noopener">source ↗</a></span>` : ''}</td>`;
-    body.appendChild(tr);
+// The grids' heading: the pinned player block (name, All-Star, count) spans two rows; over
+// the weeks, a row naming the stage (round robin, knockouts), then a row per week.
+function gridHead(weeks, countLabel) {
+  const groups = [];
+  weeks.forEach(w => {
+    const ko = isKO(w.abbr), g = groups[groups.length - 1];
+    if (g && g.ko === ko) g.n++; else groups.push({ ko, n: 1 });
   });
+  return `<tr class="gh"><th class="pl" rowspan="2"><div class="plc"><span>Player</span><span class="asc">All-Star</span><span class="num">${countLabel}</span></div></th>` +
+    groups.map(g => `<th class="grp-h${g.ko ? ' ko' : ''}" colspan="${g.n}"><span>${g.ko ? 'Knockouts' : 'Round robin'}</span></th>`).join('') + '</tr>' +
+    '<tr class="wh">' + weeks.map(w => `<th class="wk${isKO(w.abbr) ? ' ko' : ''}" title="${esc((w.label || w.round || '') + (w.basis ? ': team picked from media ratings' : ''))}">` +
+      `<span class="th-in"><span class="ab">${esc(w.abbr)}</span><span class="hd">${esc(fmtDate(w.date))}</span></span></th>`).join('') + '</tr>';
 }
-
-function renderLeader() {
-  document.getElementById('tbl').hidden = true;
-  document.getElementById('lead').hidden = false;
-  document.getElementById('matrixWrap').hidden = true;
-  const co = document.getElementById('countyFilter').value;
-  const q = document.getElementById('search').value.trim().toLowerCase();
-  const body = document.getElementById('leadBody');
-  const empty = document.getElementById('empty');
-  body.innerHTML = '';
-
-  const map = new Map();
-  ROWS.forEach(r => {
-    const key = r.player + '||' + r.county;
-    if (!map.has(key)) map.set(key, { player: r.player, county: r.county, count: 0, hotw: 0, weeks: [] });
-    const e = map.get(key);
-    e.count++;
-    if (r.hotw) e.hotw++;
-    e.weeks.push(r.date || r.weekLabel);
-  });
-  let arr = [...map.values()].filter(e =>
-    (!co || e.county === co) && (!q || e.player.toLowerCase().includes(q))
-  );
-  arr.sort((a, b) => b.count - a.count || b.hotw - a.hotw || a.player.localeCompare(b.player));
-
-  document.getElementById('count').textContent =
-    arr.length + ' player' + (arr.length === 1 ? '' : 's') +
-    ' · ' + arr.reduce((s, e) => s + e.count, 0) + ' selections';
-
-  if (!arr.length) { empty.hidden = false; empty.textContent = 'No players match.'; return; }
-  empty.hidden = true;
-
-  let lastCount = null, rank = 0, shown = 0;
-  arr.forEach(e => {
-    shown++;
-    if (e.count !== lastCount) { rank = shown; lastCount = e.count; }
-    const weeks = e.weeks.slice().sort().map(fmtDate).join(', ');
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td data-label="Rank"><span class="rank">${rank}</span></td>
-      <td data-label="Player">${e.player}</td>
-      <td data-label="County">${e.county}</td>
-      <td data-label="Selections"><span class="cnt">${e.count}</span></td>
-      <td data-label="HotW">${e.hotw ? '<span class="hotw-badge">' + e.hotw + '</span>' : ''}</td>
-      <td data-label="Weeks"><span class="opp">${weeks}</span></td>`;
-    body.appendChild(tr);
-  });
-}
+const playerCell = (player, county, n) =>
+  `<div class="plc"><span class="who"><span class="nm">${esc(player)}</span><span class="co">${esc(county)}</span></span>` +
+  `<span class="asc">${asPill(player, county)}</span><b class="tot num">${n}</b></div>`;
 
 function renderMatrix() {
-  document.getElementById('tbl').hidden = true;
-  document.getElementById('lead').hidden = true;
-  document.getElementById('matrixWrap').hidden = false;
-  const co = document.getElementById('countyFilter').value;
-  const q = document.getElementById('search').value.trim().toLowerCase();
-  const head = document.getElementById('matrixHead');
-  const body = document.getElementById('matrixBody');
-  const empty = document.getElementById('empty');
-  head.innerHTML = ''; body.innerHTML = '';
-
-  const weeks = DATA.weeks || [];
-  let h = '<th class="player">Player</th><th>County</th>';
-  weeks.forEach(w => { h += `<th title="${w.label || ''}">${w.abbr ? '<span class="wk-abbr">' + w.abbr + '</span>' : ''}<span class="wk-date">${fmtDate(w.date) || (w.label || w.id)}</span></th>`; });
-  h += '<th class="total">Total</th>';
-  head.innerHTML = h;
-
+  const f = getF(), weeks = DATA.weeks || [];
   const map = new Map();
-  weeks.forEach(w => {
-    (w.players || []).forEach(p => {
-      const key = p.player + '||' + p.county;
-      if (!map.has(key)) map.set(key, { player: p.player, county: p.county, total: 0, byWeek: {} });
-      const e = map.get(key);
-      e.byWeek[w.id] = p.no;
-      e.total++;
-    });
+  ROWS.forEach(r => {
+    const k = pkey(r.player, r.county);
+    if (!map.has(k)) map.set(k, { player: r.player, county: r.county, n: 0, hw: 0, by: {} });
+    const e = map.get(k);
+    e.by[r.weekId] = r; e.n++; if (r.hotw) e.hw++;
   });
-  let arr = [...map.values()].filter(e =>
-    (!co || e.county === co) && (!q || e.player.toLowerCase().includes(q))
-  );
-  arr.sort((a, b) => b.total - a.total || a.player.localeCompare(b.player));
-
-  document.getElementById('count').textContent =
-    arr.length + ' player' + (arr.length === 1 ? '' : 's') + ' × ' + weeks.length + ' weeks';
-
-  if (!arr.length) { empty.hidden = false; empty.textContent = 'No players match.'; return; }
-  empty.hidden = true;
-
-  arr.forEach(e => {
-    let row = `<td class="player">${e.player}</td><td><span class="muted-co">${e.county}</span></td>`;
-    weeks.forEach(w => {
-      const v = e.byWeek[w.id];
-      row += (v !== undefined) ? `<td class="cell-on">${v}</td>` : '<td></td>';
-    });
-    row += `<td class="total">${e.total}</td>`;
-    const tr = document.createElement('tr');
-    tr.innerHTML = row;
-    body.appendChild(tr);
-  });
+  const arr = [...map.values()].filter(e => hit(f, e.player, e.county))
+    .sort((a, b) => b.n - a.n || b.hw - a.hw || a.player.localeCompare(b.player));
+  setCount(`${plural(arr.length, 'player')} × ${weeks.length} weeks`);
+  setLegend(withRated(['pick', 'hw', 'as'], 2, 'rt'));
+  if (!ROWS.length) return showEmpty('No team data loaded yet.');
+  if (!arr.length) return showEmpty('No players match.');
+  $('matrixHead').innerHTML = gridHead(weeks, 'Picks');
+  $('matrixBody').innerHTML = arr.map(e => `<tr><td class="pl">${playerCell(e.player, e.county, e.n)}</td>` + weeks.map(w => {
+    const r = e.by[w.id || w.date || w.label], cls = `wk${isKO(w.abbr) ? ' ko' : ''}`;
+    if (!r) return `<td class="${cls}"></td>`;
+    const tip = `No. ${r.no}, ${r.position}${r.opponent ? ', v ' + r.opponent : ''}\n${fmtDate(r.date)}: ${r.round}${r.hotw ? '\nHurler of the Week' : ''}` +
+      (r.rating ? `\nPicked from media ratings: ${r.rating.tip}` : '');
+    return `<td class="${cls}"><span class="${jnClass(r)}" data-tip="${esc(tip)}">${esc(r.no)}</span></td>`;
+  }).join('') + '</tr>').join('');
+  $('matrixWrap').hidden = false;
 }
 
 function renderHotwGrid() {
-  document.getElementById('matrixWrap').hidden = false;
-  const co = document.getElementById('countyFilter').value;
-  const q = document.getElementById('search').value.trim().toLowerCase();
-  const head = document.getElementById('matrixHead');
-  const body = document.getElementById('matrixBody');
-  const empty = document.getElementById('empty');
-  head.innerHTML = ''; body.innerHTML = '';
-
-  const weeks = ((HOTW && HOTW.weeks) || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  let h = '<th class="player">Player</th><th>County</th>';
-  weeks.forEach(w => { h += `<th title="${w.label || ''}">${w.abbr ? '<span class="wk-abbr">' + w.abbr + '</span>' : ''}<span class="wk-date">${fmtDate(w.date) || (w.label || w.id)}</span></th>`; });
-  h += '<th class="total">Noms</th>';
-  head.innerHTML = h;
-
+  const f = getF(), weeks = hotwWeeks();
   const map = new Map();
-  weeks.forEach(w => {
-    (w.nominees || []).forEach(n => {
-      const key = n.player + '||' + (n.county || '');
-      if (!map.has(key)) map.set(key, { player: n.player, county: n.county || '', noms: 0, wins: 0, byWeek: {} });
-      const e = map.get(key);
-      const won = (w.player === n.player && (w.county || '') === (n.county || ''));
-      e.byWeek[w.id] = won ? 'win' : 'nom';
-      e.noms++; if (won) e.wins++;
-    });
-  });
-  let arr = [...map.values()].filter(e => (!co || e.county === co) && (!q || e.player.toLowerCase().includes(q)));
-  arr.sort((a, b) => b.noms - a.noms || b.wins - a.wins || a.player.localeCompare(b.player));
-
-  document.getElementById('count').textContent =
-    arr.length + ' nominee' + (arr.length === 1 ? '' : 's') + ' × ' + weeks.length + ' weeks · ★ = won';
-
-  if (!arr.length) {
-    document.getElementById('matrixWrap').hidden = true;
-    empty.hidden = false;
-    empty.innerHTML = 'No Hurler of the Week data yet.';
-    return;
-  }
-  empty.hidden = true;
-
-  arr.forEach(e => {
-    let row = `<td class="player">${e.player}</td><td><span class="muted-co">${e.county}</span></td>`;
-    weeks.forEach(w => {
-      const v = e.byWeek[w.id];
-      if (v === 'win') row += '<td class="cell-win">★</td>';
-      else if (v === 'nom') row += '<td class="cell-on">•</td>';
-      else row += '<td></td>';
-    });
-    row += `<td class="total">${e.noms}</td>`;
-    const tr = document.createElement('tr');
-    tr.innerHTML = row;
-    body.appendChild(tr);
-  });
+  weeks.forEach(w => (w.nominees || []).forEach(n => {
+    const k = pkey(n.player, n.county);
+    if (!map.has(k)) map.set(k, { player: n.player, county: n.county || '', noms: 0, wins: 0, by: {} });
+    const e = map.get(k), won = w.player === n.player && (w.county || '') === (n.county || '');
+    e.by[w.id] = { won, w }; e.noms++; if (won) e.wins++;
+  }));
+  const arr = [...map.values()].filter(e => hit(f, e.player, e.county))
+    .sort((a, b) => b.noms - a.noms || b.wins - a.wins || a.player.localeCompare(b.player));
+  setCount(`${plural(arr.length, 'player')} shortlisted × ${weeks.length} weeks`);
+  setLegend(['star', 'ring', 'as']);
+  if (!map.size) return showEmpty('No Hurler of the Week data yet.');
+  if (!arr.length) return showEmpty('No players match.');
+  $('matrixHead').innerHTML = gridHead(weeks, 'Short&shy;listed');
+  $('matrixBody').innerHTML = arr.map(e => `<tr><td class="pl">${playerCell(e.player, e.county, e.noms)}</td>` + weeks.map(w => {
+    const v = e.by[w.id], cls = `wk${isKO(w.abbr) ? ' ko' : ''}`;
+    if (!v) return `<td class="${cls}"></td>`;
+    const when = `${fmtDate(w.date)}: ${w.round}`;
+    return v.won ? `<td class="${cls}"><span class="jn hw" data-tip="${esc(`Hurler of the Week\n${when}${w.opponent ? ', v ' + w.opponent : ''}`)}">${STAR}</span></td>`
+                 : `<td class="${cls}"><span class="ring" data-tip="${esc(`Shortlisted\n${when}`)}"></span></td>`;
+  }).join('') + '</tr>').join('');
+  $('matrixWrap').hidden = false;
 }
 
-function renderHotw() {
-  document.getElementById('hotw').hidden = false;
-  const co = document.getElementById('countyFilter').value;
-  const q = document.getElementById('search').value.trim().toLowerCase();
-  const body = document.getElementById('hotwBody');
-  const empty = document.getElementById('empty');
-  body.innerHTML = '';
+// Team of the Week, one sheet per week: the XV on a pitch, and beside it the Hurler of the
+// Week, the counties in the team, how the team got on at the All-Stars and the data notes.
+function pitchCard(r, dim) {
+  const a = asInfo(r.player, r.county);
+  const tip = [`No. ${r.no}, ${r.position}`, r.hotw ? 'Hurler of the Week' : '',
+    a.status === 'won' ? `2026 All-Star, No. ${a.asNo}` : a.status === 'nom' ? '2026 All-Star nominee' : '',
+    r.rating ? `Media rating: ${r.rating.tip}` : '', r.notes].filter(Boolean).join('\n');
+  const unsure = r.confidence && r.confidence !== 'confirmed' ? ` <em class="flag">${esc(r.confidence)}</em>` : '';
+  return `<div class="pc${dim ? ' dim' : ''}" tabindex="0" data-tip="${esc(tip)}"><span class="${jnClass(r)}">${esc(r.no)}</span>` +
+    `${r.rating ? `<i class="rtg">${fmtAvg(r.rating.avg)}</i>` : ''}` +
+    `${asPill(r.player, r.county)}<span class="nm">${esc(r.player)}</span><span class="co">${esc(r.county)}${unsure}</span>` +
+    `<span class="op">${r.opponent ? 'v ' + esc(r.opponent) : '<em class="flag">opponent to confirm</em>'}</span></div>`;
+}
 
-  const weeks = ((HOTW && HOTW.weeks) || []).slice().sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  const filtered = weeks.filter(w => (!co || w.county === co) && (!q || (w.player || '').toLowerCase().includes(q)));
-
-  document.getElementById('count').textContent = filtered.length + ' award' + (filtered.length === 1 ? '' : 's');
-
-  if (!weeks.length) {
-    document.getElementById('hotw').hidden = true;
-    empty.hidden = false;
-    empty.innerHTML = 'No Hurler of the Week data yet.<br>Paste the weekly Hurler-of-the-Week screenshots to fill this in.';
-    return;
+function sheetHtml(w, rows, hits) {
+  const lines = XV_LINES.map(([, nos]) => `<div class="xv-line">${nos.map(no => {
+    const r = rows.find(x => x.no === no);
+    return r ? pitchCard(r, hits && !hits.has(r)) : '';
+  }).join('')}</div>`).join('');
+  const hw = hotwFor(w.date);
+  const also = hw ? (hw.nominees || []).filter(n => !(n.player === hw.player && (n.county || '') === (hw.county || ''))) : [];
+  const hwHtml = hw ? `<div class="hwbox"><span class="star">${STAR}</span><div><span class="lbl">Hurler of the Week</span>` +
+    `<span class="nm">${esc(hw.player)}${asPill(hw.player, hw.county)}</span><span class="co">${esc(hw.county)}${hw.opponent ? ' v ' + esc(hw.opponent) : ''}</span>` +
+    `${also.length ? `<span class="also">Also shortlisted: ${esc(also.map(n => n.player + (n.county ? ' (' + n.county + ')' : '')).join(', '))}</span>` : ''}</div></div>` : '';
+  const cc = new Map();
+  rows.forEach(r => cc.set(r.county, (cc.get(r.county) || 0) + 1));
+  const counties = [...cc.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  let asHtml = '';
+  if (AS) {
+    const top = new Set(AS.top_tier_counties || []), order = { won: 0, nom: 1, none: 2, out: 3 };
+    const outs = rows.map(r => { const a = asInfo(r.player, r.county); return { r, a, cls: top.has(r.county) ? a.status : 'out' }; })
+      .sort((x, y) => order[x.cls] - order[y.cls] || x.r.no - y.r.no);
+    const n = k => outs.filter(o => o.cls === k).length;
+    asHtml = `<div class="mini"><h3>At the All-Stars</h3><div class="dots">${outs.map(o => `<i class="wf-sq ${o.cls}" data-tip="${esc(
+      `${o.cls === 'won' ? 'All-Star No. ' + o.a.asNo : OUTCOME[o.cls]}\n${o.r.player} (${o.r.county})`)}"></i>`).join('')}</div>` +
+      `<p class="mini-t">${plural(n('won'), 'future All-Star')}, and ${n('nom')} more nominated${n('out') ? `. ${n('out')} from outside the Liam MacCarthy Cup` : ''}.</p></div>`;
   }
-  if (!filtered.length) { empty.hidden = false; empty.textContent = 'No awards match.'; return; }
-  empty.hidden = true;
+  const notes = rows.filter(r => r.notes);
+  return `<article class="sheet"><header class="sh-head">${chip(w.abbr, '', !!w.basis)}<h2>${esc(fmtLong(w.date))}</h2><span class="rd">${esc(w.round || '')}</span>` +
+    `${w.selection && w.selection.summary ? `<p class="sh-note">${esc(w.selection.summary)}</p>` : ''}</header>` +
+    `<div class="sh-body"><div class="pitch">${PITCH_SVG}<div class="xv">${lines}</div></div><aside class="sh-side">${hwHtml}` +
+    `<div class="mini"><h3>${plural(counties.length, 'county', 'counties')} in the team</h3><div class="cos">${counties.map(([c, k]) =>
+      `<span class="co-chip"><b>${k}</b>${esc(c)}</span>`).join('')}</div></div>${asHtml}` +
+    `${notes.length ? `<div class="mini"><h3>Notes</h3><ul class="notes">${notes.map(r => `<li><b>${esc(r.player)}:</b> ${esc(r.notes)}</li>`).join('')}</ul></div>` : ''}` +
+    `</aside></div>${w.selection ? ratingsSec(w, rows) : ''}</article>`;
+}
 
-  filtered.forEach(w => {
-    const nominees = (w.nominees && w.nominees.length)
-      ? '<div class="opp" style="margin-top:2px">Nominees: ' + w.nominees.map(n => n.player + (n.county ? ' (' + n.county + ')' : '')).join(', ') + '</div>' : '';
-    const notes = [w.round, w.notes].filter(Boolean).join(' · ');
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td data-label="Week">${fmtDate(w.date) || w.label || w.id}</td>
-      <td data-label="Hurler of the Week"><strong>${w.player || ''}</strong><span class="hotw-badge">HotW</span>${nominees}</td>
-      <td data-label="County">${w.county || ''}</td>
-      <td data-label="Opponent">${w.opponent ? '<span class="opp">v ' + w.opponent + '</span>' : ''}</td>
-      <td data-label="Notes">${notes}${(w.confidence && w.confidence !== 'confirmed') ? ` <span class="conf unconfirmed">${w.confidence}</span>` : ''}</td>`;
-    body.appendChild(tr);
+// How a team picked from media ratings was made: every starter's marks, unit by unit, the
+// picks first and a rule under them, so each cut can be checked by eye.
+const RATING_UNITS = [['Goalkeeper', [1]], ['Backs', [2, 3, 4, 5, 6, 7]], ['Midfield', [8, 9]], ['Forwards', [10, 11, 12, 13, 14, 15]]];
+function ratingsSec(w, rows) {
+  const sel = w.selection, outs = sel.outlets || [], all = ratingsOf(w);
+  const picked = new Map(rows.map(r => [pkey(r.player, r.county), r]));
+  const isIn = r => picked.has(pkey(r.player, r.county));
+  const body = RATING_UNITS.map(([unit, nos]) => {
+    const list = all.filter(r => nos.includes(r.named)).sort((a, b) => isIn(b) - isIn(a) ||
+      (b.avg === null ? -1 : b.avg) - (a.avg === null ? -1 : a.avg) || b.n - a.n || a.named - b.named);
+    if (!list.length) return '';
+    return `<tbody><tr class="u"><th colspan="${outs.length + 3}">${unit}<span>${plural(nos.length, 'pick')}</span></th></tr>` +
+      list.map((r, i) => {
+        const p = picked.get(pkey(r.player, r.county));
+        const cls = p ? 'in' : i && isIn(list[i - 1]) ? 'cut' : '';
+        return `<tr${cls ? ` class="${cls}"` : ''}><td class="s">${p ? `<i class="${jnClass(p)} sm">${esc(p.no)}</i>` : ''}</td>` +
+          `<td class="p"><span class="nm">${esc(r.player)}</span><span class="co">${esc(r.county)}</span></td>` +
+          r.marks.map(x => `<td class="m">${x === null ? '–' : esc(x)}</td>`).join('') + `<td class="a">${fmtAvg(r.avg)}</td></tr>`;
+      }).join('') + '</tbody>';
+  }).join('');
+  const src = outs.map(o => {
+    const links = o.links || [];
+    return links.length === 1 ? `<a href="${esc(links[0].url)}">${esc(o.name)}</a>`
+      : `${esc(o.name)} (${links.map(l => `<a href="${esc(l.url)}">${esc(l.label)}</a>`).join(', ')})`;
   });
+  return `<section class="rt-sec"><div><h3>How this team was picked</h3><p class="rt-how">${esc(sel.method || '')}</p>` +
+    `${sel.not_used ? `<p class="rt-how">${esc(sel.not_used)}</p>` : ''}` +
+    `<p class="rt-src">Ratings: ${andList(src)}. A dash means no mark was found.</p></div>` +
+    `<div class="scroll"><table class="rtt"><thead><tr><th class="s"></th><th class="p">Starter</th>${outs.map(o =>
+      `<th class="m"><span class="lng">${esc(outletName(o))}</span><span class="sht">${esc(o.short || o.name)}</span></th>`).join('')}` +
+    `<th class="a"><span class="lng">Average</span><span class="sht">Avg</span></th></tr></thead>${body}</table></div></section>`;
+}
+
+function renderWeek() {
+  const f = getF();
+  let picks = 0, n = 0;
+  const html = (DATA.weeks || []).filter(w => !f.wk || (w.id || w.date || w.label) === f.wk).map(w => {
+    const rows = ROWS.filter(r => r.weekId === (w.id || w.date || w.label));
+    const hits = rows.filter(r => hit(f, r.player, r.county));
+    if (!hits.length) return '';
+    n++; picks += hits.length;
+    return sheetHtml(w, rows, filtering(f) ? new Set(hits) : null);
+  }).join('');
+  setCount(`${plural(picks, 'pick')} in ${plural(n, 'week')}`);
+  setLegend(withRated(['hw', 'as'], 1, 'rt'));
+  if (!ROWS.length) return showEmpty('No team data loaded yet.');
+  if (!n) return showEmpty('No players match.');
+  $('weeks').innerHTML = html;
+  $('weeks').hidden = false;
+}
+
+// An honours board: players grouped by their count, the count pinned beside each group.
+function honours(arr, unit, chipsFn, badgesFn) {
+  const groups = [];
+  arr.forEach(e => {
+    const g = groups[groups.length - 1];
+    if (g && g.n === e.n) g.list.push(e); else groups.push({ n: e.n, list: [e] });
+  });
+  return groups.map(g => `<section class="grp"><div class="grp-n"><b>${g.n}</b><span>${unit(g.n)}</span><span>${plural(g.list.length, 'player')}</span></div>` +
+    `<div>${g.list.map(e => `<div class="brow"><div class="bwho"><span class="nm">${esc(e.player)}</span><span class="co">${esc(e.county)}</span></div>` +
+      `<div class="chips">${chipsFn(e)}</div><div class="badges">${badgesFn(e)}</div></div>`).join('')}</div></section>`).join('');
+}
+
+function renderLeader() {
+  const f = getF();
+  const map = new Map();
+  ROWS.forEach(r => {
+    const k = pkey(r.player, r.county);
+    if (!map.has(k)) map.set(k, { player: r.player, county: r.county, picks: [] });
+    map.get(k).picks.push(r);
+  });
+  const arr = [...map.values()].filter(e => hit(f, e.player, e.county))
+    .map(e => Object.assign(e, { n: e.picks.length, wins: hotwWinsOf(e.player, e.county) }))
+    .sort((a, b) => b.n - a.n || b.wins.length - a.wins.length || a.player.localeCompare(b.player));
+  setCount(`${plural(arr.length, 'player')}, ${plural(arr.reduce((s, e) => s + e.n, 0), 'pick')}`);
+  setLegend(withRated(['rr', 'ko', 'hwb', 'as'], 2, 'rtc'));
+  if (!ROWS.length) return showEmpty('No team data loaded yet.');
+  if (!arr.length) return showEmpty('No players match.');
+  $('board').innerHTML = honours(arr, n => (n === 1 ? 'pick' : 'picks'),
+    e => e.picks.slice().sort((a, b) => a.date.localeCompare(b.date)).map(r =>
+      chip(r.abbr, `${fmtDate(r.date)}: No. ${r.no}${r.opponent ? ', v ' + r.opponent : ''}${r.hotw ? '\nHurler of the Week' : ''}` +
+        (r.rating ? `\nPicked from media ratings: ${r.rating.tip}` : ''), !!r.basis)).join(''),
+    e => hwBadge(e.wins) + asPill(e.player, e.county));
+  $('board').hidden = false;
 }
 
 function renderHotwLead() {
-  document.getElementById('hotwLead').hidden = false;
-  const co = document.getElementById('countyFilter').value;
-  const q = document.getElementById('search').value.trim().toLowerCase();
-  const body = document.getElementById('hotwLeadBody');
-  const empty = document.getElementById('empty');
-  body.innerHTML = '';
-
+  const f = getF();
   const map = new Map();
-  ((HOTW && HOTW.weeks) || []).forEach(w => {
+  hotwWeeks().forEach(w => {
     if (!w.player) return;
-    const key = w.player + '||' + (w.county || '');
-    if (!map.has(key)) map.set(key, { player: w.player, county: w.county || '', count: 0, weeks: [] });
-    const e = map.get(key); e.count++; e.weeks.push(w.date || w.label);
+    const k = pkey(w.player, w.county);
+    if (!map.has(k)) map.set(k, { player: w.player, county: w.county || '', wins: [] });
+    map.get(k).wins.push(w);
   });
-  let arr = [...map.values()].filter(e => (!co || e.county === co) && (!q || e.player.toLowerCase().includes(q)));
-  arr.sort((a, b) => b.count - a.count || a.player.localeCompare(b.player));
+  const arr = [...map.values()].filter(e => hit(f, e.player, e.county))
+    .map(e => Object.assign(e, { n: e.wins.length }))
+    .sort((a, b) => b.n - a.n || a.player.localeCompare(b.player));
+  setCount(`${plural(arr.length, 'player')}, ${plural(arr.reduce((s, e) => s + e.n, 0), 'award')}`);
+  setLegend(['rr', 'ko', 'as']);
+  if (!map.size) return showEmpty('No Hurler of the Week data yet.');
+  if (!arr.length) return showEmpty('No players match.');
+  $('board').innerHTML = honours(arr, n => (n === 1 ? 'award' : 'awards'),
+    e => e.wins.map(w => chip(w.abbr, `${fmtDate(w.date)}: ${w.round}${w.opponent ? '\nv ' + w.opponent : ''}`)).join(''),
+    e => asPill(e.player, e.county));
+  $('board').hidden = false;
+}
 
-  document.getElementById('count').textContent =
-    arr.length + ' player' + (arr.length === 1 ? '' : 's') + ' · ' + arr.reduce((s, e) => s + e.count, 0) + ' awards';
+function renderHotw() {
+  const f = getF(), weeks = hotwWeeks();
+  const shown = weeks.filter(w => !filtering(f) || hit(f, w.player || '', w.county || '') ||
+    (w.nominees || []).some(n => hit(f, n.player, n.county || '')));
+  setCount(plural(shown.length, 'week'));
+  setLegend(['ko', 'as']);
+  if (!weeks.length) return showEmpty('No Hurler of the Week data yet.');
+  if (!shown.length) return showEmpty('No weeks match.');
+  const card = w => {
+    const also = (w.nominees || []).filter(n => !(n.player === w.player && (n.county || '') === (w.county || '')));
+    const dim = filtering(f) && !hit(f, w.player || '', w.county || '');
+    const unsure = w.confidence && w.confidence !== 'confirmed' ? ` <em class="flag">${esc(w.confidence)}</em>` : '';
+    return `<article class="hwc"><div class="hwc-top">${chip(w.abbr)}<b>${esc(fmtLong(w.date))}</b><span>${esc(w.round || '')}</span>${unsure}</div>` +
+      `<div class="hwc-win${dim ? ' dim' : ''}"><span class="star">${STAR}</span><div><span class="nm">${esc(w.player || '')}</span>` +
+      `<span class="co">${esc(w.county || '')}${w.opponent ? ' v ' + esc(w.opponent) : ''}</span></div>${asPill(w.player, w.county)}</div>` +
+      (also.length ? `<div class="hwc-also"><span>Also shortlisted</span>${also.map(n =>
+        `<span class="${filtering(f) && hit(f, n.player, n.county || '') ? 'hl' : ''}"><b>${esc(n.player)}</b>${esc(n.county || '')}${asPill(n.player, n.county)}</span>`).join('')}</div>` : '') +
+      (w.notes ? `<p class="hwc-note">${esc(w.notes)}</p>` : '') + '</article>';
+  };
+  $('hotwCards').innerHTML = [['Round robin', shown.filter(w => !isKO(w.abbr))], ['Knockouts', shown.filter(w => isKO(w.abbr))]]
+    .filter(([, list]) => list.length)
+    .map(([t, list]) => `<section class="hw-sec"><h2>${t}</h2><div class="hwcards">${list.map(card).join('')}</div></section>`).join('');
+  $('hotwCards').hidden = false;
+}
 
-  if (!arr.length) {
-    document.getElementById('hotwLead').hidden = true;
-    empty.hidden = false;
-    empty.innerHTML = 'No Hurler of the Week data yet.<br>Paste the weekly Hurler-of-the-Week screenshots to fill this in.';
+// ---------------------------------------------------------------------------------------
+// All-Stars view: how the weekly picks lined up with the season-end awards.
+
+// One record per player across all three datasets.
+function allStarModel() {
+  const top = new Set(AS.top_tier_counties || []);
+  const byKey = new Map();
+  const get = (player, county) => {
+    const k = pkey(player, county);
+    if (!byKey.has(k)) {
+      byKey.set(k, Object.assign({ key: k, player, county, top: top.has(county), picks: [], noms: [], wins: [] }, asInfo(player, county)));
+    }
+    return byKey.get(k);
+  };
+  DATA.weeks.forEach(w => w.players.forEach(p =>
+    get(p.player, p.county).picks.push({ date: w.date, abbr: w.abbr, no: p.no, ko: isKO(w.abbr), rated: !!w.basis })));
+  HOTW.weeks.forEach(w => {
+    (w.nominees || []).forEach(n => get(n.player, n.county).noms.push(w));
+    if (w.player) get(w.player, w.county).wins.push(w);
+  });
+  (AS.nominees || []).forEach(n => get(n.player, n.county));
+  return { top, byKey, players: [...byKey.values()] };
+}
+
+// The season as one list of weeks: a Team of the Week and the Hurler of the Week dated
+// within two days of it share a slot; weeks with only one of the two get their own.
+function seasonWeeks() {
+  const DAY = 864e5, out = [];
+  const slot = (date, abbr) => {
+    let s = out.find(x => Math.abs(Date.parse(x.date) - Date.parse(date)) <= 2 * DAY);
+    if (!s) { s = { date, abbr, totw: null, hotw: null }; out.push(s); }
+    return s;
+  };
+  DATA.weeks.forEach(w => { slot(w.date, w.abbr).totw = w; });
+  HOTW.weeks.forEach(w => { slot(w.date, w.abbr).hotw = w; });
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+const outcomeLegend = keys => `<div class="lg">${keys.map(k => `<span><i class="sw ${k}"></i>${OUTCOME[k]}</span>`).join('')}</div>`;
+
+// A 100% stacked bar of how a group of players got on at the All-Stars.
+function stackRow(label, group) {
+  const n = group.length, c = { won: 0, nom: 0, none: 0 };
+  group.forEach(p => { c[p.status]++; });
+  const segs = ['won', 'nom', 'none'].filter(k => c[k]).map(k =>
+    `<span class="seg ${k}" style="flex:${c[k]} 1 0" data-tip="${esc(`${c[k]} of ${n} (${pct(c[k], n)}%)\n${OUTCOME[k]}`)}">${c[k] / n >= 0.07 ? c[k] : ''}</span>`).join('');
+  const aria = `${label}: ${c.won} won an All-Star, ${c.nom} nominated, ${c.none} not nominated, out of ${n}`;
+  return `<div class="sb-row"><div class="sb-lbl">${esc(label)}<span>${plural(n, 'player')}</span></div>` +
+    `<div class="sb" role="img" aria-label="${esc(aria)}">${segs}</div></div>`;
+}
+
+// One row per Team of the Week: a dot per player, coloured by their All-Star outcome.
+function waffleRows(m) {
+  const order = { won: 0, nom: 1, none: 2, out: 3 };
+  return '<div class="wf-headrow"><span></span><span></span><span>All-Stars</span></div>' + DATA.weeks.map(w => {
+    const ps = w.players.map(x => {
+      const p = m.byKey.get(pkey(x.player, x.county));
+      return { p, no: x.no, cls: p.top ? p.status : 'out' };
+    }).sort((a, b) => order[a.cls] - order[b.cls] || a.no - b.no);
+    const count = k => ps.filter(x => x.cls === k).length;
+    const dots = ps.map(x => `<i class="wf-sq ${x.cls}" data-tip="${esc(
+      `${x.cls === 'won' ? 'All-Star No. ' + x.p.asNo : OUTCOME[x.cls]}\n${x.p.player} (${x.p.county}), No. ${x.no} that week`)}"></i>`).join('');
+    const names = ['won', 'nom', 'none', 'out'].map(k => {
+      const list = ps.filter(x => x.cls === k).map(x => x.p.player + (k === 'won' ? ' (#' + x.p.asNo + ')' : ''));
+      return list.length ? `<div><b>${OUTCOME[k]}:</b> ${esc(list.join(', '))}</div>` : '';
+    }).join('');
+    const aria = `${fmtDate(w.date)}, ${w.abbr}: ${count('won')} All-Stars, ${count('nom')} nominated, ` +
+      `${count('none')} not nominated, ${count('out')} outside the Liam MacCarthy Cup`;
+    return `<details class="wf-row"><summary aria-label="${esc(aria)}"><span class="wf-wk">${chip(w.abbr, w.basis ? 'Picked from media ratings' : '', !!w.basis)}<small>${esc(fmtDate(w.date))}</small></span>` +
+      `<span class="wf-sqs">${dots}</span><span class="wf-n">${count('won')}</span></summary><div class="wf-names">${names}</div></details>`;
+  }).join('');
+}
+
+// A player's season as a strip of weeks: Team of the Week, Hurler of the Week, shortlist.
+function weekStrip(p, weeks) {
+  return weeks.map(s => {
+    const picked = !!(s.totw && s.totw.players.some(x => pkey(x.player, x.county) === p.key));
+    const won = !!(s.hotw && s.hotw.player && pkey(s.hotw.player, s.hotw.county) === p.key);
+    const nom = !won && !!(s.hotw && (s.hotw.nominees || []).some(n => pkey(n.player, n.county) === p.key));
+    return `<i class="${[won ? 'win' : picked ? 'pick' : '', nom ? 'nom' : '', s.totw ? '' : 'nototw'].filter(Boolean).join(' ')}"></i>`;
+  }).join('');
+}
+
+function cardTip(p) {
+  const lines = [(p.asNo ? `All-Star No. ${p.asNo} (${ordinal(p.previous.length + 1)} All-Star)` : OUTCOME[p.status]) +
+    (p.hoty ? ', Hurler of the Year nominee' : '')];
+  lines.push(p.picks.length ? 'Team of the Week: ' + p.picks.map(x => `${fmtDate(x.date)} (No. ${x.no})`).join(', ')
+                            : 'Never in a Team of the Week');
+  if (p.wins.length) lines.push('Hurler of the Week: ' + p.wins.map(w => fmtDate(w.date)).join(', '));
+  const shortOnly = p.noms.filter(w => !p.wins.includes(w));
+  if (shortOnly.length) lines.push('Hurler of the Week shortlist: ' + shortOnly.map(w => fmtDate(w.date)).join(', '));
+  return lines.join('\n');
+}
+
+function playerStats(p) {
+  return (p.picks.length ? plural(p.picks.length, 'pick') : 'never picked') +
+    (p.wins.length ? `, ${p.wins.length}× HotW` : p.noms.length ? ', HotW shortlist' : '');
+}
+
+// The All-Star team on the pitch, laid out 1-3-3-2-3-3 like the weekly teams.
+function formation(m, weeks) {
+  return XV_LINES.map(([, nos]) => `<div class="xv-line">${nos.map(no => {
+    const w = (AS.winners || []).find(x => x.no === no);
+    if (!w) return '';
+    const p = m.byKey.get(pkey(w.player, w.county));
+    return `<div class="pc" tabindex="0" data-tip="${esc(cardTip(p))}"><span class="jn asn">${no}</span>${p.hoty ? '<i class="tag">HotY</i>' : ''}` +
+      `<span class="nm">${esc(p.player)}</span><span class="co">${esc(p.county)}</span>` +
+      `<span class="strip" aria-hidden="true">${weekStrip(p, weeks)}</span><span class="st">${esc(playerStats(p))}</span></div>`;
+  }).join('')}</div>`).join('');
+}
+
+// "Pick the All-Stars from the weekly teams": in each line of the team, the players picked
+// there most often (knockout picks weighted by koWeight), ties to Hurler of the Week wins.
+// Only Liam MacCarthy Cup counties are eligible, as every nominee came from one.
+function weeklyXV(m, koWeight) {
+  const score = new Map();
+  m.players.forEach(p => {
+    if (!p.top) return;
+    p.picks.forEach(x => {
+      const li = XV_LINES.findIndex(l => l[1].includes(x.no));
+      const k = p.key + '#' + li;
+      if (!score.has(k)) score.set(k, { p, li, s: 0 });
+      score.get(k).s += x.ko ? koWeight : 1;
+    });
+  });
+  const rank = (a, b) => b.s - a.s || b.p.wins.length - a.p.wins.length || b.p.noms.length - a.p.noms.length ||
+    b.p.picks.length - a.p.picks.length || byName(a.p, b.p);
+  const xv = XV_LINES.map(() => []), used = new Set();
+  [...score.values()].sort(rank).forEach(it => {
+    if (used.has(it.p.key) || xv[it.li].length >= XV_LINES[it.li][2]) return;
+    xv[it.li].push(it.p);
+    used.add(it.p.key);
+  });
+  return xv;
+}
+
+// Each county's share of the weekly picks, the nominations and the All-Stars, as a table
+// with a bar in each cell (one shared scale, so the three columns compare directly).
+function countyTable(m, totalPicks) {
+  const pick = new Map(), nom = new Map(), won = new Map();
+  const add = (map, c) => map.set(c, (map.get(c) || 0) + 1);
+  let lower = 0;
+  DATA.weeks.forEach(w => w.players.forEach(x => { if (m.top.has(x.county)) add(pick, x.county); else lower++; }));
+  (AS.nominees || []).forEach(n => add(nom, n.county));
+  (AS.winners || []).forEach(n => add(won, n.county));
+  const nN = (AS.nominees || []).length, nW = (AS.winners || []).length;
+  const rows = [...new Set([...pick.keys(), ...nom.keys()])]
+    .map(c => ({ c, v: [[pick.get(c) || 0, totalPicks], [nom.get(c) || 0, nN], [won.get(c) || 0, nW]] }))
+    .sort((a, b) => b.v[2][0] - a.v[2][0] || b.v[1][0] - a.v[1][0] || b.v[0][0] - a.v[0][0]);
+  rows.push({ c: 'Lower tiers', v: [[lower, totalPicks], [0, nN], [0, nW]] });
+  const max = Math.max(...rows.flatMap(r => r.v.map(([n, t]) => n / t)));
+  const cls = ['none', 'nom', 'won'], what = ['of the weekly picks', 'of the All-Star nominations', 'of the All-Stars'];
+  const cell = (n, t, i) => `<td><div class="bc" data-tip="${esc(`${n} of ${t} (${pct(n, t)}%)\n${what[i]}`)}">` +
+    `<span class="bar ${cls[i]}" style="width:calc((100% - 40px) * ${(n / t / max).toFixed(4)})"></span>` +
+    `<span class="bl">${pct(n, t)}%</span></div></td>`;
+  return `<table class="ct"><thead><tr><th>County</th><th><i class="sw none"></i>Weekly picks</th>` +
+    `<th><i class="sw nom"></i>Nominees</th><th><i class="sw won"></i><span class="nw">All-Stars</span></th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="cn">${esc(r.c)}</td>${r.v.map(([n, t], i) => cell(n, t, i)).join('')}</tr>`).join('') +
+    '</tbody></table>';
+}
+
+// Each week's Hurler of the Week, coloured by how the winner got on at the All-Stars.
+function hotwTimeline(m) {
+  const seen = new Map();
+  const tile = w => {
+    const p = m.byKey.get(pkey(w.player, w.county));
+    const nth = (seen.get(p.key) || 0) + 1;
+    seen.set(p.key, nth);
+    const result = p.status === 'won' ? `All-Star No. ${p.asNo}` : p.status === 'nom' ? 'Nominated for an All-Star' : 'Not nominated for an All-Star';
+    const tip = `${result}\n${w.player} (${w.county}), ${w.round}${nth > 1 ? `, ${ordinal(nth)} Hurler of the Week` : ''}`;
+    return `<div class="hw-chip ${p.status}" tabindex="0" data-tip="${esc(tip)}"><span class="d"><span>${esc(w.abbr)}</span><span>${esc(fmtDate(w.date))}</span></span>` +
+      `<span class="p">${esc(surname(w.player))}${nth > 1 ? ` <small>(${ordinal(nth)})</small>` : ''}</span><span class="c">${esc(w.county)}</span></div>`;
+  };
+  const weeks = hotwWeeks().filter(w => w.player);
+  const group = (title, list) => (list.length ? `<div class="hw-group"><h4>${title}</h4><div class="hw-chips">${list.map(tile).join('')}</div></div>` : '');
+  return group('Round robin', weeks.filter(w => !isKO(w.abbr))) + group('Knockouts', weeks.filter(w => isKO(w.abbr)));
+}
+
+const asSec = (text, fig) => `<section class="as-sec"><div>${text}</div><div>${fig}</div></section>`;
+
+function renderAllStars() {
+  const el = $('allstars');
+  el.hidden = false;
+  if (!AS || !(AS.winners || []).length) {
+    el.innerHTML = '<p class="as-sub">No All-Star data loaded.</p>';
     return;
   }
-  empty.hidden = true;
+  const m = allStarModel(), P = m.players, weeks = seasonWeeks();
+  const top = P.filter(p => p.top);
+  const winners = P.filter(p => p.status === 'won').sort((a, b) => a.asNo - b.asNo);
+  const nominees = P.filter(p => p.status !== 'none');
+  const isPicked = p => p.picks.length > 0, inKO = p => p.picks.some(x => x.ko);
+  const nomShare = g => g.filter(p => p.status !== 'none').length / (g.length || 1);
+  const wonShare = g => g.filter(p => p.status === 'won').length / (g.length || 1);
+  const asPct = x => Math.round(100 * x) + '%';
+  const names = list => andList(list.map(p => esc(p.player)));
+  const season = AS.season_result || {};
+  const champs = season.champions || '';
+  const finalists = [season.champions, season.runners_up].filter(Boolean);
+  const totalPicks = DATA.weeks.reduce((s, w) => s + w.players.length, 0);
 
-  let lastCount = null, rank = 0, shown = 0;
-  arr.forEach(e => {
-    shown++; if (e.count !== lastCount) { rank = shown; lastCount = e.count; }
-    const weeks = e.weeks.slice().sort().map(fmtDate).join(', ');
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td data-label="Rank"><span class="rank">${rank}</span></td>
-      <td data-label="Player">${e.player}</td>
-      <td data-label="County">${e.county}</td>
-      <td data-label="Awards"><span class="cnt">${e.count}</span></td>
-      <td data-label="Weeks"><span class="opp">${weeks}</span></td>`;
-    body.appendChild(tr);
-  });
+  const winnersPicked = winners.filter(isPicked), winnersUnpicked = winners.filter(p => !isPicked(p));
+  const nomineesPicked = nominees.filter(isPicked), neverPicked = nominees.filter(p => !isPicked(p));
+  const buckets = [['Picked 3+ times', top.filter(p => p.picks.length >= 3)],
+                   ['Picked twice', top.filter(p => p.picks.length === 2)],
+                   ['Picked once', top.filter(p => p.picks.length === 1)]];
+  const three = buckets[0][1];
+  const threeNom = three.filter(p => p.status !== 'none'), threeWon = three.filter(p => p.status === 'won');
+  const ko = top.filter(inKO), rr = top.filter(p => isPicked(p) && !inKO(p));
+  const winRatio = wonShare(rr) ? Math.round(wonShare(ko) / wonShare(rr)) : null;
+  const nomRatio = nomShare(rr) ? nomShare(ko) / nomShare(rr) : null;
+  const koWinners = winners.filter(inKO);
+
+  const perWeek = DATA.weeks.map(w => ({ w, n: w.players.filter(x => asInfo(x.player, x.county).status === 'won').length }));
+  const best = perWeek.reduce((a, b) => (b.n > a.n ? b : a));
+  const avg = list => list.reduce((s, x) => s + x.n, 0) / (list.length || 1);
+
+  const countyPicks = new Map();
+  DATA.weeks.forEach(w => w.players.forEach(x => countyPicks.set(x.county, (countyPicks.get(x.county) || 0) + 1)));
+  const champPicks = countyPicks.get(champs) || 0;
+  const champWon = winners.filter(p => p.county === champs).length;
+  const champNom = nominees.filter(p => p.county === champs).length;
+  const [busiest, busiestPicks] = [...countyPicks.entries()].sort((a, b) => b[1] - a[1])[0];
+  const busiestWon = winners.filter(p => p.county === busiest).length;
+  // The same count over GAA.ie's own teams only, leaving out any team built from media ratings.
+  const ratedWeeks = DATA.weeks.filter(w => w.basis);
+  const gaaPicks = new Map();
+  DATA.weeks.filter(w => !w.basis).forEach(w => w.players.forEach(x => gaaPicks.set(x.county, (gaaPicks.get(x.county) || 0) + 1)));
+  const [gaaBusiest, gaaBusiestPicks] = [...gaaPicks.entries()].sort((a, b) => b[1] - a[1])[0] || ['', 0];
+
+  const hotwList = hotwWeeks().filter(w => w.player);
+  const hwPlayer = w => m.byKey.get(pkey(w.player, w.county));
+  const distinct = list => [...new Map(list.map(w => [hwPlayer(w).key, hwPlayer(w)])).values()];
+  const koHotw = hotwList.filter(w => isKO(w.abbr));
+  const koHotwAllWon = koHotw.length > 0 && koHotw.every(w => hwPlayer(w).status === 'won');
+  const rrWinners = distinct(hotwList.filter(w => !isKO(w.abbr)));
+  const rrWinnersWon = rrWinners.filter(p => p.status === 'won');
+  const hwWinnersNotNom = distinct(hotwList).filter(p => p.status === 'none');
+  const shortlisted = P.filter(p => p.top && p.noms.length);
+  const shortNotNom = shortlisted.filter(p => p.status === 'none' && !p.wins.length);
+  const wereNot = list => (list.length === 1 ? "wasn't" : "weren't");
+
+  const once = winners.filter(p => p.picks.length === 1);
+  const xv2 = weeklyXV(m, 2), xv1 = weeklyXV(m, 1);
+  const score = xv => { const a = xv.flat(); return { won: a.filter(p => p.status === 'won').length, nom: a.filter(p => p.status !== 'none').length, n: a.length }; };
+  const s2 = score(xv2), s1 = score(xv1);
+  const koCount = p => p.picks.filter(x => x.ko).length;
+  const hoty = P.filter(p => p.hoty).sort((a, b) => b.picks.length - a.picks.length || koCount(b) - koCount(a) || b.wins.length - a.wins.length);
+  const missedMost = top.filter(p => p.status !== 'won' && p.picks.length >= 3).sort((a, b) => b.picks.length - a.picks.length || byName(a, b));
+  const lowerPicks = DATA.weeks.reduce((s, w) => s + w.players.filter(x => !m.top.has(x.county)).length, 0);
+  const noTeamWeeks = weeks.filter(s => !s.totw && s.hotw);
+  const adj = abbr => ROUND_ADJ[abbr] || abbr;
+  // "the semi-final team"; the final's team is not a GAA.ie Team of the Week, so it is named as such.
+  const teamOf = w => (w.basis ? `the ${adj(w.abbr)}'s team` : `the ${adj(w.abbr)} team`);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  const head = `<header class="as-head"><h2>The weekly teams found the nominees; the knockouts picked the winners</h2>
+    <p class="as-lede">${nomineesPicked.length} of the ${nominees.length} All-Star nominees had made a Team of the Week, and
+      ${threeNom.length === three.length ? `all ${three.length} players` : `${threeNom.length} of the ${three.length} players`} picked three or more times
+      were nominated. The awards themselves went to the players who stood out when it mattered: ${koWinners.length} of the ${winners.length}
+      All-Stars were picked in a knockout week, and ${champWon} went to ${esc(champs)}, the champions.</p></header>`;
+
+  const figs = [
+    [winnersPicked.length, winners.length, 'All-Stars who made a Team of the Week',
+      winnersUnpicked.length ? `Only ${andList(winnersUnpicked.map(p => p.player))} never did` : 'Every one of them'],
+    [threeNom.length, three.length, 'Players picked 3+ times who were nominated', `…but only ${threeWon.length} of them won`],
+    [best.n, winners.length, best.w.basis ? `All-Stars in ${teamOf(best.w)}` : `All-Stars in the ${adj(best.w.abbr)} Team of the Week`,
+      `${cap(teamOf(perWeek[0].w))} had ${perWeek[0].n}`],
+    [champWon, winners.length, `All-Stars from ${champs}, the champions`, `From ${pct(champPicks, totalPicks)}% of the weekly picks`]
+  ];
+  const figrow = `<div class="figrow">${figs.map(([a, b, l, n]) =>
+    `<div><div class="v">${a}<small> of ${b}</small></div><div class="l">${esc(l)}</div><div class="n">${esc(n)}</div></div>`).join('')}</div>`;
+
+  const secWeeks = asSec(`<h3>The later the week, the more future <span class="nw">All-Stars</span> in the team</h3>
+    <p class="as-sub">One dot per player in each week's Team of the Week, coloured by how they got on at the All-Stars.
+      Tap a week to see the names.</p>
+    <p class="as-take">The round-robin teams had ${oneDp(avg(perWeek.filter(x => !isKO(x.w.abbr))))} future All-Stars on average;
+      the knockout teams had ${oneDp(avg(perWeek.filter(x => isKO(x.w.abbr))))}. ${cap(teamOf(best.w))} had
+      ${best.n}${best.n * 2 > winners.length ? ', more than half the All-Star team' : ''}.</p>`,
+    `${outcomeLegend(['won', 'nom', 'none', 'out'])}<div class="wf">${waffleRows(m)}</div>`);
+
+  const neverWon = neverPicked.filter(p => p.status === 'won');
+  // Whether winning an All-Star moved with the number of picks as much as a nomination did,
+  // and whether the stage of the picks mattered more than their number.
+  const nomPcts = buckets.map(([, g]) => nomShare(g)), wonPcts = buckets.map(([, g]) => wonShare(g));
+  const spread = a => Math.max(...a) - Math.min(...a);
+  const winFlat = spread(wonPcts) < spread(nomPcts) / 2;
+  const winSteps = wonPcts[0] >= wonPcts[1] && wonPcts[1] >= wonPcts[2];
+  const winPeaksAtTwo = wonPcts[1] > wonPcts[0] && wonPcts[1] > wonPcts[2];
+  const countRatio = wonPcts[2] ? Math.max(wonPcts[0], wonPcts[1]) / wonPcts[2] : Infinity;
+  const koStages = andList([...new Set(DATA.weeks.map(w => w.abbr).filter(isKO))].map(a => (a === 'Final' ? 'the final' : STAGE_FROM[a])), 'or');
+  const ladderHead = winFlat ? 'Picked often: a guide to nominations, not to winners'
+    : winPeaksAtTwo ? 'Picked more than once: a guide to nominations and to winners' : 'Picked often: a guide to nominations and to winners';
+  const secLadder = asSec(`<h3>${ladderHead}</h3>
+    <p class="as-sub">Players from the ${m.top.size} Liam MacCarthy Cup counties (every nominee came from one), grouped by how many
+      Teams of the Week they made. Hover or tap a bar for the numbers.</p>
+    <p class="as-take">The more often a player was picked, the likelier a nomination (${nomPcts.map(asPct).join(' → ')}).
+      ${winFlat ? `The chance of winning moved far less (${wonPcts.map(asPct).join(' → ')}).`
+        : `${winSteps ? 'Winning followed suit' : winPeaksAtTwo ? 'Winning moved too, but only from one pick to two' : 'Winning moved too'}:
+          ${asPct(wonPcts[2])} of the players picked once won an All-Star, against ${asPct(wonPcts[1])} of those
+          picked twice and ${asPct(wonPcts[0])} of those picked three or more times.`}</p>
+    <p class="as-take">When they were picked mattered ${winRatio && winRatio >= countRatio ? 'more' : 'too'}. A pick in the ${koStages} went with
+      ${winRatio ? `about ${winRatio} times` : 'a much higher'} the chance of winning an All-Star (${asPct(wonShare(ko))} v ${asPct(wonShare(rr))})${
+      nomRatio && nomRatio >= 2 ? `, and more than twice the chance of a nomination (${asPct(nomShare(ko))} v ${asPct(nomShare(rr))})` : ''}.</p>
+    <p class="as-sub" style="margin-top:14px">Nominated without ever being picked: ${neverPicked.length}${neverWon.length ? `, including ${plural(neverWon.length, 'All-Star')} (${names(neverWon)})` : ''}.</p>`,
+    `${outcomeLegend(['won', 'nom', 'none'])}<p class="fig-h">By how often they were picked</p>${buckets.map(([label, g]) => stackRow(label, g)).join('')}
+    <p class="fig-h">By when they were picked</p>${stackRow('Picked in a knockout week', ko)}${stackRow('Round-robin weeks only', rr)}`);
+
+  const onceNote = once.length === 1
+    ? `, though ${esc(once[0].player)} only once${once[0].picks[0].abbr === 'Final' ? ', in the final' : ''}`
+    : once.length
+    ? `, but ${once.length} of them only once${once.every(p => finalists.includes(p.county)) ? ` (all from ${andList(finalists.map(esc))}, the two finalists)` : ''}`
+    : '';
+  const secXV = asSec(`<h3>The 2026 <span class="nw">All-Stars,</span> and how their season looked week by week</h3>
+    <p class="as-sub">Each strip is one player's season, a cell per week from ${esc(fmtDate(weeks[0].date))} to the final.
+      Hover or tap a player for the details.</p>
+    <div class="lg"><span><i class="sw pick"></i>In the Team of the Week</span><span><i class="sw hotw"></i>Hurler of the Week</span>
+      <span><i class="sw blank dot"></i>Hurler of the Week shortlist</span><span><i class="sw nototw"></i>No Team of the Week that week</span>
+      <span><i class="tag">HotY</i>Hurler of the Year nominee</span></div>
+    <p class="as-take">${winnersPicked.length === winners.length ? `All ${winners.length}` : `${winnersPicked.length} of the ${winners.length}`} made a Team of the Week at some point${onceNote}${
+      winnersUnpicked.length ? `, and ${names(winnersUnpicked)} never did` : ''}.</p>`,
+    `<div class="pitch">${PITCH_SVG}<div class="xv">${formation(m, weeks)}</div></div>`);
+
+  const wxv = XV_LINES.map(([line], i) => `<div class="wxv-line"><span class="ln">${line}</span><span>${xv2[i].map(p =>
+    `<span class="wxv-p"><i class="sw ${p.status}"></i>${esc(p.player)} <small>${p.status === 'won' ? 'All-Star' : p.status === 'nom' ? 'nominated' : 'not nominated'}</small></span>`
+  ).join('')}</span></div>`).join('');
+  const secTest = asSec(`<h3>If you'd picked the <span class="nw">All-Stars</span> from the weekly teams alone</h3>
+    <p class="as-sub">In each line of the team, the players picked most often in that line, with knockout-round picks counting double
+      and ties going to Hurler of the Week wins.</p>
+    <p class="as-big">${s2.won}<small> of ${s2.n} right</small></p>
+    <p class="as-take">That team gets ${s2.won} of the ${s2.n} All-Stars right, ${s2.nom === s2.n ? `and all ${s2.n} of its players were at least`
+      : `though ${s2.nom} of its ${s2.n} were at least`} nominated. Counting every pick the same gets ${s1.won}.</p>`,
+    `${outcomeLegend(['won', 'nom', 'none'])}<div class="wxv">${wxv}</div>`);
+
+  const secCounty = asSec(`<h3>The <span class="nw">All-Stars</span> followed the trophy</h3>
+    <p class="as-sub">Each county's share of the ${totalPicks} weekly picks, the ${nominees.length} nominations and the ${winners.length} All-Stars.
+      "Lower tiers" are the counties outside the Liam MacCarthy Cup.</p>
+    <p class="as-take">${esc(champs)} went from ${pct(champPicks, totalPicks)}% of the weekly picks to ${pct(champNom, nominees.length)}% of the
+      nominations and ${pct(champWon, winners.length)}% of the All-Stars.${busiest !== champs
+      ? ` ${esc(busiest)} had the most weekly picks (${pct(busiestPicks, totalPicks)}%) and got ${plural(busiestWon, 'All-Star')}.`
+      : ratedWeeks.length && gaaBusiest !== champs
+      ? ` They also had the most weekly picks, but only once the final's team is counted: in GAA.ie's own teams,
+        ${esc(gaaBusiest)} had ${gaaBusiestPicks} to ${esc(champs)}'s ${gaaPicks.get(champs) || 0}, and got ${plural(winners.filter(p => p.county === gaaBusiest).length, 'All-Star')}.`
+      : ' No county had more weekly picks.'}</p>
+    ${season.notes ? `<p class="as-sub" style="margin-top:12px">${esc(season.notes)}</p>` : ''}`,
+    `<div class="scroll">${countyTable(m, totalPicks)}</div>`);
+
+  const secHotw = asSec(`<h3>Hurler of the Week: the fans' pick tells the same story</h3>
+    <p class="as-sub">Each week's winner (a public vote on the GAA's Instagram, from a shortlist of three), coloured by how they got on at the All-Stars.</p>
+    <p class="as-take">${koHotwAllWon ? `From the ${STAGE_FROM[koHotw[0].abbr]} on, every Hurler of the Week became an All-Star. ` : ''}Of the
+      ${plural(rrWinners.length, 'round-robin winner')}, only ${names(rrWinnersWon)} became All-Stars${
+      rrWinnersWon.length > 1 && rrWinnersWon.every(p => p.wins.some(w => isKO(w.abbr))) ? ', and both won it again in the knockouts' : ''}${
+      hwWinnersNotNom.length ? `; ${names(hwWinnersNotNom)} ${wereNot(hwWinnersNotNom)} even nominated` : ''}.
+      Across all ${HOTW.weeks.length} weeks, ${shortlisted.filter(p => p.status !== 'none').length} of the ${shortlisted.length} shortlisted
+      players from Liam MacCarthy counties were nominated for an All-Star.</p>`,
+    `${outcomeLegend(['won', 'nom', 'none'])}${hotwTimeline(m)}`);
+
+  const hotyRows = hoty.map(p => `<tr><td class="cn">${esc(p.player)} <span>(${esc(p.county)})</span></td>` +
+    `<td>${p.picks.length}</td><td>${koCount(p)}</td><td>${p.wins.length ? `won ${p.wins.length}×` : p.noms.length ? 'shortlisted' : 'never shortlisted'}</td></tr>`).join('');
+  const lead = hoty[0];
+  const champHoty = hoty.filter(p => p.county === champs);
+  const hotyRead = lead ? `On the weekly data alone, ${esc(lead.player)} has the strongest case:
+    ${plural(lead.picks.length, 'pick')}, ${koCount(lead)} of them in knockout weeks, and
+    ${lead.wins.length ? plural(lead.wins.length, 'Hurler of the Week award') : 'no Hurler of the Week awards'}.${
+    lead.county !== champs && champHoty.length ? ` But the award is voted for by the players and usually goes to someone from the
+    All-Ireland winners, which would point to ${andList(champHoty.map(p => esc(p.player)), 'or')}.` : ''}` : '';
+  const secHoty = asSec(`<h3>Hurler of the Year: the weekly data's pick</h3><p class="as-take">${hotyRead}</p>`,
+    `<div class="scroll"><table class="ct"><thead><tr><th>Nominee</th><th>Weekly picks</th><th>In knockout weeks</th><th>Hurler of the Week</th></tr></thead>
+      <tbody>${hotyRows}</tbody></table></div>`);
+
+  const items = [];
+  if (missedMost.length) items.push(`<b>Picked most, no All-Star:</b> ${andList(missedMost.map(p => `${esc(p.player)} (${p.picks.length})`))}${
+    missedMost.every(p => p.status === 'nom') ? ', all nominated and none winning' : ''}.`);
+  winnersUnpicked.forEach(p => items.push(`<b>All-Star without a single weekly pick:</b> ${esc(p.player)} (${esc(p.county)}),
+    a ${ordinal(p.previous.length + 1)} career All-Star.`));
+  const nomOnly = neverPicked.filter(p => p.status === 'nom');
+  const nomOnlyCounties = new Set(nomOnly.map(p => p.county));
+  if (nomOnly.length) items.push(`<b>Nominated without a weekly pick:</b> ${names(nomOnly)}${
+    !nomOnly.every(p => finalists.includes(p.county)) ? ''
+    : nomOnly.length === 2 && nomOnlyCounties.size === 2 ? ', one from each finalist'
+    : nomOnly.length === 2 ? `, both from ${esc(nomOnly[0].county)}`
+    : nomOnly.length > 2 ? ', all from the two finalists' : ''}.`);
+  if (hwWinnersNotNom.length) items.push(`<b>Hurler of the Week, but no All-Star nomination:</b> ${andList(hwWinnersNotNom.map(p =>
+    `${esc(p.player)} (${p.wins.map(w => fmtDate(w.date)).join(', ')})`))}.`);
+  if (shortNotNom.length) items.push(`<b>Shortlisted for Hurler of the Week, not for an All-Star:</b> ${andList(shortNotNom.map(p =>
+    `${esc(p.player)} (${esc(p.county)})`))}.`);
+  hoty.filter(p => !p.noms.length).forEach(p => items.push(`<b>${p.picks.length <= 2 ? 'The Hurler of the Year nominee the weekly picks barely noticed'
+    : 'Hurler of the Year nominee, never on a Hurler of the Week shortlist'}:</b> ${esc(p.player)}, with ${plural(p.picks.length, 'pick')}${
+    p.picks.length && !inKO(p) ? ', all in the round robin,' : ''}${p.picks.length <= 2 ? ' and never shortlisted for Hurler of the Week' : ''}.`));
+
+  const weekName = w => (w.abbr === 'Final' ? 'the final' : fmtDate(w.date));
+  const onlyRated = winners.filter(p => p.picks.length && p.picks.every(x => x.rated));
+  const caveats = [
+    `One season and ${winners.length} awards: these are patterns, not proof.`,
+    ratedWeeks.length ? `GAA.ie named no Team of the Week for ${andList(ratedWeeks.map(weekName))}, so the team here is built from
+      ${andList(ratedWeeks[0].selection.outlets.map(o => esc(outletName(o))))} player ratings (see <a href="#by-week">By week</a>).${
+      onlyRated.length ? ` Without it, ${winnersPicked.length - onlyRated.length} of the ${winners.length} All-Stars made a Team of the Week:
+      ${names(onlyRated)} ${onlyRated.length === 1 ? 'was' : 'were'} only picked there.` : ''} Its marks come from the same sports
+      press that picks the All-Stars, so it is less independent of them than GAA.ie's teams.` : '',
+    noTeamWeeks.length ? `There was no Team of the Week for ${andList(noTeamWeeks.map(weekName))}, so ${
+      noTeamWeeks.length === 1 ? 'that week only shows' : 'those weeks only show'} up through Hurler of the Week.` : '',
+    `The weekly teams cover every tier: ${lowerPicks} of the ${totalPicks} picks went to counties outside the Liam MacCarthy Cup,
+      who don't feature in the All-Stars.`,
+    `Different judges: GAA.ie's editorial team picks the weekly team${ratedWeeks.length ? ", the media's player ratings pick the final's" : ''},
+      fans vote for Hurler of the Week, a media panel picks the All-Stars and the players vote for Hurler of the Year.`
+  ].filter(Boolean).map(s => `<li>${s}</li>`).join('');
+  const secEnd = asSec(items.length ? `<h3>What the weekly picks missed</h3><ul class="as-list">${items.map(s => `<li>${s}</li>`).join('')}</ul>` : '',
+    `<h3>Caveats</h3><ul class="as-list as-caveats">${caveats}</ul>`);
+
+  el.innerHTML = head + figrow + secWeeks + secLadder + secXV + secTest + secCounty + secHotw + secHoty + secEnd;
 }
 
-// Sticky table headers sit just under the controls bar, whose height changes as it wraps.
-function syncControlsHeight() {
-  const h = document.querySelector('.controls').offsetHeight;
-  document.documentElement.style.setProperty('--controls-h', h + 'px');
-}
+// One tooltip for every [data-tip] element: hover on desktop, tap on phones, focus for keyboards.
+(function () {
+  const tip = $('tip');
+  const show = el => {
+    tip.textContent = el.getAttribute('data-tip');
+    tip.hidden = false;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8) + 'px';
+    tip.style.top = (r.top - h - 8 >= 8 ? r.top - h - 8 : r.bottom + 8) + 'px';
+  };
+  const hide = () => { tip.hidden = true; };
+  const pick = e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) show(el); else hide(); };
+  document.addEventListener('pointerover', pick);
+  document.addEventListener('focusin', pick);
+  document.addEventListener('focusout', hide);
+  // Capture catches scrolling inside the grid pane too, not just the page.
+  document.addEventListener('scroll', hide, { passive: true, capture: true });
+})();
 
-function boot(d, h) {
+function boot(d, h, a) {
   DATA = d; ROWS = flatten(d);
   HOTW = h || { weeks: [] };
+  AS = a || null;
+  buildAllStars();
   markHotw();
-  const updated = [d.last_updated, HOTW.last_updated].filter(Boolean).sort().pop();
-  document.getElementById('updated').textContent = updated ? 'updated ' + updated : '';
-  const notes = [d.data_status, HOTW.data_status].filter(Boolean);
-  if (notes.length) {
-    const text = document.getElementById('bannerText');
-    notes.forEach(n => { const p = document.createElement('p'); p.textContent = n; text.appendChild(p); });
-    document.getElementById('banner').hidden = false;
+  const players = new Set(ROWS.map(r => pkey(r.player, r.county))).size;
+  const counties = new Set(ROWS.map(r => r.county).filter(Boolean)).size;
+  $('figs').innerHTML = [[(d.weeks || []).length, 'weekly teams'], [players, 'players picked'], [counties, 'counties'],
+    [HOTW.weeks.length, 'Hurlers of the Week']].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+  const updated = [d.last_updated, HOTW.last_updated, AS && AS.last_updated].filter(Boolean).sort().pop();
+  $('updated').textContent = updated ? `Updated ${fmtLong(updated)} ${updated.slice(0, 4)}.` : '';
+  const missing = ROWS.filter(r => !r.opponent);
+  if (missing.length) {
+    $('flagNote').textContent = `Opponent still to confirm for ${plural(missing.length, 'pick')}: ` +
+      andList(missing.map(r => `${r.player} (${r.county}, ${fmtDate(r.date)})`)) + '.';
+    $('flagNote').hidden = false;
   }
+  [d.data_status, HOTW.data_status, AS && AS.data_status, AS && AS.top_tier_note].filter(Boolean).forEach(n => {
+    const p = document.createElement('p'); p.textContent = n; $('aboutText').appendChild(p);
+  });
   populateFilters();
-  syncControlsHeight();
-  window.addEventListener('resize', syncControlsHeight);
+  window.addEventListener('resize', syncNav);
   render();
 }
 
 Promise.all([
   fetch('data/teams_of_the_week_2026.json').then(r => r.json()),
-  fetch('data/hurlers_of_the_week_2026.json').then(r => r.json()).catch(() => ({ weeks: [] }))
-]).then(([d, h]) => boot(d, h))
+  fetch('data/hurlers_of_the_week_2026.json').then(r => r.json()).catch(() => ({ weeks: [] })),
+  fetch('data/allstars_2026.json').then(r => r.json()).catch(() => null)
+]).then(([d, h, a]) => boot(d, h, a))
   .catch(() => {
-    document.getElementById('tbl').hidden = true;
-    const e = document.getElementById('empty'); e.hidden = false;
-    e.textContent = 'Could not load data file. Serve this folder over HTTP (e.g. GitHub Pages) to view.';
+    $('emptyMsg').textContent = 'Could not load the data files. Open the app from GitHub Pages, or serve this folder over HTTP.';
+    $('empty').hidden = false;
   });
 
-['viewMode','weekFilter','countyFilter','search'].forEach(id =>
-  document.getElementById(id).addEventListener('input', render));
+['weekFilter','countyFilter','search'].forEach(id => document.getElementById(id).addEventListener('input', render));
+window.addEventListener('hashchange', render);
+$('clearBtn').addEventListener('click', () => {
+  ['weekFilter', 'countyFilter', 'search'].forEach(id => { $(id).value = ''; });
+  render();
+});
 </script>
 </body>
 </html>

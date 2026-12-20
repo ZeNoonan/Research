@@ -375,9 +375,56 @@ def _day(iso: str) -> str:
     return f"{pd.Timestamp(iso).day} {pd.Timestamp(iso):%b}" if iso else ""
 
 
+def _spot_vote(v: int, club: str) -> str:
+    return (f"votes <strong>for {esc(club)}</strong>" if v > 0
+            else f"votes <strong>against {esc(club)}</strong>" if v < 0
+            else "casts <strong>no vote</strong>")
+
+
+def _spot_club(k: dict) -> tuple[str, str]:
+    """One club's two lines on the spot-check card: its turnovers in its last
+    match, and its covers so far with the table behind them."""
+    t, last = k["team"], k["last"]
+    if last is None:
+        turn = f"<strong>{esc(t)}</strong>: no previous match, so LGT is 0 by definition: no vote."
+    elif last["lgt"] is None:
+        turn = (f"<strong>{esc(t)}</strong>: round {last['round']} v "
+                f"{esc(last['opponent'])} has no turnover counts yet, so the pick is "
+                f"held back.")
+    else:
+        lost = ("lost the count" if last["lgt"] > 0 else "won the count"
+                if last["lgt"] < 0 else "drew the count")
+        turn = (f"<strong>{esc(t)}</strong>: round {last['round']}, {last['venue']} v "
+                f"{esc(last['opponent'])} ({last['score']}). Conceded: {esc(t)} "
+                f"{last['own']}, {esc(last['opponent'])} {last['theirs']}. LGT = "
+                f"{last['own']} − {last['theirs']} = <strong>{last['lgt']:+d}</strong>: "
+                f"{esc(t)} {lost}, so this {_spot_vote(k['lgt_vote'], t)}.")
+        if last["lgt"] != k["lgt"]:
+            turn += (f" <span class='neg'>The report used {k['lgt']:+.0f}: these "
+                     f"disagree.</span>")
+    cover_rows = "".join(
+        f"<tr><td>{r['round']}</td><td class='l' style='white-space:normal'>"
+        f"{esc(r['opponent'])} ({r['venue'][0]})</td><td>{r['line']:+g}</td>"
+        f"<td>{r['score'] or '—'}</td><td>{r['cover']:+d}</td></tr>"
+        for r in k["covers"])
+    covers = (f"<div class='scroll'><table class='compact'><thead><tr><th>Rd</th>"
+              f"<th class='l'>{esc(t)} v</th><th title='{esc(_of(t))} handicap'>Line</th>"
+              f"<th>Score</th><th>Cover</th></tr></thead><tbody>{cover_rows}</tbody>"
+              f"</table></div>" if cover_rows else "")
+    mood = ("covering" if k["stdc_calc"] > 0 else "hungry" if k["stdc_calc"] < 0
+            else "level")
+    stdc = (f"<p style='margin:8px 0 4px'><strong>{esc(t)}</strong>: STDC = "
+            f"<strong>{k['stdc_calc']:+d}</strong>: {esc(t)} is {mood}, so this "
+            f"{_spot_vote(k['stdc_vote'], t)}.")
+    if k["stdc_calc"] != k["stdc"]:
+        stdc += (f" <span class='neg'>The report used {k['stdc']:+.0f}: these "
+                 f"disagree.</span>")
+    return turn, stdc + "</p>" + covers
+
+
 def spot_check_section(year: int) -> str:
     """The week's spot check - one club drawn at random, its inputs to check by
-    hand - and the log of every check so far."""
+    hand, beside its opponent's - and the log of every check so far."""
     log = spot_check.load_log()
     log = log[log["season"] == str(year)]
     if log.empty:
@@ -389,49 +436,9 @@ def spot_check_section(year: int) -> str:
     except ValueError as e:
         body = f"<p class='empty'>{esc(e)}</p>"
     else:
-        opp, last = c["opponent"], c["last"]
-
-        def vote(v: int) -> str:
-            return (f"votes <strong>for {esc(t)}</strong>" if v > 0
-                    else f"votes <strong>against {esc(t)}</strong>" if v < 0
-                    else "casts <strong>no vote</strong>")
-
-        if last is None:
-            turn = "No previous match, so LGT is 0 by definition: no vote."
-        elif last["lgt"] is None:
-            turn = (f"Round {last['round']} v {esc(last['opponent'])} has no turnover "
-                    f"counts yet, so the pick is held back.")
-        else:
-            lost = ("lost the count" if last["lgt"] > 0 else "won the count"
-                    if last["lgt"] < 0 else "drew the count")
-            turn = (f"Round {last['round']}, {last['venue']} v {esc(last['opponent'])} "
-                    f"({last['score']}). Turnovers conceded, from the match centre's "
-                    f"stats: {esc(t)} {last['own']}, {esc(last['opponent'])} "
-                    f"{last['theirs']}. LGT = {last['own']} − {last['theirs']} = "
-                    f"<strong>{last['lgt']:+d}</strong>: {esc(t)} {lost}, so this "
-                    f"{vote(c['lgt_vote'])}.")
-            if last["lgt"] != c["lgt"]:
-                turn += (f" <span class='neg'>The report used {c['lgt']:+.0f}: these "
-                         f"disagree.</span>")
-        cover_rows = "".join(
-            f"<tr><td>{r['round']}</td><td class='l' style='white-space:normal'>"
-            f"{esc(r['opponent'])} "
-            f"({r['venue'][0]})</td><td>{r['line']:+g}</td>"
-            f"<td>{r['score'] or '—'}</td><td>{r['cover']:+d}</td></tr>"
-            for r in c["covers"])
-        covers = (f"<div class='scroll'><table class='compact'><thead><tr><th>Rd</th>"
-                  f"<th class='l'>v</th><th title='{esc(_of(t))} handicap'>Line</th>"
-                  f"<th>Score</th>"
-                  f"<th>Cover</th></tr></thead><tbody>{cover_rows}</tbody></table></div>"
-                  if cover_rows else "")
-        mood = ("covering" if c["stdc_calc"] > 0 else "hungry" if c["stdc_calc"] < 0
-                else "level")
-        stdc = (f"Each match so far against the closing line: +1 covered, −1 not. "
-                f"STDC = <strong>{c['stdc_calc']:+d}</strong>: {esc(t)} is {mood}, so "
-                f"this {vote(c['stdc_vote'])}.")
-        if c["stdc_calc"] != c["stdc"]:
-            stdc += (f" <span class='neg'>The report used {c['stdc']:+.0f}: these "
-                     f"disagree.</span>")
+        opp = c["opponent"]
+        turn, stdc = _spot_club(c)
+        opp_turn, opp_stdc = _spot_club(c["opposition"])
         gap = c["home_line"] - c["implied"]
         lean = (f"is {abs(gap):.1f} below it: the market rates {esc(c['home'])} "
                 f"{abs(gap):.1f} points higher than the ratings do" if gap < 0
@@ -442,13 +449,18 @@ def spot_check_section(year: int) -> str:
                  f"{c['away_power']:.1f} (H Pow and A Pow in <em>Every match</em>). "
                  f"Away − home = {c['away_power']:.1f} − {c['home_power']:.1f} = "
                  f"{c['implied']:+.1f}. The line, {c['home_line']:+g}, {lean}, so the "
-                 f"power factor {vote(c['power_vote'])}.")
+                 f"power factor {_spot_vote(c['power_vote'], t)}.")
         bet = (f": bet {esc(c['system_bet'])}" if isinstance(c["system_bet"], str)
                else ": no bet")
-        body = (f"<ol class='todo'><li><strong>Turnovers in the last match.</strong> "
-                f"{turn}</li><li><strong>Covers so far.</strong> {stdc}{covers}</li>"
+        tally = (f"{c['votes_for']} vote{'s' if c['votes_for'] != 1 else ''} for "
+                 f"{esc(t)} and {c['votes_against']} for {esc(opp)}")
+        body = (f"<ol class='todo'><li><strong>Turnovers in the last match</strong>, "
+                f"from the match centre's stats.<p style='margin:8px 0 4px'>{turn}</p>"
+                f"<p style='margin:4px 0'>{opp_turn}</p></li>"
+                f"<li><strong>Covers so far.</strong> Each match against the closing "
+                f"line: +1 covered, −1 not.{stdc}{opp_stdc}</li>"
                 f"<li><strong>Power.</strong> {power}</li></ol>"
-                f"<p class='sub'>With {esc(_of(opp))} two votes, System # "
+                f"<p class='sub'>All five votes: {tally}. System # "
                 f"{c['system_num']:+.0f}{bet}.</p>")
 
     def result(r: pd.Series) -> str:
@@ -465,8 +477,9 @@ def spot_check_section(year: int) -> str:
         for _, r in log.sort_values("round", key=lambda s: s.astype(int)).iterrows())
     return (f'<div class="card" id="spot-check"><h3>Spot check, round {rnd}: '
             f"{esc(t)}</h3><p class='sub'>Each week one club is drawn at random, and you "
-            f"check its three inputs against their sources. Once you have, say so, "
-            f"and the log records it.</p>{body}"
+            f"check its three inputs against their sources; its opponent's turnovers "
+            f"and covers are beside them, so all five votes can be added up. Once you "
+            f"have checked, say so, and the log records it.</p>{body}"
             f"<h3>Checks so far</h3><div class='scroll'><table class='compact'><thead>"
             f"<tr><th>Rd</th><th class='l'>Club</th><th>Drawn</th><th>Checked</th>"
             f"<th class='l'>Result</th></tr></thead><tbody>{rows}</tbody></table></div>"

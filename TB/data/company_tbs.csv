@@ -1,0 +1,16 @@
+company,code,counterparty,amount
+Parent,1900,Studio,120
+Parent,1900,ProdCo,60
+Parent,4910,Studio,-120
+Parent,4910,ProdCo,-60
+Studio,1000,,200
+Studio,1900,Parent,-120
+Studio,1900,ProdCo,1100
+Studio,4000,,-1500
+Studio,4920,ProdCo,-1100
+Studio,5000,,1300
+Studio,7910,Parent,120
+ProdCo,1520,Studio,1100
+ProdCo,1900,Parent,-60
+ProdCo,1900,Studio,-1100
+ProdCo,7910,Parent,60

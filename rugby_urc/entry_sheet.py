@@ -8,13 +8,22 @@ the sheet to hold them and reads the filled sheet back into
 The workbook has a frozen header, a **Clubs** sheet the ``home``/``away``
 columns validate against (so a misspelt club is rejected at the cell rather
 than found later by the importer), and a **How to fill this in** sheet holding
-the sign conventions.
+the sign conventions and the sheet's version.
+
+**One current copy.** Lines also arrive as screenshots, so the copy on a
+laptop can fall behind the season file. Every export is stamped with the time
+it was made, and the newest export, ``entry/urc_<year>_entry.xlsx``, is the
+latest version. A sheet older than that can add lines, but cannot change a
+stored line for a match not yet played: the line loaded since is kept, and the
+difference listed (``--accept-older`` applies the sheet's instead). A played
+match's lines are frozen whatever the copy (``--relines``).
 
 Run::
 
     python entry_sheet.py export --season 2026            # -> entry/urc_2026_entry.xlsx + .csv
     python entry_sheet.py export --season 2025 --skeleton # blank rows, rounds pre-filled
     python entry_sheet.py import --season 2026            # filled sheet -> data/season_2026.csv
+    python entry_sheet.py import --season 2026 --file ~/Downloads/urc_2026_entry.xlsx
 """
 
 from __future__ import annotations
@@ -75,6 +84,15 @@ SKELETON = [(r, 8) for r in range(15, 19)] + [(19, 4), (20, 2), (21, 1)]
 HEADER_FILL = PatternFill("solid", fgColor="1F3864")
 FILLME_FILL = PatternFill("solid", fgColor="FFF2CC")
 
+# Where the version stamp sits: column A of the How to fill this in sheet.
+GUIDE_SHEET = "How to fill this in"
+VERSION_LABEL = "Sheet version"
+
+
+def _now() -> str:
+    """The version stamp: when this copy was made. ISO order, so it sorts."""
+    return pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S UTC")
+
 
 def season_frame(year: int, skeleton: bool) -> pd.DataFrame:
     """The rows to export: the known fixtures, or a blank skeleton to type into."""
@@ -94,6 +112,7 @@ def season_frame(year: int, skeleton: bool) -> pd.DataFrame:
 
 def export(year: int, skeleton: bool) -> tuple[Path, Path]:
     df = season_frame(year, skeleton)
+    version = _now()
     ENTRY_DIR.mkdir(exist_ok=True)
     label = season_report.season_label(year)
     csv_path = ENTRY_DIR / f"urc_{year}_entry.csv"
@@ -106,7 +125,7 @@ def export(year: int, skeleton: bool) -> tuple[Path, Path]:
                       "Territory": [teams.TEAMS[t] for t in sorted(teams.TEAMS)]}
                      ).to_excel(writer, sheet_name="Clubs", index=False)
         pd.DataFrame(GUIDE, columns=["Column", "What goes in it"]).to_excel(
-            writer, sheet_name="How to fill this in", index=False)
+            writer, sheet_name=GUIDE_SHEET, index=False)
 
         book = writer.book
         sheet = writer.sheets["Fixtures"]
@@ -137,7 +156,7 @@ def export(year: int, skeleton: bool) -> tuple[Path, Path]:
             sheet.add_data_validation(dv)
             dv.add(f"{letter}2:{letter}{last}")
 
-        guide = writer.sheets["How to fill this in"]
+        guide = writer.sheets[GUIDE_SHEET]
         guide.column_dimensions["A"].width = 28
         guide.column_dimensions["B"].width = 96
         guide["A1"].font = guide["B1"].font = Font(bold=True, color="FFFFFF")
@@ -145,12 +164,35 @@ def export(year: int, skeleton: bool) -> tuple[Path, Path]:
         for row in range(2, len(GUIDE) + 2):
             guide[f"B{row}"].alignment = Alignment(wrap_text=True, vertical="top")
             guide[f"A{row}"].font = Font(bold=True)
+        at = len(GUIDE) + 3
+        guide[f"A{at}"], guide[f"B{at}"] = VERSION_LABEL, version
+        guide[f"A{at}"].font = guide[f"B{at}"].font = Font(bold=True)
+        guide[f"B{at + 1}"] = (
+            "When this copy was made. Always type into the latest copy you were "
+            "sent. An older copy can add lines, but cannot change a line loaded "
+            "since it was made: that difference is listed and you are asked.")
+        guide[f"B{at + 1}"].alignment = Alignment(wrap_text=True, vertical="top")
         book.properties.title = f"URC {label} data entry"
 
-    print(f"{label}: {len(df)} rows")
+    print(f"{label}: {len(df)} rows, version {version}")
     print(f"  {xlsx_path.relative_to(HERE)}")
     print(f"  {csv_path.relative_to(HERE)}")
     return xlsx_path, csv_path
+
+
+def sheet_version(path: Path | None) -> str | None:
+    """A workbook's version stamp, or None: a CSV, or a sheet from before stamps."""
+    if path is None or path.suffix != ".xlsx" or not path.exists():
+        return None
+    try:
+        guide = pd.read_excel(path, sheet_name=GUIDE_SHEET, header=None, dtype=str)
+    except ValueError:                                  # no such sheet
+        return None
+    if guide.shape[1] < 2:
+        return None
+    hit = guide[guide[0].fillna("").str.strip() == VERSION_LABEL]
+    value = hit.iloc[0, 1] if len(hit) else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
 
 
 def read_filled(year: int, source: Path | None) -> pd.DataFrame:
@@ -247,7 +289,9 @@ def keep_fixtures(sheet: pd.DataFrame, current: pd.DataFrame, redate: bool = Fal
 
 
 def keep_existing(sheet: pd.DataFrame, current: pd.DataFrame, name: str,
-                  relines: bool = False) -> tuple[pd.DataFrame, int, list[str]]:
+                  relines: bool = False, older: bool = False,
+                  accept_older: bool = False
+                  ) -> tuple[pd.DataFrame, int, list[str], list[str]]:
     """Merge a sheet over the season file without ever erasing a value.
 
     The sheet is typed in by hand while other inputs arrive separately - a
@@ -269,6 +313,17 @@ def keep_existing(sheet: pd.DataFrame, current: pd.DataFrame, name: str,
     sheet is almost always an older copy of the sheet - round 2's Saturday
     lines were nearly overwritten with Thursday's that way. ``relines=True``
     (``--relines``) applies them anyway, for a line that was genuinely mistyped.
+
+    **An older copy cannot change a line.** ``older`` says the sheet predates
+    the latest export, so a line loaded since - from a screenshot, say - is
+    not in it. Where such a sheet has a different line for a match not yet
+    played, nothing says which is newer: the stored line is kept, and the
+    difference listed (``held``) to be asked about. ``accept_older=True``
+    (``--accept-older``) applies the sheet's. A line the season file lacks is
+    applied from any copy: there is nothing newer for it to undo.
+
+    Returns the sheet, how many blanks were filled from the season file, the
+    played matches' lines kept, and the older copy's lines held back.
     """
     for col in SEASON_COLUMNS:
         if col not in current.columns:
@@ -286,7 +341,7 @@ def keep_existing(sheet: pd.DataFrame, current: pd.DataFrame, name: str,
             f"them: {'; '.join(lost[:4])}")
 
     sheet = sheet.copy()
-    kept, frozen = 0, []
+    kept, frozen, held = 0, [], []
     for i, row in sheet.iterrows():
         key = (row["date"], row["home"], row["away"])
         if key not in stored.index:
@@ -304,12 +359,21 @@ def keep_existing(sheet: pd.DataFrame, current: pd.DataFrame, name: str,
                 sheet.at[i, col] = stored.at[key, col]
                 frozen.append(f"{row['home']} v {row['away']} {col}: kept {old}, "
                               f"sheet has {new}")
-    return sheet, kept, frozen
+            elif (col in LINE_COLUMNS and not has_result and older and not accept_older
+                  and new and old and _differs(new, old)):
+                sheet.at[i, col] = stored.at[key, col]
+                held.append(f"{row['home']} v {row['away']} {col}: kept {old}, "
+                            f"sheet has {new}")
+    return sheet, kept, frozen, held
 
 
 def import_sheet(year: int, source: Path | None, relines: bool = False,
-                 redate: bool = False) -> Path:
+                 redate: bool = False, accept_older: bool = False) -> Path:
     df, path = read_filled(year, source)
+    latest = sheet_version(ENTRY_DIR / f"urc_{year}_entry.xlsx")
+    version = sheet_version(path)
+    # No stamped export yet means nothing to be older than.
+    older = latest is not None and (version is None or version < latest)
     out = DATA_DIR / f"season_{year}.csv"
     absent = [c for c in SEASON_COLUMNS if c not in df.columns]
     ignored = [c for c in df.columns if c not in SEASON_COLUMNS]
@@ -337,11 +401,12 @@ def import_sheet(year: int, source: Path | None, relines: bool = False,
     if problems:
         raise ValueError("cannot import:\n  " + "\n  ".join(problems))
 
-    kept, frozen, redated, restored = 0, [], [], []
+    kept, frozen, held, redated, restored = 0, [], [], [], []
     if out.exists():
         current = pd.read_csv(out, dtype=str).fillna("")
         df, current, redated, restored = keep_fixtures(df, current, redate)
-        df, kept, frozen = keep_existing(df, current, path.name, relines)
+        df, kept, frozen, held = keep_existing(df, current, path.name, relines,
+                                               older, accept_older)
 
     df = df.sort_values(["date", "round", "home"])
     if out.exists():
@@ -352,6 +417,9 @@ def import_sheet(year: int, source: Path | None, relines: bool = False,
     has_close = df["closing_line"].str.strip() != ""
     turns = int((df["home_turnovers_conceded"].str.strip() != "").sum())
     print(f"read {path.name}: {len(df)} matches -> {out.relative_to(HERE)}")
+    if latest is not None:
+        print(f"  sheet version {version or 'none (from before versions)'}: "
+              + ("the latest" if not older else f"OLDER than the latest, {latest}"))
     print(f"  {int((has_open | has_close).sum())} with a handicap "
           f"({int(has_close.sum())} closing), {turns} with turnover counts")
     if kept:
@@ -363,6 +431,12 @@ def import_sheet(year: int, source: Path | None, relines: bool = False,
               f"to apply them:")
         for f in frozen:
             print(f"    {f}")
+    if held:
+        print(f"  {len(held)} line(s) differ from lines loaded since this copy was made; "
+              f"the stored line is kept until you say which is newer. Use "
+              f"--accept-older to apply the sheet's:")
+        for h in held:
+            print(f"    {h}")
     if redated and redate:
         print(f"  {len(redated)} fixture(s) moved to the sheet's date (--redate):")
     elif redated:
@@ -392,12 +466,15 @@ def main() -> None:
                     help="apply changed lines even for matches already played")
     ap.add_argument("--redate", action="store_true",
                     help="move a fixture to the sheet's date where the two differ")
+    ap.add_argument("--accept-older", action="store_true",
+                    help="apply an older copy's changed lines for matches not yet played")
     args = ap.parse_args()
 
     if args.action == "export":
         export(args.season, args.skeleton)
     else:
-        import_sheet(args.season, args.file, args.relines, args.redate)
+        import_sheet(args.season, args.file, args.relines, args.redate,
+                     args.accept_older)
 
 
 if __name__ == "__main__":

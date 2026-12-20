@@ -1,0 +1,18 @@
+code,account,Parent,Studio,ProdCo,Aggregate,L1,L2,Consolidated
+1000,Cash at bank,0.00,200.00,0.00,200.00,0.00,0.00,200.00
+1500,Production WIP (group cost),0.00,0.00,0.00,0.00,0.00,1000.00,1000.00
+1520,Production WIP – IC charges,0.00,0.00,1100.00,1100.00,0.00,-1100.00,0.00
+1900,IC current account,180.00,980.00,-1160.00,0.00,0.00,0.00,0.00
+4000,External revenue,0.00,-1500.00,0.00,-1500.00,0.00,0.00,-1500.00
+4800,Own work capitalised (group),0.00,0.00,0.00,0.00,0.00,-1000.00,-1000.00
+4910,IC management fee income,-180.00,0.00,0.00,-180.00,180.00,0.00,0.00
+4920,IC production services income,0.00,-1100.00,0.00,-1100.00,0.00,1100.00,0.00
+5000,Staff costs,0.00,1300.00,0.00,1300.00,0.00,0.00,1300.00
+7910,IC management fee expense,0.00,120.00,60.00,180.00,-180.00,0.00,0.00
+7920,IC production services expense,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+9901,IC diff – current account,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+9903,IC diff – management fees,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+9904,IC diff – production services,0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Total (should be 0),0.00,0.00,0.00,0.00,0.00,0.00,0.00
+,Profit for the year,180.00,1180.00,-60.00,1300.00,0.00,-100.00,1200.00
+,Net assets,180.00,1180.00,-60.00,1300.00,0.00,-100.00,1200.00

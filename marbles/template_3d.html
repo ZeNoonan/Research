@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The long way down in 3D</title>
+<meta name="claude:search" content="A 3D model of a marble run being built stage by stage: pillars of tubes on a small table, with coloured tracks dropping into place one level at a time beside the flat map of that level. Turn and zoom the model, look straight down to compare it with the map, and roll a marble through each stage's tests. Like an interactive instruction booklet for a construction toy.">
+<style>
+/* The build page's look, so the two read as one. A viewer that sets data-theme on the root
+   (claude.ai does) wins over the system setting. */
+:root {
+  color-scheme: light;
+  --page: #f6f4ee;
+  --surface: #ffffff;
+  --ink: #171717;
+  --ink-2: #4b4943;
+  --muted: #76736b;
+  --line: #e2dfd5;
+  --chip: #1d1d1d;
+  --chip-ink: #ffffff;
+  --test: #fff7da;
+  --test-line: #e6c34a;
+  --ok: #17803f;
+  --link: #1f63c6;
+  --scene: #e9e4d8;
+  --now: #ffe27a;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    color-scheme: dark;
+    --page: #121211;
+    --surface: #1d1c1a;
+    --ink: #f2f0ea;
+    --ink-2: #cdc9bf;
+    --muted: #9c988e;
+    --line: #36342f;
+    --chip: #f2f0ea;
+    --chip-ink: #121211;
+    --test: #2a2412;
+    --test-line: #8c7525;
+    --ok: #5cc483;
+    --link: #8cb8ff;
+    --scene: #262521;
+    --now: #6b5a12;
+  }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page: #121211;
+  --surface: #1d1c1a;
+  --ink: #f2f0ea;
+  --ink-2: #cdc9bf;
+  --muted: #9c988e;
+  --line: #36342f;
+  --chip: #f2f0ea;
+  --chip-ink: #121211;
+  --test: #2a2412;
+  --test-line: #8c7525;
+  --ok: #5cc483;
+  --link: #8cb8ff;
+  --scene: #262521;
+  --now: #6b5a12;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var(--sans); }
+main { max-width: 760px; margin: 0 auto; padding: 14px 14px 90px; }
+a { color: var(--link); }
+h1 { font-size: 30px; line-height: 1.15; margin: 10px 0 6px; letter-spacing: -0.01em; }
+h3 { font-size: 17px; margin: 14px 0 6px; }
+p { margin: 8px 0; }
+.lede { color: var(--ink-2); font-size: 17px; margin: 0 0 10px; }
+.quiet { color: var(--muted); font-size: 14px; }
+nav.stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+nav.stages a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; font-size: 15px; }
+nav.stages a[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); font-weight: 700; }
+.viewer { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 72vh; background: var(--scene); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.viewer canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.badge { position: absolute; left: 10px; top: 10px; margin: 0; padding: 3px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 14px; pointer-events: none; }
+.caption { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0; padding: 7px 11px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 15px; line-height: 1.35; pointer-events: none; }
+.caption:empty { display: none; }
+.tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; white-space: nowrap; font: 600 12px/1.25 var(--sans); color: #161616; will-change: transform; }
+.tag.letter { justify-content: center; min-width: 22px; padding: 2px 5px; border-radius: 5px; background: #1d1d1d; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+.tag.name { padding: 2px 6px 2px 4px; border-radius: 5px; background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(0, 0, 0, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18); }
+.tag.name i { width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; border: 1px solid rgba(0, 0, 0, 0.35); }
+.tag.level { padding: 3px 8px; border-radius: 6px; background: #1f63c6; color: #fff; font-weight: 700; }
+.viewer.flat { aspect-ratio: auto; }
+.viewer.flat canvas { display: none; }
+.viewer.flat .nogl { position: static; padding: 44px 18px 18px; }
+.nogl { position: absolute; inset: 0; margin: 0; padding: 48px 24px; text-align: center; color: var(--ink-2); }
+.bar { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+.bar p { flex: 1 1 auto; margin: 0; text-align: center; line-height: 1.25; }
+.bar p b { display: block; font-size: 19px; }
+.bar p span { font-size: 13px; color: var(--muted); }
+button { font: inherit; font-size: 16px; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+#next, button.roll { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 700; }
+button:focus-visible, nav.stages a:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+#above[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.panel { border-top: 1px solid var(--line); padding-top: 8px; }
+.level-top { display: flex; gap: 14px; align-items: center; }
+.level-top > svg { flex: 0 0 156px; width: 156px; height: 160px; }
+.level-top h3 { margin: 0 0 2px; font-size: 20px; }
+ul.steps { list-style: none; margin: 8px 0 0; padding: 0; }
+ul.steps li { padding: 6px 0; border-top: 1px solid var(--line); }
+.p { display: inline-block; min-width: 1.55em; padding: 0 0.3em; border-radius: 5px; background: var(--chip); color: var(--chip-ink); font-weight: 700; text-align: center; font-size: 0.9em; line-height: 1.45; }
+.chip { display: inline-block; width: 0.85em; height: 0.85em; border-radius: 3px; margin-right: 0.3em; vertical-align: -0.08em; border: 1px solid rgba(0, 0, 0, 0.4); }
+.test { background: var(--test); border: 1px solid var(--test-line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.test h3 { margin: 0 0 4px; }
+.test ol { margin: 6px 0 10px; padding-left: 1.4em; }
+.test ol li { margin: 2px 0; padding: 1px 4px; border-radius: 6px; }
+.test ol li.now { background: var(--now); }
+details { margin: 18px 0; }
+details > summary { cursor: pointer; font-weight: 600; }
+details li { margin: 4px 0; }
+.back { margin-top: 18px; font-size: 17px; }
+@media (max-width: 360px) {
+  .level-top > svg { flex-basis: 132px; width: 132px; height: 136px; }
+  h1 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<main>
+<!--CONTENT-->
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  "use strict";
+  var data = JSON.parse(document.getElementById("scene").textContent);
+  function $(id) { return document.getElementById(id); }
+  var panels = [].slice.call(document.querySelectorAll("#panels .panel"));
+  var links = [].slice.call(document.querySelectorAll("[data-stage-link]"));
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var stageNo = 1, stepNo = 0, view = null;
+
+  // ------------------------------------------------------------------------------------------
+  // Stages and steps: one step per level, then the stage's tests. Works without the 3D picture.
+  // ------------------------------------------------------------------------------------------
+  function hashStage() {
+    var m = /^#stage-(\d+)$/.exec(location.hash);
+    var n = m ? +m[1] : 1;
+    return n >= 1 && n <= data.stages.length ? n : 1;
+  }
+  function stepsOf(n) {
+    var s = data.stages[n - 1], out = [];
+    for (var lv = s.levels[0]; lv <= s.levels[1]; lv++) { out.push({ kind: "level", level: lv }); }
+    out.push({ kind: "test", level: s.levels[1] });
+    return out;
+  }
+  function show(animate, reframe) {
+    var list = stepsOf(stageNo), step = list[stepNo];
+    var key = step.kind === "test" ? "test" : "level-" + step.level;
+    panels.forEach(function (p) {
+      p.hidden = !(+p.getAttribute("data-stage") === stageNo && p.getAttribute("data-step") === key);
+    });
+    links.forEach(function (a) {
+      a.setAttribute("aria-current", +a.getAttribute("data-stage-link") === stageNo ? "true" : "false");
+    });
+    var label = step.kind === "test" ? "Test it" : "Level " + step.level;
+    var where = $("where");
+    where.textContent = "";
+    var b = document.createElement("b");
+    b.textContent = label;
+    var small = document.createElement("span");
+    small.textContent = "Stage " + stageNo + ", step " + (stepNo + 1) + " of " + list.length;
+    where.appendChild(b);
+    where.appendChild(small);
+    $("badge").textContent = "Stage " + stageNo + " · " + label;
+    $("prev").disabled = stageNo === 1 && stepNo === 0;
+    $("next").disabled = stageNo === data.stages.length && stepNo === list.length - 1;
+    $("back").href = "index.html#stage-" + stageNo;
+    $("caption").textContent = "";
+    [].forEach.call(document.querySelectorAll(".test li.now"), function (li) { li.classList.remove("now"); });
+    if (view) { view.showStep(stageNo, step, animate, reframe); }
+  }
+  function go(delta) {
+    var list = stepsOf(stageNo), n = stepNo + delta, moved = false;
+    if (n < 0) {
+      if (stageNo === 1) { return; }
+      stageNo -= 1;
+      stepNo = stepsOf(stageNo).length - 1;
+      moved = true;
+    } else if (n >= list.length) {
+      if (stageNo === data.stages.length) { return; }
+      stageNo += 1;
+      stepNo = 0;
+      moved = true;
+    } else {
+      stepNo = n;
+    }
+    if (moved) { location.hash = "stage-" + stageNo; }
+    show(delta > 0, moved);
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // The 3D picture
+  // ------------------------------------------------------------------------------------------
+  function startView() {
+    if (!window.THREE || !THREE.OrbitControls) { return null; }
+    var T = THREE;
+    var canvas = $("view"), box = $("viewer");
+    var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    var scene = new T.Scene();
+    var camera = new T.PerspectiveCamera(38, 1, 0.05, 250);
+    var controls = new T.OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.14;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 1.2;
+    controls.maxDistance = 90;
+    controls.screenSpacePanning = true;
+
+    var H = data.levelHeight, GEO = data.geometry, PC = data.pieces;
+    var RT = 0.085, RR = 0.105, MR = 0.045, TW = 0.056, TH = 0.062;
+    var DIRS = { left: [-1, 0], right: [1, 0], front: [0, 1], back: [0, -1] };
+    var dirty = true, anims = [], wheels = [], items = [], byId = {};
+    controls.addEventListener("change", function () { dirty = true; });
+    controls.addEventListener("start", function () { framed = false; });
+
+    function V(x, y, z) { return new T.Vector3(x, y, z); }
+    function pxz(p) { var q = data.pillars[p]; return [q.x - 1, 1 - q.y]; }
+    function gxz(c) { return [c[0] - 1, 1 - c[1]]; }
+    function yS(lv) { return (lv - 0.12) * H; }   // marble on a start ring's floor
+    function yF(lv) { return (lv - 0.4) * H; }    // marble dropping into a finish ring
+    function colour(key) { return PC[key].colour; }
+
+    // Each item gets its own materials, so it can be lit up or toned down on its own.
+    function material(hex, kind) {
+      var m = new T.MeshStandardMaterial({ color: hex, roughness: kind === "glass" ? 0.2 : 0.55, metalness: 0, side: T.DoubleSide });
+      if (kind === "glass") { m.transparent = true; m.opacity = 0.34; m.depthWrite = false; }
+      m.userData.base = new T.Color(hex);
+      m.userData.kind = kind || "solid";
+      return m;
+    }
+    function add(group, geo, mat, noShadow) {
+      var mesh = new T.Mesh(geo, mat);
+      mesh.castShadow = !noShadow;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+      group.userData.mats.push(mat);
+      return mesh;
+    }
+    function cyl(g, xz, y0, y1, rb, rt, hex, kind, open, seg) {
+      var mesh = add(g, new T.CylinderGeometry(rt, rb, y1 - y0, seg || 28, 1, !!open), material(hex, kind), kind === "glass");
+      mesh.position.set(xz[0], (y0 + y1) / 2, xz[1]);
+      return mesh;
+    }
+    function lathe(g, xz, profile, hex, seg) {
+      var mesh = add(g, new T.LatheGeometry(profile.map(function (q) { return new T.Vector2(q[0], q[1]); }), seg || 40), material(hex));
+      mesh.position.set(xz[0], 0, xz[1]);
+      return mesh;
+    }
+
+    // ---- paths: lists of points the marble's centre passes through ----
+    function frame2(a, b) {
+      var dx = b[0] - a[0], dz = b[1] - a[1], L = Math.sqrt(dx * dx + dz * dz);
+      var u = [dx / L, dz / L];
+      return { u: u, v: [-u[1], u[0]], L: L };
+    }
+    function loc(a, f, s, t) { return [a[0] + f.u[0] * s + f.v[0] * t, a[1] + f.u[1] * s + f.v[1] * t]; }
+    function sample(fn, n) { var out = []; for (var i = 0; i <= n; i++) { out.push(fn(i / n)); } return out; }
+    function lift(pts, y0, y1) {
+      var d = [0], i;
+      for (i = 1; i < pts.length; i++) { d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); }
+      var L = d[d.length - 1] || 1;
+      return pts.map(function (p, k) { return V(p[0], y0 + (y1 - y0) * d[k] / L, p[1]); });
+    }
+    function arcPts(c, r, a0, a1, n, y0, y1) {
+      return sample(function (s) {
+        var a = a0 + (a1 - a0) * s;
+        return V(c[0] + r * Math.cos(a), y0 + (y1 - y0) * s, c[1] + r * Math.sin(a));
+      }, n);
+    }
+    function join() {
+      var out = [];
+      [].forEach.call(arguments, function (list) {
+        list.forEach(function (p) {
+          if (!out.length || out[out.length - 1].distanceTo(p) > 1e-6) { out.push(p); }
+        });
+      });
+      return out;
+    }
+    function trim(pts, xz, atStart) {
+      var out = pts.slice();
+      function inside(p) { return Math.hypot(p.x - xz[0], p.z - xz[1]) < RR; }
+      if (atStart) { while (out.length > 3 && inside(out[1])) { out.shift(); } }
+      else { while (out.length > 3 && inside(out[out.length - 2])) { out.pop(); } }
+      return out;
+    }
+    function lengthOf(pts) { var s = 0; for (var i = 1; i < pts.length; i++) { s += pts[i].distanceTo(pts[i - 1]); } return s; }
+    function along(pts, frac) {
+      var goal = lengthOf(pts) * frac, s = 0;
+      for (var i = 1; i < pts.length; i++) {
+        var d = pts[i].distanceTo(pts[i - 1]);
+        if (s + d >= goal) {
+          var k = d ? (goal - s) / d : 0;
+          return { p: pts[i - 1].clone().lerp(pts[i], k), t: pts[i].clone().sub(pts[i - 1]).normalize() };
+        }
+        s += d;
+      }
+      return { p: pts[pts.length - 1].clone(), t: pts[pts.length - 1].clone().sub(pts[pts.length - 2]).normalize() };
+    }
+    function catmull(pts2, n) {
+      var c = new T.CatmullRomCurve3(pts2.map(function (q) { return V(q[0], 0, q[1]); }), false, "centripetal");
+      return c.getPoints(n).map(function (p) { return [p.x, p.z]; });
+    }
+
+    // A trough: a U-shaped channel under the marble's path.
+    function trough(g, pts, hex) {
+      var pos = [], idx = [], n = pts.length, up = V(0, 1, 0), i, k;
+      var prof = [[-TW, TH], [-TW, 0], [TW, 0], [TW, TH]];
+      for (i = 0; i < n; i++) {
+        var t = pts[Math.min(i + 1, n - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize();
+        var side = new T.Vector3().crossVectors(t, up);
+        if (side.lengthSq() < 1e-8) { side.set(1, 0, 0); }
+        side.normalize();
+        var w = new T.Vector3().crossVectors(side, t).normalize();
+        for (k = 0; k < 4; k++) {
+          var q = pts[i].clone().addScaledVector(side, prof[k][0]).addScaledVector(w, prof[k][1] - MR - 0.006);
+          pos.push(q.x, q.y, q.z);
+        }
+      }
+      for (i = 0; i < n - 1; i++) {
+        for (k = 0; k < 3; k++) {
+          var a0 = i * 4 + k, b0 = a0 + 4;
+          idx.push(a0, b0, a0 + 1, a0 + 1, b0, b0 + 1);
+        }
+      }
+      var geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return add(g, geo, material(hex));
+    }
+    function arrowOn(g, pts, frac, hex) {
+      var at = along(pts, frac);
+      var mesh = add(g, new T.ConeGeometry(0.04, 0.11, 14), material(hex));
+      mesh.position.copy(at.p);
+      mesh.quaternion.setFromUnitVectors(V(0, 1, 0), at.t);
+      return at.p;
+    }
+    function ring(g, p, lv, hex) {
+      return cyl(g, pxz(p), (lv - 1) * H + 0.006, lv * H - 0.006, RR, RR, hex);
+    }
+    function wheel(g, centre, axis, r, serves) {
+      var holder = new T.Group(), spin = new T.Group(), hex = colour("wheel_yellow"), m = material(hex);
+      g.userData.mats.push(m);
+      var hub = new T.Mesh(new T.CylinderGeometry(0.024, 0.024, 0.07, 14), m);
+      hub.rotation.z = Math.PI / 2;
+      spin.add(hub);
+      for (var k = 0; k < 6; k++) {
+        var paddle = new T.Mesh(new T.BoxGeometry(0.055, r, 0.016), m);
+        paddle.geometry.translate(0, r / 2, 0);
+        paddle.rotation.x = k * Math.PI / 3;
+        paddle.castShadow = true;
+        spin.add(paddle);
+      }
+      holder.add(spin);
+      holder.position.copy(centre);
+      holder.quaternion.setFromUnitVectors(V(1, 0, 0), axis.clone().normalize());
+      g.add(holder);
+      wheels.push({ spin: spin, serves: serves, speed: 0 });
+    }
+    function topper(g, xz, y0, key) {
+      var hex = colour(key);
+      if (key === "cup_orange") {
+        lathe(g, xz, [[0, y0], [0.1, y0], [0.13, y0 + 0.04], [0.24, y0 + 0.9 * H]], hex);
+      } else {
+        var seg = key === "funnel_pink" ? 6 : 32;
+        cyl(g, xz, y0, y0 + 0.24 * H, 0.09, 0.1, hex, null, true, seg);
+        cyl(g, xz, y0 + 0.24 * H, y0 + 1.5 * H, 0.1, 0.4, hex, null, true, seg);
+      }
+    }
+
+    // ---- each kind of piece ----
+    function trackShape(t) {
+      var b = pxz(t.finish), a = t.cup ? gxz(t.cupAt) : pxz(t.start), f = frame2(a, b), L = t.level;
+      var y0 = yS(L), y1 = yF(L), ride, body = [], arrow = 0.5, extra = null, labelAt = null, p2;
+      switch (t.piece) {
+        case "s_yellow": case "s_lime": case "s_darkblue":
+          ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0.13 * Math.sin(2 * Math.PI * s)); }, 44), y0, y1);
+          break;
+        case "squiggle_brown":
+          ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0.1 * Math.sin(4 * Math.PI * s)); }, 64), y0, y1);
+          break;
+        case "crank_green":
+          ride = lift(catmull([[0, 0], [0.2, 0], [0.4, 0.17], [0.6, -0.17], [0.8, 0], [1, 0]].map(function (q) { return loc(a, f, q[0] * f.L, q[1]); }), 56), y0, y1);
+          break;
+        case "halfcircle_pink": {
+          var d = DIRS[t.bulge], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w = [a[0] - m[0], a[1] - m[1]], r = GEO.horseshoe_radius;
+          ride = lift(sample(function (s) {
+            var th = Math.PI * s;
+            return [m[0] + w[0] * Math.cos(th) + d[0] * r * Math.sin(th), m[1] + w[1] * Math.cos(th) + d[1] * r * Math.sin(th)];
+          }, 48), y0, y1);
+          break;
+        }
+        case "curl_purple": {
+          // out of the start ring, once round the start pillar, then off to the finish
+          var rc = GEO.curl_radius, side = loc(a, f, 0, rc), av = Math.atan2(f.v[1], f.v[0]);
+          var spoke = lift([a, side], y0, y0 - 0.01);
+          var loop = arcPts(a, rc, av, av - 2 * Math.PI, 60, y0 - 0.01, y0 - 0.05);
+          var away = lift(catmull([side, loc(a, f, 0.45, rc * 0.8), loc(a, f, 0.8, 0.12), b], 30), y0 - 0.05, y1);
+          ride = join(spoke, loop, away);
+          arrow = 0.85;
+          break;
+        }
+        case "fig8_lightblue": {
+          // a loop round each ring, crossing in the middle
+          var r8 = GEO.fig8_radius, c0 = a, c1 = b, phi = Math.atan2(f.u[1], f.u[0]), al = Math.acos(r8 / 0.5);
+          var hA = y0 - 0.01, hB = y1 + 0.02;
+          var spokeA = [V(a[0], y0, a[1]), V(a[0] - f.u[0] * r8, hA, a[1] - f.u[1] * r8)];
+          var loopA = arcPts(c0, r8, phi + Math.PI, phi + 2 * Math.PI - al, 36, hA, hA);
+          var cross = [loopA[loopA.length - 1], V(c1[0] + r8 * Math.cos(phi + Math.PI - al), hB, c1[1] + r8 * Math.sin(phi + Math.PI - al))];
+          var loopB = arcPts(c1, r8, phi + Math.PI - al, phi, 36, hB, hB);
+          var spokeB = [loopB[loopB.length - 1], V(b[0], y1, b[1])];
+          ride = join(spokeA, loopA, cross, loopB, spokeB);
+          // the rest of the 8, which this marble doesn't ride: it passes over the other crossing
+          var restB = arcPts(c1, r8, phi, phi - Math.PI + al, 24, hB, hB);
+          var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+          var restCross = [restB[restB.length - 1], V(mid[0], (hA + hB) / 2 + 0.07, mid[1]), V(c0[0] + r8 * Math.cos(phi + al), hA, c0[1] + r8 * Math.sin(phi + al))];
+          var restA = arcPts(c0, r8, phi + al, phi + Math.PI, 24, hA, hA);
+          body = [ride, join(restB, restCross, restA)];
+          arrow = 0.5;
+          break;
+        }
+        case "arc_grey": case "swoop_orange": {
+          var grey = t.piece === "arc_grey", len = grey ? GEO.tail_length : GEO.spoon_length;
+          var rise = grey ? GEO.tail_rise * H : 0.5 * H, power = grey ? 1.7 : 2;
+          var main = lift(sample(function (s) { return loc(a, f, s * f.L, 0); }, 24), y0, y1);
+          var tail = sample(function (s) {
+            var q = loc(a, f, f.L + s * len, 0);
+            return V(q[0], y1 + rise * Math.pow(s, power), q[1]);
+          }, 30);
+          var upTo = grey ? 0.45 : 0.6, part = tail.slice(0, Math.round(30 * upTo) + 1);
+          ride = join(main, part, part.slice().reverse());
+          body = [join(main, tail)];
+          arrow = 0.22;
+          if (!grey) {
+            extra = function (g) {
+              var tip = tail[tail.length - 1];
+              var pad = add(g, new T.CylinderGeometry(0.1, 0.1, 0.014, 24), material(colour(t.piece)));
+              pad.position.set(tip.x, tip.y - MR, tip.z);
+            };
+          }
+          break;
+        }
+        case "dish_blue": {
+          // the bowl falls from the spout's entry to the middle ring; its lip rises to the top of the level
+          var Rd = GEO.dish_radius, Re = Rd - 0.07, lipTop = L * H - 0.012;
+          var surf = function (r) {
+            if (r <= Re) { return y1 - MR + (y0 - 0.02 - y1) * Math.pow(r / Re, 1.6); }
+            return y0 - 0.02 - MR + (lipTop - (y0 - 0.02 - MR)) * Math.pow((r - Re) / (Rd - Re), 1.5);
+          };
+          var ang = Math.atan2(a[1] - b[1], a[0] - b[0]);
+          var rim = [b[0] + Re * Math.cos(ang), b[1] + Re * Math.sin(ang)];
+          var spout = lift([a, rim], y0, surf(Re) + MR);
+          var spiral = sample(function (s) {
+            var r = Re + (0.13 - Re) * s, th = ang - s * 3.2 * Math.PI;
+            return V(b[0] + r * Math.cos(th), surf(r) + MR, b[1] + r * Math.sin(th));
+          }, 90);
+          ride = join(spout, spiral, [V(b[0], y1, b[1])]);
+          body = [spout];
+          labelAt = V(b[0], lipTop, b[1] + Rd * 0.8);
+          arrow = 0.06;
+          extra = function (g) {
+            var prof = [];
+            for (var i = 0; i <= 24; i++) { var r = RR + (Rd - RR) * i / 24; prof.push([r, surf(r)]); }
+            var bowl = lathe(g, b, prof, colour(t.piece), 56);
+            bowl.material.transparent = true;
+            bowl.material.opacity = 0.86;
+            var lip = add(g, new T.TorusGeometry(Rd, 0.014, 8, 64), material("#" + new T.Color(colour(t.piece)).multiplyScalar(0.72).getHexString()));
+            lip.rotation.x = Math.PI / 2;
+            lip.position.set(b[0], lipTop, b[1]);
+            // the orange spoke ring, clipped on top round the pillar
+            var spokes = colour("spokes_orange"), top = surf(0.16) + 0.13;
+            var torus = add(g, new T.TorusGeometry(0.15, 0.016, 10, 32), material(spokes));
+            torus.rotation.x = Math.PI / 2;
+            torus.position.set(b[0], top, b[1]);
+            for (var k = 0; k < 3; k++) {
+              var th = ang + Math.PI / 3 + k * 2 * Math.PI / 3, r0 = 0.15, r1 = Rd - 0.04;
+              var p0 = V(b[0] + r0 * Math.cos(th), top, b[1] + r0 * Math.sin(th));
+              var p1 = V(b[0] + r1 * Math.cos(th), surf(r1) + 0.03, b[1] + r1 * Math.sin(th));
+              var bar = add(g, new T.CylinderGeometry(0.012, 0.012, p0.distanceTo(p1), 8), material(spokes));
+              bar.position.copy(p0).add(p1).multiplyScalar(0.5);
+              bar.quaternion.setFromUnitVectors(V(0, 1, 0), p1.clone().sub(p0).normalize());
+            }
+          };
+          break;
+        }
+        case "doubledish_tan": {
+          var Rq = GEO.double_dish_radius, rr = 0.3, phi2 = Math.atan2(f.u[1], f.u[0]);
+          var floor1 = y0 - 0.004, surf2 = function (r) { return y1 - MR + (floor1 - MR - 0.03 - (y1 - MR)) * Math.pow(r / Rq, 1.4); };
+          var out1 = [V(a[0], y0, a[1]), V(a[0] + rr * Math.cos(phi2 + Math.PI / 2), floor1, a[1] + rr * Math.sin(phi2 + Math.PI / 2))];
+          var round1 = arcPts(a, rr, phi2 + Math.PI / 2, phi2 - 2 * Math.PI, 60, floor1, floor1);
+          var bridge = [round1[round1.length - 1], V(b[0] - f.u[0] * rr, surf2(rr) + MR, b[1] - f.u[1] * rr)];
+          var round2 = sample(function (s) {
+            var r = rr + (0.13 - rr) * s, th = phi2 + Math.PI + s * 2.2 * Math.PI;
+            return V(b[0] + r * Math.cos(th), surf2(r) + MR, b[1] + r * Math.sin(th));
+          }, 60);
+          ride = join(out1, round1, bridge, round2, [V(b[0], y1, b[1])]);
+          arrow = 0.62;
+          body = [bridge];
+          extra = function (g) {
+            var hex = colour(t.piece), prof1 = [[RR, floor1 - MR], [Rq - 0.05, floor1 - MR], [Rq, floor1 - MR + 0.05]];
+            lathe(g, a, prof1, hex);
+            var prof2 = [];
+            for (var i = 0; i <= 12; i++) { var r = RR + (Rq - RR) * i / 12; prof2.push([r, surf2(r)]); }
+            prof2.push([Rq + 0.02, surf2(Rq) + 0.04]);
+            lathe(g, b, prof2, hex);
+          };
+          break;
+        }
+        case "spiral_yellow": {
+          var Rs = f.L, ang0 = Math.atan2(a[1] - b[1], a[0] - b[0]), turns = 2.25;
+          ride = join(sample(function (s) {
+            var r = Rs + (0.13 - Rs) * s, th = ang0 - s * turns * 2 * Math.PI;
+            return V(b[0] + r * Math.cos(th), y0 + (y1 - y0) * s, b[1] + r * Math.sin(th));
+          }, 220), [V(b[0], y1, b[1])]);
+          arrow = 0.04;
+          extra = function (g) {
+            var hex = colour(t.piece);
+            for (var k = 0; k < 6; k++) {
+              var th = ang0 + Math.PI / 6 + k * Math.PI / 3;
+              var bar = add(g, new T.BoxGeometry(Rs - 0.12, 0.014, 0.022), material(hex));
+              bar.position.set(b[0] + Math.cos(th) * (Rs + 0.12) / 2, y1 - MR - 0.03, b[1] + Math.sin(th) * (Rs + 0.12) / 2);
+              bar.rotation.y = -th;
+            }
+          };
+          break;
+        }
+        case "chute_purple": {
+          var below = topBelow(t.finish, L);   // the funnel it lands in
+          var yEnd = Math.max(below + 0.25 * H, y0 - H);
+          ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0); }, 24), y0, yEnd);
+          arrow = 0.45;
+          extra = function (g) { cyl(g, b, yEnd - MR - 0.09, yEnd + 0.02, 0.06, 0.06, colour(t.piece), null, true); };
+          break;
+        }
+        default:
+          p2 = sample(function (s) { return loc(a, f, s * f.L, 0); }, 30);
+          ride = lift(p2, y0, y1);
+          if (t.piece === "paddle_red") {
+            ride.forEach(function (p, i) { var s = i / (ride.length - 1); p.y -= 0.05 * Math.exp(-Math.pow((s - 0.5) / 0.13, 2)); });
+            extra = function (g) {
+              var mid = ride[Math.round(ride.length / 2)];
+              wheel(g, V(mid.x, mid.y - 0.035, mid.z), V(f.v[0], 0, f.v[1]), 0.085, t.id);
+            };
+          } else if (t.piece === "comb_green") {
+            extra = function (g) {
+              var hex = colour(t.piece);
+              for (var s = 0.18; s < 0.84; s += 0.08) {
+                var at = along(ride, s);
+                [-1, 1].forEach(function (sd) {
+                  var tooth = add(g, new T.BoxGeometry(0.016, 0.05, 0.016), material(hex));
+                  tooth.position.set(at.p.x + f.v[0] * TW * sd, at.p.y + 0.01, at.p.z + f.v[1] * TW * sd);
+                });
+              }
+            };
+          } else if (t.piece === "twocup_white") {
+            extra = function (g) {
+              var hex = colour(t.piece), first = ride[0], last = ride[ride.length - 1];
+              lathe(g, a, [[t.cup ? 0 : RR, first.y - MR - 0.006], [0.12, first.y - MR - 0.006], [0.16, first.y + 0.02]], hex, 28);
+              lathe(g, b, [[RR, last.y - MR - 0.006], [0.15, last.y + 0.02]], hex, 28);
+              if (t.cup) { topper(g, a, first.y + 0.03, t.topper); }
+            };
+          }
+      }
+      if (!body.length) { body = [ride]; }
+      // the first trough starts and ends at the rings' edges, not inside the pillars
+      if (t.start && !t.cup && t.piece !== "doubledish_tan") { body[0] = trim(body[0], a, true); }
+      if (!t.jump && ["arc_grey", "swoop_orange", "dish_blue", "doubledish_tan"].indexOf(t.piece) < 0) { body[0] = trim(body[0], b, false); }
+      return { ride: ride, body: body, arrow: arrow, extra: extra, labelAt: labelAt };
+    }
+
+    function topBelow(p, lv) {   // the highest thing on pillar p below level lv, as a height
+      var best = data.pillars[p].levels;
+      data.items.forEach(function (it) {
+        var on = it.kind === "track" ? [it.start, it.jump ? null : it.finish] : [it.pillar];
+        if (on.indexOf(p) >= 0 && it.level < lv && it.level > best) { best = it.level; }
+      });
+      var funnel = data.items.some(function (it) { return it.kind === "single" && it.pillar === p && it.level === best && /^funnel/.test(it.piece); });
+      return best * H + (funnel ? 0.3 * H : 0);
+    }
+
+    // ---- build every item once; steps only show, hide and light them ----
+    function newGroup(it) {
+      var g = new T.Group();
+      g.userData.mats = [];
+      g.userData.item = it;
+      scene.add(g);
+      return g;
+    }
+    function buildBase(it) {
+      var g = newGroup(it), key = it.piece, xz = pxz(it.pillar), hex = colour(key), top = data.pillars[it.pillar].levels * H;
+      if (key === "legs_pink" || key === "legs_orange") {
+        var shape = new T.Shape(), wb = 0.46, wt = 0.15, h = top - 0.006;
+        shape.moveTo(-wb / 2, 0); shape.lineTo(wb / 2, 0); shape.lineTo(wt / 2, h); shape.lineTo(-wt / 2, h); shape.closePath();
+        for (var k = 0; k < 2; k++) {
+          var geo = new T.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: false });
+          geo.translate(0, 0, -0.015);
+          var panel = add(g, geo, material(hex));
+          panel.position.set(xz[0], 0, xz[1]);
+          panel.rotation.y = k * Math.PI / 2 + Math.PI / 4;
+        }
+        cyl(g, xz, top - 0.12, top - 0.006, RT + 0.012, RT + 0.012, hex);
+      } else if (key === "block_orange") {
+        var block = add(g, new T.BoxGeometry(0.3, top - 0.006, 0.3), material(hex));
+        block.position.set(xz[0], (top - 0.006) / 2, xz[1]);
+      } else if (key === "cone_blue") {
+        cyl(g, xz, 0, top - 0.006, 0.2, 0.09, hex);
+      } else if (key === "dish_tan") {
+        lathe(g, xz, [[0, 0.012], [0.3, 0.012], [0.36, 0.04], [0.41, 0.11], [0.42, 0.11]], hex, 48);
+        cyl(g, xz, 0.45 * top, top - 0.006, RT + 0.01, RT + 0.01, hex, null, true);
+      } else {
+        cyl(g, xz, 0, 0.06, 0.24, 0.22, hex);
+        cyl(g, xz, 0.06, top - 0.006, 0.11, 0.09, hex);
+      }
+      return g;
+    }
+    function buildTube(it) {
+      var g = newGroup(it);
+      cyl(g, pxz(it.pillar), (it.level - 1) * H + 0.008, it.level * H - 0.008, RT, RT, "#c3ccd4", "glass", true);
+      return g;
+    }
+    function buildSingle(it) {
+      var g = newGroup(it), xz = pxz(it.pillar), hex = colour(it.piece), L = it.level;
+      if (it.piece === "holder_purple") {
+        ring(g, it.pillar, L, hex);
+        var q = pxz(it.toward), dir = V(q[0] - xz[0], 0, q[1] - xz[1]).normalize();
+        var arm = add(g, new T.BoxGeometry(GEO.holder_arm, 0.025, 0.055), material(hex));
+        arm.position.set(xz[0] + dir.x * GEO.holder_arm / 2, (L - 0.5) * H, xz[1] + dir.z * GEO.holder_arm / 2);
+        arm.rotation.y = -Math.atan2(dir.z, dir.x);
+        var below = data.items.filter(function (t) { return t.kind === "track" && t.start === it.pillar && t.level === L - 1; })[0];
+        var centre = V(xz[0] + dir.x * 0.24, yS(L - 1) + 0.05, xz[1] + dir.z * 0.24);
+        wheel(g, centre, V(-dir.z, 0, dir.x), 0.085, below ? below.id : null);
+      } else if (/^funnel|^cup/.test(it.piece)) {
+        cyl(g, xz, (L - 1) * H + 0.006, (L - 0.2) * H, RT + 0.01, RT + 0.01, hex, null, true, it.piece === "funnel_pink" ? 6 : 28);
+        topper(g, xz, (L - 0.2) * H, it.piece);
+      }
+      return g;
+    }
+    function buildTrack(it) {
+      var g = newGroup(it), shape = trackShape(it), hex = colour(it.piece);
+      if (it.start) { ring(g, it.start, it.level, hex); }
+      if (!it.jump) { ring(g, it.finish, it.level, hex); }
+      shape.body.forEach(function (pts) { if (pts.length > 1) { trough(g, pts, hex); } });
+      if (shape.extra) { shape.extra(g); }
+      var mid = arrowOn(g, shape.ride, shape.arrow, PC[it.piece].ink === "#fff" ? "#ffffff" : "#1a1a1a");
+      g.userData.ride = shape.ride;
+      g.userData.labelAt = shape.labelAt || V(mid.x, mid.y + 0.12, mid.z);
+      return g;
+    }
+    Object.keys(data.pillars).forEach(function (p) {
+      items.push({ kind: "base", id: "base-" + p, pillar: p, piece: data.pillars[p].base, level: 1 });
+    });
+    data.items.forEach(function (it) { items.push(it); });
+    items.forEach(function (it) {
+      it.group = it.kind === "base" ? buildBase(it) : it.kind === "tube" ? buildTube(it) : it.kind === "single" ? buildSingle(it) : buildTrack(it);
+      it.group.visible = false;
+      byId[it.id] = it;
+    });
+
+    // ---- the table, the grid it stands on, and the words on it ----
+    var table = new T.Mesh(new T.BoxGeometry(3.8, 0.08, 3.95), new T.MeshStandardMaterial({ color: 0xd8c39c, roughness: 0.85 }));
+    table.position.set(0, -0.04, 0.05);
+    table.receiveShadow = true;
+    scene.add(table);
+    var grid = new T.LineDashedMaterial({ color: 0x8c7d62, dashSize: 0.05, gapSize: 0.05 });
+    Object.keys(data.pillars).forEach(function (p) {
+      Object.keys(data.pillars).forEach(function (q) {
+        var A = data.pillars[p], B = data.pillars[q];
+        if ((B.x - A.x === 1 && B.y === A.y) || (B.y - A.y === 1 && B.x === A.x)) {
+          var a = pxz(p), b = pxz(q);
+          var line = new T.Line(new T.BufferGeometry().setFromPoints([V(a[0], 0.003, a[1]), V(b[0], 0.003, b[1])]), grid);
+          line.computeLineDistances();
+          scene.add(line);
+        }
+      });
+    });
+    function flatText(text, x, z, height) {   // words printed on the table top
+      var c = document.createElement("canvas"), ctx = c.getContext("2d"), fs = 56;
+      var font = "700 " + fs + "px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+      ctx.font = font;
+      var w = Math.ceil(ctx.measureText(text).width) + 24, h = fs + 24;
+      c.width = w; c.height = h;
+      ctx.font = font;
+      ctx.fillStyle = "#5b4f39";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, w / 2, h / 2 + 2);
+      var plane = new T.Mesh(new T.PlaneGeometry(height * w / h, height), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false }));
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.set(x, 0.004, z);
+      scene.add(plane);
+      return height * w / h;
+    }
+    var frontWidth = flatText("FRONT: Andrew's side", 0, 1.68, 0.2);
+    flatText("BACK", 0, -1.62, 0.16);
+
+    // Labels are page text laid over the picture and pinned to points in it, so they stay sharp
+    // and readable at any zoom. Each pillar's letter sits over its top, with the name of anything
+    // new on it; each new track is named beside its arrow.
+    var layer = document.createElement("div");
+    layer.className = "tags";
+    layer.setAttribute("aria-hidden", "true");
+    canvas.insertAdjacentElement("afterend", layer);
+    function makeTag(cls) {
+      var el = document.createElement("span");
+      el.className = "tag " + cls;
+      layer.appendChild(el);
+      return { el: el, at: V(0, 0, 0), on: false, group: null, w: null, h: 0, flip: false };
+    }
+    var letterTags = {}, nameTags = [], levelTag = makeTag("level");
+    Object.keys(data.pillars).forEach(function (p) {
+      var t = makeTag("letter");
+      t.el.textContent = p;
+      t.on = true;
+      letterTags[p] = t;
+    });
+    function nameTag(text, hex, at, group, letter) {
+      var t = makeTag("name"), sw = document.createElement("i");
+      sw.style.background = hex;
+      t.el.appendChild(sw);
+      t.el.appendChild(document.createTextNode(text));
+      t.at.copy(at);
+      t.group = group;
+      t.letter = letter || null;
+      t.on = true;
+      nameTags.push(t);
+    }
+    function placeTags() {
+      // Letters sit exactly over their pillars. Each name then takes the first free spot beside its
+      // letter (right, left, below, above) or, for a track, round its arrow; the level tag goes last.
+      var w = box.clientWidth, h = box.clientHeight, badge = $("badge"), placed = [], spots = {};
+      placed.push({ x: badge.offsetLeft, y: badge.offsetTop, w: badge.offsetWidth, h: badge.offsetHeight });
+      function screen(t) {
+        var q = t.at.clone();
+        if (t.group) { q.add(t.group.position); }
+        q.project(camera);
+        if (!t.on || q.z > 1 || Math.abs(q.x) > 1.15 || Math.abs(q.y) > 1.15) { t.el.style.display = "none"; return null; }
+        t.el.style.display = "";
+        if (t.w === null) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }
+        return [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h];
+      }
+      function free(t, x, y) {
+        if (x < 3 || y < 3 || x + t.w > w - 3 || y + t.h > h - 3) { return false; }
+        return !placed.some(function (o) { return x < o.x + o.w + 2 && o.x < x + t.w + 2 && y < o.y + o.h + 2 && o.y < y + t.h + 2; });
+      }
+      function put(t, x, y) {
+        t.el.style.transform = "translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px)";
+        var r = { x: x, y: y, w: t.w, h: t.h };
+        placed.push(r);
+        return r;
+      }
+      function settle(t, options) {
+        for (var k = 0; k < options.length; k++) {
+          if (free(t, options[k][0], options[k][1])) { return put(t, options[k][0], options[k][1]); }
+        }
+        return put(t, options[0][0], options[0][1]);
+      }
+      Object.keys(letterTags).forEach(function (p) {
+        var t = letterTags[p], at = screen(t);
+        if (at) { spots[p] = put(t, at[0] - t.w / 2, at[1] - t.h - 4); }
+      });
+      nameTags.slice().sort(function (a, b) { return (a.letter ? 0 : 1) - (b.letter ? 0 : 1); }).concat([levelTag]).forEach(function (t) {
+        var at = screen(t);
+        if (!at) { return; }
+        var L = t.letter && spots[t.letter], options = [];
+        if (L) {
+          var cx = L.x + L.w / 2 - t.w / 2;
+          options = [[L.x + L.w + 3, L.y], [L.x - t.w - 3, L.y], [cx, L.y + L.h + 3], [cx, L.y - t.h - 3],
+                     [L.x + L.w + 3, L.y + L.h], [L.x - t.w - 3, L.y + L.h], [L.x + L.w + 3, L.y - L.h], [L.x - t.w - 3, L.y - L.h]];
+        } else {
+          var x = Math.min(Math.max(at[0] - t.w / 2, 4), w - t.w - 4), y = at[1] - t.h / 2;
+          [0, 12, -12, 24, -24, 36, -36, 48, -48].forEach(function (dy) { options.push([x, y + dy]); });
+          [-0.6, 0.6].forEach(function (dx) { options.push([x + dx * t.w, y]); });
+        }
+        settle(t, options);
+      });
+    }
+
+    // a pale sheet at the foot of the level being built: its new pieces stand on the pillars there
+    var floorMat = new T.MeshBasicMaterial({ color: 0x1f63c6, transparent: true, opacity: 0.09, depthWrite: false, side: T.DoubleSide });
+    var floor = new T.Mesh(new T.PlaneGeometry(2.9, 2.9), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+    var floorEdge = new T.LineLoop(new T.BufferGeometry().setFromPoints([V(-1.45, 0, -1.45), V(1.45, 0, -1.45), V(1.45, 0, 1.45), V(-1.45, 0, 1.45)]), new T.LineBasicMaterial({ color: 0x1f63c6, transparent: true, opacity: 0.55 }));
+    scene.add(floorEdge);
+
+    // lights
+    scene.add(new T.HemisphereLight(0xffffff, 0x8a8070, 0.95));
+    var sun = new T.DirectionalLight(0xffffff, 0.6);
+    sun.position.set(1.2, 10, 1.8);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -4.5; sun.shadow.camera.right = 4.5;
+    sun.shadow.camera.top = 4.5; sun.shadow.camera.bottom = -4.5;
+    sun.shadow.camera.near = 1; sun.shadow.camera.far = 22;
+    sun.shadow.bias = -0.0008;
+    scene.add(sun);
+
+    // ---- the marble: bright, with a ring round it that shows through whatever it is inside ----
+    var marble = new T.Mesh(new T.SphereGeometry(MR, 24, 16), new T.MeshStandardMaterial({ color: 0xe8174a, roughness: 0.15, metalness: 0.05, emissive: 0x4a0818 }));
+    marble.castShadow = true;
+    marble.visible = false;
+    scene.add(marble);
+    var halo = (function () {
+      var c = document.createElement("canvas"), ctx = c.getContext("2d");
+      c.width = c.height = 128;
+      ctx.strokeStyle = "#e8174a";
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.arc(64, 64, 52, 0, 2 * Math.PI);
+      ctx.stroke();
+      // the same size on screen however far away the camera is: sized each frame in roll()
+      var sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false, transparent: true, opacity: 0.85, sizeAttenuation: false }));
+      sp.renderOrder = 20;
+      sp.visible = false;
+      scene.add(sp);
+      return sp;
+    })();
+    var rolling = null;
+
+    // ---- looks: new pieces bright and named, earlier ones toned down ----
+    var grey = new T.Color(0xb9b4a8);
+    function setLook(it, look) {
+      it.group.userData.mats.forEach(function (m) {
+        var base = m.userData.base;
+        if (m.userData.kind === "glass") {
+          m.opacity = look === "new" ? 0.6 : 0.3;
+          m.emissive.setHex(look === "new" ? 0x2c4f6e : 0x000000);
+          return;
+        }
+        if (look === "old") { m.color.copy(base).lerp(grey, 0.64); m.emissive.setHex(0x000000); }
+        else if (look === "new") { m.color.copy(base); m.emissive.copy(base).multiplyScalar(0.16); }
+        else { m.color.copy(base); m.emissive.setHex(0x000000); }
+      });
+    }
+    function occupiedTop(p, upto) {
+      var best = 0;
+      items.forEach(function (it) {
+        if (it.level > upto) { return; }
+        var lv = it.kind === "base" ? data.pillars[p].levels : it.level;
+        var on = it.kind === "track" ? [it.start, it.jump ? null : it.finish] : [it.pillar];
+        if (on.indexOf(p) >= 0 && lv > best) { best = lv; }
+      });
+      return best;
+    }
+    function topperOn(p, lv) {
+      return items.filter(function (it) { return it.kind === "single" && it.pillar === p && it.level === lv && /^funnel|^cup/.test(it.piece); })[0];
+    }
+
+    // ---- the camera ----
+    var topView = false, shownStage = 0, shownUpto = 1, clouds = {}, framed = true;
+    function stagePoints(sno, whole) {
+      // What the camera keeps in view. From above: everything built by the end of the stage, and
+      // the board. At an angle: the stage's own levels and the three below them (the board too,
+      // while that reaches the table), so a tall tower's new pieces are not lost in the picture.
+      var key = sno + (whole ? "w" : "a");
+      if (clouds[key]) { return clouds[key]; }
+      var lo = data.stages[sno - 1].levels[0], top = data.stages[sno - 1].levels[1], pts = [];
+      var from = whole ? 1 : Math.max(1, lo - 3);
+      if (from === 1) {
+        [[-1.45, -1.45], [1.45, -1.45], [-1.45, 1.45], [1.45, 1.45], [-frontWidth / 2, 1.78], [frontWidth / 2, 1.78]].forEach(function (q) {
+          pts.push(V(q[0], 0, q[1]));
+        });
+      }
+      items.forEach(function (it) {
+        if (it.level > top || it.level < from) { return; }
+        var y = it.group.position.y;
+        it.group.position.y = 0;
+        it.group.updateMatrixWorld(true);
+        var b = new T.Box3().setFromObject(it.group);
+        it.group.position.y = y;
+        it.group.updateMatrixWorld(true);
+        b.min.y = Math.max(b.min.y, (from - 1) * H);
+        [0, 1].forEach(function (i) { [0, 1].forEach(function (j) { [0, 1].forEach(function (k) {
+          pts.push(V(i ? b.max.x : b.min.x, j ? b.max.y : b.min.y, k ? b.max.z : b.min.z));
+        }); }); });
+      });
+      Object.keys(data.pillars).forEach(function (p) {   // room for the letters over the pillars
+        var lv = occupiedTop(p, top), xz = pxz(p);
+        pts.push(V(xz[0], lv * H + (topperOn(p, lv) ? 1.55 * H : 0) + 0.32, xz[1]));
+      });
+      clouds[key] = pts;
+      return pts;
+    }
+    function framing(sno, fromAbove) {
+      // the nearest camera on a fixed bearing that keeps every point in the picture, centred
+      // between the margins (more at the top, where the badge sits)
+      var pts = stagePoints(sno, fromAbove), target = new T.Box3().setFromPoints(pts).getCenter(V(0, 0, 0));
+      var polar = fromAbove ? 0.0006 : 0.9, az = fromAbove ? 0 : 0.36;
+      var dir = V(Math.sin(polar) * Math.sin(az), Math.cos(polar), Math.sin(polar) * Math.cos(az));
+      var right = V(Math.cos(az), 0, -Math.sin(az)), upc = new T.Vector3().crossVectors(right, dir.clone().negate()).normalize();
+      var fov = fromAbove ? 12 : 38;   // a long lens from above, so high pieces barely grow
+      var tan = Math.tan(fov * Math.PI / 360), side = tan * camera.aspect * 0.92, up = tan * 0.8, down = tan * 0.93;
+      var dist = 0;
+      function fit() {
+        dist = 0;
+        pts.forEach(function (p) {
+          var r = p.clone().sub(target), x = r.dot(right), y = r.dot(upc);
+          dist = Math.max(dist, Math.abs(x) / side + r.dot(dir), (y > 0 ? y / up : -y / down) + r.dot(dir));
+        });
+      }
+      for (var pass = 0; pass < 5; pass++) {
+        fit();
+        var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        pts.forEach(function (p) {
+          var r = p.clone().sub(target), depth = dist - r.dot(dir);
+          x0 = Math.min(x0, r.dot(right) / depth); x1 = Math.max(x1, r.dot(right) / depth);
+          y0 = Math.min(y0, r.dot(upc) / depth); y1 = Math.max(y1, r.dot(upc) / depth);
+        });
+        target.addScaledVector(right, (x0 + x1) / 2 * dist).addScaledVector(upc, ((y0 + y1) / 2 - (up - down) / 2) * dist);
+      }
+      fit();
+      return { target: target, pos: dir.multiplyScalar(dist).add(target), fov: fov };
+    }
+    function moveCamera(to, instant) {
+      var fromPos = camera.position.clone(), fromTarget = controls.target.clone(), fromFov = camera.fov, t0 = performance.now(), dur = 750;
+      if (instant || reduce) {
+        camera.position.copy(to.pos); controls.target.copy(to.target);
+        camera.fov = to.fov; camera.updateProjectionMatrix();
+        controls.update(); dirty = true;
+        return;
+      }
+      controls.enabled = false;
+      anims.push(function (now) {
+        var k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        camera.position.copy(fromPos).lerp(to.pos, e);
+        controls.target.copy(fromTarget).lerp(to.target, e);
+        camera.fov = fromFov + (to.fov - fromFov) * e;
+        camera.updateProjectionMatrix();
+        camera.lookAt(controls.target);
+        if (k >= 1) { controls.enabled = true; controls.update(); return false; }
+      });
+    }
+
+    function showStep(sno, step, animate, reframe) {
+      stopRolling();
+      var upto = step.level, isTest = step.kind === "test", fresh = [];
+      items.forEach(function (it) {
+        var vis = it.level <= upto;
+        it.group.visible = vis;
+        if (!vis) { return; }
+        var look = isTest ? "plain" : it.level === upto ? "new" : "old";
+        setLook(it, look);
+        it.group.position.y = 0;
+        if (look === "new") { fresh.push(it); }
+      });
+      nameTags.forEach(function (t) { layer.removeChild(t.el); });
+      nameTags = [];
+      Object.keys(letterTags).forEach(function (p) {
+        var lv = occupiedTop(p, upto), xz = pxz(p);
+        letterTags[p].at.set(xz[0], lv * H + (topperOn(p, lv) ? 1.55 * H : 0.02), xz[1]);
+        letterTags[p].group = null;
+      });
+      fresh.forEach(function (it) {
+        if (it.kind === "track") {
+          nameTag(PC[it.piece].name, colour(it.piece), it.group.userData.labelAt, it.group, null);
+        } else {
+          var lt = letterTags[it.pillar];
+          lt.group = it.group;   // the letter drops in with the piece
+          nameTag(it.kind === "tube" ? "tube" : PC[it.piece].name, it.kind === "tube" ? "#d5dde3" : colour(it.piece), lt.at, it.group, it.pillar);
+        }
+      });
+      var showFloor = !isTest && upto > 1;
+      floor.visible = floorEdge.visible = showFloor;
+      if (showFloor) { floor.position.y = floorEdge.position.y = (upto - 1) * H + 0.004; }
+      levelTag.on = !isTest;
+      levelTag.el.textContent = "Level " + upto;
+      levelTag.w = null;
+      levelTag.at.set(1.45, (upto - 1) * H, 1.45);
+      if (animate && !reduce && !isTest) {
+        var t0 = performance.now();
+        fresh.forEach(function (it, i) {
+          it.group.position.y = 0.6;
+          anims.push(function (now) {
+            var k = Math.min(1, Math.max(0, (now - t0 - i * 90) / 480)), e = 1 - Math.pow(1 - k, 3);
+            it.group.position.y = 0.6 * (1 - e);
+            if (k >= 1) { return false; }
+          });
+        });
+      }
+      if (reframe || sno !== shownStage) {
+        moveCamera(framing(sno, topView), shownStage === 0);
+        framed = true;
+      }
+      shownStage = sno;
+      shownUpto = upto;
+      dirty = true;
+    }
+    function toggleTop() {
+      topView = !topView;
+      sun.castShadow = !topView;   // from straight above, shadows only blur the match with the map
+      moveCamera(framing(shownStage, topView));
+      framed = true;
+      return topView;
+    }
+    function home() {
+      topView = false;
+      sun.castShadow = true;
+      moveCamera(framing(shownStage, false));
+      framed = true;
+    }
+
+    // ---- rolling a test ----
+    function stopRolling() {
+      if (rolling) {
+        rolling.stop = true;
+        if (byId[rolling.lit]) { setLook(byId[rolling.lit], "plain"); }
+        rolling = null;
+      }
+      marble.visible = halo.visible = false;
+      [].forEach.call(document.querySelectorAll("button.roll"), function (b) { b.disabled = false; });
+    }
+    function startPoint(test, hi) {
+      var parts = test.start.split(":"), ref = parts[1];
+      if (parts[0] === "cup") {
+        var t = byId[ref], c = gxz(t.cupAt);
+        return V(c[0], (t.level + 1.9) * H, c[1]);
+      }
+      var lv = occupiedTop(ref, hi), xz = pxz(ref);
+      return V(xz[0], lv * H + (topperOn(ref, lv) ? 1.6 * H : 0.3), xz[1]);
+    }
+    function roll(id) {
+      stopRolling();
+      var stage = data.stages[shownStage - 1], test = stage.tests.filter(function (x) { return x.id === id; })[0];
+      if (!test) { return; }
+      var card = document.querySelector('.panel[data-stage="' + shownStage + '"] .test#test-' + id);
+      var segs = [], cur = startPoint(test, stage.levels[1]);
+      test.path.forEach(function (tid) {
+        var ride = byId[tid].group.userData.ride;
+        segs.push({ pts: [cur, ride[0]], speed: 1.8, id: tid });
+        // slow enough to follow, but no track takes more than 3.5 seconds
+        segs.push({ pts: ride, speed: Math.max(tid.charAt(0) === "J" ? 1.2 : 0.75, lengthOf(ride) / 3.5), id: tid, ride: true });
+        cur = ride[ride.length - 1];
+      });
+      var d = pxz(test.dish), y = 0.012 + MR;
+      var spin = sample(function (s) {
+        var r = 0.24 * Math.min(1, s * 4), th = s * 2.6 * Math.PI;
+        return V(d[0] + r * Math.cos(th), y, d[1] + r * Math.sin(th));
+      }, 50);
+      segs.push({ pts: [cur, V(d[0], y, d[1])], speed: 1.8, id: "end" });
+      segs.push({ pts: spin, speed: 0.6, id: "end" });
+      // flatten into timed points
+      var path = [], time = 0;
+      segs.forEach(function (sg) {
+        for (var i = 0; i < sg.pts.length; i++) {
+          if (path.length) { time += sg.pts[i].distanceTo(path[path.length - 1].p) / sg.speed; }
+          path.push({ p: sg.pts[i], t: time, id: sg.id, ride: !!sg.ride });
+        }
+      });
+      var run = { stop: false, lit: null }, t0 = performance.now(), lastId = null;
+      rolling = run;
+      marble.visible = halo.visible = true;
+      [].forEach.call(document.querySelectorAll("button.roll"), function (b) { b.disabled = true; });
+      var k = 0;
+      anims.push(function (now) {
+        if (run.stop) { return false; }
+        var t = (now - t0) / 1000;
+        while (k < path.length - 2 && path[k + 1].t <= t) { k++; }
+        var a = path[k], b = path[k + 1] || a, span = b.t - a.t || 1, f = Math.min(1, Math.max(0, (t - a.t) / span));
+        marble.position.copy(a.p).lerp(b.p, f);
+        halo.position.copy(marble.position);
+        var ring = 0.08 * 2 * Math.tan(camera.fov * Math.PI / 360);   // 8% of the picture's height
+        halo.scale.set(ring, ring, 1);
+        if (a.ride) { wheels.forEach(function (w) { if (w.serves === a.id) { w.speed = 14; } }); }
+        if (a.id !== lastId) {
+          lastId = a.id;
+          // light up the track the marble is on
+          if (byId[run.lit]) { setLook(byId[run.lit], "plain"); }
+          run.lit = byId[a.id] ? a.id : null;
+          if (run.lit) { setLook(byId[run.lit], "new"); }
+          if (card) {
+            [].forEach.call(card.querySelectorAll("li.now"), function (li) { li.classList.remove("now"); });
+            var li = a.id === "end" ? card.querySelector("li[data-end]") : card.querySelector('li[data-track="' + a.id + '"]');
+            if (li) { li.classList.add("now"); $("caption").textContent = li.textContent; }
+          }
+        }
+        if (t >= path[path.length - 1].t) {
+          rolling = null;
+          if (byId[run.lit]) { setLook(byId[run.lit], "plain"); }
+          [].forEach.call(document.querySelectorAll("button.roll"), function (b2) { b2.disabled = false; });
+          return false;
+        }
+      });
+    }
+
+    // ---- drawing ----
+    function resize() {
+      var w = box.clientWidth, h = box.clientHeight;
+      if (!w || !h) { return; }
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      if (framed && shownStage) { moveCamera(framing(shownStage, topView), true); }
+      dirty = true;
+    }
+    var observer = new ResizeObserver(resize);
+    observer.observe(box);
+    resize();
+    function background() {
+      renderer.setClearColor(new T.Color(getComputedStyle(box).backgroundColor || "#e9e4d8"));
+      dirty = true;
+    }
+    background();
+    var themeWatch = new MutationObserver(background);
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (window.matchMedia) {
+      var scheme = window.matchMedia("(prefers-color-scheme: dark)");
+      if (scheme.addEventListener) { scheme.addEventListener("change", background); }
+    }
+    var last = performance.now();
+    function frame(now) {
+      requestAnimationFrame(frame);
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (controls.enabled) { controls.update(); }
+      if (anims.length) {
+        anims = anims.filter(function (a) { return a(now) !== false; });
+        dirty = true;
+      }
+      wheels.forEach(function (w) {
+        if (w.speed > 0.01) { w.spin.rotation.x += w.speed * dt; w.speed *= Math.pow(0.25, dt); dirty = true; }
+      });
+      if (dirty) { renderer.render(scene, camera); placeTags(); dirty = false; }
+    }
+    requestAnimationFrame(frame);
+    return { showStep: showStep, toggleTop: toggleTop, home: home, roll: roll };
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Wiring
+  // ------------------------------------------------------------------------------------------
+  $("prev").addEventListener("click", function () { go(-1); });
+  $("next").addEventListener("click", function () { go(1); });
+  window.addEventListener("hashchange", function () {
+    var n = hashStage();
+    if (n !== stageNo) { stageNo = n; stepNo = 0; show(true, true); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { return; }
+    if (e.key === "ArrowRight") { go(1); } else if (e.key === "ArrowLeft") { go(-1); }
+  });
+  $("above").addEventListener("click", function () {
+    if (view) { $("above").setAttribute("aria-pressed", view.toggleTop() ? "true" : "false"); }
+  });
+  $("home").addEventListener("click", function () {
+    if (view) { view.home(); $("above").setAttribute("aria-pressed", "false"); }
+  });
+  [].forEach.call(document.querySelectorAll("button.roll"), function (b) {
+    b.addEventListener("click", function () {
+      if (view) {
+        $("viewer").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        view.roll(b.getAttribute("data-roll"));
+      }
+    });
+  });
+  stageNo = hashStage();
+  try { view = startView(); } catch (err) { view = null; if (window.console) { console.error(err); } }
+  if (!view) {
+    $("viewer").classList.add("flat");
+    $("nogl").hidden = false;
+    $("view").hidden = true;
+    $("above").disabled = true;
+    $("home").disabled = true;
+    [].forEach.call(document.querySelectorAll("button.roll"), function (b) { b.hidden = true; });
+  }
+  show(false, true);
+})();
+</script>
+</body>
+</html>

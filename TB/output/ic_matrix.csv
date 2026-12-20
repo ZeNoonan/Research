@@ -1,0 +1,10 @@
+family,company,Parent,Studio,ProdCo
+Current account,Parent,0.00,120.00,60.00
+Current account,Studio,-120.00,0.00,1100.00
+Current account,ProdCo,-60.00,-1100.00,0.00
+Management fees,Parent,0.00,-120.00,-60.00
+Management fees,Studio,120.00,0.00,0.00
+Management fees,ProdCo,60.00,0.00,0.00
+Production services,Parent,0.00,0.00,0.00
+Production services,Studio,0.00,0.00,-1100.00
+Production services,ProdCo,0.00,1100.00,0.00
