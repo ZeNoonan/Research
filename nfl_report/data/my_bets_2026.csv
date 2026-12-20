@@ -30,6 +30,10 @@ week,home,away,kind,side,line,odds,stake,result,note,created,id
 7,Vikings,Colts,single,Colts,6.5,1.8932,25,W,,2026-10-23T12:00:01.000Z,w07-colts
 7,Jets,Dolphins,single,Dolphins,4.5,1.9712,25,W,,2026-10-23T12:00:02.000Z,w07-dolphins
 7,Cardinals,Broncos,single,Cardinals,4.5,,25,L,,2026-10-23T12:00:03.000Z,w07-cardinals
+8,Lions,Vikings,single,Lions,-3.5,1.9804,25,W,,2026-10-26T18:54:33.000Z,w08-lions
+8,Bills,Ravens,single,Ravens,3.5,1.84,25,L,,2026-10-26T18:54:49.000Z,w08-ravens
+8,Commanders,Eagles,single,Eagles,3.5,1.94,25,L,,2026-10-26T18:55:05.000Z,w08-eagles
+8,Seahawks,Bears,single,Seahawks,-3.5,2.01,25,L,A pick in the 26 Oct draft; dropped when the line moved to -3.5,2026-10-26T18:55:18.000Z,w08-seahawks
 9,Colts,Cowboys,single,Colts,5.5,1.9348,25,W,,2026-11-08T12:00:00.000Z,w09-colts
 9,Eagles,Giants,single,Eagles,3.5,,25,L,,2026-11-08T12:00:01.000Z,w09-eagles
 10,Lions,Patriots,single,Patriots,2.5,,25,L,,2026-11-15T12:00:00.000Z,w10-patriots

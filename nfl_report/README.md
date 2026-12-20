@@ -10,11 +10,9 @@
    Texans @ Eagles (8:15pm ET):** week 15's pro-football-reference rows,
    **all 16 games including Thursday's and Saturday's**, with `TOW`/`TOL`,
    plus a fresh nflverse export. Week 16 then has three Christmas Day games.
-2. **When convenient:** the screenshot of your Settled bets scrolled down past
-   *PHI Eagles +3.5* (a won slip is cut off at the bottom of the last one, and
-   no week-8 bets are logged yet; the system's week-8 picks were Lions −3.5 W,
-   Titans +12.5 W, Ravens +3.5 L and Eagles +6.5 L, plus week 9's Thursday
-   Ravens +10 L). Week 12's Wednesday Packers +2.5 and all of week 13 were not bet.
+2. **When convenient:** whether you bet week 9's Thursday Ravens +10 (5 Nov,
+   lost 33–10); if so, its slip. Every other week's bets are in. Week 12's
+   Wednesday Packers +2.5 and all of week 13 were not bet.
 
 ### Every week, to keep 2026–27 running
 
