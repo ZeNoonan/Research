@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generals Boot Camp</title>
+<meta name="description" content="Learn to play generals.io by doing: eight short lessons, from guided first moves to a full real-time game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400..600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Tokens are the guide page's (../index.html), so the two read as one site. */
+:root{
+  --ground:#e7eaef;
+  --panel:#f8f9fb;
+  --panel-2:#dde2ea;
+  --ink:#141a22;
+  --ink-2:#4e5765;
+  --ink-3:#6f7987;
+  --rule:#c7cdd6;
+  --red:#bd332a;
+  --blue:#2a6bb0;
+  --gold:#8f6510;
+  --gold-soft:#f3e3bd;
+  --scrim:rgba(15,19,25,.55);
+
+  /* The board keeps one fixed palette in both themes: it is a game screen. */
+  --b-frame:#1b2027;
+  --b-grid:#2b323b;
+  --b-mountain:#4c545f;
+  --b-fog:#232931;
+  --b-fogstruct:#171c22;
+  --b-neutral:#c9cfd8;
+  --b-castle:#8f96a1;
+  --b-you:#c8352c;
+  --b-bot:#2a6bb0;
+  --b-sel:#e8b14a;
+  --b-text-dark:#1b2027;
+  --b-text-light:#f4f6f9;
+
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0f1319;
+    --panel:#171d26;
+    --panel-2:#1f2731;
+    --ink:#e4e8ee;
+    --ink-2:#a3adba;
+    --ink-3:#7f8a97;
+    --rule:#2b333e;
+    --red:#e0574c;
+    --blue:#5b9ade;
+    --gold:#d9ab47;
+    --gold-soft:#3a2f17;
+    --scrim:rgba(0,0,0,.62);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0f1319;
+  --panel:#171d26;
+  --panel-2:#1f2731;
+  --ink:#e4e8ee;
+  --ink-2:#a3adba;
+  --ink-3:#7f8a97;
+  --rule:#2b333e;
+  --red:#e0574c;
+  --blue:#5b9ade;
+  --gold:#d9ab47;
+  --gold-soft:#3a2f17;
+  --scrim:rgba(0,0,0,.62);
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+  font-size:17px;line-height:1.55}
+button,select{font:inherit}
+a{color:var(--red);text-underline-offset:2px;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--b-sel);outline-offset:2px}
+strong{font-weight:600}
+
+.shell{max-width:1060px;margin:0 auto;padding:0 16px 56px}
+
+/* ---------- masthead + rank track ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
+  gap:14px 24px;padding:20px 0 16px;border-bottom:1px solid var(--rule)}
+.back{font-family:var(--mono);font-size:12px;color:var(--ink-3);text-decoration:none;
+  display:inline-block;margin-bottom:6px}
+.back:hover{color:var(--ink)}
+h1{font-family:var(--display);font-variation-settings:"wdth" 120;font-weight:800;
+  font-size:clamp(26px,5.4vw,40px);line-height:1;letter-spacing:-.015em;margin:0}
+.rank{font-family:var(--display);font-variation-settings:"wdth" 110;font-size:12px;
+  font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
+  display:flex;align-items:center;gap:7px;margin-top:8px}
+.rank b{color:var(--ink);font-weight:700}
+.rank svg{width:18px;height:18px;color:var(--gold)}
+
+.track-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.track{display:flex;flex-wrap:wrap;gap:4px;align-items:stretch}
+.badge{width:clamp(30px,7.6vw,42px);aspect-ratio:1;position:relative;padding:0;
+  display:grid;place-items:center;cursor:pointer;
+  background:var(--panel);color:var(--ink-2);border:1px solid var(--rule)}
+.badge .no{position:absolute;top:2px;left:4px;font-family:var(--mono);font-size:9px;
+  line-height:1;color:var(--ink-3)}
+.badge svg{width:56%;height:56%}
+.badge.done{background:var(--b-you);border-color:var(--b-you);color:#fff}
+.badge.done .no{color:rgba(255,255,255,.75)}
+.badge.cur{box-shadow:inset 0 0 0 2px var(--b-sel);border-color:var(--b-sel)}
+.badge.locked{cursor:not-allowed;opacity:.42;border-style:dashed}
+.badge.free{width:auto;aspect-ratio:auto;padding:0 10px;font-family:var(--display);
+  font-variation-settings:"wdth" 108;font-weight:600;font-size:12px;letter-spacing:.04em}
+.unlock{background:none;border:0;padding:0;color:var(--ink-3);font-family:var(--mono);
+  font-size:11px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.unlock:hover{color:var(--ink)}
+
+/* ---------- stage ---------- */
+.stage{display:grid;gap:14px 26px;padding-top:18px;
+  grid-template-columns:minmax(0,1fr) 340px;
+  grid-template-areas:"head head" "board coach" "board dash" "board ."}
+.lhead{grid-area:head}
+.coach{grid-area:coach}
+.boardwrap{grid-area:board;min-width:0}
+.dash{grid-area:dash}
+@media (max-width:880px){
+  .stage{grid-template-columns:minmax(0,1fr);gap:12px;
+    grid-template-areas:"head" "coach" "board" "dash"}
+  .top{padding:14px 0 12px}
+  .track-wrap{align-items:flex-start}
+}
+
+.eyebrow{font-family:var(--display);font-variation-settings:"wdth" 112;font-weight:600;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 4px;
+  display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;text-transform:none;
+  padding:2px 7px;border:1px solid var(--rule);color:var(--ink-2);background:var(--panel)}
+.chip.rt{border-color:var(--red);color:var(--red)}
+h2{font-family:var(--display);font-variation-settings:"wdth" 116;font-weight:750;
+  font-size:clamp(22px,4vw,30px);line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+
+/* coach: the instructor's voice */
+.coach{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--b-sel);
+  padding:14px 16px 15px;display:flex;flex-direction:column;gap:10px;align-self:start}
+.dots{display:flex;gap:4px;align-items:center}
+.dots i{width:9px;height:9px;background:var(--panel-2);border:1px solid var(--rule)}
+.dots i.on{background:var(--ink-3);border-color:var(--ink-3)}
+.dots i.now{background:var(--b-sel);border-color:var(--b-sel)}
+.dots span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-left:6px}
+.say{margin:0;font-size:18px;line-height:1.5;text-wrap:pretty;min-height:3em}
+.say strong{background:linear-gradient(transparent 62%,var(--gold-soft) 62%)}
+.nudge{margin:0;font-family:var(--mono);font-size:12px;line-height:1.45;color:var(--gold);
+  min-height:1.45em}
+
+/* free-play setup lives inside the coach card */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.setup label{display:flex;flex-direction:column;gap:3px;font-family:var(--display);
+  font-variation-settings:"wdth" 108;font-size:11px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3)}
+.setup select{background:var(--ground);color:var(--ink);border:1px solid var(--rule);
+  padding:6px 8px;border-radius:2px;font-family:var(--body);font-size:15px;text-transform:none;letter-spacing:0;
+  width:100%;min-width:0}
+
+/* ---------- board ---------- */
+.frame{background:var(--b-frame);padding:10px;border:1px solid var(--b-grid);
+  max-width:calc(var(--cols,8) * 76px + 24px);margin:0 auto}
+.board{width:100%;display:grid;gap:2px;background:var(--b-grid);border:2px solid var(--b-grid);
+  container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cell{aspect-ratio:1;position:relative;display:grid;place-items:center;
+  background:var(--b-neutral);color:var(--b-text-dark);cursor:pointer;
+  font-family:var(--mono);font-weight:700;line-height:1;
+  font-size:13px;font-size:calc(100cqi / var(--cols) * .34);
+  -webkit-tap-highlight-color:transparent}
+.cell .n{position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.cell.you{background:var(--b-you);color:var(--b-text-light)}
+.cell.bot{background:var(--b-bot);color:var(--b-text-light)}
+.cell.cas{background:var(--b-castle);color:var(--b-text-dark)}
+.cell.cas.you{background:var(--b-you);color:var(--b-text-light)}
+.cell.cas.bot{background:var(--b-bot);color:var(--b-text-light)}
+.cell.fog{background:var(--b-fog);cursor:default}
+.cell.fs{background:var(--b-fogstruct);cursor:default}
+.cell.mtn{background:var(--b-mountain);cursor:default}
+
+/* icons are pure CSS shapes, so they stay crisp at any size */
+.cell::before{content:"";position:absolute;pointer-events:none}
+.cell.mtn::before,.cell.fs::before{inset:24%;clip-path:polygon(50% 0,100% 100%,0 100%);background:#2b323b}
+.cell.fs::before{background:var(--b-mountain);opacity:.6}
+.cell.gen::before{left:28%;right:28%;top:9%;height:19%;background:var(--b-sel);
+  clip-path:polygon(0 100%,0 15%,25% 60%,50% 0,75% 60%,100% 15%,100% 100%)}
+.cell.cas::before{left:31%;right:31%;top:9%;height:19%;background:currentColor;opacity:.8;
+  clip-path:polygon(0 100%,0 0,22% 0,22% 40%,39% 40%,39% 0,61% 0,61% 40%,78% 40%,78% 0,100% 0,100% 100%)}
+.cell.gen .n,.cell.cas .n{transform:translateY(16%)}
+
+/* gold = "look here": selection, legal targets, the coach's pointer, the objective */
+.cell.sel{box-shadow:inset 0 0 0 3px var(--b-sel);z-index:2}
+.cell.tgt{box-shadow:inset 0 0 0 2px rgba(232,177,74,.55)}
+.cell.q{box-shadow:inset 0 0 0 2px rgba(232,177,74,.85)}
+.cell.q::after{content:"";position:absolute;width:18%;aspect-ratio:1;background:var(--b-sel);
+  border-radius:50%;bottom:9%;left:41%}
+.cell.obj{outline:2px dashed var(--b-sel);outline-offset:-6px}
+.cell.pulse{z-index:3;animation:pulse 1.15s ease-in-out infinite}
+@keyframes pulse{
+  0%,100%{box-shadow:inset 0 0 0 3px var(--b-sel),0 0 0 0 rgba(232,177,74,.75)}
+  55%{box-shadow:inset 0 0 0 3px var(--b-sel),0 0 0 7px rgba(232,177,74,0)}
+}
+.cell .fc{position:absolute;top:5%;right:5%;width:1.45em;height:1.45em;border-radius:50%;
+  display:grid;place-items:center;font-size:.58em;line-height:1;z-index:2}
+.cell .fc:empty{display:none}
+.cell .fc.win{background:var(--b-sel);color:#1b2027}
+.cell .fc.lose{background:#1b2027;color:#c9cfd8;box-shadow:0 0 0 1px #4c545f}
+.cell .pop{position:absolute;right:6%;top:4%;font-size:.52em;
+  color:#ffe9b0;opacity:0;pointer-events:none;z-index:4;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.cell .pop.go{animation:pop .95s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(40%)}18%{opacity:1}100%{opacity:0;transform:translateY(-60%)}}
+
+/* ---------- dashboard ---------- */
+.dash{display:flex;flex-direction:column;gap:12px;align-self:start}
+.controls{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font-family:var(--display);font-variation-settings:"wdth" 108;font-weight:650;font-size:13px;
+  letter-spacing:.02em;padding:9px 13px;border-radius:2px;cursor:pointer;
+  background:var(--panel);color:var(--ink);border:1px solid var(--rule)}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--b-you);border-color:var(--b-you);color:#fff}
+.btn.primary:hover{background:#d9433a}
+.btn.go{background:var(--b-sel);border-color:var(--b-sel);color:#1b2027}
+.btn[aria-pressed="true"]{background:var(--b-sel);border-color:var(--b-sel);color:#1b2027}
+.btn.beckon{animation:beckon 1.15s ease-in-out infinite}
+@keyframes beckon{0%,100%{box-shadow:0 0 0 0 rgba(232,177,74,.8)}55%{box-shadow:0 0 0 6px rgba(232,177,74,0)}}
+.btn[hidden]{display:none}
+
+.readout{font-family:var(--mono);font-size:12.5px;line-height:1.5;color:var(--ink-2);
+  border-left:3px solid var(--rule);padding:2px 0 2px 10px;min-height:3.1em;
+  display:flex;flex-direction:column;gap:2px}
+.readout .lbl{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.readout b{color:var(--ink)}
+.readout .ev{color:var(--gold)}
+.readout .hit{color:var(--blue)}
+
+.stats{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px 14px;font-family:var(--mono);
+  font-size:12px;color:var(--ink-3);border-top:1px solid var(--rule);padding-top:10px;
+  font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink);font-size:14px}
+.stats .you{color:var(--red)}
+.stats .bot{color:var(--blue)}
+.keys{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin:0;line-height:1.7}
+.keys kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--rule);border-bottom-width:2px;
+  border-radius:3px;padding:0 4px;background:var(--panel);color:var(--ink-2)}
+@media (hover:none){.keys{display:none}}
+
+/* ---------- overlay: promotion / retry ---------- */
+.overlay{position:fixed;inset:0;background:var(--scrim);display:grid;place-items:center;
+  padding:16px;z-index:20}
+.overlay[hidden]{display:none}
+.card{background:var(--panel);color:var(--ink);max-width:420px;width:100%;
+  border-top:4px solid var(--b-sel);padding:24px 24px 22px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.card.lose{border-top-color:var(--b-bot)}
+.card .ins{width:66px;height:66px;color:var(--gold)}
+.card .kick{font-family:var(--display);font-variation-settings:"wdth" 118;font-weight:700;
+  font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin:0}
+.card h3{font-family:var(--display);font-variation-settings:"wdth" 122;font-weight:800;
+  font-size:34px;line-height:1;margin:0;letter-spacing:-.01em}
+.card p{margin:0;color:var(--ink-2);font-size:16.5px;text-wrap:pretty}
+.card p strong{color:var(--ink)}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+
+footer{margin-top:40px;border-top:1px solid var(--rule);padding-top:14px;font-family:var(--mono);
+  font-size:11.5px;line-height:1.7;color:var(--ink-3)}
+footer a{color:var(--ink-2)}
+
+@media (prefers-reduced-motion:reduce){
+  .cell.pulse{animation:none;box-shadow:inset 0 0 0 4px var(--b-sel),0 0 0 3px rgba(232,177,74,.6)}
+  .btn.beckon{animation:none;box-shadow:0 0 0 3px rgba(232,177,74,.7)}
+  .cell .pop.go{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header class="top">
+    <div>
+      <a class="back" href="../">← Generals in Ten Minutes: the rules</a>
+      <h1>Generals Boot Camp</h1>
+      <p class="rank" id="rank"></p>
+    </div>
+    <div class="track-wrap">
+      <nav class="track" id="track" aria-label="Lessons"></nav>
+      <button class="unlock" id="unlock" type="button">Know the basics? Unlock every lesson</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="lhead">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h2 id="title"></h2>
+    </div>
+
+    <section class="coach" aria-label="Coach">
+      <div class="dots" id="dots"></div>
+      <p class="say" id="say" aria-live="polite"></p>
+      <div class="setup" id="setup" hidden>
+        <label>Opponent
+          <select id="f-bot">
+            <option value="sleepy">Sleepy Expander (moves every 3rd turn)</option>
+            <option value="expander" selected>Expander</option>
+            <option value="hunter">Hunter (goes for your general)</option>
+          </select>
+        </label>
+        <label>Board
+          <select id="f-size">
+            <option value="10">10 × 10</option>
+            <option value="12" selected>12 × 12</option>
+            <option value="15">15 × 15</option>
+          </select>
+        </label>
+        <label>Speed
+          <select id="f-tick">
+            <option value="800">Slow · 0.8 s a turn</option>
+            <option value="500" selected>Real · 0.5 s a turn</option>
+            <option value="330">Fast · 0.33 s a turn</option>
+          </select>
+        </label>
+        <label>Fog of war
+          <select id="f-fog">
+            <option value="1" selected>On</option>
+            <option value="0">Off</option>
+          </select>
+        </label>
+      </div>
+      <p class="nudge" id="nudge"></p>
+    </section>
+
+    <div class="boardwrap">
+      <div class="frame"><div class="board" id="board" aria-label="Game board"></div></div>
+    </div>
+
+    <section class="dash" aria-label="Controls">
+      <div class="controls">
+        <button class="btn primary" id="showme" type="button">Show me</button>
+        <button class="btn primary" id="next" type="button" hidden>Next lesson →</button>
+        <button class="btn" id="wait" type="button">Wait a turn</button>
+        <button class="btn" id="pause" type="button">Start</button>
+        <button class="btn" id="half" type="button" aria-pressed="false" title="Send half instead of all but one">Half</button>
+        <button class="btn" id="newgame" type="button">New game</button>
+        <button class="btn" id="restart" type="button">Restart lesson</button>
+      </div>
+      <div class="readout" id="readout"></div>
+      <div class="stats" id="stats"></div>
+      <p class="keys">Keyboard: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move ·
+        <kbd>Space</kbd> wait / pause · <kbd>Z</kbd> half · <kbd>Esc</kbd> drop selection</p>
+    </section>
+  </main>
+
+  <footer>
+    Classic generals.io rules, ported move for move from the
+    <a href="https://github.com/strakam/generals-bots">strakam/generals-bots</a> engine:
+    generals and castles +1 every 2 turns, every tile +1 every 50, attacks subtract.
+    Your progress is saved in this browser. Part of the
+    <a href="../">generals.bot</a> guide in the
+    <a href="https://github.com/ZeNoonan/Research">Research</a> repo.
+  </footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="card-title"></div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   ENGINE — classic generals.io rules, ported from strakam/generals-bots
+   (generals/core/game.py). Same arithmetic as ../index.html, generalised
+   to rectangular boards so lessons can use small hand-drawn maps.
+   ===================================================================== */
+
+let H = 0, W = 0;                       // dimensions of the board in play
+const DR = [-1, 1, 0, 0], DC = [0, 0, -1, 1];          // up, down, left, right
+const DIRS = { up: 0, down: 1, left: 2, right: 3 };
+const PASS = Object.freeze({ pass: 1, r: 0, c: 0, dir: 0, split: 0 });
+const ix = (r, c) => r * W + c;
+const inB = (r, c) => r >= 0 && r < H && c >= 0 && c < W;
+const rowOf = i => (i / W) | 0;
+const colOf = i => i % W;
+const rnd = n => Math.floor(Math.random() * n);
+
+function blankGame(h, w) {
+  H = h; W = w;
+  const n = h * w;
+  return {
+    armies: new Int32Array(n), owner: new Int8Array(n).fill(-1),
+    general: new Uint8Array(n), castle: new Uint8Array(n), mountain: new Uint8Array(n),
+    genPos: [-1, -1], time: 0, winner: -1, draw: false, done: false, cap: 0
+  };
+}
+
+/* Lesson maps are drawn as text, one token per tile:
+   .  empty land      #  mountain       C10  neutral castle with 10
+   G8 your general    E4 enemy general  Y3 / B3  your / enemy tile with 3
+   K5 a castle you own with 5 */
+function parseMap(rows) {
+  const grid = rows.map(r => r.trim().split(/\s+/));
+  const G = blankGame(grid.length, grid[0].length);
+  grid.forEach((row, r) => {
+    if (row.length !== W) throw new Error(`map row ${r} has ${row.length} tiles, expected ${W}`);
+    row.forEach((tok, c) => {
+      const i = ix(r, c), n = parseInt(tok.slice(1), 10) || 0;
+      switch (tok[0]) {
+        case ".": break;
+        case "#": G.mountain[i] = 1; break;
+        case "G": G.owner[i] = 0; G.general[i] = 1; G.armies[i] = n || 1; G.genPos[0] = i; break;
+        case "E": G.owner[i] = 1; G.general[i] = 1; G.armies[i] = n || 1; G.genPos[1] = i; break;
+        case "C": G.castle[i] = 1; G.armies[i] = n; break;
+        case "Y": G.owner[i] = 0; G.armies[i] = n; break;
+        case "B": G.owner[i] = 1; G.armies[i] = n; break;
+        case "K": G.owner[i] = 0; G.castle[i] = 1; G.armies[i] = n; break;
+        default: throw new Error(`unknown map token ${tok}`);
+      }
+    });
+  });
+  return G;
+}
+
+function bfs(passable, starts) {
+  const d = new Int32Array(H * W).fill(-1);
+  let frontier = [];
+  for (const s of starts) if (d[s] === -1) { d[s] = 0; frontier.push(s); }
+  while (frontier.length) {
+    const next = [];
+    for (const i of frontier) {
+      const r = rowOf(i), c = colOf(i);
+      for (let k = 0; k < 4; k++) {
+        const nr = r + DR[k], nc = c + DC[k];
+        if (!inB(nr, nc)) continue;
+        const j = ix(nr, nc);
+        if (!passable[j] || d[j] !== -1) continue;
+        d[j] = d[i] + 1; next.push(j);
+      }
+    }
+    frontier = next;
+  }
+  return d;
+}
+
+// generals/core/grid.py, scaled: ~20% mountains, castles of 40-50, crowns far apart
+function generateMap(h, w) {
+  const area = h * w;
+  const minDist = Math.floor((h + w) * 0.45);
+  const numCastles = Math.max(2, Math.round(area / 36));
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const G = blankGame(h, w);
+    for (let placed = 0; placed < Math.floor(0.2 * area);) {
+      const i = rnd(area);
+      if (!G.mountain[i]) { G.mountain[i] = 1; placed++; }
+    }
+    const passable = G.mountain.map(m => m ? 0 : 1);
+    const open = [];
+    for (let i = 0; i < area; i++) if (passable[i]) open.push(i);
+    const a = open[rnd(open.length)];
+    const dA = bfs(passable, [a]);
+    const far = open.filter(i => dA[i] >= minDist);
+    if (!far.length) continue;
+    const b = far[rnd(far.length)];
+    const dB = bfs(passable, [b]);
+    // both crowns must reach most of the open map, or one side starts boxed in
+    if (open.filter(i => dA[i] >= 0).length < open.length * 0.85) continue;
+
+    const spots = open.filter(i => i !== a && i !== b && dA[i] >= 3 && dB[i] >= 3);
+    for (let k = 0; k < numCastles && spots.length; k++) {
+      const pick = spots.splice(rnd(spots.length), 1)[0];
+      G.castle[pick] = 1;
+      G.armies[pick] = 40 + rnd(11);
+    }
+    G.general[a] = G.general[b] = 1;
+    G.armies[a] = G.armies[b] = 1;
+    G.owner[a] = 0; G.owner[b] = 1;
+    G.genPos = [a, b];
+    return G;
+  }
+  throw new Error("could not generate a fair map");
+}
+
+const armyToMove = (a, split) =>
+  Math.max(0, Math.min(split ? Math.floor(a / 2) : a - 1, a - 1));
+
+function moveIsValid(G, p, a) {
+  if (a.pass !== 0 || !inB(a.r, a.c)) return false;
+  const nr = a.r + DR[a.dir], nc = a.c + DC[a.dir];
+  if (!inB(nr, nc)) return false;
+  const s = ix(a.r, a.c);
+  if (G.owner[s] !== p) return false;
+  if (armyToMove(G.armies[s], a.split) <= 0) return false;
+  return !G.mountain[ix(nr, nc)];
+}
+
+// game._apply_move — returns what happened, so the coach can explain it
+function applyMove(G, p, a) {
+  const src = ix(a.r, a.c), dst = ix(a.r + DR[a.dir], a.c + DC[a.dir]);
+  const sent = armyToMove(G.armies[src], a.split);
+  G.armies[src] -= sent;
+  if (G.owner[dst] === p) {                       // onto your own tile: the numbers add
+    const before = G.armies[dst];
+    G.armies[dst] += sent;
+    return { p, kind: "stack", src, dst, sent, before, after: G.armies[dst] };
+  }
+  const def = G.armies[dst];
+  const res = {
+    p, kind: "attack", src, dst, sent, def, won: sent > def,     // strictly more
+    prevOwner: G.owner[dst], wasGeneral: G.general[dst] === 1, wasCastle: G.castle[dst] === 1
+  };
+  G.armies[dst] = Math.abs(def - sent);
+  res.left = G.armies[dst];
+  if (res.won) {
+    G.owner[dst] = p;
+    if (res.wasGeneral) G.winner = p;
+  }
+  return res;
+}
+
+// game._determine_move_order: a chasing move first, then a reinforcing one, then the smaller army
+function moveOrder(G, acts) {
+  const clR = r => Math.max(0, Math.min(H - 1, r)), clC = c => Math.max(0, Math.min(W - 1, c));
+  const src = a => ix(clR(a.r), clC(a.c));
+  const dst = a => ix(clR(a.r + DR[a.dir]), clC(a.c + DC[a.dir]));
+  const s0 = src(acts[0]), s1 = src(acts[1]), d0 = dst(acts[0]), d1 = dst(acts[1]);
+  const chase0 = d0 === s1, chase1 = d1 === s0;
+  const reinf0 = G.owner[d0] === 0, reinf1 = G.owner[d1] === 1;
+  const onlyP0Passes = acts[0].pass === 1 && acts[1].pass !== 1;
+  const p1First =
+    (chase1 && !chase0) ||
+    (chase0 === chase1 && reinf1 && !reinf0) ||
+    (chase0 === chase1 && reinf0 === reinf1 && G.armies[s1] < G.armies[s0]) ||
+    onlyP0Passes;
+  return p1First ? 1 : 0;
+}
+
+// game.global_update, run after the turn counter advances
+function growth(G) {
+  const n = H * W, inc = new Int8Array(n);
+  const payday = G.time % 50 === 0;
+  if (payday) for (let i = 0; i < n; i++) if (G.owner[i] >= 0) { G.armies[i]++; inc[i]++; }
+  if (G.time % 2 === 0)
+    for (let i = 0; i < n; i++)
+      if (G.owner[i] >= 0 && (G.general[i] || G.castle[i])) { G.armies[i]++; inc[i]++; }
+  return { inc, payday };
+}
+
+function transferSpoils(G) {
+  const loser = 1 - G.winner;
+  for (let i = 0; i < H * W; i++) if (G.owner[i] === loser) G.owner[i] = G.winner;
+}
+
+function step(G, acts) {
+  const out = { res: [null, null], inc: null, payday: false };
+  if (G.done) return out;
+  const first = moveOrder(G, acts), second = 1 - first;
+  if (moveIsValid(G, first, acts[first])) out.res[first] = applyMove(G, first, acts[first]);
+  const winnerAfterFirst = G.winner;
+  if (moveIsValid(G, second, acts[second])) out.res[second] = applyMove(G, second, acts[second]);
+  G.time++;
+  if (winnerAfterFirst >= 0 && G.winner !== winnerAfterFirst) {   // both crowns fell: draw
+    G.winner = -1; G.draw = true; G.done = true;
+  } else if (G.winner >= 0) {
+    transferSpoils(G); G.done = true;
+  } else {
+    const g = growth(G);
+    out.inc = g.inc; out.payday = g.payday;
+    if (G.cap && G.time >= G.cap) { G.draw = true; G.done = true; }
+  }
+  return out;
+}
+
+function visibility(G, p) {
+  const vis = new Uint8Array(H * W);
+  for (let i = 0; i < H * W; i++) {
+    if (G.owner[i] !== p) continue;
+    const r = rowOf(i), c = colOf(i);
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++)
+        if (inB(r + dr, c + dc)) vis[ix(r + dr, c + dc)] = 1;
+  }
+  return vis;
+}
+
+// the wire-protocol frame a bot receives (competition/protocol.py)
+function observe(G, p) {
+  const vis = visibility(G, p);
+  const n = H * W, type = new Int8Array(n), own = new Int8Array(n), army = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    if (!vis[i]) { type[i] = (G.mountain[i] || G.castle[i]) ? 5 : 0; continue; }
+    type[i] = G.mountain[i] ? 2 : G.general[i] ? 4 : G.castle[i] ? 3 : 1;
+    own[i] = G.owner[i] === p ? 1 : G.owner[i] === 1 - p ? 2 : 0;
+    army[i] = G.armies[i];
+  }
+  return { type, own, army };
+}
+
+/* ---------------- the opponents ---------------- */
+
+const passableType = t => t !== 2 && t !== 5;
+
+// generals/agents/expander_agent.py, move for move
+function expander(obs) {
+  let best = -1, bestMove = null, firstValid = null;
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+    if (obs.own[ix(r, c)] !== 1) continue;
+    const src = obs.army[ix(r, c)];
+    if (src <= 1) continue;
+    for (let d = 0; d < 4; d++) {
+      const nr = r + DR[d], nc = c + DC[d];
+      if (!inB(nr, nc) || !passableType(obs.type[ix(nr, nc)])) continue;
+      const move = { pass: 0, r, c, dir: d, split: 0 };
+      if (!firstValid) firstValid = move;
+      const j = ix(nr, nc);
+      if (src <= obs.army[j] + 1) continue;
+      const isOpp = obs.own[j] === 2;
+      const isNeutral = obs.own[j] === 0 && obs.type[j] !== 0;
+      let score = src;
+      if (isOpp || isNeutral) score *= 10;
+      if (isOpp) score *= 2;
+      if (score > best) { best = score; bestMove = move; }
+    }
+  }
+  return bestMove || firstValid || PASS;
+}
+
+// generals/agents/hunter_agent.py in spirit: keep a garrison, march the surplus, take the crown
+function hunter(obs) {
+  const n = H * W, passable = new Uint8Array(n);
+  for (let i = 0; i < n; i++) passable[i] = passableType(obs.type[i]) ? 1 : 0;
+  let enemyGeneral = -1, myGeneral = -1;
+  for (let i = 0; i < n; i++) {
+    if (obs.type[i] === 4 && obs.own[i] === 2) enemyGeneral = i;
+    if (obs.type[i] === 4 && obs.own[i] === 1) myGeneral = i;
+  }
+  const targets = [];
+  if (enemyGeneral >= 0) targets.push(enemyGeneral);
+  else for (let i = 0; i < n; i++) if (passable[i] && obs.own[i] !== 1) targets.push(i);
+  if (!targets.length) return expander(obs);
+  const field = bfs(passable, targets);
+
+  let stack = -1, stackArmy = 1;
+  for (let i = 0; i < n; i++)
+    if (obs.own[i] === 1 && i !== myGeneral && obs.army[i] > stackArmy) { stackArmy = obs.army[i]; stack = i; }
+  const from = stack >= 0 && stackArmy > 2 ? stack
+             : myGeneral >= 0 && obs.army[myGeneral] > 8 ? myGeneral : -1;   // garrison of 4
+  if (from >= 0) {
+    const r = rowOf(from), c = colOf(from);
+    let bestD = -1, bestVal = Infinity;
+    for (let d = 0; d < 4; d++) {
+      const nr = r + DR[d], nc = c + DC[d];
+      if (!inB(nr, nc) || !passable[ix(nr, nc)]) continue;
+      const j = ix(nr, nc), v = field[j];
+      if (v < 0 || v >= bestVal) continue;
+      if (obs.own[j] !== 1 && obs.army[from] <= obs.army[j] + 1) continue;
+      bestVal = v; bestD = d;
+    }
+    if (bestD >= 0) return { pass: 0, r, c, dir: bestD, split: 0 };
+  }
+  return expander(obs);
+}
+
+/* =====================================================================
+   LESSONS — one new idea each. Early steps are scripted (the coach points
+   at the exact tile); later ones set a goal and leave the how to you.
+   Step kinds:  sel  tap this tile        move  make exactly this move
+                wait press Wait until…    goal  free play until…
+   ===================================================================== */
+
+const RANKS = ["Recruit", "Private", "Corporal", "Sergeant", "Lieutenant",
+               "Captain", "Major", "Colonel", "General"];
+
+// helpers the lesson text reads live, so every number it quotes is the real one
+const at = (r, c) => app.G.armies[ix(r, c)];
+const landOf = p => { let n = 0; for (let i = 0; i < H * W; i++) if (app.G.owner[i] === p) n++; return n; };
+const armyOf = p => { let n = 0; for (let i = 0; i < H * W; i++) if (app.G.owner[i] === p) n += app.G.armies[i]; return n; };
+const crown = p => app.G.genPos[p] >= 0 ? app.G.armies[app.G.genPos[p]] : 0;
+const was = () => app.stepLast || { sent: 0, before: 0, after: 0, def: 0, left: 0 };
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// the best stack to hit tile t with: most soldiers left on arrival (1 is shed per step)
+function strikeInfo(t) {
+  const g = app.G, { passable } = playerView(), dist = bfs(passable, [t]);
+  let best = null;
+  for (let i = 0; i < H * W; i++) {
+    if (g.owner[i] !== 0 || g.armies[i] < 2 || dist[i] <= 0) continue;
+    const arrive = g.armies[i] - dist[i];
+    if (!best || arrive > best.arrive) best = { from: i, army: g.armies[i], steps: dist[i], arrive };
+  }
+  return Object.assign(best || { from: -1, army: 0, steps: 0, arrive: 0 }, { def: g.armies[t] });
+}
+
+function strikeSay(t, name) {
+  const s = strikeInfo(t);
+  if (s.from < 0) return `None of your tiles can move yet. **Wait a turn** or two for your general to make soldiers, then gather them toward ${name}.`;
+  const lead = `Your best stack has **${s.army}**, ${plural(s.steps, "step")} from ${name}. Every step leaves 1 behind, so it would hit ${name}'s **${s.def}** with about **${s.arrive}**.`;
+  return s.arrive > s.def
+    ? `${lead} **That's enough — go and take it.**`
+    : `${lead} Not enough: you need **more than ${s.def}**. **Gather more first** — your general is up to ${crown(0)}.`;
+}
+
+function crownSay(production) {
+  const g = app.G, t = g.genPos[1], s = strikeInfo(t);
+  const lead = `**Their general** — the blue crown — has **${g.armies[t]}**. Capture it and the game is over: every blue tile becomes yours. ` +
+    (production || "It grows +1 every 2 turns, just like yours, so don't dawdle.");
+  if (s.from < 0) return `${lead} **Wait a turn** for soldiers, then gather.`;
+  return `${lead} Your best stack would hit it with about **${s.arrive}** — ` +
+    (s.arrive > g.armies[t] ? "**enough. Go!**" : "**gather more first.**");
+}
+
+// coaching for the lessons against a live bot
+function tip() {
+  const g = app.G, vis = visibility(g, 0), mine = g.genPos[0], theirs = g.genPos[1];
+  const r0 = rowOf(mine), c0 = colOf(mine);
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++)
+    if (inB(r0 + dr, c0 + dc) && g.owner[ix(r0 + dr, c0 + dc)] === 1)
+      return "**Blue is touching your general!** Keep soldiers at home, or knock out the attacking stack first.";
+  if (vis[theirs]) {
+    const s = strikeInfo(theirs);
+    return `**Their crown is in sight**, holding **${g.armies[theirs]}**. Your best stack would hit it with about **${s.arrive}**. ` +
+      (s.arrive > g.armies[theirs] ? "**Go!**" : "Gather more, then strike.");
+  }
+  for (let i = 0; i < H * W; i++) {
+    if (!vis[i] || !g.castle[i] || g.owner[i] >= 0) continue;
+    const s = strikeInfo(i);
+    if (s.arrive > g.armies[i] + 4)
+      return `You could take that **castle**: your stack would hit its ${g.armies[i]} with about ${s.arrive}. A castle makes +1 every 2 turns, forever.`;
+  }
+  let blueSeen = false;
+  for (let i = 0; i < H * W; i++) if (vis[i] && g.owner[i] === 1) { blueSeen = true; break; }
+  if (blueSeen) return "**Blue land spotted.** Their general usually sits behind its land — push that way.";
+  const toPay = 50 - (g.time % 50);
+  if (toPay <= 6) return `Payday in **${plural(toPay, "turn")}**: every tile you own gets +1.`;
+  if (g.armies[mine] >= 12 && g.armies[mine] * 2 >= armyOf(0))
+    return `Your general is sitting on **${g.armies[mine]}**. Send most of it out — soldiers at home don't take land.`;
+  if (g.time < 50) return "**Opening:** spread out and grab empty land. Every tile you own pays +1 at turn 50.";
+  return `Find their general. You can't see blue, but the scoreboard can: **${armyOf(1)}** soldiers on **${landOf(1)}** tiles.`;
+}
+
+function clockSay() {
+  const g = app.G, left = 50 - g.time;
+  if (!app.running && g.time === 0)
+    return "**From here on, the game doesn't wait for you.** A turn passes every second, whether you move or not. Tap your general, then **tap a path, tile by tile** — each tap queues one move, and they play out one per turn. **Own 15 tiles by turn 50.** The clock starts with your first tap.";
+  const pay = left <= 8 && left > 0 ? ` **Payday in ${plural(left, "turn")}**: every tile you own gets +1.` : "";
+  const idle = app.queue.length ? "" : " **Nothing queued — you're wasting turns!**";
+  return `Turn **${g.time}** of 50 · **${landOf(0)}** of 15 tiles · ${plural(app.queue.length, "move")} queued.${pay}${idle}`;
+}
+
+const LESSONS = [
+  { // 1 → Private
+    title: "First steps",
+    map: [
+      ". . . . . .",
+      ". . . . . .",
+      ". G8 . . . .",
+      ". . . . . .",
+      ". . . . . .",
+    ],
+    steps: [
+      { sel: [2, 1],
+        say: "This red tile with the gold crown is **your general** — your home. Lose it and you lose the game. The **8** is its army: eight soldiers. **Tap your general** to pick it up." },
+      { move: [2, 1, "right"],
+        say: "Picked up — see the gold outline. The glowing tile next to it is empty land. **Tap the glowing tile** to march your soldiers there." },
+      { move: [2, 2, "right"],
+        say: () => `**${was().sent} marched out, and 1 stayed home.** You always leave one soldier behind, so a tile you own is never empty. Your selection moved with the army: **tap the next glowing tile** to keep going.` },
+      { move: [2, 3, "up"],
+        say: () => `${was().sent + 1} became ${was().sent}: every tile you leave keeps 1 soldier to hold it, so a marching army shrinks by one each step. **Turn the corner — tap the tile above.**` },
+      { goal: () => landOf(0) >= 8, hint: "expand",
+        say: () => `Now you're driving. **Claim ${plural(Math.max(0, 8 - landOf(0)), "more tile")}** — tap any neighbour of your gold tile. A tile down to 1 can't move: tap your general instead, it keeps making soldiers.` },
+    ],
+    done: "**Pick a tile up, tap a neighbour.** That's the whole interface. Each move is one turn, and every tile you pass keeps one soldier.",
+  },
+  { // 2 → Corporal
+    title: "Where soldiers come from",
+    map: [
+      ". . . # . .",
+      ". # . . . .",
+      ". . G2 . # .",
+      ". . . . . .",
+      "# . . . . .",
+      ". . . # . .",
+    ],
+    steps: [
+      { wait: () => crown(0) >= 5,
+        say: () => `Your general has only **${plural(crown(0), "soldier")}** — not enough to go far. Where do more come from? **Press Wait a turn** a few times and watch your general. (Turn ${app.G.time}.)` },
+      { goal: () => landOf(0) >= 10, hint: "expand",
+        say: () => `**+1 soldier every 2 turns.** That's what your general makes, forever, and it's nearly all your income. Now spend it: **own 10 tiles** (you have ${landOf(0)}). The dark triangles are **mountains** — nothing crosses them. When you run out, go back to your general for fresh soldiers.` },
+    ],
+    done: "Your general — and any castle you own — makes **+1 soldier every 2 turns**. Every 50 turns there's also a payday: **every tile you own gets +1**. Land is income.",
+  },
+  { // 3 → Sergeant
+    title: "Gather your army",
+    map: [
+      ". . . . . . .",
+      ". Y4 . . # . .",
+      "G5 Y5 Y3 . . C10 .",
+      ". Y4 . . # . .",
+      ". . . . . . .",
+    ],
+    steps: [
+      { move: [1, 1, "down"], mark: () => ix(2, 5),
+        say: "The grey tile with the tower is a **castle**, guarded by **10** neutral soldiers. Win it and it makes soldiers for you, like a second general. But you need **more than 10 in one attack**, and none of your tiles has that. So **gather**: tap the **4** at the top, then tap the **5** below it." },
+      { move: [3, 1, "up"], mark: () => ix(2, 5),
+        say: () => `**Moving onto your own tile adds the numbers:** ${was().sent} + ${was().before} = ${was().after}. Now the 4 at the bottom: **tap it, then tap your stack above it.**` },
+      { move: [2, 1, "right"], mark: () => ix(2, 5),
+        say: () => `${was().sent} + ${was().before} = **${was().after}**, all in one place. Now roll the whole stack right, **onto the 3**.` },
+      { goal: () => app.G.owner[ix(2, 5)] === 0, hint: ["take", 2, 5], mark: () => ix(2, 5),
+        say: () => strikeSay(ix(2, 5), "the castle") },
+    ],
+    done: "**Gathering is the core skill of Generals.** Ten tiles of 2 can't take a castle; one tile of 20 can. And that castle now makes +1 every 2 turns — for you.",
+  },
+  { // 4 → Lieutenant
+    title: "Attack!",
+    map: [
+      ". . K5 . . . .",
+      ". Y9 . . B1 B2 .",
+      "G6 Y6 . B5 . E2 .",
+      ". Y9 . . B2 B1 .",
+      ". . . # . . .",
+      ". . . # . . .",
+    ],
+    steps: [
+      { move: [2, 1, "right"],
+        say: "**Blue is the enemy**, and their numbers are soldiers too. (This blue army is asleep — it won't move. The red tower at the top is a castle of yours.) **March your 6 one step right**, next to their **5**." },
+      { move: [2, 2, "right"],
+        say: () => `Your **${at(2, 2)}** is next to their **5**. When you attack, the two numbers **cancel out** — and 1 always stays behind, so you'd attack with **${at(2, 2) - 1}**. Try it anyway: **tap their 5.**` },
+      { goal: () => app.G.owner[ix(2, 3)] === 0, hint: ["take", 2, 3], mark: () => ix(2, 3),
+        say: () => `**${was().sent} against ${was().def}: they hold, with ${was().left} left.** Equal or fewer never wins — you need strictly more. **Bring more soldiers and take that tile.** Pick up a stack and its neighbours show **✓** if it would win, **✗** if not.` },
+      { goal: () => app.G.winner === 0, hint: "crown", mark: () => app.G.genPos[1],
+        say: () => crownSay("Your general **and your castle** (top) each make +1 every 2 turns, so you out-produce their crown two to one — time is on your side, as long as you don't throw soldiers away.") },
+    ],
+    done: "**Attacking subtracts.** More than them and you take the tile with the difference; equal or fewer and they hold. Take the general and you take everything.",
+  },
+  { // 5 → Captain
+    title: "Fog of war",
+    fog: true,
+    map: [
+      ". . . # . . . .",
+      ". G30 . . . # . .",
+      ". . . # . . . .",
+      "# . . . . # B1 .",
+      ". . # . . . B1 .",
+      ". . . . # B1 E2 B1",
+      ". . . . . . . .",
+    ],
+    steps: [
+      { goal: () => app.seenEnemy, hint: "hunt",
+        say: () => `**The lights go out.** Now you only see tiles touching your own; the rest is **fog**. A blue general is out there, growing — this time you start with a big army, so **go and find it**. Every tile you claim lights up its neighbours. You can't see blue, but the scoreboard can: they have **${armyOf(1)}** soldiers right now.` },
+      { goal: () => app.seenGeneral, hint: "hunt",
+        say: "**Blue spotted!** A general usually sits inside its own land. **Push into the blue** and find the crown." },
+      { goal: () => app.G.winner === 0, hint: "hunt", mark: () => app.G.genPos[1],
+        say: () => crownSay() },
+    ],
+    done: "**Fog hides armies, not totals.** Spreading out is how you see: a long line of 1s is a searchlight.",
+  },
+  { // 6 → Major
+    title: "Against the clock",
+    tick: 1000,
+    map: [
+      ". . . . . . . .",
+      ". . # . . . . .",
+      ". . . . . # . .",
+      ". . . G10 . . . .",
+      ". # . . . . . .",
+      ". . . . . . # .",
+      ". . . . # . . .",
+      ". . . . . . . .",
+    ],
+    steps: [
+      { goal: () => app.G.time >= 50 && landOf(0) >= 15, hint: "expand", say: clockSay },
+    ],
+    fail: () => app.G.time >= 50 && landOf(0) < 15
+      ? ["Time's up", `Turn 50 and you hold ${landOf(0)} tiles — you needed 15. **Queue moves early**: tap a whole path, and never let a turn go by with nothing queued.`]
+      : null,
+    done: "That flash was **payday**: every tile you own just got +1. It's why every game opens with a land grab. And keep moves queued — **an idle turn is a wasted turn.**",
+  },
+  { // 7 → Colonel
+    title: "Your first opponent",
+    tick: 800, fog: true, bot: "sleepy", gen: [10, 10], cap: 400,
+    steps: [
+      { goal: () => app.G.winner === 0, hint: "hunt",
+        say: () => app.G.time < 12
+          ? "**A real opponent**: the Expander bot that ships with the game engine — sleepy, so it only moves every third turn. Everything you've learned, at once: **grab land, gather, find its general, take it.** New tool: **Half** sends half a stack and keeps the rest at home."
+          : tip() },
+    ],
+    done: "You beat a bot. **Next: the same bot, wide awake, at the real game's speed.**",
+  },
+  { // 8 → General
+    title: "The real thing",
+    tick: 500, fog: true, bot: "expander", gen: [12, 12], cap: 500,
+    steps: [
+      { goal: () => app.G.winner === 0, hint: "hunt",
+        say: () => app.G.time < 12
+          ? "**Full speed: two turns a second**, the pace of real generals.io, against the Expander, wide awake. It grabs land fast but never gathers — **one big stack beats it.** You can still pause."
+          : tip() },
+    ],
+    done: "**You can play Generals.** Free play is open: pick your opponent, board and speed.",
+  },
+];
+
+function freeLesson() {
+  const f = app.free;
+  return {
+    title: "Free play", free: true, tick: f.tick, fog: f.fog, bot: f.bot,
+    gen: [f.size, f.size], cap: f.size >= 15 ? 800 : 600,
+    steps: [
+      { goal: () => app.G.winner === 0, hint: "hunt",
+        say: () => !app.running && app.G.time === 0
+          ? "Pick an opponent, a board and a speed. **The clock starts with your first move.**"
+          : tip() },
+    ],
+  };
+}
+
+/* =====================================================================
+   APP
+   ===================================================================== */
+
+const app = {
+  k: 0, L: null, G: null, step: 0, stepLast: null, last: null,
+  sel: -1, queue: [], splitNext: false, running: false, timer: null,
+  phase: "play", busy: false, seenEnemy: false, seenGeneral: false,
+  lines: [], lastSay: null, failMsg: null, cardTimer: null, nudgeTimer: null,
+  free: { bot: "expander", size: 12, tick: 500, fog: true },
+};
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const cellOf = rc => ix(rc[0], rc[1]);
+function moveCells(m) {
+  const d = DIRS[m[2]];
+  return [ix(m[0], m[1]), ix(m[0] + DR[d], m[1] + DC[d]), d];
+}
+function adjacentDir(a, b) {
+  const dr = rowOf(b) - rowOf(a), dc = colOf(b) - colOf(a);
+  for (let d = 0; d < 4; d++) if (DR[d] === dr && DC[d] === dc) return d;
+  return -1;
+}
+const curStep = () => app.L.steps[Math.min(app.step, app.L.steps.length - 1)];
+
+/* ---------------- saved progress (this browser only) ---------------- */
+
+const SAVE_KEY = "generals-bootcamp-v1";
+let progress = { done: Array(8).fill(false), unlockAll: false };
+try {
+  const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+  if (s && Array.isArray(s.done) && s.done.length === 8)
+    progress = { done: s.done.map(Boolean), unlockAll: !!s.unlockAll };
+} catch (e) { /* private mode or blocked storage: progress just won't persist */ }
+function saveProgress() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch (e) { /* ignore */ }
+}
+const unlocked = k => progress.unlockAll || k === 0 || progress.done[Math.min(k, 8) - 1];
+const rankIndex = () => progress.done.reduce((r, d, k) => d ? Math.max(r, k + 1) : r, 0);
+
+/* ---------------- rank insignia ---------------- */
+
+function insignia(rank, cls = "") {
+  let inner;
+  if (rank === 0) inner = '<circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2"/>';
+  else if (rank <= 3) {                                  // chevrons: private, corporal, sergeant
+    const top = (18 - (rank - 1) * 5) / 2;
+    inner = Array.from({ length: rank }, (_, k) => {
+      const y = top + k * 5;
+      return `<polyline points="4,${y + 6} 12,${y} 20,${y + 6}" fill="none" stroke="currentColor" stroke-width="2.6"/>`;
+    }).join("");
+  } else if (rank <= 5) {                                // bars: lieutenant, captain
+    inner = rank === 4 ? '<rect x="10" y="4" width="4" height="16" fill="currentColor"/>'
+                       : '<rect x="6" y="4" width="4" height="16" fill="currentColor"/><rect x="14" y="4" width="4" height="16" fill="currentColor"/>';
+  } else if (rank === 6) inner = '<path d="M12 3 19 12 12 21 5 12Z" fill="currentColor"/>';
+  else if (rank === 7) inner = '<path d="M2 8 12 14 22 8v4.5L12 19 2 12.5Z" fill="currentColor"/><circle cx="12" cy="6.5" r="2.6" fill="currentColor"/>';
+  else inner = '<path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="currentColor"/>';
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
+}
+
+/* ---------------- the player's view (fog applies to hints too) ---------------- */
+
+function playerView() {
+  const g = app.G, vis = app.L.fog ? visibility(g, 0) : null;
+  const seen = i => !vis || vis[i] === 1;
+  const passable = new Uint8Array(H * W);
+  for (let i = 0; i < H * W; i++)
+    passable[i] = seen(i) ? (g.mountain[i] ? 0 : 1) : (g.mountain[i] || g.castle[i] ? 0 : 1);
+  return { seen, passable };
+}
+
+/* ---------------- "Show me": what a sensible player does next ---------------- */
+
+// Every stack flows one step downhill toward the target; an attack is only
+// made when it would win, so weak stacks wait and others merge into them.
+function flowMove(targets, passable, seen) {
+  const g = app.G, dist = bfs(passable, targets);
+  let best = null, bestScore = -Infinity;
+  const consider = (i, d, score) => {
+    if (score > bestScore) { bestScore = score; best = { pass: 0, r: rowOf(i), c: colOf(i), dir: d, split: 0 }; }
+  };
+  for (let i = 0; i < H * W; i++) {
+    if (g.owner[i] !== 0 || g.armies[i] < 2 || dist[i] <= 0) continue;
+    const send = g.armies[i] - 1;
+    let blocked = true;
+    for (let d = 0; d < 4; d++) {
+      const r = rowOf(i) + DR[d], c = colOf(i) + DC[d];
+      if (!inB(r, c)) continue;
+      const j = ix(r, c);
+      if (!passable[j] || dist[j] !== dist[i] - 1) continue;
+      if (g.owner[j] !== 0 && send <= (seen(j) ? g.armies[j] : 0)) continue;
+      blocked = false;
+      consider(i, d, g.armies[i] * 4 + (g.owner[j] !== 0 ? 3 : 0) - dist[i] * 0.01);
+    }
+    if (blocked)                    // stuck: merge sideways into a bigger friendly stack
+      for (let d = 0; d < 4; d++) {
+        const r = rowOf(i) + DR[d], c = colOf(i) + DC[d];
+        if (!inB(r, c)) continue;
+        const j = ix(r, c);
+        if (g.owner[j] === 0 && dist[j] >= 0 && dist[j] <= dist[i] && g.armies[j] >= g.armies[i])
+          consider(i, d, g.armies[i] * 4 - 2);
+      }
+  }
+  return best || PASS;
+}
+
+// One step for stack i down the distance field: onto your own tiles (picking up
+// soldiers on the way) or into a tile it can actually take.
+function downhill(i, dist, passable, seen) {
+  const g = app.G, send = g.armies[i] - 1;
+  let bestD = -1, bestScore = -Infinity;
+  for (let d = 0; d < 4; d++) {
+    const r = rowOf(i) + DR[d], c = colOf(i) + DC[d];
+    if (!inB(r, c)) continue;
+    const j = ix(r, c);
+    if (!passable[j] || dist[j] !== dist[i] - 1) continue;
+    const def = g.owner[j] === 0 ? 0 : seen(j) ? g.armies[j] : 0;
+    if (g.owner[j] !== 0 && send <= def) continue;
+    const score = g.owner[j] === 0 ? g.armies[j] : -def;
+    if (score > bestScore) { bestScore = score; bestD = d; }
+  }
+  return bestD;
+}
+
+// Take tile t the way a good player does: if the best stack would win, march it;
+// otherwise gather — bring the next-biggest stack one step closer to it.
+function strikeMove(t, passable, seen) {
+  const g = app.G, s = strikeInfo(t);
+  if (s.from < 0) return PASS;
+  const go = (i, d) => ({ pass: 0, r: rowOf(i), c: colOf(i), dir: d, split: 0 });
+  if (s.arrive > g.armies[t]) {
+    const d = downhill(s.from, bfs(passable, [t]), passable, seen);
+    if (d >= 0) return go(s.from, d);
+  }
+  const toStriker = bfs(passable, [s.from]);
+  let best = -1, bestD = -1;
+  for (let i = 0; i < H * W; i++) {
+    if (i === s.from || g.owner[i] !== 0 || g.armies[i] < 2 || toStriker[i] <= 0) continue;
+    if (best >= 0 && g.armies[i] <= g.armies[best]) continue;
+    const d = downhill(i, toStriker, passable, seen);
+    if (d >= 0) { best = i; bestD = d; }
+  }
+  return best >= 0 ? go(best, bestD) : PASS;
+}
+
+function hintFor(s) {
+  const g = app.G, { seen, passable } = playerView(), n = H * W, h = s.hint;
+  let targets = [];
+  if (Array.isArray(h)) return strikeMove(ix(h[1], h[2]), passable, seen);
+  if (h === "crown") return strikeMove(g.genPos[1], passable, seen);
+  if (h === "hunt") {
+    const eg = g.genPos[1];
+    if (eg >= 0 && seen(eg)) return strikeMove(eg, passable, seen);
+    for (let i = 0; i < n; i++) if (!seen(i) && passable[i]) targets.push(i);
+  }
+  if (!targets.length)            // "expand", or nothing left to explore: nearest empty land
+    for (let i = 0; i < n; i++)
+      if (seen(i) && passable[i] && g.owner[i] < 0 && !g.castle[i] && g.armies[i] === 0) targets.push(i);
+  return targets.length ? flowMove(targets, passable, seen) : PASS;
+}
+
+function nextAction() {
+  const s = curStep();
+  if (s.sel) return { kind: "sel", src: cellOf(s.sel) };
+  if (s.wait) return { kind: "wait" };
+  if (s.move) { const [src, , d] = moveCells(s.move); return { kind: "move", src, d }; }
+  const a = hintFor(s);
+  return a.pass ? { kind: "pass" } : { kind: "move", src: ix(a.r, a.c), d: a.dir };
+}
+
+function perform(a) {
+  if (a.kind === "sel") { app.sel = a.src; advance(); render(); }
+  else if (a.kind === "wait") playTurn(PASS, false);
+  else if (a.kind === "pass") { if (!app.L.tick) playTurn(PASS, false); }
+  else { app.sel = a.src; doMove(a.src, a.d); }
+}
+
+async function showMe() {
+  if (app.phase !== "play" || app.busy) return;
+  const a = nextAction();
+  if (a.kind === "pass")
+    nudge(app.L.tick ? "Nothing worth sending yet — let your soldiers build up."
+                     : "Nothing worth moving yet, so: wait a turn for more soldiers.");
+  if (a.kind === "move" && app.sel !== a.src) {     // point at the tile first, then move
+    app.busy = true; app.sel = a.src; render();
+    await sleep(450);
+    app.busy = false;
+    if (app.phase !== "play") return;
+  }
+  perform(a);
+}
+
+/* ---------------- turns ---------------- */
+
+function botAct() {
+  const g = app.G, kind = app.L.bot;
+  if (!kind || g.genPos[1] < 0) return PASS;          // lesson enemies are asleep
+  const obs = observe(g, 1);
+  if (kind === "sleepy") return g.time % 3 === 2 ? expander(obs) : PASS;
+  return kind === "hunter" ? hunter(obs) : expander(obs);
+}
+
+function describe(r) {
+  if (r.p === 0) {
+    if (r.kind === "stack") return { text: `Stacked **${r.sent}** onto ${r.before} → **${r.after}**` };
+    if (r.wasGeneral && r.won) return { text: "**Their general is yours** — and so is every blue tile.", cls: "ev" };
+    if (r.prevOwner < 0 && !r.wasCastle && r.def === 0) return { text: `Marched **${r.sent}** into empty land` };
+    const what = r.wasGeneral ? "their general" : r.wasCastle ? "the castle" : r.prevOwner === 1 ? "a blue tile" : "a tile";
+    return r.won
+      ? { text: `Hit ${what} (${r.def}) with ${r.sent} → **taken**, ${r.left} left`, cls: r.wasCastle ? "ev" : "" }
+      : { text: `Hit ${what} (${r.def}) with ${r.sent} → **held**, ${r.left} left` };
+  }
+  if (r.wasGeneral && r.won) return { text: "Blue took **your general**.", cls: "hit" };
+  return r.won
+    ? { text: `Blue hit your ${r.def} with ${r.sent} → **lost** the tile`, cls: "hit" }
+    : { text: `Blue hit your ${r.def} with ${r.sent} → **held**, ${r.left} left`, cls: "hit" };
+}
+
+function updateSeen() {
+  const g = app.G, lines = [];
+  if (g.genPos[1] < 0) return lines;
+  const vis = app.L.fog ? visibility(g, 0) : null, seen = i => !vis || vis[i] === 1;
+  if (!app.seenEnemy)
+    for (let i = 0; i < H * W; i++)
+      if (g.owner[i] === 1 && seen(i)) {
+        app.seenEnemy = true;
+        if (vis) lines.push({ text: "**Blue spotted.**", cls: "ev" });
+        break;
+      }
+  if (!app.seenGeneral && seen(g.genPos[1])) {
+    app.seenGeneral = true;
+    if (vis) lines.push({ text: "**Their general is in sight.**", cls: "ev" });
+  }
+  return lines;
+}
+
+function popGrowth(inc) {
+  if (!inc) return;
+  const vis = app.L.fog ? visibility(app.G, 0) : null, pops = [];
+  for (let i = 0; i < H * W; i++) {
+    if (!inc[i] || (vis && !vis[i])) continue;
+    cells[i].pop.textContent = "+" + inc[i];
+    pops.push(cells[i].pop);
+  }
+  pops.forEach(p => p.classList.remove("go"));
+  void $("board").offsetWidth;                      // restart the animation
+  pops.forEach(p => p.classList.add("go"));
+}
+
+function playTurn(mine, scripted) {
+  const g = app.G, out = step(g, [mine, botAct()]);
+  const lines = [], r0 = out.res[0], r1 = out.res[1];
+  if (r0) { app.last = r0; if (!app.L.tick || r0.kind === "attack" && r0.def > 0) lines.push(describe(r0)); }
+  if (r1 && r1.kind === "attack" && r1.prevOwner === 0) lines.push(describe(r1));
+  if (out.payday) lines.push({ text: `Turn ${g.time}: **payday** — every tile you own +1.`, cls: "ev" });
+  lines.push(...updateSeen());
+  if (lines.length) app.lines = lines.slice(-3);
+
+  if (!app.L.tick) {                                // turn-based: selection rides with the army
+    if (r0) app.sel = g.owner[r0.dst] === 0 ? r0.dst : r0.src;
+    if (app.sel >= 0 && g.owner[app.sel] !== 0) app.sel = -1;
+  } else if (app.sel >= 0 && !app.queue.length && g.owner[app.sel] !== 0) {
+    app.sel = -1;
+  }
+  popGrowth(out.inc);
+  if (scripted && app.phase === "play") nextStep();
+  advance();
+  checkEnd();
+  render();
+}
+
+function tick() {
+  if (app.phase !== "play") { stopClock(); return; }
+  playTurn(app.queue.shift() || PASS, false);
+}
+
+function doMove(src, d) {
+  const g = app.G;
+  const act = { pass: 0, r: rowOf(src), c: colOf(src), dir: d, split: app.splitNext ? 1 : 0 };
+  const dst = ix(act.r + DR[d], act.c + DC[d]);
+  if (app.L.tick) {                                 // real time: queue it; the selection runs ahead
+    app.splitNext = false;
+    app.queue.push(act);
+    app.sel = dst;
+    if (!app.running) startClock(); else render();
+    return;
+  }
+  if (!moveIsValid(g, 0, act)) {
+    nudge(g.mountain[dst] ? "That's a **mountain** — nothing can cross it."
+                          : "Only **1** soldier there, and 1 always stays behind. Pick a tile with 2 or more.");
+    return;
+  }
+  app.splitNext = false;
+  const s = curStep();
+  const scripted = !!s.move && moveCells(s.move)[0] === src && moveCells(s.move)[2] === d;
+  playTurn(act, scripted);
+}
+
+/* ---------------- input ---------------- */
+
+function onTap(i, viaKey = false) {
+  if (app.phase !== "play" || app.busy) return;
+  const g = app.G, s = curStep();
+  if (s.sel) {
+    if (i === cellOf(s.sel)) { app.sel = i; advance(); render(); }
+    else nudge("Tap the **glowing** tile.");
+    return;
+  }
+  if (s.move) {
+    const [src, dst, d] = moveCells(s.move);
+    if (i === src && !viaKey) { app.sel = i; render(); return; }
+    if (app.sel === src && i === dst) { doMove(src, d); return; }
+    nudge(app.sel === src ? "Not that one — tap the **glowing** tile." : "First tap the **glowing** tile to pick it up.");
+    return;
+  }
+  if (s.wait) { nudge("For now, just press **Wait a turn**."); return; }
+
+  const h = app.sel;
+  if (h === i && !viaKey) { app.sel = -1; render(); return; }       // tap it again to put it down
+  if (h >= 0) {
+    const d = adjacentDir(h, i);
+    if (d >= 0) {
+      const { seen } = playerView();
+      if (g.mountain[i] && seen(i)) { nudge("That's a **mountain** — nothing can cross it."); return; }
+      const canSend = (g.owner[h] === 0 && g.armies[h] > 1) || (app.L.tick && app.queue.length > 0);
+      if (canSend) { doMove(h, d); return; }
+      if (g.owner[i] === 0 && !viaKey) { app.sel = i; render(); return; }
+      nudge("Only **1** soldier there, and 1 always stays behind. Pick a tile with 2 or more.");
+      return;
+    }
+  }
+  if (viaKey) return;
+  if (g.owner[i] === 0) { app.sel = i; render(); return; }
+  nudge(h < 0 ? "Pick up one of your **red** tiles first." : "You can only move to a tile **next to** your gold one.");
+}
+
+function waitTurn() {
+  if (app.phase !== "play" || app.busy || app.L.tick) return;
+  const s = curStep();
+  if (s.sel || s.move) { nudge("Follow the **glowing** tile for now."); return; }
+  playTurn(PASS, false);
+}
+
+function nudge(text) {
+  $("nudge").innerHTML = md(text);
+  clearTimeout(app.nudgeTimer);
+  app.nudgeTimer = setTimeout(() => { $("nudge").textContent = ""; }, 4200);
+}
+
+/* ---------------- lesson flow ---------------- */
+
+function nextStep() { app.step++; app.stepLast = app.last; app.lastSay = null; }
+
+function advance() {
+  const L = app.L;
+  while (app.phase === "play" && app.step < L.steps.length) {
+    const s = L.steps[app.step];
+    const ok = s.sel ? app.sel === cellOf(s.sel) : s.wait ? s.wait() : s.goal ? s.goal() : false;
+    if (!ok) break;
+    nextStep();
+  }
+  if (app.phase === "play" && app.step >= L.steps.length) complete();
+}
+
+function checkEnd() {
+  if (app.phase !== "play") return;
+  const g = app.G;
+  let f = app.L.fail ? app.L.fail() : null;
+  if (!f && g.winner === 1)
+    f = ["Your general fell", "Blue walked onto your crown. **Keep some soldiers at home**, and watch for blue stacks near your general."];
+  if (!f && g.draw)
+    f = ["Out of turns", `Turn ${g.time} and both generals still stand. **Gather one big stack and go for the crown** sooner.`];
+  if (f) {
+    app.phase = "lost"; app.failMsg = f; stopClock(); app.queue = [];
+    clearTimeout(app.cardTimer);
+    app.cardTimer = setTimeout(() => showCard("lose"), 800);
+  }
+}
+
+function complete() {
+  app.phase = "won"; stopClock(); app.queue = [];
+  if (app.k < 8) { progress.done[app.k] = true; saveProgress(); }
+  renderTrack();
+  clearTimeout(app.cardTimer);
+  app.cardTimer = setTimeout(() => showCard("win"), app.L.tick ? 1200 : 700);
+}
+
+function startClock() {
+  if (app.running || app.phase !== "play" || !app.L.tick) return;
+  app.running = true;
+  app.timer = setInterval(tick, app.L.tick);
+  render();
+}
+function stopClock() { app.running = false; clearInterval(app.timer); app.timer = null; }
+
+function startLesson(k) {
+  stopClock();
+  clearTimeout(app.cardTimer);
+  $("overlay").hidden = true;
+  app.k = k;
+  app.L = k < 8 ? LESSONS[k] : freeLesson();
+  app.G = app.L.gen ? generateMap(app.L.gen[0], app.L.gen[1]) : parseMap(app.L.map);
+  app.G.cap = app.L.cap || 0;
+  Object.assign(app, {
+    step: 0, stepLast: null, last: null, sel: -1, queue: [], splitNext: false, phase: "play",
+    busy: false, seenEnemy: false, seenGeneral: false, lines: [], lastSay: null, failMsg: null
+  });
+  updateSeen();
+  buildBoard();
+  $("nudge").textContent = "";
+  advance();
+  render();
+  renderTrack();
+}
+
+/* ---------------- rendering ---------------- */
+
+let cells = [];
+function buildBoard() {
+  const b = $("board");
+  b.innerHTML = "";
+  b.parentElement.style.setProperty("--cols", W);         // the frame and the cells both size off it
+  b.style.gridTemplateColumns = `repeat(${W}, 1fr)`;
+  cells = [];
+  for (let i = 0; i < H * W; i++) {
+    const el = document.createElement("div");
+    const n = document.createElement("b"), fc = document.createElement("i"), pop = document.createElement("i");
+    n.className = "n"; fc.className = "fc"; pop.className = "pop";
+    el.append(n, fc, pop);
+    el.addEventListener("click", () => onTap(i));
+    b.appendChild(el);
+    cells.push({ el, n, fc, pop, cls: null, num: null, f: null });
+  }
+}
+
+function renderBoard() {
+  const g = app.G, L = app.L, n = H * W, playing = app.phase === "play";
+  const vis = L.fog && playing ? visibility(g, 0) : null;          // the fog lifts when it's over
+  const seen = i => !vis || vis[i] === 1;
+  const s = curStep();
+  let pulse = -1, mark = -1;
+  if (playing) {
+    if (s.sel) pulse = cellOf(s.sel);
+    else if (s.move) { const [src, dst] = moveCells(s.move); pulse = app.sel === src ? dst : src; }
+    if (s.mark) { const m = s.mark(); if (m >= 0 && seen(m)) mark = m; }
+  }
+  const tgt = new Uint8Array(n), fc = new Int8Array(n);
+  if (playing && app.sel >= 0) {
+    const h = app.sel, mineNow = g.owner[h] === 0;
+    const canSend = (mineNow && g.armies[h] > 1) || (L.tick && app.queue.length > 0);
+    const send = mineNow ? armyToMove(g.armies[h], app.splitNext ? 1 : 0) : 0;
+    if (canSend)
+      for (let d = 0; d < 4; d++) {
+        const r = rowOf(h) + DR[d], c = colOf(h) + DC[d];
+        if (!inB(r, c)) continue;
+        const j = ix(r, c);
+        if (g.mountain[j] && seen(j)) continue;
+        tgt[j] = 1;
+        if (send > 0 && g.owner[j] !== 0 && seen(j) && g.armies[j] > 0) fc[j] = send > g.armies[j] ? 1 : -1;
+      }
+  }
+  const queued = new Uint8Array(n);
+  for (const q of app.queue) { const r = q.r + DR[q.dir], c = q.c + DC[q.dir]; if (inB(r, c)) queued[ix(r, c)] = 1; }
+
+  for (let i = 0; i < n; i++) {
+    const cell = cells[i];
+    let cls = "cell", num = "";
+    if (!seen(i)) cls += g.mountain[i] || g.castle[i] ? " fs" : " fog";
+    else if (g.mountain[i]) cls += " mtn";
+    else {
+      if (g.owner[i] === 0) cls += " you"; else if (g.owner[i] === 1) cls += " bot";
+      if (g.general[i]) cls += " gen"; else if (g.castle[i]) cls += " cas";
+      if (g.armies[i] > 0) num = String(g.armies[i]);
+    }
+    if (i === app.sel && playing) cls += " sel";
+    else if (tgt[i]) cls += " tgt";
+    if (queued[i]) cls += " q";
+    if (i === pulse) cls += " pulse";
+    if (i === mark) cls += " obj";
+    const f = fc[i] === 1 ? "✓" : fc[i] === -1 ? "✗" : "";
+    if (cell.cls !== cls) { cell.el.className = cls; cell.cls = cls; }
+    if (cell.num !== num) { cell.n.textContent = num; cell.num = num; }
+    if (cell.f !== f) { cell.fc.textContent = f; cell.fc.className = f ? (f === "✓" ? "fc win" : "fc lose") : "fc"; cell.f = f; }
+  }
+}
+
+function renderCoach() {
+  const L = app.L, k = app.k;
+  const mode = L.tick
+    ? `<span class="chip rt">Real time · a turn every ${L.tick / 1000} s</span>`
+    : '<span class="chip">Turn-based · the game waits for you</span>';
+  const who = { sleepy: "Sleepy Expander", expander: "Expander", hunter: "Hunter" }[L.bot];
+  const head = L.free ? `Free play ${mode} <span>vs ${who}</span>`
+                      : `Lesson ${k + 1} of 8 ${mode} <span>Earns ${RANKS[k + 1]}</span>`;
+  if ($("eyebrow").dataset.v !== head) { $("eyebrow").innerHTML = head; $("eyebrow").dataset.v = head; }
+  $("title").textContent = L.title;
+
+  let text;
+  if (app.phase === "won") text = L.free ? `**You win** — their general fell on turn ${app.G.time}.` : L.done;
+  else if (app.phase === "lost") text = app.failMsg[1];
+  else { const s = curStep(); text = typeof s.say === "function" ? s.say() : s.say; }
+  if (text !== app.lastSay) { $("say").innerHTML = md(text); app.lastSay = text; }
+
+  const dots = $("dots"), total = L.steps.length;
+  if (total > 1) {
+    const done = app.phase === "won" ? total : app.step;
+    let html = "";
+    for (let i = 0; i < total; i++) html += `<i class="${i < done ? "on" : i === done ? "now" : ""}"></i>`;
+    html += `<span>${app.phase === "won" ? "Complete" : `Step ${done + 1} of ${total}`}</span>`;
+    dots.innerHTML = html;
+    dots.hidden = false;
+  } else dots.hidden = true;
+}
+
+function renderControls() {
+  const L = app.L, playing = app.phase === "play", s = curStep();
+  $("wait").hidden = !!L.tick || app.k === 0;
+  $("wait").disabled = !playing;
+  $("wait").classList.toggle("beckon", playing && !!s.wait);
+  $("pause").hidden = !L.tick;
+  $("pause").disabled = !playing;
+  $("pause").textContent = app.running ? "Pause" : app.G.time ? "Resume" : "Start";
+  $("half").hidden = !(app.k >= 6);
+  $("half").setAttribute("aria-pressed", app.splitNext ? "true" : "false");
+  const won = app.phase === "won" && !L.free;
+  $("showme").hidden = won;
+  $("showme").disabled = !playing;
+  $("next").hidden = !won;
+  if (won) $("next").textContent = app.k < 7 ? `Next: ${LESSONS[app.k + 1].title} →` : "Free play →";
+  $("newgame").hidden = !L.free;
+  $("restart").hidden = !!L.free;
+  $("setup").hidden = !L.free;
+}
+
+function renderReadout() {
+  const lines = app.lines.length ? app.lines : [{ text: "Nothing yet — make your first move." }];
+  $("readout").innerHTML = '<span class="lbl">Last turn</span>' +
+    lines.map(l => `<span class="${l.cls || ""}">${md(l.text)}</span>`).join("");
+}
+
+function renderStats() {
+  const g = app.G, enemy = g.genPos[1] >= 0;
+  const cols = enemy ? ['<span class="you">You</span>', '<span class="bot">Blue</span>'] : ['<span class="you">You</span>', ""];
+  const row = (label, a, b) => `<span>${label}</span><span>${a}</span><span>${b}</span>`;
+  $("stats").innerHTML =
+    row("Turn", `<b>${g.time}</b>`, "") +
+    row("", cols[0], cols[1]) +
+    row("Soldiers", `<b>${armyOf(0)}</b>`, enemy ? `<b>${armyOf(1)}</b>` : "") +
+    row("Tiles", `<b>${landOf(0)}</b>`, enemy ? `<b>${landOf(1)}</b>` : "");
+}
+
+function render() { renderBoard(); renderCoach(); renderControls(); renderReadout(); renderStats(); }
+
+function renderTrack() {
+  const t = $("track");
+  t.innerHTML = "";
+  for (let k = 0; k < 8; k++) {
+    const b = document.createElement("button");
+    const open = unlocked(k);
+    b.type = "button";
+    b.className = "badge" + (progress.done[k] ? " done" : "") + (k === app.k ? " cur" : "") + (open ? "" : " locked");
+    b.innerHTML = `<span class="no">${k + 1}</span>${insignia(k + 1)}`;
+    b.title = `Lesson ${k + 1}: ${LESSONS[k].title} — earns ${RANKS[k + 1]}${open ? "" : " (locked)"}`;
+    b.setAttribute("aria-label", b.title);
+    if (!open) b.setAttribute("aria-disabled", "true");
+    if (k === app.k) b.setAttribute("aria-current", "step");
+    b.addEventListener("click", () => open ? startLesson(k)
+      : nudge(`Lesson ${k + 1} unlocks when you finish lesson ${k}.`));
+    t.appendChild(b);
+  }
+  const f = document.createElement("button");
+  const freeOpen = unlocked(8);
+  f.type = "button";
+  f.className = "badge free" + (app.k === 8 ? " cur" : "") + (freeOpen ? "" : " locked");
+  f.textContent = "Free play";
+  f.title = freeOpen ? "Free play: pick your opponent, board and speed" : "Free play unlocks when you finish lesson 8";
+  if (!freeOpen) f.setAttribute("aria-disabled", "true");
+  f.addEventListener("click", () => freeOpen ? startLesson(8) : nudge("Free play unlocks when you finish lesson 8."));
+  t.appendChild(f);
+
+  $("unlock").hidden = progress.unlockAll || progress.done.every(Boolean);
+  const r = rankIndex();
+  $("rank").innerHTML = `${insignia(r)} Rank <b>${RANKS[r]}</b>`;
+}
+
+/* ---------------- the promotion / retry card ---------------- */
+
+function showCard(kind) {
+  const card = $("card"), k = app.k, L = app.L;
+  let html;
+  if (kind === "win" && L.free) {
+    html = `<p class="kick">Victory</p><h3 id="card-title">You win</h3>
+      <p>Their general fell on turn ${app.G.time}.</p>
+      <div class="row"><button class="btn primary" data-act="again">New game</button>
+      <button class="btn" data-act="close">Look at the board</button></div>`;
+  } else if (kind === "win") {
+    const next = k < 7
+      ? `<button class="btn primary" data-act="next">Next: ${esc(LESSONS[k + 1].title)} →</button>`
+      : '<button class="btn primary" data-act="free">Free play →</button>';
+    html = `${insignia(k + 1, "ins")}<p class="kick">Promoted</p><h3 id="card-title">${RANKS[k + 1]}</h3>
+      <p>${md(L.done)}</p>
+      <div class="row">${next}<button class="btn" data-act="again">Play it again</button>
+      <button class="btn" data-act="close">Look at the board</button></div>`;
+  } else {
+    html = `<p class="kick">${L.free ? "Defeat" : "Not this time"}</p><h3 id="card-title">${esc(app.failMsg[0])}</h3>
+      <p>${md(app.failMsg[1])}</p>
+      <div class="row"><button class="btn primary" data-act="again">${L.free ? "New game" : "Try again"}</button>
+      <button class="btn" data-act="close">Look at the board</button></div>`;
+  }
+  card.className = "card" + (kind === "lose" ? " lose" : "");
+  card.innerHTML = html;
+  $("overlay").hidden = false;
+  card.querySelector("button").focus();
+}
+const hideCard = () => { $("overlay").hidden = true; };
+
+$("card").addEventListener("click", e => {
+  const act = e.target.closest("button")?.dataset.act;
+  if (act === "next") startLesson(app.k + 1);
+  else if (act === "free") startLesson(8);
+  else if (act === "again") startLesson(app.k);
+  else if (act === "close") hideCard();
+});
+$("overlay").addEventListener("click", e => { if (e.target === $("overlay")) hideCard(); });
+
+/* ---------------- controls ---------------- */
+
+$("showme").addEventListener("click", showMe);
+$("next").addEventListener("click", () => startLesson(app.k < 7 ? app.k + 1 : 8));
+$("wait").addEventListener("click", waitTurn);
+$("pause").addEventListener("click", () => {
+  if (app.running) { stopClock(); render(); } else startClock();
+});
+$("half").addEventListener("click", () => { app.splitNext = !app.splitNext; render(); });
+$("restart").addEventListener("click", () => startLesson(app.k));
+$("newgame").addEventListener("click", () => startLesson(8));
+$("unlock").addEventListener("click", () => { progress.unlockAll = true; saveProgress(); renderTrack(); });
+
+for (const [id, key, parse] of [["f-bot", "bot", String], ["f-size", "size", Number],
+                                ["f-tick", "tick", Number], ["f-fog", "fog", v => v === "1"]])
+  $(id).addEventListener("change", e => { app.free[key] = parse(e.target.value); startLesson(8); });
+
+const KEYS = { ArrowUp: 0, ArrowDown: 1, ArrowLeft: 2, ArrowRight: 3, w: 0, s: 1, a: 2, d: 3, W: 0, S: 1, A: 2, D: 3 };
+document.addEventListener("keydown", e => {
+  if (!$("overlay").hidden) { if (e.key === "Escape") hideCard(); return; }
+  if (e.target.closest && e.target.closest("select")) return;
+  if (e.key in KEYS) {
+    e.preventDefault();
+    if (app.sel < 0) { nudge("Pick up one of your **red** tiles first."); return; }
+    const r = rowOf(app.sel) + DR[KEYS[e.key]], c = colOf(app.sel) + DC[KEYS[e.key]];
+    if (inB(r, c)) onTap(ix(r, c), true);
+    return;
+  }
+  if (e.target.closest && e.target.closest("button")) return;   // Space/Enter belong to the button
+  if (e.key === " ") { e.preventDefault(); if (app.L.tick) $("pause").click(); else waitTurn(); }
+  else if (e.key === "z" || e.key === "Z") { app.splitNext = !app.splitNext; render(); }
+  else if (e.key === "Escape") { app.queue = []; app.sel = -1; render(); }
+});
+
+// start on the first lesson not yet passed
+{
+  const next = progress.done.findIndex(d => !d);
+  startLesson(next === -1 ? 8 : next);
+}
+
+// hook for automated play-through checks; harmless for players
+window.bootcamp = { app, startLesson, nextAction, perform, tick, LESSONS };
+</script>
+</body>
+</html>

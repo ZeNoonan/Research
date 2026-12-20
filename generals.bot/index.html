@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Generals in Ten Minutes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -264,6 +269,8 @@ footer{border-top:1px solid var(--rule);padding-top:18px;margin-top:10px;
 footer a{color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
 
@@ -317,6 +324,8 @@ footer a{color:var(--ink-2)}
 
 <section>
   <div class="sec-head prose"><p class="kicker">Play it</p><h2>You are red. The bot is blue.</h2></div>
+  <p class="prose"><strong>Never played?</strong> <a href="bootcamp/">Generals Boot Camp</a>
+  teaches it step by step — guided moves first, then a real game.</p>
   <p class="prose">Tap one of your tiles, then tap a neighbour to send armies
   there. On a keyboard use the arrow keys — they queue a whole path, one step
   per turn, exactly like the real game. Your first move starts the clock.</p>
@@ -595,6 +604,8 @@ cap     1200 turns        deathtouch 800</p>
 <section>
   <div class="sec-head prose"><p class="kicker">Next</p><h2>Where to go from here</h2></div>
   <ul class="links prose">
+    <li><a href="bootcamp/">Generals Boot Camp</a>
+      <span>Learn to play by doing: eight short lessons, from guided first moves to a full real-time game against the bot.</span></li>
     <li><a href="https://generals.io">generals.io</a>
       <span>The original game, against humans. Half an hour here teaches more than any guide.</span></li>
     <li><a href="https://github.com/strakam/generals-bots">strakam/generals-bots</a>
@@ -1260,3 +1271,5 @@ document.addEventListener("keydown", e => {
 
 newGame();
 </script>
+</body>
+</html>
