@@ -1098,6 +1098,16 @@ def main() -> int:
                         == ("2025-10-02", "agreed")
                         and tuple(log.loc["3", ["result", "note"]])
                         == ("mismatch", "LGT 4, not 5"))
+        # A split round: only the priced fixture's clubs can be drawn.
+        split = pd.read_csv(data / "season_2025.csv")
+        r18 = split.index[split["round"] == 18]
+        split.loc[r18[1:], "closing_line"] = np.nan
+        split.to_csv(data / "season_2025.csv", index=False)
+        priced = {split.at[r18[0], "home"], split.at[r18[0], "away"]}
+        passed &= check("a split round draws only a club whose match is priced",
+                        spot_check.draw(2025, 18, today="2025-12-01") in priced)
+        log = spot_check.load_log()
+        log[log["round"] != "18"].to_csv(data / "spot_checks.csv", index=False)
         site = build_site.spot_check_section(2025)
         passed &= check("the site shows the latest round's card and every check",
                         "Spot check, round 17" in site and site.count("<tr><td>") == 16

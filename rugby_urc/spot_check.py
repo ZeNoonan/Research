@@ -12,7 +12,7 @@ Every draw, and whether you confirmed the check, is logged in
 The draw is random but reproducible. It is seeded by the season and round, and
 made from the clubs playing that round that have not been drawn yet this
 season, so every club comes up in turn before any comes up twice. Rerunning it
-gives the same club.
+gives the same club. Only clubs whose match that round is priced are drawn.
 
 Run::
 
@@ -54,10 +54,12 @@ def draw(year: int, rnd: int, today: str | None = None) -> str:
     if len(done):
         return done["team"].iloc[0]
     season = season_report.load_season(year)
-    playing = season[season["round"] == rnd]
+    # Only clubs whose match this round is priced: a split round's later
+    # fixtures (round 8's two in February) have no card to check yet.
+    playing = season[(season["round"] == rnd) & season["line"].notna()]
     clubs = sorted(set(playing["home"]) | set(playing["away"]))
     if not clubs:
-        raise ValueError(f"{season_report.season_label(year)} has no round {rnd} fixtures")
+        raise ValueError(f"{season_report.season_label(year)} has no priced round {rnd} fixtures")
     drawn = set(log.loc[log["season"] == str(year), "team"])
     pool = [c for c in clubs if c not in drawn] or clubs
     team = random.Random(f"{year}-{rnd}").choice(pool)
