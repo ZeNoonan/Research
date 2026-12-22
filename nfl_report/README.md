@@ -10,9 +10,9 @@
    Ravens @ Bengals (8:15pm ET):** week 16's pro-football-reference rows,
    **all 16 games including Christmas Eve's and Christmas Day's**, with
    `TOW`/`TOL`, plus a fresh nflverse export.
-2. **When convenient:** slips for week 15's Saturday to Monday bets, if placed
-   (only Thursday's Chargers +10.5 is logged). Every earlier week is complete
-   (week 12's Wednesday Packers +2.5 and all of week 13 were not bet).
+2. **When convenient:** whether you bet week 15's Titans +1.5 (won 20–14); if
+   so, its slip. Every other bet is in (week 12's Wednesday Packers +2.5 and
+   all of week 13 were not bet).
 
 ### Every week, to keep 2026–27 running
 
