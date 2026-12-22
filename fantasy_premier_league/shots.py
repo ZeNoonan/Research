@@ -33,7 +33,8 @@ actually played for.
 
 What is left over is settled on **minutes**: fbref's ``90s`` times 90
 against FPL's minutes, at the same club, accepted only when exactly one
-unclaimed candidate is within ``MINUTES_TOL``. That is what catches the
+unclaimed candidate is within ``MINUTES_TOL`` plus ``MINUTES_PER_GAME`` for
+each gameweek he has played. That is what catches the
 nicknames no amount of string matching will — fbref's *Beto* is FPL's
 *norberto bercique gomes betuncal*, its *Costinha* is *joão pedro loureiro
 da costa*.
@@ -92,8 +93,9 @@ XG_DECIMALS = 4
 # rounding; the two sources also differ on whether stoppage time counts.
 MINUTES_TOL = 10
 
-# The audit allows a pair this many more minutes for every gameweek the
-# player has played. The two counts drift apart by about a minute an
+# A pair is allowed this many more minutes for every gameweek the player has
+# played, both when the audit checks it and when a nickname is matched on
+# minutes alone. The two counts drift apart by about a minute an
 # appearance, mostly over stoppage time, so a regular's season total can sit
 # further off than a debutant's with nothing wrong. Through GW10 no correct
 # pair was more than 1.7 a game out; a wrong match, or a week missing from
@@ -356,7 +358,9 @@ def _minutes_pairs(fb: pd.DataFrame, fpl: pd.DataFrame,
     FPL carries, so nothing string-based will find them. What does find them
     is that both sources counted the same man's minutes. Accepted only when
     the club agrees and exactly one unclaimed player is close enough, so a
-    guess is never made between two.
+    guess is never made between two. Close enough grows with games played,
+    as in the audit: on a flat ``MINUTES_TOL`` Costinha came unmatched at
+    GW16, 13 minutes out over fourteen games.
     """
     by_element = fpl.set_index("element")
     for i in sorted(left):
@@ -364,7 +368,7 @@ def _minutes_pairs(fb: pd.DataFrame, fpl: pd.DataFrame,
         cand = [e for e in free
                 if by_element.at[e, "team"] in f["squads"]
                 and abs(by_element.at[e, "minutes"] - f["fb_minutes"])
-                <= MINUTES_TOL]
+                <= MINUTES_TOL + MINUTES_PER_GAME * by_element.at[e, "games"]]
         if len(cand) == 1:
             yield i, cand[0]
 
@@ -450,7 +454,8 @@ def weekly(data_dir: str | Path = HERE / "data" / "2026-27") -> pd.DataFrame:
                       fb_minutes=("fb_minutes", "sum")))
     fpl_totals = (fpl_weekly.groupby("element", as_index=False)
                   .agg(name=("name", "first"), team=("team", "first"),
-                       position=("Position", "first"), minutes=("minutes", "sum")))
+                       position=("Position", "first"), minutes=("minutes", "sum"),
+                       games=("minutes", lambda m: int((m > 0).sum()))))
     join = match_rows(fb_totals, fpl_totals)
 
     key = join.set_index(FBREF_ID)["element"]
