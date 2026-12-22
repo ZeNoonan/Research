@@ -57,3 +57,9 @@ week,home,away,kind,side,line,odds,stake,result,note,created,id
 14,Panthers,Saints,single,Saints,5.5,1.9,25,L,,2026-12-13T12:00:02.000Z,w14-saints
 14,Raiders,Chargers,single,Chargers,2.5,2.07,25,W,,2026-12-13T12:00:03.000Z,w14-chargers
 15,Chargers,49ers,single,Chargers,10.5,1.944,10,W,,2026-12-17T12:00:00.000Z,w15-chargers
+15,Eagles,Seahawks,single,Eagles,11.5,1.901,10,W,,2026-12-19T12:00:00.000Z,w15-eagles
+15,Commanders,Falcons,single,Falcons,5.5,1.893,10,W,,2026-12-20T12:00:00.000Z,w15-falcons
+15,Buccaneers,Saints,single,Saints,6.5,1.926,10,W,,2026-12-20T12:00:01.000Z,w15-saints
+15,Steelers,Ravens,single,Ravens,2.5,1.935,10,W,,2026-12-20T12:00:02.000Z,w15-ravens
+15,Raiders,Broncos,single,Broncos,-6.5,1.9,10,L,,2026-12-20T12:00:03.000Z,w15-broncos
+15,Chiefs,Patriots,single,Chiefs,-10.5,1.91,10,L,,2026-12-21T12:00:00.000Z,w15-chiefs
