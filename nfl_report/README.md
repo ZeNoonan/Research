@@ -6,12 +6,13 @@
 
 ### ⚠️ Needed now
 
-1. **After Monday 21 Dec's Patriots @ Chiefs, before Thursday 24 Dec's
-   Texans @ Eagles (8:15pm ET):** week 15's pro-football-reference rows,
-   **all 16 games including Thursday's and Saturday's**, with `TOW`/`TOL`,
-   plus a fresh nflverse export. Week 16 then has three Christmas Day games.
-2. Nothing else outstanding: every week's bets are in (week 12's Wednesday
-   Packers +2.5 and all of week 13 were not bet).
+1. **After Monday 28 Dec's Giants @ Lions, before Thursday 31 Dec's
+   Ravens @ Bengals (8:15pm ET):** week 16's pro-football-reference rows,
+   **all 16 games including Christmas Eve's and Christmas Day's**, with
+   `TOW`/`TOL`, plus a fresh nflverse export.
+2. **When convenient:** slips for week 15's Saturday to Monday bets, if placed
+   (only Thursday's Chargers +10.5 is logged). Every earlier week is complete
+   (week 12's Wednesday Packers +2.5 and all of week 13 were not bet).
 
 ### Every week, to keep 2026–27 running
 
