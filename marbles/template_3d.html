@@ -233,6 +233,9 @@ details li { margin: 4px 0; }
     function yS(lv) { return (lv - 0.12) * H; }   // marble on a start ring's floor
     function yF(lv) { return (lv - 0.4) * H; }    // marble dropping into a finish ring
     function colour(key) { return PC[key].colour; }
+    function levelOn(it, p) {   // the level an item fills on pillar p: a grey arc's end ring sits higher
+      return it.kind === "track" && p === it.start && it.startLevel ? it.startLevel : it.level;
+    }
 
     // Each item gets its own materials, so it can be lit up or toned down on its own.
     function material(hex, kind) {
@@ -416,7 +419,7 @@ details li { margin: 4px 0; }
     // ---- each kind of piece ----
     function trackShape(t) {
       var b = pxz(t.finish), a = t.cup ? gxz(t.cupAt) : pxz(t.start), f = frame2(a, b), L = t.level;
-      var y0 = yS(L), y1 = yF(L), ride, body = [], arrow = 0.5, extra = null, labelAt = null, p2, walls = 1;
+      var y0 = yS(t.startLevel || L), y1 = yF(L), ride, body = [], arrow = 0.5, extra = null, labelAt = null, p2, walls = 1;
       switch (t.piece) {
         case "s_darkblue":
           ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0.13 * Math.sin(2 * Math.PI * s)); }, 44), y0, y1);
@@ -508,7 +511,11 @@ details li { margin: 4px 0; }
         case "arc_grey": case "swoop_orange": {
           var grey = t.piece === "arc_grey", len = grey ? GEO.tail_length : GEO.spoon_length;
           var rise = grey ? GEO.tail_rise * H : 0.5 * H, power = grey ? 1.7 : 2;
-          var main = lift(sample(function (s) { return loc(a, f, s * f.L, 0); }, 24), y0, y1);
+          // the grey arc dips like a smile: steep out of its raised end ring, level at the middle ring
+          var main = grey ? sample(function (s) {
+            var q = loc(a, f, s * f.L, 0);
+            return V(q[0], y1 + (y0 - y1) * Math.pow(1 - s, 1.6), q[1]);
+          }, 24) : lift(sample(function (s) { return loc(a, f, s * f.L, 0); }, 24), y0, y1);
           var tail = sample(function (s) {
             var q = loc(a, f, f.L + s * len, 0);
             return V(q[0], y1 + rise * Math.pow(s, power), q[1]);
@@ -655,7 +662,9 @@ details li { margin: 4px 0; }
       var best = data.pillars[p].levels;
       data.items.forEach(function (it) {
         var on = it.kind === "track" ? [it.start, it.jump ? null : it.finish] : [it.pillar];
-        if (on.indexOf(p) >= 0 && it.level < lv && it.level > best) { best = it.level; }
+        if (on.indexOf(p) < 0) { return; }
+        var at = levelOn(it, p);
+        if (at < lv && at > best) { best = at; }
       });
       var funnel = data.items.some(function (it) { return it.kind === "single" && it.pillar === p && it.level === best && /^funnel/.test(it.piece); });
       return best * H + (funnel ? 0.3 * H : 0);
@@ -739,7 +748,7 @@ details li { margin: 4px 0; }
         var arm = add(g, new T.BoxGeometry(GEO.holder_arm, 0.025, 0.055), material(hex));
         arm.position.set(xz[0] + dir.x * GEO.holder_arm / 2, (L - 0.5) * H, xz[1] + dir.z * GEO.holder_arm / 2);
         arm.rotation.y = -Math.atan2(dir.z, dir.x);
-        var below = data.items.filter(function (t) { return t.kind === "track" && t.start === it.pillar && t.level === L - 1; })[0];
+        var below = data.items.filter(function (t) { return t.kind === "track" && t.start === it.pillar && levelOn(t, it.pillar) === L - 1; })[0];
         var centre = V(xz[0] + dir.x * 0.24, yS(L - 1) + 0.05, xz[1] + dir.z * 0.24);
         wheel(g, centre, V(-dir.z, 0, dir.x), 0.085, below ? below.id : null);
       } else if (/^funnel|^cup/.test(it.piece)) {
@@ -750,7 +759,7 @@ details li { margin: 4px 0; }
     }
     function buildTrack(it) {
       var g = newGroup(it), shape = trackShape(it), hex = colour(it.piece);
-      if (it.start) { ring(g, it.start, it.level, hex); }
+      if (it.start) { ring(g, it.start, levelOn(it, it.start), hex); }
       if (!it.jump) { ring(g, it.finish, it.level, hex); }
       shape.body.forEach(function (pts) { if (pts.length > 1) { trough(g, pts, hex, shape.walls); } });
       if (shape.extra) { shape.extra(g); }
@@ -949,9 +958,10 @@ details li { margin: 4px 0; }
       var best = 0;
       items.forEach(function (it) {
         if (it.level > upto) { return; }
-        var lv = it.kind === "base" ? data.pillars[p].levels : it.level;
         var on = it.kind === "track" ? [it.start, it.jump ? null : it.finish] : [it.pillar];
-        if (on.indexOf(p) >= 0 && lv > best) { best = lv; }
+        if (on.indexOf(p) < 0) { return; }
+        var lv = it.kind === "base" ? data.pillars[p].levels : levelOn(it, p);
+        if (lv > best) { best = lv; }
       });
       return best;
     }

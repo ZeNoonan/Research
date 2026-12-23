@@ -25,9 +25,9 @@ SIDE_WORDS = {'front': 'in front of', 'back': 'behind', 'left': 'to the left of'
               'right': 'to the right of'}
 STAGE_LEDES = {
     1: 'The bases, then the bottom of the run, where every route ends: the last tracks into '
-       'both catch dishes, including the first blue dish.',
-    2: 'A brown squiggle, the first wheel track and two pink horseshoes.',
-    3: 'The busiest stage: the tan double dish, a curl, a grey arc and a swoop.',
+       'both catch dishes, including the first blue dish and the first grey arc.',
+    2: 'A brown squiggle, the first wheel track, a pink horseshoe and the second grey arc.',
+    3: 'The tan double dish, a curl and a swoop.',
     4: 'The second blue dish, the figure-8, the second wheel track, and two of Andrew\'s '
        'starts: the funnel on H and the cup in front of I.',
     5: 'The jump, a wheel holder and Andrew\'s other two starts: the funnel on G and the cup '
@@ -71,6 +71,16 @@ def nm(key):
 def ink_on(hex_colour):
     r, g, b = (int(hex_colour[i:i + 2], 16) for i in (1, 3, 5))
     return '#111' if 0.299 * r + 0.587 * g + 0.114 * b > 140 else '#fff'
+
+
+def on_top_of(p, level):
+    """Words for what pillar p holds at a level, for a ring that goes on top of it."""
+    item = FULL[p][level]
+    if item['kind'] == 'tube':
+        return f'the tube on {p}'
+    if item['kind'] in ('start', 'finish'):
+        return f'the {name(item["piece"])}\'s ring on {p}'
+    return f'the {name(item["piece"])} on {p}'
 
 
 def direction(a, b):
@@ -120,8 +130,10 @@ def track_text(t):
         return (f'{n}: one dish\'s ring on {pc(s)} (start), the other dish\'s ring on {pc(f)} '
                 f'(finish). The marble drops down {s} into the first dish.')
     if piece == 'arc_grey':
-        return (f'{n}: end ring on {pc(s)} (start), middle ring on {pc(f)} (finish). The tail '
-                f'curls up past {f}, out to {beyond}.')
+        return (f'{n}, last on this level: end ring on {pc(s)} (start) at level '
+                f'{D.start_level(t)}, one higher than its middle ring, so it goes on top of '
+                f'{on_top_of(s, t["level"])}. Middle ring on {pc(f)} (finish), at this level. '
+                f'The tail curls up past {f}, out to {beyond}.')
     if piece == 'swoop_orange':
         return (f'{n}: end ring on {pc(s)} (start), middle ring on {pc(f)} (finish). The spoon '
                 f'sticks out past {f}, to {beyond}.')
@@ -316,6 +328,7 @@ def level_items(level):
                           for p, (_, _, b) in D.PILLARS.items())
         items.append(('L1-bases', f' class="step" data-kind="bases" data-bases="{bases}"',
                       f'<b>Bases</b> where the map shows them: {words}.'))
+    raised = []   # a raised start ring goes on top of its pillar's ring at this level: last
     for t in D.TRACKS:
         if t['level'] == level:
             attrs = (f' class="step" data-kind="track" data-track="{t["id"]}" '
@@ -329,7 +342,11 @@ def level_items(level):
                 attrs += ' data-jump="1"'
             if t.get('bulge'):
                 attrs += f' data-bulge="{t["bulge"]}"'
-            items.append((f'{t["id"]}', attrs, track_text(t)))
+            if D.start_level(t) != level:
+                attrs += f' data-start-level="{D.start_level(t)}"'
+                raised.append((f'{t["id"]}', attrs, track_text(t)))
+            else:
+                items.append((f'{t["id"]}', attrs, track_text(t)))
     for p, lv, piece, extra in D.SINGLES:
         if lv == level:
             attrs = (f' class="step" data-kind="single" data-pillar="{p}" data-piece="{piece}" '
@@ -342,14 +359,16 @@ def level_items(level):
         items.append((f'L{level}-tubes', f' class="step" data-kind="tubes" data-pillars='
                                          f'"{" ".join(tubes)}" data-level="{level}"',
                       tubes_text(level, tubes)))
-    return items
+    return items + raised
 
 
 def level_note(level):
     """The quiet line under a level's heading: pillars resting on their bases, or finished."""
     resting = [p for p in D.PILLARS if 1 < level <= D.base_levels(p)]
     finished = [p for p in D.PILLARS if level > TOP[p]]
-    notes = []
+    early = [t for t in D.TRACKS if t['start'] and t['level'] < D.start_level(t) == level]
+    notes = [f'{t["start"]} already has the {name(t["piece"])}\'s end ring, from level '
+             f'{t["level"]}' for t in early]
     if resting:
         notes.append('nothing on ' + ', '.join(resting) + (' (its base fills this level)'
                                                           if len(resting) == 1 else
@@ -414,9 +433,10 @@ def narrate(start, path, stacks):
                                f'{t["finish"]}.'))
             pillar, above = t['finish'], t['level']
             continue
-        holders = [lv for lv in range(t['level'] + 1, above)
+        ring = D.start_level(t)
+        holders = [lv for lv in range(ring + 1, above)
                    if stacks[pillar].get(lv, {}).get('piece') == 'holder_purple']
-        if i == 0 and above == t['level'] + 1:
+        if i == 0 and above == ring + 1:
             how = f'It lands on the {n} on {pillar}'
         elif i == 0:
             how = f'It falls down {pillar} onto the {n}'
@@ -470,7 +490,8 @@ TIPS = {
     'twocup_white': 'A side cup droops: press its open cup fully down on the pillar so the '
                     'other cup sticks out level.',
     'arc_grey': 'Rocks back and forth on a grey arc for a few seconds: that\'s normal; it '
-                'drops into the middle ring in the end.',
+                'drops into the middle ring in the end. Stops in the end ring: that ring must '
+                'stand a whole level above the middle ring; count the levels under each.',
     'swoop_orange': 'Rocks back and forth on an orange swoop for a moment: also normal.',
     'halfcircle_pink': 'Catches on something on a pink horseshoe: swing the curve the other '
                        'way round so it bulges out away from the run.',
@@ -583,8 +604,10 @@ orange halves are apart, clip them together into the arch (manual step 6).</span
 a ring at each end. Hold a track level and drop a marble into each ring from above: at the
 <b>start</b> end the marble lands on a floor and rolls off along the track; at the
 <b>finish</b> end it falls straight through. On pieces with a ring part-way along (the grey
-arcs and orange swoops) the end ring is the start. Check any track whose way round you're
-unsure of: a track on backwards is the commonest mistake.</span></li>
+arcs and orange swoops) the end ring is the start. A grey arc won't stand flat on its two
+rings: its end ring sits a level higher than the middle one, and the steps build it that way.
+Check any track whose way round you're unsure of: a track on backwards is the commonest
+mistake.</span></li>
 <li><input type="checkbox" data-tick="ready-level"><span><b>The level check.</b> The steps count
 <b>levels</b>: one tube-height each, counted up from the table. The bases fill the first ones:
 the {name('cone_blue')}s, the {name('disc_teal')}, the {name('disc_red')}, the
@@ -741,8 +764,10 @@ Colours are the pieces'.</p>
 <li>The pieces in your photos of the set: names and colours are as they look there. The run
 leaves out {", ".join(part for part, _ in D.NOT_IN_PHOTOS)}, which the manual lists but the
 photos don't show.</li>
-<li>Every track reaches between neighbouring pillars, with both ends at the same level. That's
-how the manual's own model is built.</li>
+<li>Every track reaches between neighbouring pillars, with both ends at the same level, as the
+manual's own model is built. The grey arcs are the exception: the end ring stands a level above
+the middle ring, as your arc shows (it won't stand flat) and the manual's step 12 builds
+it.</li>
 <li>The base heights in the level check. If yours differ, the level check says what to do.</li>
 <li>Sizes of the big pieces (the spiral, the dishes, the grey arcs' tails), judged from the
 manual's drawings, which is how the layout keeps them clear of each other. If two pieces

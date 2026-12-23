@@ -20,7 +20,7 @@ doesn't use them (`NOT_IN_PHOTOS` in `design.py`).
 The page takes you through it from the table up in **seven stages**. Each stage ends with
 **marble tests**: drop a marble where the test says and check it takes every track the test
 lists, in order, and lands in the dish it names. A test that goes wrong points at the track
-just built, while it's still easy to fix. There are 22 tests in all.
+just built, while it's still easy to fix. There are 24 tests in all.
 
 ## The run
 
@@ -50,7 +50,7 @@ That needs only 23 of the 80 or so tubes.
 The long way down, in order: yellow spiral, the four-track zigzag between A and B (orange,
 red, orange, red straights, the first under a yellow paddle wheel), dark-green bone, brown
 squiggle, red wheel track, light-blue figure-8, tan double dish, magenta curl, red wheel track,
-brown squiggle, blue dish (with the steering wheel), grey arc.
+brown squiggle, blue dish (with the steering wheel), pink horseshoe.
 
 **Left in the box:** the lift (motor box, 84 chain links, 14 red buckets, the green arch, the
 lilac track with the red flower) and about 57 tubes. Every track, topper, wheel holder and
@@ -61,9 +61,9 @@ paddle wheel in the photos is used, and the one steering wheel.
 | Stage | Levels | What goes on | Tests |
 |---|---|---|---|
 | Get ready | | Lift away, sort, the orange legs, the floor test, the level check, place the bases | |
-| 1 | 1–3 | The bases (H has none) and the last tracks into both catch dishes, including the blue dish with the steering wheel | 2 |
-| 2 | 4–5 | A brown squiggle, the first wheel track, two pink horseshoes | 3 |
-| 3 | 6–7 | The tan double dish, a curl, a grey arc, a swoop | 4 |
+| 1 | 1–3 | The bases (H has none) and the last tracks into both catch dishes, including the blue dish with the steering wheel and the first grey arc | 3 |
+| 2 | 4–5 | A brown squiggle, the first wheel track, a pink horseshoe, the second grey arc | 4 |
+| 3 | 6–7 | The tan double dish, a curl, a swoop | 4 |
 | 4 | 8–9 | The second blue dish, the figure-8, the second wheel track, the funnel on H, the cup in front of I | 5 |
 | 5 | 10–12 | The jump, a wheel holder, the funnel on G, the cup to the right of F | 5 |
 | 6 | 13–15 | The zigzag between A and B, the top of the right-hand route | 2 |
@@ -151,7 +151,9 @@ only.
 
 - every pillar level holds exactly one thing, from the top of its base up, with tubes filling
   any gap;
-- every track joins neighbouring pillars with both rings at one level;
+- every track joins neighbouring pillars with both rings at one level, but for the grey arc:
+  its end ring stands a level above its middle ring (`RAISED_START`). Its step comes on the
+  middle ring's level, last, so the end ring goes on top of that level's ring;
 - toppers sit on top of their pillars;
 - a pillar with no base is tied to a neighbour by a track by level 2;
 - the steering wheel goes on a blue dish with a tube above its centre for its hub to go round;
@@ -169,9 +171,11 @@ only.
 `test_design.py` reads the steps back off `index.html` and does it all again with its own
 parser, its own stacking, its own marble and its own clearance check. It **never imports**
 `design.py` or `build_site.py`: a check that reuses the design's code repeats the design's
-mistakes. It also re-rolls every test on the part of the run built by then, and checks the
-words (each step names its piece and its pillars, start first), the maps, the build chart and
-every figure at the top of the page.
+mistakes. It also follows the steps in the order the page gives them and checks each ring and
+tube goes on top of what is already there, re-rolls every test on the part of the run built by
+then, and checks the words (each step names its piece and its pillars, start first, and a grey
+arc's step the level of its end ring), the maps, the build chart and every figure at the top of
+the page.
 
 It then checks `3d.html` against the build page, with the same independence (it never imports
 `build_3d.py` either): the page is `template_3d.html` with only the stages written in and loads
@@ -182,11 +186,11 @@ tests start, run and end where the build page's do, and its own marble rolls the
 level shows the build page's map and steps word for word; and each stage on the build page
 links to its own 3D view.
 
-`--self-test` plants 33 faults in copies of the pages (a track on backwards, a missing tube, a
-wheel holder moved, a test removed, a grey arc's tail rising into a blue dish, a pillar with
-no base standing loose, a second steering wheel, a 3D track a level out, a 3D map drawn
-differently, a stage linked to the wrong 3D view, and more); each must be caught by the check
-meant for it.
+`--self-test` plants 36 faults in copies of the pages (a track on backwards, a missing tube, a
+wheel holder moved, a test removed, a blue dish over a grey arc's tail, a grey arc with both
+rings at one level, a grey arc fitted before the ring under its end ring, a pillar with no base
+standing loose, a second steering wheel, a 3D track a level out, a 3D map drawn differently, a
+stage linked to the wrong 3D view, and more); each must be caught by the check meant for it.
 
 ## What comes from the manual, and what is estimated
 
@@ -209,7 +213,10 @@ From the photos:
   so the design takes it as 1 level (the manual's step 3, with the pink legs as tall as the
   block plus a tube, had suggested 2);
 - the tan dishes: the pillar stands in a collar at the dish's edge, so the dish sits beside
-  it, turned to the front.
+  it, turned to the front;
+- the grey arc: its end ring stands a level above its middle ring, so the arc won't stand flat
+  on the table (the manual's step 12 builds it that way too), and its tail rises only about
+  half a level past the middle ring. Every other track has both rings at one level.
 
 Estimated, and checked by building:
 
@@ -255,3 +262,12 @@ drooping side cup.
   tracks, a bumpy one and one with a round bowl; the "purple" curl is magenta; the two-cup is
   white; the "orange" block is yellow and fills 1 level, not 2. The 3D shapes were redrawn to
   match.
+- The grey arc had been drawn with both rings at one level and a tail 2.5 levels tall. The
+  user's arc won't stand flat: its end ring sits a level up, and its tail is low. Two swaps
+  made room without moving anything else. The arc and a pink horseshoe changed places at the
+  bottom of the long way down and of the back-right route: the arc now runs F to I, its
+  middle ring on I at level 3, its end ring on F at 4. The arc and an orange swoop changed
+  places on Andrew's middle route: the arc runs D to G (middle ring on G at 5, end ring on D at
+  6), the swoop E to D at 7. Stage 1 gained a test, from the top of F, and stage 2 one from
+  the top of D. The test learned the rule for itself, and to follow the build order: an arc's
+  end ring goes on only after the ring under it.

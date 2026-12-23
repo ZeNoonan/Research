@@ -43,6 +43,8 @@ def scene():
             item['jump'] = True
         if t.get('bulge'):
             item['bulge'] = t['bulge']
+        if t['start'] and D.start_level(t) != t['level']:
+            item['startLevel'] = D.start_level(t)
         items.append(item)
     for p, lv, piece, extra in D.SINGLES:
         item = dict(kind='single', id=f'single-{p}{lv}', pillar=p, piece=piece, level=lv)
@@ -123,8 +125,9 @@ else "have"} no base: a ring on the table marks where {"its" if len(bare) == 1 e
 tube stands.</li>
 <li>Grey see-through pieces are plain <b>tubes</b>. A coloured band in a pillar is a
 <b>track's end</b>, in that track's colour.</li>
-<li>Each track joins two pillars at the same level. Its dark arrow points the way the marble
-rolls: from the <b>start</b> end to the <b>finish</b> end, like the arrows on the maps.</li>
+<li>Each track joins two pillars at the same level, except a grey arc: its end ring sits a
+level higher. A track's dark arrow points the way the marble rolls: from the <b>start</b> end
+to the <b>finish</b> end, like the arrows on the maps.</li>
 <li>The pieces for the level you are on are bright and named; earlier ones are paler. The
 letters float above the pillars, as on the maps.</li>
 <li>The pale blue sheet marks the foot of that level: its new pieces go on the pillars there.</li>

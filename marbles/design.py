@@ -15,8 +15,11 @@ How the pieces work (read off the manual; the README says which parts are estima
 * Pillars are stacks. A base fills the first one or two *levels*; every tube, track ring,
   wheel holder and topper above it fills one more. A level is one tube-height. One pillar has
   no base: its bottom tube stands on the table.
-* Every track has a ring at each end and both rings sit at the same level, on neighbouring
-  pillars of a square grid (the tracks are all about the same length).
+* Every track has a ring at each end, on neighbouring pillars of a square grid (the tracks
+  are all about the same length), and both rings sit at the same level. The one exception is
+  the grey arc (RAISED_START): its end ring, where the marble comes in, stands a level above
+  its ring part-way along. The user's arc won't stand flat on its two rings, and the manual's
+  step 12 builds it that way.
 * The start ring has a floor: a marble falling down the pillar lands on it and rolls off along
   the track. The finish ring is open: the marble drops through and falls down that pillar until
   it lands on the next start ring below. Everything ends in one of the two tan dishes.
@@ -157,7 +160,7 @@ TRACKS = [
     track('M12', 'paddle_red', 'E', 'D', 5),
     track('M13', 'squiggle_brown', 'D', 'G', 4),
     track('M14', 'dish_blue', 'G', 'H', 3, spokes=True),
-    track('M15', 'arc_grey', 'H', 'G', 2),
+    track('M15', 'halfcircle_pink', 'H', 'G', 2, bulge='front'),
     # The back-right start: top of C, twelve tracks to the front-right dish
     track('R1', 'fig8_lightblue', 'C', 'F', 15),
     track('R2', 'curl_magenta', 'F', 'C', 14),
@@ -170,7 +173,7 @@ TRACKS = [
     track('R9', 's_darkblue', 'C', 'F', 7),
     track('R10', 'bumpy_yellow', 'F', 'I', 6),
     track('R11', 's_darkblue', 'I', 'F', 5),
-    track('R12', 'halfcircle_pink', 'F', 'I', 4, bulge='right'),
+    track('R12', 'arc_grey', 'F', 'I', 3),          # end ring on F at 4, over the dark-blue S
     # Andrew's left funnel on G: eight tracks to the front-right dish
     track('L1', 'halfcircle_pink', 'G', 'D', 9, bulge='left'),
     track('L2', 'dish_blue', 'D', 'A', 8),
@@ -182,8 +185,8 @@ TRACKS = [
     track('L8', 'bumpy_yellow', 'F', 'I', 2),
     # Andrew's middle funnel on H (where the jump lands too), joining the long way down
     track('H1', 'twocup_white', 'H', 'E', 8),
-    track('H2', 'arc_grey', 'E', 'D', 7),
-    track('H3', 'swoop_orange', 'D', 'G', 6),
+    track('H2', 'swoop_orange', 'E', 'D', 7),
+    track('H3', 'arc_grey', 'D', 'G', 5),           # end ring on D at 6, under the swoop
     # The jump: orange cup on E, the chute drops the marble into H's funnel
     track('J1', 'chute_purple', 'E', 'H', 11, jump=True),
     # Andrew's side cups: a two-cup held by one ring, its floored cup sticking out
@@ -200,6 +203,11 @@ SINGLES = [
     ('G', 10, 'holder_purple', {'toward': 'D'}),   # over L1
     ('H', 9, 'funnel_pink', {}),
 ]
+
+# Pieces whose start ring stands higher than their finish ring, by this many levels. A track's
+# level is its finish ring's, and its step comes on that level; the raised ring goes on last,
+# on top of whatever its pillar holds at that level.
+RAISED_START = {'arc_grey': 1}
 
 # Build in stages, bottom up; each stage ends with marble tests
 STAGES = [(1, 3), (4, 5), (6, 7), (8, 9), (10, 12), (13, 15), (16, 18)]
@@ -218,7 +226,7 @@ START_NAMES = {
 # Estimated sizes (pillar spacings for plan sizes, levels for heights) for the clearance check
 GEOMETRY = {
     'spiral_radius': 1.0, 'dish_radius': 0.67, 'double_dish_radius': 0.45,
-    'tail_length': 0.9, 'tail_rise': 2.5, 'spoon_length': 0.6,
+    'tail_length': 0.9, 'tail_rise': 0.6, 'spoon_length': 0.6,
     'horseshoe_radius': 0.5, 'curl_radius': 0.4, 'fig8_radius': 0.35,
     'funnel_radius': 0.48, 'cup_radius': 0.3, 'holder_arm': 0.6, 'ring_radius': 0.15,
     'clear_plan': 0.1, 'clear_pillar': 0.2, 'clear_height': 0.05,
@@ -230,6 +238,11 @@ GEOMETRY = {
 # --------------------------------------------------------------------------------------------
 def base_levels(pillar):
     return BASES[PILLARS[pillar][2]][4]
+
+
+def start_level(t):
+    """The level of a track's start ring: its own level, or higher for a raised start."""
+    return t['level'] + RAISED_START.get(t['piece'], 0)
 
 
 def cup_position(t):
@@ -245,7 +258,8 @@ def stacks_upto(top_level=99):
         if t['level'] > top_level:
             continue
         if t['start']:
-            stacks[t['start']][t['level']] = dict(kind='start', track=t['id'], piece=t['piece'])
+            stacks[t['start']][start_level(t)] = dict(kind='start', track=t['id'],
+                                                      piece=t['piece'])
         if t.get('jump'):
             continue                       # the chute's far end hangs over a funnel
         stacks[t['finish']][t['level']] = dict(kind='finish', track=t['id'], piece=t['piece'])
@@ -393,8 +407,9 @@ def footprints(stacks):
         elif piece == 'doubledish_tan':
             pts += _disc(s[0], s[1], g['double_dish_radius'], L - 0.6, L, owner)
             pts += _disc(f[0], f[1], g['double_dish_radius'], L - 0.6, L, owner)
-        elif piece == 'arc_grey':
-            pts += _segment(s, f, L - 0.5, L, owner)
+        elif piece == 'arc_grey':                 # down from the raised end ring to the middle one
+            S = start_level(t)
+            pts += _segment(s, f, S - 0.5, S, owner, rise=L - S)
             tip = (f[0] + d[0] * g['tail_length'], f[1] + d[1] * g['tail_length'])
             pts += _segment(f, tip, L - 0.35, L + 0.35, owner, rise=g['tail_rise'])
         elif piece == 'swoop_orange':
@@ -481,7 +496,7 @@ def check():
     stacks = {p: {} for p in PILLARS}
     for t in TRACKS:
         if t['start']:
-            add_item(stacks, t['start'], t['level'], ('start', t['id']), errors)
+            add_item(stacks, t['start'], start_level(t), ('start', t['id']), errors)
         if not t.get('jump'):
             add_item(stacks, t['finish'], t['level'], ('finish', t['id']), errors)
     for p, lv, piece, _ in SINGLES:

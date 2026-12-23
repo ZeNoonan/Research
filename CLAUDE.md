@@ -158,7 +158,10 @@ Research/
   pieces) without its motor lift, on the user's small kids' table: all 41 tracks in the user's
   photos of their set, built in seven stages from the table up, each ending with marble tests.
   Pieces are named and coloured as the photos show them; `NOT_IN_PHOTOS` in `design.py` lists
-  the four manual pieces the photos don't show, which the run must not use. `design.py` holds the layout and
+  the four manual pieces the photos don't show, which the run must not use. Every track has
+  both rings at one level except the grey arc, whose end ring stands a level up
+  (`RAISED_START`; the test's `RAISED`): its step comes last on its middle ring's level.
+  `design.py` holds the layout and
   checks its rules (stacking, neighbouring pillars, clearance from piece sizes estimated off the
   manual's drawings, every route ending in a catch dish, each stage's tests covering what it
   adds); `build_site.py` writes the GitHub Pages `index.html` from `template.html`, then runs
@@ -521,6 +524,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-23 - marbles: the grey arc's raised end ring
+- Noted that the grey arc's end ring stands a level above its middle ring, in both the design and the test
 
 ### 2026-12-23 - marbles: rebuilt from the user's photos of the pieces
 - Noted that the pieces follow the user's photos, and the four manual pieces the run must not use
