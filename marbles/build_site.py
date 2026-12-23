@@ -9,6 +9,8 @@ Once index.html is written, build_3d.py writes 3d.html, reusing this file's maps
 test cards.
 """
 from pathlib import Path
+import hashlib
+import json
 
 import design as D
 
@@ -21,20 +23,23 @@ FULL = D.stacks_upto()
 TOP = D.tops(FULL)
 DISH_WORDS = {'G': 'the front-left dish (on G)', 'I': 'the front-right dish (on I)'}
 TO_WORDS = {'front': 'the front', 'back': 'the back', 'left': 'the left', 'right': 'the right'}
+RAISED_RING = {'arc_grey': 'end ring', 'dish_blue': 'spout ring'}
 SIDE_WORDS = {'front': 'in front of', 'back': 'behind', 'left': 'to the left of',
               'right': 'to the right of'}
 STAGE_LEDES = {
     1: 'The bases, then the bottom of the run, where every route ends: the last tracks into '
        'both catch dishes, including the first blue dish and the first grey arc.',
-    2: 'A brown squiggle, the first wheel track, a pink horseshoe and the second grey arc.',
-    3: 'The tan double dish, a curl and a swoop.',
-    4: 'The second blue dish, the figure-8, the second wheel track, and two of Andrew\'s '
-       'starts: the funnel on H and the cup in front of I.',
+    2: 'A brown squiggle, the first wheel track, the orange straight from D to G and the '
+       'second grey arc.',
+    3: 'The lime roundabout from A to D, the second blue dish, the tan double dish, a curl and '
+       'a swoop.',
+    4: 'The figure-8, the second wheel track, and two of Andrew\'s starts: the funnel on H and '
+       'the cup in front of I.',
     5: 'The jump, a wheel holder and Andrew\'s other two starts: the funnel on G and the cup '
        'to the right of F.',
     6: 'The zigzag between A and B, and the top of the right-hand route.',
-    7: 'The second wheel holder, the yellow spiral and the top funnel. The long way down is '
-       'complete.',
+    7: 'The second wheel holder, the yellow spiral, the top funnel and the last two tracks of '
+       'the right-hand route. The long way down is complete.',
 }
 
 
@@ -119,8 +124,11 @@ def track_text(t):
         return (f'{n}: outer ring on {pc(s)} (start), centre ring on {pc(f)} (finish). The web '
                 f'spreads out round {f}, over the corner.')
     if piece == 'dish_blue':
-        text = (f'{n}: spout ring on {pc(s)} (start), the dish\'s middle ring on {pc(f)} '
-                f'(finish), so {f} comes up through the middle.')
+        text = (f'{n}, once the rest of this level is on: spout ring on {pc(s)} (start) at '
+                f'level {D.start_level(t)}, one higher than the dish\'s middle ring and level '
+                f'with its rim, so it goes on top of {on_top_of(s, t["level"])}. Middle ring on '
+                f'{pc(f)} (finish), at this level: {f} comes up through the middle, and the bowl '
+                f'sits on top of the ring.')
         if t.get('spokes'):
             return text + (f' Clip the {nm("spokes_yellow")} on top of the dish now (manual '
                            f'step 13).')
@@ -130,7 +138,7 @@ def track_text(t):
         return (f'{n}: one dish\'s ring on {pc(s)} (start), the other dish\'s ring on {pc(f)} '
                 f'(finish). The marble drops down {s} into the first dish.')
     if piece == 'arc_grey':
-        return (f'{n}, last on this level: end ring on {pc(s)} (start) at level '
+        return (f'{n}, once the rest of this level is on: end ring on {pc(s)} (start) at level '
                 f'{D.start_level(t)}, one higher than its middle ring, so it goes on top of '
                 f'{on_top_of(s, t["level"])}. Middle ring on {pc(f)} (finish), at this level. '
                 f'The tail curls up past {f}, out to {beyond}.')
@@ -367,8 +375,8 @@ def level_note(level):
     resting = [p for p in D.PILLARS if 1 < level <= D.base_levels(p)]
     finished = [p for p in D.PILLARS if level > TOP[p]]
     early = [t for t in D.TRACKS if t['start'] and t['level'] < D.start_level(t) == level]
-    notes = [f'{t["start"]} already has the {name(t["piece"])}\'s end ring, from level '
-             f'{t["level"]}' for t in early]
+    notes = [f'{t["start"]} already has the {name(t["piece"])}\'s {RAISED_RING[t["piece"]]}, '
+             f'from level {t["level"]}' for t in early]
     if resting:
         notes.append('nothing on ' + ', '.join(resting) + (' (its base fills this level)'
                                                           if len(resting) == 1 else
@@ -479,8 +487,9 @@ TIPS = {
                   'fully in and spins freely.',
     'holder_purple': 'Stops under a purple holder\'s wheel: turn the holder a little on its '
                      'pillar, so the wheel only just brushes the marble.',
-    'dish_blue': 'Stays in a blue dish, or flies out: the spout ring and the middle ring must '
-                 'sit at the same level, and the steering wheel must not touch the marble.',
+    'dish_blue': 'Stays in a blue dish, or flies out: the spout ring must stand a whole level '
+                 'above the middle ring, level with the rim, and the steering wheel must not '
+                 'touch the marble.',
     'doubledish_tan': 'Stays in the first tan dish: press both of its rings fully down so the '
                       'two dishes sit level.',
     'spiral_yellow': 'Flies off the spiral: push its outer ring fully down on B and check the '
@@ -605,17 +614,20 @@ a ring at each end. Hold a track level and drop a marble into each ring from abo
 <b>start</b> end the marble lands on a floor and rolls off along the track; at the
 <b>finish</b> end it falls straight through. On pieces with a ring part-way along (the grey
 arcs and orange swoops) the end ring is the start. A grey arc won't stand flat on its two
-rings: its end ring sits a level higher than the middle one, and the steps build it that way.
+rings: its end ring sits a level higher than the middle one. A blue dish is the same: its bowl
+sits on top of its middle ring, so the spout ring, level with the rim, sits a level higher. The
+steps build both that way.
 Check any track whose way round you're unsure of: a track on backwards is the commonest
 mistake.</span></li>
 <li><input type="checkbox" data-tick="ready-level"><span><b>The level check.</b> The steps count
 <b>levels</b>: one tube-height each, counted up from the table. The bases fill the first ones:
-the {name('cone_blue')}s, the {name('disc_teal')}, the {name('disc_red')}, the
-{name('block_yellow')} and the {name('dish_tan')}es fill 1; the {name('legs_orange')} fill 2.
+the {name('cone_blue')}s, the {name('disc_teal')}, the {name('disc_red')} and the
+{name('dish_tan')}es fill 1; the {name('legs_orange')} and the {name('block_yellow')} fill 2.
 {", ".join(bare)} {"has" if len(bare) == 1 else "have"} no base: {"its" if len(bare) == 1 else
 "their"} bottom tube stands straight on the table and fills level 1. Check yours: put 1 tube
-on each cone and disc, on the block and on each tan dish (in its collar), nothing on the
-{name('legs_orange')}, and stand 2 tubes on the table for {", ".join(bare)}. All of them should
+on each cone and disc and on each tan dish (in its collar), nothing on the
+{name('legs_orange')} or in the block's socket, and stand 2 tubes on the table for
+{", ".join(bare)}. All of them should
 now stand the same height. If one is a
 whole tube short, give that pillar an extra tube at the bottom when you build it. If one is a
 whole tube taller, give every other pillar an extra tube at the bottom instead. Then take the
@@ -685,11 +697,13 @@ wheel tracks. Andrew's left funnel on G turns the fourth.</p>
 <ol id="sw-log"></ol></div>
 <ul>
 <li>Time the long way down three times: is it the same every time?</li>
-<li>Race: one marble into B's funnel, one into the top of C, together. Which dish wins?</li>
+<li>Race: one marble into B's funnel, one into the top of C, together. Both end in the
+front-right dish: which gets there first?</li>
 <li>Make it slower: turn the purple wheel holder under the spiral a little, so its paddles
 brush the marble more, and time it again. Too far and the marble stops, so go a little at a
 time.</li>
-<li>Guess the dish: before each drop, Andrew guesses which dish the marble ends in.</li>
+<li>Guess the time: before each drop, Andrew guesses how many seconds the marble will take,
+and the stopwatch settles it.</li>
 </ul>
 </section>'''
 
@@ -765,15 +779,23 @@ Colours are the pieces'.</p>
 leaves out {", ".join(part for part, _ in D.NOT_IN_PHOTOS)}, which the manual lists but the
 photos don't show.</li>
 <li>Every track reaches between neighbouring pillars, with both ends at the same level, as the
-manual's own model is built. The grey arcs are the exception: the end ring stands a level above
-the middle ring, as your arc shows (it won't stand flat) and the manual's step 12 builds
-it.</li>
+manual's own model is built. Two pieces are the exception, with one ring a level above the
+other: the grey arcs (the end ring), as your arc shows (it won't stand flat) and the manual's
+step 12 builds it, and the blue dishes (the spout ring), as your build shows.</li>
 <li>The base heights in the level check. If yours differ, the level check says what to do.</li>
 <li>Sizes of the big pieces (the spiral, the dishes, the grey arcs' tails), judged from the
-manual's drawings, which is how the layout keeps them clear of each other. If two pieces
+manual's drawings and your photos, which is how the layout keeps them clear of each other. If two pieces
 touch, the tests will show it: nudge the curve, or swing the piece the other way round.</li>
 </ul></details>
 </section>'''
+
+
+def plan_id():
+    """A fingerprint of the layout: the page keeps ticks only for the layout they were made on,
+    since a step's tick is keyed by its track's id and a new layout reuses the ids."""
+    layout = [D.PILLARS, D.TRACKS, D.SINGLES, D.RAISED_START, D.STAGES]
+    text = json.dumps(layout, sort_keys=True, default=str)
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]
 
 
 def header():
@@ -786,7 +808,7 @@ def header():
     return f'''<h1>The long way down</h1>
 <p class="lede">A marble run for the 310-piece Electronic Marble Run, built without the lift:
 a tower of nine pillars on a small table, with one long route past the spiral, a zigzag,
-three wheels, both squiggles and a blue dish, and four starts at Andrew's height. Built from the table up in seven stages; each stage ends with
+three wheels and both squiggles, and four starts at Andrew's height. Built from the table up in seven stages; each stage ends with
 marble tests, so a mistake shows up while it's still easy to fix.</p>
 <p class="see3d"><a href="3d.html#stage-1">See it in 3D</a> <span class="quiet">Hard to picture
 from the maps? Each stage builds up there level by level, and a marble rolls the tests.</span></p>
@@ -800,8 +822,12 @@ from the maps? Each stage builds up there level by level, and a marble rolls the
 </ul>
 <nav class="toc"><a href="#stage-0">Get ready</a>{stages}<a href="#play">Play</a>
 <a href="#reference">Build chart</a></nav>
-<p class="quiet">Tick things off as you go; this page remembers them on this device.
-<button class="reset" id="reset-ticks" type="button">Untick everything</button></p>'''
+<p class="quiet" id="ticks" data-plan="{plan_id()}">Tick things off as you go; this page
+remembers them on this device.
+<button class="reset" id="reset-ticks" type="button">Untick everything</button></p>
+<p class="card" id="ticks-cleared" hidden>The plan has changed since you last ticked
+things here, so the old ticks are cleared: they belonged to the old steps. Tick again what you
+have built, checking it against the new steps as you go.</p>'''
 
 
 def content():

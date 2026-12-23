@@ -116,6 +116,7 @@ three.js). The steps and maps below still work.</p></div>
 <div class="bar"><button type="button" id="prev">Back</button><p id="where"></p>
 <button type="button" id="next">Next</button></div>
 <div class="tools"><button type="button" id="above" aria-pressed="false">Look from above</button>
+<button type="button" id="labels" aria-pressed="false">Show labels</button>
 <button type="button" id="home">Reset the view</button></div>
 <div id="panels">{"".join(panels)}</div>
 <details><summary>How to read the picture</summary><ul>
@@ -125,11 +126,12 @@ else "have"} no base: a ring on the table marks where {"its" if len(bare) == 1 e
 tube stands.</li>
 <li>Grey see-through pieces are plain <b>tubes</b>. A coloured band in a pillar is a
 <b>track's end</b>, in that track's colour.</li>
-<li>Each track joins two pillars at the same level, except a grey arc: its end ring sits a
-level higher. A track's dark arrow points the way the marble rolls: from the <b>start</b> end
-to the <b>finish</b> end, like the arrows on the maps.</li>
-<li>The pieces for the level you are on are bright and named; earlier ones are paler. The
-letters float above the pillars, as on the maps.</li>
+<li>Each track joins two pillars at the same level, except a grey arc and a blue dish: a grey
+arc's end ring, and a blue dish's spout ring, sit a level higher. A track's dark arrow points
+the way the marble rolls: from the <b>start</b> end to the <b>finish</b> end, like the arrows on
+the maps.</li>
+<li>The pieces for the level you are on are bright; earlier ones are paler. <b>Show labels</b>
+puts the pillar letters over the pillars, as on the maps, and names the new pieces.</li>
 <li>The pale blue sheet marks the foot of that level: its new pieces go on the pillars there.</li>
 <li><b>Look from above</b> turns the picture to match the map, front at the bottom.</li>
 <li>When you roll a test, the marble is red with a ring round it, so you can follow it down

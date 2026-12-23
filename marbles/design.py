@@ -16,10 +16,12 @@ How the pieces work (read off the manual; the README says which parts are estima
   wheel holder and topper above it fills one more. A level is one tube-height. One pillar has
   no base: its bottom tube stands on the table.
 * Every track has a ring at each end, on neighbouring pillars of a square grid (the tracks
-  are all about the same length), and both rings sit at the same level. The one exception is
-  the grey arc (RAISED_START): its end ring, where the marble comes in, stands a level above
-  its ring part-way along. The user's arc won't stand flat on its two rings, and the manual's
-  step 12 builds it that way.
+  are all about the same length), and both rings sit at the same level. Two pieces are the
+  exception (RAISED_START): the grey arc's end ring, where the marble comes in, stands a level
+  above its ring part-way along, and the blue dish's spout ring stands a level above the ring
+  under its middle. The user's arc won't stand flat on its two rings (the manual's step 12
+  builds it that way), and their build showed the dish's bowl sitting on its middle ring with
+  the spout level with its rim.
 * The start ring has a floor: a marble falling down the pillar lands on it and rolls off along
   the track. The finish ring is open: the marble drops through and falls down that pillar until
   it lands on the next start ring below. Everything ends in one of the two tan dishes.
@@ -104,7 +106,7 @@ BASES = {
                  'a round red base with a raised middle'),
     'legs_orange': ('orange legs', '#f2581f', 1, (6,), 2, False,
                     'two orange halves clipped together into an arch'),
-    'block_yellow': ('yellow block', '#f7b524', 1, (3,), 1, False,
+    'block_yellow': ('yellow block', '#f7b524', 1, (3,), 2, False,
                      'a chunky yellow-orange block with a socket at one end and a tray'),
     'dish_tan': ('tan dish', '#e6d89c', 2, (6, 8), 1, True,
                  'a round tan dish with slots in its floor and a collar at its edge'),
@@ -145,7 +147,7 @@ def track(tid, piece, start, finish, level, **extra):
 
 
 TRACKS = [
-    # The long way down: lime funnel on B, fifteen tracks to the front-left dish
+    # The long way down: lime funnel on B, fifteen tracks to the front-right dish
     track('M1', 'spiral_yellow', 'B', 'A', 17),
     track('M2', 'straight_orange', 'A', 'B', 15),
     track('M3', 'straight_red', 'B', 'A', 14),
@@ -157,36 +159,36 @@ TRACKS = [
     track('M9', 'fig8_lightblue', 'F', 'I', 8),
     track('M10', 'doubledish_tan', 'I', 'H', 7),
     track('M11', 'curl_magenta', 'H', 'E', 6),
-    track('M12', 'paddle_red', 'E', 'D', 5),
-    track('M13', 'squiggle_brown', 'D', 'G', 4),
-    track('M14', 'dish_blue', 'G', 'H', 3, spokes=True),
-    track('M15', 'halfcircle_pink', 'H', 'G', 2, bulge='front'),
-    # The back-right start: top of C, twelve tracks to the front-right dish
-    track('R1', 'fig8_lightblue', 'C', 'F', 15),
-    track('R2', 'curl_magenta', 'F', 'C', 14),
-    track('R3', 'swoop_orange', 'C', 'F', 13),
-    track('R4', 'swoop_orange', 'F', 'C', 12),
-    track('R5', 'comb_green', 'C', 'B', 11),
-    track('R6', 'round_lime', 'B', 'C', 10),
-    track('R7', 'comb_green', 'C', 'B', 9),
-    track('R8', 'round_lime', 'B', 'C', 8),
-    track('R9', 's_darkblue', 'C', 'F', 7),
-    track('R10', 'bumpy_yellow', 'F', 'I', 6),
-    track('R11', 's_darkblue', 'I', 'F', 5),
-    track('R12', 'arc_grey', 'F', 'I', 3),          # end ring on F at 4, over the dark-blue S
-    # Andrew's left funnel on G: eight tracks to the front-right dish
+    track('M12', 'paddle_red', 'E', 'B', 5),
+    track('M13', 'squiggle_brown', 'B', 'C', 4),
+    track('M14', 's_darkblue', 'C', 'F', 3),
+    track('M15', 'bumpy_yellow', 'F', 'I', 2),
+    # The back-right start: top of C, fourteen tracks to the front-right dish
+    track('R1', 'straight_red', 'C', 'F', 17),
+    track('R2', 'halfcircle_pink', 'F', 'C', 16, bulge='right'),
+    track('R3', 'fig8_lightblue', 'C', 'F', 15),
+    track('R4', 'curl_magenta', 'F', 'C', 14),
+    track('R5', 'swoop_orange', 'C', 'F', 13),
+    track('R6', 'swoop_orange', 'F', 'C', 12),
+    track('R7', 'comb_green', 'C', 'B', 11),
+    track('R8', 'round_lime', 'B', 'C', 10),
+    track('R9', 'comb_green', 'C', 'B', 9),
+    track('R10', 'round_lime', 'B', 'C', 8),
+    track('R11', 's_darkblue', 'C', 'F', 7),
+    track('R12', 'bumpy_yellow', 'F', 'I', 6),
+    track('R13', 's_darkblue', 'I', 'F', 5),
+    track('R14', 'arc_grey', 'F', 'I', 3),          # end ring on F at 4, over the dark-blue S
+    # Andrew's left funnel on G: six tracks, both blue dishes, to the front-left dish
     track('L1', 'halfcircle_pink', 'G', 'D', 9, bulge='left'),
-    track('L2', 'dish_blue', 'D', 'A', 8),
-    track('L3', 'straight_orange', 'A', 'B', 7),
-    track('L4', 'straight_red', 'B', 'A', 6),
-    track('L5', 'halfcircle_pink', 'A', 'B', 5, bulge='back'),
-    track('L6', 'round_lime', 'B', 'C', 4),
-    track('L7', 's_darkblue', 'C', 'F', 3),
-    track('L8', 'bumpy_yellow', 'F', 'I', 2),
-    # Andrew's middle funnel on H (where the jump lands too), joining the long way down
+    track('L2', 'dish_blue', 'D', 'A', 7),          # spout ring on D at 8, over the tube
+    track('L3', 'round_lime', 'A', 'D', 6),
+    track('L4', 'straight_orange', 'D', 'G', 5),
+    track('L5', 'dish_blue', 'G', 'H', 3, spokes=True),   # spout ring on G at 4, over a tube
+    track('L6', 'halfcircle_pink', 'H', 'G', 2, bulge='front'),
+    # Andrew's middle funnel on H (where the jump lands too), into the long way down's tail
     track('H1', 'twocup_white', 'H', 'E', 8),
-    track('H2', 'swoop_orange', 'E', 'D', 7),
-    track('H3', 'arc_grey', 'D', 'G', 5),           # end ring on D at 6, under the swoop
+    track('H2', 'swoop_orange', 'E', 'B', 7),
+    track('H3', 'arc_grey', 'B', 'C', 5),           # end ring on B at 6, over the wheel track
     # The jump: orange cup on E, the chute drops the marble into H's funnel
     track('J1', 'chute_purple', 'E', 'H', 11, jump=True),
     # Andrew's side cups: a two-cup held by one ring, its floored cup sticking out
@@ -207,7 +209,7 @@ SINGLES = [
 # Pieces whose start ring stands higher than their finish ring, by this many levels. A track's
 # level is its finish ring's, and its step comes on that level; the raised ring goes on last,
 # on top of whatever its pillar holds at that level.
-RAISED_START = {'arc_grey': 1}
+RAISED_START = {'arc_grey': 1, 'dish_blue': 1}
 
 # Build in stages, bottom up; each stage ends with marble tests
 STAGES = [(1, 3), (4, 5), (6, 7), (8, 9), (10, 12), (13, 15), (16, 18)]
@@ -226,7 +228,7 @@ START_NAMES = {
 # Estimated sizes (pillar spacings for plan sizes, levels for heights) for the clearance check
 GEOMETRY = {
     'spiral_radius': 1.0, 'dish_radius': 0.67, 'double_dish_radius': 0.45,
-    'tail_length': 0.9, 'tail_rise': 0.6, 'spoon_length': 0.6,
+    'tail_length': 0.9, 'tail_rise': 1.0, 'spoon_length': 0.6,
     'horseshoe_radius': 0.5, 'curl_radius': 0.4, 'fig8_radius': 0.35,
     'funnel_radius': 0.48, 'cup_radius': 0.3, 'holder_arm': 0.6, 'ring_radius': 0.15,
     'clear_plan': 0.1, 'clear_pillar': 0.2, 'clear_height': 0.05,
@@ -402,8 +404,8 @@ def footprints(stacks):
                 pts += _disc(c[0], c[1], g['cup_radius'], L - 0.5, L, owner)
         elif piece == 'spiral_yellow':
             pts += _disc(f[0], f[1], g['spiral_radius'], L - 0.4, L, owner)
-        elif piece == 'dish_blue':
-            pts += _disc(f[0], f[1], g['dish_radius'], L - 0.6, L, owner)
+        elif piece == 'dish_blue':                # the bowl sits on its middle ring, rim level
+            pts += _disc(f[0], f[1], g['dish_radius'], L - 0.1, L + 0.9, owner)   # with the spout
         elif piece == 'doubledish_tan':
             pts += _disc(s[0], s[1], g['double_dish_radius'], L - 0.6, L, owner)
             pts += _disc(f[0], f[1], g['double_dish_radius'], L - 0.6, L, owner)

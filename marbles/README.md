@@ -9,8 +9,8 @@ flat maps are hard to picture (see [In 3D](#in-3d)).
 A marble run for the Smyths **Electronic Marble Run** (310 pieces, product 242702), built
 **without the motor lift** on a small, low kids' table about 60 cm square, with Andrew (3).
 It uses **all 41 tracks in the photos of the set**: one long route past the yellow spiral, a
-zigzag, three yellow paddle wheels, both brown squiggles and a blue dish, plus six shorter ways
-in, four of them at Andrew's height. Every marble ends in one of the two tan catch dishes.
+zigzag, three yellow paddle wheels and both brown squiggles, plus six shorter ways in, four of
+them at Andrew's height. Every marble ends in one of the two tan catch dishes.
 
 The pieces are the ones in the user's photos of their set (December 2026), named and coloured
 as they look there. Four pieces in the manual's parts boxes weren't in the photos: the pink
@@ -20,7 +20,7 @@ doesn't use them (`NOT_IN_PHOTOS` in `design.py`).
 The page takes you through it from the table up in **seven stages**. Each stage ends with
 **marble tests**: drop a marble where the test says and check it takes every track the test
 lists, in order, and lands in the dish it names. A test that goes wrong points at the track
-just built, while it's still easy to fix. There are 24 tests in all.
+just built, while it's still easy to fix. There are 25 tests in all.
 
 ## The run
 
@@ -35,25 +35,27 @@ the middle row D E F, the front row (Andrew's side) G H I.
 
 The tallest pillar is 18 levels (a level is one tube-height). Tracks are stacked tight: each
 one sits a single level below the track that feeds it, so the tower stays low enough to reach.
-That needs only 23 of the 80 or so tubes.
+That needs only 26 of the 80 or so tubes.
 
 | Way in | Tracks | Ends in |
 |---|---|---|
-| **The long way down**: the lime funnel on top of B | 15 | front-left dish (G) |
-| Back-right: the top of C | 12 | front-right dish (I) |
-| The jump: the orange cup on top of E | 6 | front-left dish (G) |
-| Andrew's left funnel: the lime funnel on top of G | 8 | front-right dish (I) |
-| Andrew's middle funnel: the pink funnel on top of H | 5 | front-left dish (G) |
-| Andrew's front cup: the white two-cup's cup sticking out in front of I | 7 | front-left dish (G) |
-| Andrew's side cup: the orange cup sticking out to the right of F | 8 | front-left dish (G) |
+| **The long way down**: the lime funnel on top of B | 15 | front-right dish (I) |
+| Back-right: the top of C | 14 | front-right dish (I) |
+| The jump: the orange cup on top of E | 6 | front-right dish (I) |
+| Andrew's left funnel: the lime funnel on top of G | 6 | front-left dish (G) |
+| Andrew's middle funnel: the pink funnel on top of H | 5 | front-right dish (I) |
+| Andrew's front cup: the white two-cup's cup sticking out in front of I | 7 | front-right dish (I) |
+| Andrew's side cup: the orange cup sticking out to the right of F | 8 | front-right dish (I) |
 
 The long way down, in order: yellow spiral, the four-track zigzag between A and B (orange,
 red, orange, red straights, the first under a yellow paddle wheel), dark-green bone, brown
 squiggle, red wheel track, light-blue figure-8, tan double dish, magenta curl, red wheel track,
-brown squiggle, blue dish (with the steering wheel), pink horseshoe.
+brown squiggle, dark-blue S, yellow bumpy track. Andrew's left funnel takes both blue dishes:
+pink horseshoe, blue dish, lime roundabout, orange straight, blue dish (with the steering
+wheel), pink horseshoe.
 
 **Left in the box:** the lift (motor box, 84 chain links, 14 red buckets, the green arch, the
-lilac track with the red flower) and about 57 tubes. Every track, topper, wheel holder and
+lilac track with the red flower) and about 54 tubes. Every track, topper, wheel holder and
 paddle wheel in the photos is used, and the one steering wheel.
 
 ## The stages
@@ -62,27 +64,31 @@ paddle wheel in the photos is used, and the one steering wheel.
 |---|---|---|---|
 | Get ready | | Lift away, sort, the orange legs, the floor test, the level check, place the bases | |
 | 1 | 1–3 | The bases (H has none) and the last tracks into both catch dishes, including the blue dish with the steering wheel and the first grey arc | 3 |
-| 2 | 4–5 | A brown squiggle, the first wheel track, a pink horseshoe, the second grey arc | 4 |
-| 3 | 6–7 | The tan double dish, a curl, a swoop | 4 |
-| 4 | 8–9 | The second blue dish, the figure-8, the second wheel track, the funnel on H, the cup in front of I | 5 |
+| 2 | 4–5 | A brown squiggle, the first wheel track, the orange straight from D to G, the second grey arc | 4 |
+| 3 | 6–7 | The lime roundabout from A to D, the second blue dish, the tan double dish, a curl, a swoop | 4 |
+| 4 | 8–9 | The figure-8, the second wheel track, the funnel on H, the cup in front of I | 5 |
 | 5 | 10–12 | The jump, a wheel holder, the funnel on G, the cup to the right of F | 5 |
 | 6 | 13–15 | The zigzag between A and B, the top of the right-hand route | 2 |
-| 7 | 16–18 | The second wheel holder, the yellow spiral, the top funnel | 1 |
+| 7 | 16–18 | The second wheel holder, the yellow spiral, the top funnel, the last two tracks of the right-hand route | 2 |
 
 Each level has its own map, seen from above with the front at the bottom: an arrow for each
 track, pointing the way the marble rolls, and finished pillars greyed out. Steps and tests tick
-off, and the page remembers the ticks on that device. At the end, **Play** has the table of
-ways in, a stopwatch that keeps your times (by start point), and games: time the long way down,
-race B against C, slow it down with the wheels, guess the dish. The **build chart** shows every
+off, and the page remembers the ticks on that device, for the layout they were made on: the
+page carries a fingerprint of the layout, and a change of layout clears the old ticks (they are
+keyed by track ids, which a new layout reuses) and says so. At the end, **Play** has the table
+of ways in, a stopwatch that keeps your times (by start point), and games: time the long way
+down, race B against C, slow it down with the wheels, guess the time. The **build chart** shows every
 level of every pillar; tap a square to see what goes there.
 
 ## In 3D
 
 `3d.html` shows each stage as a model you can turn round and zoom. It steps through a stage the
 way the build page does, one level at a time, and each level's pieces drop into place in their
-colours, named, with the earlier pieces paler. Under the picture are that level's 2D map and its
+colours, with the earlier pieces paler. Under the picture are that level's 2D map and its
 steps, word for word as on the build page, so the map and the model can be read side by side.
-**Look from above** turns the model to match the map, front at the bottom. After the last
+**Look from above** turns the model to match the map, front at the bottom. The picture has no
+labels unless **Show labels** is pressed (the pillar letters, and the new pieces' names): the
+user found them crowding the view of what comes next. After the last
 level, each of the stage's tests can be rolled: a red marble with a ring round it runs the
 route, lighting up each track as it goes, while the test's lines light up below.
 
@@ -151,9 +157,10 @@ only.
 
 - every pillar level holds exactly one thing, from the top of its base up, with tubes filling
   any gap;
-- every track joins neighbouring pillars with both rings at one level, but for the grey arc:
-  its end ring stands a level above its middle ring (`RAISED_START`). Its step comes on the
-  middle ring's level, last, so the end ring goes on top of that level's ring;
+- every track joins neighbouring pillars with both rings at one level, but for the grey arc
+  and the blue dish: the arc's end ring, and the dish's spout ring, stand a level above the
+  middle ring (`RAISED_START`). The step comes on the middle ring's level, last, so the raised
+  ring goes on top of that level's ring;
 - toppers sit on top of their pillars;
 - a pillar with no base is tied to a neighbour by a track by level 2;
 - the steering wheel goes on a blue dish with a tube above its centre for its hub to go round;
@@ -174,8 +181,8 @@ parser, its own stacking, its own marble and its own clearance check. It **never
 mistakes. It also follows the steps in the order the page gives them and checks each ring and
 tube goes on top of what is already there, re-rolls every test on the part of the run built by
 then, and checks the words (each step names its piece and its pillars, start first, and a grey
-arc's step the level of its end ring), the maps, the build chart and every figure at the top of
-the page.
+arc's or blue dish's step the level of its raised ring), the maps, the build chart and every
+figure at the top of the page.
 
 It then checks `3d.html` against the build page, with the same independence (it never imports
 `build_3d.py` either): the page is `template_3d.html` with only the stages written in and loads
@@ -186,9 +193,9 @@ tests start, run and end where the build page's do, and its own marble rolls the
 level shows the build page's map and steps word for word; and each stage on the build page
 links to its own 3D view.
 
-`--self-test` plants 36 faults in copies of the pages (a track on backwards, a missing tube, a
-wheel holder moved, a test removed, a blue dish over a grey arc's tail, a grey arc with both
-rings at one level, a grey arc fitted before the ring under its end ring, a pillar with no base
+`--self-test` plants 38 faults in copies of the pages (a track on backwards, a missing tube, a
+wheel holder moved, a test removed, a blue dish over a grey arc's tail, a grey arc or a blue
+dish with both rings at one level, a grey arc fitted before the ring under its end ring, a pillar with no base
 standing loose, a second steering wheel, a 3D track a level out, a 3D map drawn differently, a
 stage linked to the wrong 3D view, and more); each must be caught by the check meant for it.
 
@@ -209,14 +216,18 @@ drawings. From it:
 From the photos:
 
 - what each piece looks like and its colour;
-- the yellow block's height: about half the orange legs', with its socket sunk into its top,
-  so the design takes it as 1 level (the manual's step 3, with the pink legs as tall as the
-  block plus a tube, had suggested 2);
+- the yellow block's height: 2 levels, as the user's half-built run shows (the dark-blue S's
+  ring sits straight on it, level with the third tube on its neighbours). The loose block had
+  looked about half the orange legs' height, so the design first took it as 1; the manual's
+  step 3, with the pink legs as tall as the block plus a tube, had suggested 2;
 - the tan dishes: the pillar stands in a collar at the dish's edge, so the dish sits beside
   it, turned to the front;
 - the grey arc: its end ring stands a level above its middle ring, so the arc won't stand flat
-  on the table (the manual's step 12 builds it that way too), and its tail rises only about
-  half a level past the middle ring. Every other track has both rings at one level.
+  on the table (the manual's step 12 builds it that way too), and its tail rises about a level
+  past the middle ring, to about its end ring's height;
+- the blue dish: its bowl sits on top of its middle ring, its rim level with the spout, so the
+  spout ring stands a level above the middle ring (the user's half-built run shows it). Every
+  other track has both rings at one level.
 
 Estimated, and checked by building:
 
@@ -271,3 +282,15 @@ drooping side cup.
   6), the swoop E to D at 7. Stage 1 gained a test, from the top of F, and stage 2 one from
   the top of D. The test learned the rule for itself, and to follow the build order: an arc's
   end ring goes on only after the ring under it.
+- The user's half-built run (photos of stage 1 and a little more, December 2026) showed two
+  things the plan had wrong. The yellow block fills 2 levels, not 1, so the plan's tube on C at
+  level 2 had nowhere to go. And the blue dish's spout ring stands a level above its middle
+  ring, since the bowl sits on top of the middle ring, so the plan's brown squiggle from D to G
+  at level 4 met the dish's spout on G. The user had put an orange straight from D to G at
+  level 5 and a lime roundabout from A to D at 6 instead. The run was re-planned from what they
+  had built: levels 1 to 3 as built, their two tracks kept, and the routes above reworked so
+  all 41 tracks are still used. Andrew's left funnel now takes both blue dishes; the long way
+  down and the back-right route end in the front-right dish, down the dark-blue S and the
+  bumpy track; the red straight and a pink horseshoe moved to the top of C and F. The page's
+  ticks are now kept for the layout they were made on, since the new layout reused the old
+  track ids, and the 3D page's labels are off unless asked for.

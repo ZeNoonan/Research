@@ -159,8 +159,12 @@ Research/
   photos of their set, built in seven stages from the table up, each ending with marble tests.
   Pieces are named and coloured as the photos show them; `NOT_IN_PHOTOS` in `design.py` lists
   the four manual pieces the photos don't show, which the run must not use. Every track has
-  both rings at one level except the grey arc, whose end ring stands a level up
-  (`RAISED_START`; the test's `RAISED`): its step comes last on its middle ring's level.
+  both rings at one level except the grey arc and the blue dish, whose end ring and spout ring
+  stand a level up (`RAISED_START`; the test's `RAISED`): the step comes last on its middle
+  ring's level. The yellow block fills 2 levels. Both facts came from the user's half-built
+  run: ask for photos of their build when a step seems not to fit, and re-plan from what is
+  built. Ticks on the page are keyed by track id and kept only for the layout they were made
+  on (a fingerprint in `build_site.py`), so a re-plan clears them, saying so.
   `design.py` holds the layout and
   checks its rules (stacking, neighbouring pillars, clearance from piece sizes estimated off the
   manual's drawings, every route ending in a catch dish, each stage's tests covering what it
@@ -524,6 +528,10 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-23 - marbles: re-planned from the user's half-built run
+- Noted the blue dish's raised spout ring and the yellow block's two levels, from the user's build
+- Noted that the page's ticks are kept only for the layout they were made on
 
 ### 2026-12-23 - marbles: the grey arc's raised end ring
 - Noted that the grey arc's end ring stands a level above its middle ring, in both the design and the test

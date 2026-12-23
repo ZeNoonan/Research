@@ -534,10 +534,12 @@ details li { margin: 4px 0; }
           break;
         }
         case "dish_blue": {
-          // the bowl falls from the spout's entry to the middle ring; its lip rises to the top of the level
-          var Rd = GEO.dish_radius, Re = Rd - 0.07, lipTop = L * H - 0.012;
+          // the bowl sits on top of its middle ring and rises to the spout's entry, a level up; its lip
+          // rises to the top of the spout ring's level
+          var Rd = GEO.dish_radius, Re = Rd - 0.07, lipTop = (t.startLevel || L) * H - 0.012;
+          var yb = t.startLevel ? L * H + MR + 0.01 : y1;   // the marble at the bottom of the bowl
           var surf = function (r) {
-            if (r <= Re) { return y1 - MR + (y0 - 0.02 - y1) * Math.pow(r / Re, 1.6); }
+            if (r <= Re) { return yb - MR + (y0 - 0.02 - yb) * Math.pow(r / Re, 1.6); }
             return y0 - 0.02 - MR + (lipTop - (y0 - 0.02 - MR)) * Math.pow((r - Re) / (Rd - Re), 1.5);
           };
           var ang = Math.atan2(a[1] - b[1], a[0] - b[0]);
@@ -562,7 +564,7 @@ details li { margin: 4px 0; }
             lip.position.set(b[0], lipTop, b[1]);
             if (!t.spokes) { return; }
             // the steering wheel, clipped on top round the pillar
-            var spokes = colour("spokes_yellow"), top = surf(0.16) + 0.13;
+            var spokes = colour("spokes_yellow"), top = Math.max(surf(0.16) + 0.13, lipTop - 0.03);
             var torus = add(g, new T.TorusGeometry(0.15, 0.016, 10, 32), material(spokes));
             torus.rotation.x = Math.PI / 2;
             torus.position.set(b[0], top, b[1]);
@@ -817,9 +819,12 @@ details li { margin: 4px 0; }
 
     // Labels are page text laid over the picture and pinned to points in it, so they stay sharp
     // and readable at any zoom. Each pillar's letter sits over its top, with the name of anything
-    // new on it; each new track is named beside its arrow.
+    // new on it; each new track is named beside its arrow. They start hidden: the user found them
+    // cluttering the picture of what comes next. The Show labels button brings them back.
+    var labelsOn = false;
     var layer = document.createElement("div");
     layer.className = "tags";
+    layer.hidden = true;
     layer.setAttribute("aria-hidden", "true");
     canvas.insertAdjacentElement("afterend", layer);
     function makeTag(cls) {
@@ -849,6 +854,7 @@ details li { margin: 4px 0; }
     function placeTags() {
       // Letters sit exactly over their pillars. Each name then takes the first free spot beside its
       // letter (right, left, below, above) or, for a track, round its arrow; the level tag goes last.
+      if (!labelsOn) { return; }
       var w = box.clientWidth, h = box.clientHeight, badge = $("badge"), placed = [], spots = {};
       placed.push({ x: badge.offsetLeft, y: badge.offsetTop, w: badge.offsetWidth, h: badge.offsetHeight });
       function screen(t) {
@@ -1115,6 +1121,12 @@ details li { margin: 4px 0; }
       framed = true;
       return topView;
     }
+    function toggleLabels() {
+      labelsOn = !labelsOn;
+      layer.hidden = !labelsOn;
+      dirty = true;
+      return labelsOn;
+    }
     function home() {
       topView = false;
       sun.castShadow = true;
@@ -1245,7 +1257,7 @@ details li { margin: 4px 0; }
       if (dirty) { renderer.render(scene, camera); placeTags(); dirty = false; }
     }
     requestAnimationFrame(frame);
-    return { showStep: showStep, toggleTop: toggleTop, home: home, roll: roll };
+    return { showStep: showStep, toggleTop: toggleTop, toggleLabels: toggleLabels, home: home, roll: roll };
   }
 
   // ------------------------------------------------------------------------------------------
@@ -1263,6 +1275,9 @@ details li { margin: 4px 0; }
   });
   $("above").addEventListener("click", function () {
     if (view) { $("above").setAttribute("aria-pressed", view.toggleTop() ? "true" : "false"); }
+  });
+  $("labels").addEventListener("click", function () {
+    if (view) { $("labels").setAttribute("aria-pressed", view.toggleLabels() ? "true" : "false"); }
   });
   $("home").addEventListener("click", function () {
     if (view) { view.home(); $("above").setAttribute("aria-pressed", "false"); }
@@ -1282,6 +1297,7 @@ details li { margin: 4px 0; }
     $("nogl").hidden = false;
     $("view").hidden = true;
     $("above").disabled = true;
+    $("labels").disabled = true;
     $("home").disabled = true;
     [].forEach.call(document.querySelectorAll("button.roll"), function (b) { b.hidden = true; });
   }
