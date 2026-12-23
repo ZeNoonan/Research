@@ -33,19 +33,19 @@ LEFT_OF = {'right': 'back', 'left': 'front', 'back': 'left', 'front': 'right'}
 OPPOSITE = {'right': 'left', 'left': 'right', 'back': 'front', 'front': 'back'}
 STAGE_LEDES = {
     1: 'The bases, then the bottom of the run, where every route ends: the last tracks into '
-       'both catch dishes, including the first blue dish and the first grey arc.',
+       'both catch dishes, including the blue dish with the steering wheel and the first grey arc.',
     2: 'A brown squiggle, the first wheel track, the orange straight from D to G, two lime '
        'roundabouts and the second grey arc.',
-    3: 'The second blue dish, a curl, a swoop and the tan double dish. Square the pillars up '
+    3: 'A red straight from D to A, a curl, a swoop and the tan double dish. Square the pillars up '
        'before level 8: the double dish needs H and I exactly a track\'s length apart.',
     4: 'The first figure-8, the second wheel track, three of the right-hand route\'s tracks, and '
        'two of Andrew\'s starts: the funnel on G and the cup in front of I.',
     5: 'The jump and the funnel it lands in, the second squiggle, the dark-green bone, two '
        'swoops and the cup to the right of F.',
-    6: 'The start of the zigzag between A and B, the orange cup on E, and two more tracks of '
-       'the right-hand route.',
-    7: 'The top of the zigzag, the second wheel holder, the yellow spiral, the top funnel and '
-       'the last two tracks of the right-hand route. The long way down is complete.',
+    6: 'The zigzag between A and B, the second wheel holder, the yellow spiral, the orange cup '
+       'on E, and the last four tracks of the right-hand route.',
+    7: 'The grand opening: the second blue dish at the very top, a big open bowl for the marble '
+       'to spin round, with the lime funnel beside it. The long way down is complete.',
 }
 
 
@@ -89,6 +89,8 @@ def on_top_of(p, level):
     item = FULL[p][level]
     if item['kind'] == 'tube':
         return f'the tube on {p}'
+    if item['kind'] == 'hub':
+        return f'the steering wheel\'s hub on {p}'
     if item['kind'] in ('start', 'finish'):
         return f'the {name(item["piece"])}\'s ring on {p}'
     return f'the {name(item["piece"])} on {p}'
@@ -135,13 +137,13 @@ def track_text(t):
         text = (f'{n}, once the rest of this level is on: spout ring on {pc(s)} (start) at '
                 f'level {D.start_level(t)}, one higher than the dish\'s middle ring and level '
                 f'with its rim, so it goes on top of {on_top_of(s, t["level"])}. Middle ring on '
-                f'{pc(f)} (finish), at this level: {f} comes up through the middle, and the bowl '
-                f'sits on top of the ring.')
+                f'{pc(f)} (finish), at this level, with the bowl on top.')
         if t.get('spokes'):
-            return text + (f' Clip the {nm("spokes_yellow")} on top of the dish now (manual '
-                           f'step 13).')
-        return text + (' You have one steering wheel, and it is on the other dish: this one '
-                       'goes without.')
+            return text + (f' Clip the {nm("spokes_yellow")} onto its rim now (manual step 13). It '
+                           f'holds the rest of {f} up over the bowl: never stand a tube in the '
+                           f'bowl itself, or the marble can\'t drop through.')
+        return text + (f' Nothing goes on top of this bowl: leave its hole open, so the marble '
+                       f'can spin round and drop down {f}.')
     if piece == 'doubledish_tan':
         return (f'{n}, once the rest of this level is on: the high dish on {pc(s)} (start) at '
                 f'level {D.start_level(t)}, one higher than the low dish, so it goes on top of '
@@ -196,8 +198,8 @@ def single_text(p, piece, extra):
 
 
 def hub_pillars():
-    """Pillars whose tube at a level goes through the steering wheel's hub."""
-    return {(t['finish'], t['level'] + 1) for t in D.TRACKS if t.get('spokes')}
+    """Pillars whose tube at a level stands on the steering wheel's hub."""
+    return {(t['finish'], t['level'] + 2) for t in D.TRACKS if t.get('spokes')}
 
 
 def tubes_text(level, pillars):
@@ -206,7 +208,7 @@ def tubes_text(level, pillars):
     on_table = [p for p in pillars if level == 1 and D.base_levels(p) == 0]
     text = '<b>Tube</b> (any colour) on ' + ', '.join(pc(p) for p in pillars) + '.'
     for p in hubs:
-        text += f' The tube on {p} goes down through the hub of the steering wheel.'
+        text += f' The tube on {p} stands on the steering wheel\'s hub, clear of the bowl.'
     for p in on_base:
         text += f' The tube on {p} sits on top of the {name(D.PILLARS[p][2])}.'
     for p in on_table:
@@ -401,6 +403,8 @@ def level_note(level):
     early = [t for t in D.TRACKS if t['start'] and t['level'] < D.start_level(t) == level]
     notes = [f'{t["start"]} already has the {name(t["piece"])}\'s {RAISED_RING[t["piece"]]}, '
              f'from level {t["level"]}' for t in early]
+    notes += [f'nothing on {p}: the steering wheel\'s hub fills this level, and the bowl under it '
+              f'stays empty' for p in D.PILLARS if FULL[p].get(level, {}).get('kind') == 'hub']
     if resting:
         notes.append('nothing on ' + ', '.join(resting) + (' (its base fills this level)'
                                                           if len(resting) == 1 else
@@ -513,8 +517,8 @@ TIPS = {
     'holder_purple': 'Stops under a purple holder\'s wheel: turn the holder a little on its '
                      'pillar, so the wheel only just brushes the marble.',
     'dish_blue': 'Stays in a blue dish, or flies out: the spout ring must stand a whole level '
-                 'above the middle ring, level with the rim, and the steering wheel must not '
-                 'touch the marble.',
+                 'above the middle ring, level with the rim. Nothing may stand in the bowl or '
+                 'over its hole but the steering wheel, which clips onto the rim.',
     'doubledish_tan': 'Stays in the first tan dish: that dish must stand a whole level above '
                       'the other. Press both fully down and count the levels under each.',
     'squiggle_brown': 'Stops in a brown squiggle: it is on backwards. The marble comes in at '
@@ -756,6 +760,11 @@ def chart():
             elif item['kind'] == 'tube':
                 cells.append(f'<td class="tube" data-pillar="{p}" data-level="{lv}" '
                              f'data-kind="tube" data-info="{p}, level {lv}: a tube">·</td>')
+            elif item['kind'] == 'hub':
+                col = colour(item['piece'])
+                cells.append(f'<td data-pillar="{p}" data-level="{lv}" data-kind="hub" '
+                             f'style="background:{col};color:{ink_on(col)}" data-info="{p}, level '
+                             f'{lv}: the steering wheel\'s hub, over the open bowl">O</td>')
             elif item['kind'] in ('start', 'finish'):
                 t = D.TRACK_BY_ID[item['track']]
                 other = t['finish'] if item['kind'] == 'start' else (t['start'] or 'its cup')
@@ -799,7 +808,7 @@ def reference():
     return f'''<section class="stage" id="reference"><h2>Build chart</h2>
 <p class="lede">Every pillar, level by level, from the table up. Tap a square to see what goes
 there.</p>
-<p class="quiet">S start end · F finish end · · tube · W wheel holder · V funnel · U cup.
+<p class="quiet">S start end · F finish end · · tube · O steering wheel · W wheel holder · V funnel · U cup.
 Colours are the pieces'.</p>
 {chart()}
 <p id="chart-info" class="quiet"></p>

@@ -150,9 +150,9 @@ def track(tid, piece, start, finish, level, **extra):
 
 TRACKS = [
     # The long way down: lime funnel on B, fifteen tracks to the front-right dish
-    track('M1', 'spiral_yellow', 'B', 'A', 21),
-    track('M2', 'straight_orange', 'A', 'B', 19),
-    track('M3', 'straight_red', 'B', 'A', 18),
+    track('M1', 'dish_blue', 'B', 'A', 22),         # open: nothing stands over its hole
+    track('M2', 'straight_orange', 'A', 'B', 21),
+    track('M3', 'spiral_yellow', 'B', 'A', 19),
     track('M4', 'straight_orange', 'A', 'B', 17),
     track('M5', 'straight_red', 'B', 'A', 16),
     track('M6', 'crank_green', 'A', 'D', 15),
@@ -180,9 +180,9 @@ TRACKS = [
     track('R12', 'round_lime', 'F', 'I', 6),
     track('R13', 's_darkblue', 'I', 'F', 5),
     track('R14', 'arc_grey', 'F', 'I', 3),          # end ring on F at 4, over the dark-blue S
-    # Andrew's left funnel on G: six tracks, both blue dishes, to the front-left dish
+    # Andrew's left funnel on G: six tracks, the blue dish with the wheel, to the front-left dish
     track('L1', 'halfcircle_pink', 'G', 'D', 9, bulge='left'),
-    track('L2', 'dish_blue', 'D', 'A', 7),          # spout ring on D at 8, over the tube
+    track('L2', 'straight_red', 'D', 'A', 7),
     track('L3', 'round_lime', 'A', 'D', 6),
     track('L4', 'straight_orange', 'D', 'G', 5),
     track('L5', 'dish_blue', 'G', 'H', 3, spokes=True),   # spout ring on G at 4, over a tube
@@ -200,8 +200,8 @@ TRACKS = [
 
 SINGLES = [
     # pillar, level, piece, extra
-    ('B', 23, 'funnel_lime', {}),
-    ('A', 20, 'holder_purple', {'toward': 'B'}),   # under the spiral's centre, over M2
+    ('B', 24, 'funnel_lime', {}),
+    ('A', 18, 'holder_purple', {'toward': 'B'}),   # under the spiral's centre, over M4
     ('E', 16, 'cup_orange', {}),
     ('G', 11, 'funnel_lime', {}),
     ('G', 10, 'holder_purple', {'toward': 'D'}),   # over L1
@@ -215,7 +215,7 @@ RAISED_START = {'arc_grey': 1, 'dish_blue': 1, 'paddle_red': 1, 'swoop_orange': 
                 'doubledish_tan': 1, 'spiral_yellow': 1}
 
 # Build in stages, bottom up; each stage ends with marble tests
-STAGES = [(1, 3), (4, 6), (7, 9), (10, 12), (13, 15), (16, 18), (19, 23)]
+STAGES = [(1, 3), (4, 6), (7, 9), (10, 12), (13, 15), (16, 20), (21, 24)]
 
 # Names for the starting points, by where the marble goes in
 START_NAMES = {
@@ -276,6 +276,8 @@ def stacks_upto(top_level=99):
         if t.get('jump'):
             continue                       # the chute's far end hangs over a funnel
         stacks[t['finish']][t['level']] = dict(kind='finish', track=t['id'], piece=t['piece'])
+        if t.get('spokes'):                # the wheel's hub holds the pillar up over the hole
+            stacks[t['finish']][t['level'] + 1] = dict(kind='hub', piece='spokes_yellow')
     for p, lv, piece, extra in SINGLES:
         if lv <= top_level:
             stacks[p][lv] = dict(kind='single', piece=piece, **extra)
@@ -523,6 +525,8 @@ def check():
             add_item(stacks, t['start'], start_level(t), ('start', t['id']), errors)
         if not t.get('jump'):
             add_item(stacks, t['finish'], t['level'], ('finish', t['id']), errors)
+        if t.get('spokes'):
+            add_item(stacks, t['finish'], t['level'] + 1, ('hub', t['id']), errors)
     for p, lv, piece, _ in SINGLES:
         add_item(stacks, p, lv, ('single', piece), errors)
     for p, st in stacks.items():
@@ -563,14 +567,13 @@ def check():
             ends = [lv for lv, it in full[p].items() if it['kind'] in ('start', 'finish')]
             if not ends or min(ends) > 2:
                 errors.append(f'{p} has no base and no track holding it up by level 2')
-    # a steering wheel goes on a blue dish, its hub round a tube above the dish centre
+    # a blue dish is a bowl with an open hole: a tube standing on it would plug the hole. Only the
+    # steering wheel, clipped to the rim, can hold a pillar up over it; otherwise the bowl is the top
     for t in TRACKS:
-        if t.get('spokes'):
-            above = full[t['finish']].get(t['level'] + 1, {})
-            if t['piece'] != 'dish_blue':
-                errors.append(f"{t['id']}: a steering wheel only goes on a blue dish")
-            elif above.get('kind') != 'tube':
-                errors.append(f"{t['id']}: no tube above the dish centre on {t['finish']}")
+        if t.get('spokes') and t['piece'] != 'dish_blue':
+            errors.append(f"{t['id']}: a steering wheel only goes on a blue dish")
+        if t['piece'] == 'dish_blue' and not t.get('spokes') and top[t['finish']] > t['level']:
+            errors.append(f"{t['id']}: what stands on {t['finish']} plugs the bowl's hole")
     # the spiral hangs round its centre pillar: the other neighbours stay two levels below it
     for t in TRACKS:
         if t['piece'] == 'spiral_yellow':

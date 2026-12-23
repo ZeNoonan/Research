@@ -33,8 +33,8 @@ the middle row D E F, the front row (Andrew's side) G H I.
 | D | blue cone | | E | teal disc | | F | blue cone |
 | G | tan dish (catches) | | H | none: its first tube stands on the table | | I | tan dish (catches) |
 
-The tallest pillar is 23 levels (a level is one tube-height). Tracks are stacked tight: each
-one sits straight under the track that feeds it. It uses 55 of the 80 or so tubes.
+The tallest pillar is 24 levels (a level is one tube-height). Tracks are stacked tight: each
+one sits straight under the track that feeds it. It uses 56 of the 80 or so tubes.
 
 | Way in | Tracks | Ends in |
 |---|---|---|
@@ -46,15 +46,15 @@ one sits straight under the track that feeds it. It uses 55 of the 80 or so tube
 | Andrew's front cup: the white two-cup's cup sticking out in front of I | 7 | front-right dish (I) |
 | Andrew's side cup: the orange cup sticking out to the right of F | 8 | front-right dish (I) |
 
-The long way down, in order: yellow spiral, the four-track zigzag between A and B (orange,
-red, orange, red straights, the first under a yellow paddle wheel), dark-green bone, brown
+The long way down, in order: the open blue dish at the very top, orange straight, yellow
+spiral, orange straight (under a yellow paddle wheel), red straight, dark-green bone, brown
 squiggle, red wheel track, light-blue figure-8, tan double dish, magenta curl, red wheel track,
-brown squiggle, dark-blue S, yellow bumpy track. Andrew's left funnel takes both blue dishes:
-pink horseshoe, blue dish, lime roundabout, orange straight, blue dish (with the steering
+brown squiggle, dark-blue S, yellow bumpy track. Andrew's left funnel:
+pink horseshoe, red straight, lime roundabout, orange straight, blue dish (with the steering
 wheel), pink horseshoe.
 
 **Left in the box:** the lift (motor box, 84 chain links, 14 red buckets, the green arch, the
-lilac track with the red flower) and about 25 tubes. Every track, topper, wheel holder and
+lilac track with the red flower) and about 24 tubes. Every track, topper, wheel holder and
 paddle wheel in the photos is used, and the one steering wheel.
 
 ## The stages
@@ -64,11 +64,11 @@ paddle wheel in the photos is used, and the one steering wheel.
 | Get ready | | Lift away, sort, the orange legs, the floor test, the level check, place the bases | |
 | 1 | 1–3 | The bases (H has none) and the last tracks into both catch dishes, including the blue dish with the steering wheel and the first grey arc | 3 |
 | 2 | 4–6 | A brown squiggle, the first wheel track, the orange straight from D to G, two lime roundabouts, the second grey arc | 4 |
-| 3 | 7–9 | The second blue dish, a curl, a swoop, the tan double dish | 4 |
+| 3 | 7–9 | A red straight from D to A, a curl, a swoop, the tan double dish | 4 |
 | 4 | 10–12 | The first figure-8, the second wheel track, the funnel on G, the cup in front of I | 5 |
 | 5 | 13–15 | The jump and the funnel on H, the second squiggle, the dark-green bone, two swoops, the cup to the right of F | 4 |
-| 6 | 16–18 | The start of the zigzag between A and B, the orange cup on E | 3 |
-| 7 | 19–23 | The top of the zigzag, the second wheel holder, the yellow spiral, the top funnel, the last two tracks of the right-hand route | 2 |
+| 6 | 16–20 | The zigzag between A and B, the second wheel holder, the yellow spiral, the orange cup on E, the last four tracks of the right-hand route | 3 |
+| 7 | 21–24 | The second blue dish at the very top, an open bowl, with the lime funnel beside it | 1 |
 
 Each level has its own map, seen from above with the front at the bottom: an arrow for each
 track, pointing the way the marble rolls, and finished pillars greyed out. Steps and tests tick
@@ -163,7 +163,9 @@ only.
   ring goes on top of that level's ring;
 - toppers sit on top of their pillars;
 - a pillar with no base is tied to a neighbour by a track by level 2;
-- the steering wheel goes on a blue dish with a tube above its centre for its hub to go round;
+- a blue dish is a bowl with a bare hole in the middle, so no tube may stand on it: the steering
+  wheel, clipped to the rim, holds the pillar up over the lower bowl (its hub fills a level),
+  and the bowl without a wheel is the top of its pillar;
 - each wheel holder sits right above the start of the track its arm points along;
 - nothing pokes up into the spiral, which spreads a track's length round A;
 - the jump lands in a funnel at least two levels below its ring;
@@ -194,7 +196,7 @@ tests start, run and end where the build page's do, and its own marble rolls the
 level shows the build page's map and steps word for word; and each stage on the build page
 links to its own 3D view.
 
-`--self-test` plants 45 faults in copies of the pages (a track on backwards, a missing tube, a
+`--self-test` plants 46 faults in copies of the pages (a track on backwards, a missing tube, a
 wheel holder moved, a test removed, a blue dish over a grey arc's tail, a grey arc or a blue
 dish with both rings at one level, the same for the other four stepped pieces, a tube inside the
 orange legs, a grey arc fitted before the ring under its end ring, a pillar with no base
@@ -333,5 +335,12 @@ drooping side cup.
   the orange swoop and the yellow spiral. The run was re-planned round what was standing. The
   wheel track turns round, and E, H and I gain tubes; everything else stays, including the lime
   roundabout the user had put from F to I at level 6 (a yellow bumpy track takes its place from
-  B to C at level 9). The tower grew from 18 levels to 23. The page gained *Square it up*: a
-  loose red straight is a ruler for the gaps between pillars.
+  B to C at level 9). The tower grew from 18 levels to 23. The
+  page gained *Square it up*: a loose red straight is a ruler for the gaps between pillars.
+- The user then asked whether the second blue dish was being bypassed (December 2026). It was
+  worse: the plan stood a tube on the bowl's open hole, so a marble would have circled and stuck.
+  The same photos show how the lower bowl works, with the steering wheel on its rim carrying the
+  pillar clear of the hole; the steps had wrongly put a tube in that bowl too. There is one
+  wheel, so the second bowl needs nothing above it. It swapped places with a red straight: the
+  bowl opens the long way down at the very top (24 levels), and the straight runs D to A at
+  level 7. Both checks now hold the open-hole rule.

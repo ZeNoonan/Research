@@ -267,6 +267,8 @@ class Run:
                     put(t['start'], t['start_level'], ('start', t['id']))
                 if not t['jump']:
                     put(t['finish'], t['level'], ('finish', t['id']))
+                if t['spokes']:          # its hub, held over the bowl, takes the level above
+                    put(t['finish'], t['level'] + 1, ('hub', t['id']))
         for s in self.singles:
             if s['level'] <= upto:
                 put(s['pillar'], s['level'], ('single', s['piece']))
@@ -481,7 +483,8 @@ def check_steps(run):
             t = run.tracks[step.get('data-track')]
             what = t['id']
             puts = ([(t['start'], t['start_level'])] if t['start'] else []) + \
-                ([] if t['jump'] else [(t['finish'], t['level'])])
+                ([] if t['jump'] else [(t['finish'], t['level'])]) + \
+                ([(t['finish'], t['level'] + 1)] if t['spokes'] else [])
         elif kind == 'single':
             what = step.get('data-piece')
             puts = [(step.get('data-pillar'), int(step.get('data-level')))]
@@ -544,13 +547,15 @@ def check_steps(run):
                 errs.append(f'{t["id"]}: the funnel on {q} is too high to land in')
             if not run.neighbours(run.pos[t['start']], run.pos[q]):
                 errs.append(f'{t["id"]} lands too far away')
-        if t['spokes']:
-            above = st[t['finish']].get(t['level'] + 1)
-            if t['piece'] != 'dish_blue':
-                errs.append(f'{t["id"]}: a steering wheel on a {t["piece"]}')
-            elif not above or above[0] != 'tube':
-                errs.append(f'{t["id"]}: the steering wheel has no tube to go round on '
-                            f'{t["finish"]}')
+        if t['spokes'] and t['piece'] != 'dish_blue':
+            errs.append(f'{t["id"]}: a steering wheel on a {t["piece"]}')
+        # the user's photos: a blue dish is a bowl with a bare hole in the middle. The steering
+        # wheel clips to the rim and carries the pillar over it; a tube straight on it is a plug
+        if t['piece'] == 'dish_blue':
+            q = t['finish']
+            over = st[q].get(t['level'] + 1)
+            if over and over[0] != 'hub' or not over and tops[q] > t['level']:
+                errs.append(f'{t["id"]}: the bowl on {q} has its hole plugged by what stands on it')
         if t['piece'] == 'spiral_yellow':
             centre = run.pos[t['finish']]
             for q, qp in run.pos.items():
@@ -833,6 +838,8 @@ def check_pictures(run):
                 want = (item[0], item[1])
             elif item[0] == 'single':
                 want = ('single', item[1])
+            elif item[0] == 'hub':
+                want = ('hub', None)
             else:
                 want = ('tube', None)
             got = (td.get('data-kind'), td.get('data-track') or td.get('data-piece'))
@@ -1292,31 +1299,45 @@ def plant_spokes_on_straight(page):
 
 
 def plant_dish_tube(page):
-    """A wheel holder where the steering wheel's hub needs its tube."""
-    m = re.search(r'data-piece="dish_blue" data-start="\w" data-finish="(\w)" data-level="(\d+)"', page)
+    """A tube standing in the bowl under the steering wheel, as the steps once had it."""
+    m = re.search(r'data-piece="dish_blue" data-start="\w" data-finish="(\w)" data-level="(\d+)"'
+                  r'[^>]*data-spokes', page)
     p, lv = m.group(1), int(m.group(2)) + 1
-    tubes = re.search(rf'<li class="step" data-kind="tubes" data-pillars="([^"]*)" data-level="{lv}">',
-                      page)
-    pillars = [q for q in tubes.group(1).split() if q != p]
-    page = page.replace(tubes.group(0), f'<li class="step" data-kind="tubes" data-pillars='
-                                        f'"{" ".join(pillars)}" data-level="{lv}">', 1)
-    return into_level(page, lv, f'<li class="step" data-kind="single" data-pillar="{p}" '
-                                f'data-piece="holder_purple" data-level="{lv}" data-toward="{p}">'
-                                f'<span><b class="p">{p}</b></span></li>')
+    return into_level(page, lv, f'<li class="step" data-kind="tubes" data-pillars="{p}" '
+                                f'data-level="{lv}"><span><b class="p">{p}</b></span></li>')
+
+
+def plant_bowl_plugged(page):
+    """A tube on the open bowl's hole: the plan the user caught, where no marble could drop."""
+    m = re.search(r'data-piece="dish_blue" data-start="\w" data-finish="(\w)" data-level="(\d+)"'
+                  r'(?![^>]*data-spokes)', page)
+    p, lv = m.group(1), int(m.group(2)) + 1
+    return into_level(page, lv, f'<li class="step" data-kind="tubes" data-pillars="{p}" '
+                                f'data-level="{lv}"><span><b class="p">{p}</b></span></li>')
+
+
+def tail_arc(page):
+    """A grey arc with a tube over its middle ring and one beside it: (step, that ring's pillar,
+    the level above, the tubes there, the pillar beside)."""
+    pos = Run(parse(page)).pos
+    for m in re.finditer(r'<li class="step" data-kind="track"[^>]*data-piece="arc_grey".*?</li>', page, re.S):
+        li = m.group(0)
+        f = re.search(r'data-finish="(\w)"', li).group(1)
+        lv = int(re.search(r'data-level="(\d+)"', li).group(1)) + 1
+        t = re.search(rf'data-kind="tubes" data-pillars="([^"]*)" data-level="{lv}"', page)
+        tubes = t.group(1).split() if t else []
+        beside = [p for p in tubes if math.dist(pos[p], pos[f]) == 1]
+        if f in tubes and beside:
+            return li, f, lv, tubes, beside[0]
+    raise ValueError('no grey arc with tubes over and beside its middle ring')
 
 
 def plant_tail_into_dish(page):
     """The first sketch's mistake: a blue dish right over a grey arc, where its tail rises. Two
     tubes a level above the arc's middle ring become a blue dish centred over that ring."""
-    li = step_li(page, r'data-piece="arc_grey"')
-    f = re.search(r'data-finish="(\w)"', li).group(1)
-    lv = int(re.search(r'data-level="(\d+)"', li).group(1)) + 1
+    li, f, lv, tubes, q = tail_arc(page)
     m = re.search(rf'<li class="step" data-kind="tubes" data-pillars="([^"]*)" data-level="{lv}">',
                   page)
-    tubes, pos = m.group(1).split(), Run(parse(page)).pos
-    q = next(p for p in tubes if p != f and math.dist(pos[p], pos[f]) == 1)
-    if f not in tubes:
-        raise ValueError(f'no tube on {f}{lv}')
     rest = ' '.join(p for p in tubes if p not in (q, f))
     page = page.replace(m.group(0), f'<li class="step" data-kind="tubes" data-pillars="{rest}" '
                                     f'data-level="{lv}">', 1)
@@ -1328,7 +1349,7 @@ def plant_tail_into_dish(page):
 
 def tail_pair(page):
     """What the clearance check must say about plant_tail_into_dish: the arc and the new dish."""
-    arc = re.search(r'data-track="(\w+)"', step_li(page, r'data-piece="arc_grey"')).group(1)
+    arc = re.search(r'data-track="(\w+)"', tail_arc(page)[0]).group(1)
     return 'these would touch: ' + ' and '.join(sorted((arc, 'X1')))
 
 
@@ -1487,7 +1508,8 @@ PLANTS = [  # what is planted, how, and words the check must say about it (or ho
     ('a pillar built up into the spiral', plant_spiral_crowded, 'pokes up into the spiral'),
     ('the wrong base under B', plant_base, 'B has nothing at level'),
     ('a pillar with no base standing loose', plant_bare_pillar, 'nothing holds it up'),
-    ('a blue dish without its hub tube', plant_dish_tube, 'no tube to go round'),
+    ('a tube in the bowl under the steering wheel', plant_dish_tube, 'holds two things'),
+    ('a tube over the open bowl\'s hole', plant_bowl_plugged, 'has its hole plugged'),
     ('a steering wheel on both blue dishes', plant_spokes_twice,
      'spokes_yellow: 2 used, 1 in the box'),
     ('a steering wheel on a straight', plant_spokes_on_straight, 'a steering wheel on a'),

@@ -580,16 +580,18 @@ details li { margin: 4px 0; }
             lip.rotation.x = Math.PI / 2;
             lip.position.set(b[0], lipTop, b[1]);
             if (!t.spokes) { return; }
-            // the steering wheel, clipped on top round the pillar
-            var spokes = colour("spokes_yellow"), top = Math.max(surf(0.16) + 0.13, lipTop - 0.03);
-            var torus = add(g, new T.TorusGeometry(0.15, 0.016, 10, 32), material(spokes));
+            // the steering wheel, clipped to the rim: its hub holds the pillar up over the open bowl
+            var spokes = colour("spokes_yellow"), top = (L + 1) * H - 0.035, Rw = Rd * 0.55;
+            var hub = add(g, new T.CylinderGeometry(RR, RR, 0.07, 32, 1, true), material(spokes, true));
+            hub.position.set(b[0], top, b[1]);
+            var torus = add(g, new T.TorusGeometry(Rw, 0.02, 10, 48), material(spokes));
             torus.rotation.x = Math.PI / 2;
             torus.position.set(b[0], top, b[1]);
             for (var k = 0; k < 3; k++) {
-              var th = ang + Math.PI / 3 + k * 2 * Math.PI / 3, r0 = 0.15, r1 = Rd - 0.04;
+              var th = ang + Math.PI / 3 + k * 2 * Math.PI / 3, r0 = RR, r1 = Rd;
               var p0 = V(b[0] + r0 * Math.cos(th), top, b[1] + r0 * Math.sin(th));
-              var p1 = V(b[0] + r1 * Math.cos(th), surf(r1) + 0.03, b[1] + r1 * Math.sin(th));
-              var bar = add(g, new T.CylinderGeometry(0.012, 0.012, p0.distanceTo(p1), 8), material(spokes));
+              var p1 = V(b[0] + r1 * Math.cos(th), lipTop, b[1] + r1 * Math.sin(th));
+              var bar = add(g, new T.CylinderGeometry(0.02, 0.02, p0.distanceTo(p1), 10), material(spokes));
               bar.position.copy(p0).add(p1).multiplyScalar(0.5);
               bar.quaternion.setFromUnitVectors(V(0, 1, 0), p1.clone().sub(p0).normalize());
             }

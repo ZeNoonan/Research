@@ -161,7 +161,9 @@ Research/
   the four manual pieces the photos don't show, which the run must not use. Every track has
   both rings at one level except six kinds of piece whose start ring stands a level up
   (`RAISED_START`; the test's `RAISED`): grey arc, blue dish, red wheel track, orange swoop, tan
-  double dish, yellow spiral. Their step comes last on the finish ring's level. The yellow block
+  double dish, yellow spiral. Their step comes last on the finish ring's level. A blue dish is a
+  bowl with a bare hole: nothing may stand on it but the steering wheel, clipped to its rim,
+  whose hub fills a level; the set has one, so the other bowl tops its pillar. The yellow block
   fills 2 levels, the orange legs 3. The swoop's and spiral's step is read from the manual, not
   yet built; the rest came from the user's half-built run: ask for photos of their build when a step seems not to fit, and re-plan from what is
   built. The brown squiggle is a big S traced off the user's photo (`squiggle_path`; the
@@ -532,6 +534,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-23 - marbles: the bowls' open holes
+- Noted that nothing may stand on a blue dish's hole but the steering wheel
 
 ### 2026-12-23 - marbles: four more stepped pieces, and the orange legs' height
 - Noted the six kinds of piece whose start ring stands a level up, and that the orange legs fill 3
