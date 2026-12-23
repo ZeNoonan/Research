@@ -159,10 +159,11 @@ Research/
   photos of their set, built in seven stages from the table up, each ending with marble tests.
   Pieces are named and coloured as the photos show them; `NOT_IN_PHOTOS` in `design.py` lists
   the four manual pieces the photos don't show, which the run must not use. Every track has
-  both rings at one level except the grey arc and the blue dish, whose end ring and spout ring
-  stand a level up (`RAISED_START`; the test's `RAISED`): the step comes last on its middle
-  ring's level. The yellow block fills 2 levels. Both facts came from the user's half-built
-  run: ask for photos of their build when a step seems not to fit, and re-plan from what is
+  both rings at one level except six kinds of piece whose start ring stands a level up
+  (`RAISED_START`; the test's `RAISED`): grey arc, blue dish, red wheel track, orange swoop, tan
+  double dish, yellow spiral. Their step comes last on the finish ring's level. The yellow block
+  fills 2 levels, the orange legs 3. The swoop's and spiral's step is read from the manual, not
+  yet built; the rest came from the user's half-built run: ask for photos of their build when a step seems not to fit, and re-plan from what is
   built. The brown squiggle is a big S traced off the user's photo (`squiggle_path`; the
   test's `SIZE['squiggle']`): its steps name the curl end (start) and the window end (finish)
   and the side it swings out to first. When words aren't enough, send the user pictures: their
@@ -531,6 +532,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-23 - marbles: four more stepped pieces, and the orange legs' height
+- Noted the six kinds of piece whose start ring stands a level up, and that the orange legs fill 3
 
 ### 2026-12-23 - marbles: the brown squiggle's real shape
 - Noted that the squiggle is drawn and checked as the S traced off the user's photo, and that

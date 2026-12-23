@@ -69,12 +69,14 @@ TRACKS_IN_BOX = {
 OTHERS_IN_BOX = {'holder_purple': 2, 'funnel_lime': 2, 'funnel_pink': 1, 'cup_orange': 2,
                  'wheel_yellow': 4, 'spokes_yellow': 1}
 # base: (how many, levels it fills, catches marbles); the heights are the manual's step 1
-# (cone = teal disc) and step 6 (orange legs = tan dish + a tube), and the user's half-built
+# (cone = teal disc); the orange legs fill three, measured off the user's photos of the run
+# built to level 7 (their top is level with the third tube-height on the pillars beside them),
+# as in the manual's step 6 once the swoop's own step up is counted; and the user's half-built
 # run for the yellow block: a track's ring sits straight on it level with the third tube on the
 # pillars beside it, so it fills two (its socket is sunk into it). 'table' is no base: the first
 # tube stands on the table, so it fills no levels.
 BASES_IN_BOX = {'cone_blue': (2, 1, False), 'disc_teal': (1, 1, False),
-                'disc_red': (1, 1, False), 'legs_orange': (1, 2, False),
+                'disc_red': (1, 1, False), 'legs_orange': (1, 3, False),
                 'block_yellow': (1, 2, False), 'dish_tan': (2, 1, True),
                 'table': (9, 0, False)}
 TUBES_IN_BOX = 80
@@ -91,13 +93,17 @@ SIZE = dict(spiral=1.0, dish=0.67, double_dish=0.45, tail=0.9, tail_rise=1.0, sp
 SIZE['squiggle'] = [[0, 0], [0.03, -0.17], [0.08, -0.4], [0.32, -0.64], [0.6, -0.63],
                     [0.62, -0.42], [0.5, -0.18], [0.32, 0.15], [0.32, 0.47], [0.59, 0.45],
                     [0.74, 0.11], [1, 0]]
-# A grey arc's end ring, where the marble comes in, stands a level above its ring part-way
-# along: the user's arc won't stand flat on its two rings (December 2026), and the manual's
-# step 12 builds it that way. A blue dish's spout ring stands a level above its middle ring:
-# the bowl sits on top of the middle ring, its rim level with the spout, as the user's
-# half-built run shows. Every other track has both rings at one level.
-RAISED = {'arc_grey': 1, 'dish_blue': 1}
-RAISED_RING = {'arc_grey': 'end ring', 'dish_blue': 'spout ring'}
+# Pieces whose start ring stands a level above their finish ring. From the user's builds: the
+# grey arc (it won't stand flat), the blue dish (its bowl sits on its middle ring), the red wheel
+# track (its high end was a level above its low end) and the tan double dish (its high dish hung
+# a level above the low one). From the manual's drawings: the orange swoop (steps 6, 17 and 25)
+# and the yellow spiral (step 23). Every other track has both rings at one level.
+RAISED = {'arc_grey': 1, 'dish_blue': 1, 'paddle_red': 1, 'doubledish_tan': 1, 'swoop_orange': 1,
+          'spiral_yellow': 1}
+RAISED_RING = {'arc_grey': 'end ring', 'dish_blue': 'spout ring', 'paddle_red': 'high end',
+               'doubledish_tan': 'high dish', 'swoop_orange': 'end ring',
+               'spiral_yellow': 'outer ring'}
+LOWER_RING = {'paddle_red': 'low end', 'doubledish_tan': 'low dish', 'spiral_yellow': 'centre ring'}
 VOID = {'input', 'br', 'img', 'meta', 'link', 'hr', 'source', 'wbr'}
 
 
@@ -375,20 +381,20 @@ def footprint_points(run, st):
         elif t['cup']:
             pts += line(f, s, L - 0.5, L, own) + disc(s, SIZE['cup'], L - 0.5, L, own)
         elif piece == 'spiral_yellow':
-            pts += disc(f, SIZE['spiral'], L - 0.4, L, own)
+            pts += disc(f, SIZE['spiral'], L - 0.4, t['start_level'] - 0.4, own)
         elif piece == 'dish_blue':       # the bowl sits on its middle ring and rises a level
             S = t['start_level']
             pts += disc(f, SIZE['dish'], L - 0.1, L + 1, own)
             pts += line(s, f, S - 0.5, S, own)
         elif piece == 'doubledish_tan':
-            pts += disc(s, SIZE['double_dish'], L - 0.6, L, own)
+            pts += disc(s, SIZE['double_dish'], t['start_level'] - 0.6, t['start_level'], own)
             pts += disc(f, SIZE['double_dish'], L - 0.6, L, own)
         elif piece == 'arc_grey':        # down from its end ring to its middle ring
             S = t['start_level']
             pts += line(s, f, S - 0.5, S, own, rise=L - S)
             pts += line(f, beyond(SIZE['tail']), L - 0.35, L + 0.35, own, rise=SIZE['tail_rise'])
         elif piece == 'swoop_orange':
-            pts += line(s, f, L - 0.5, L, own)
+            pts += line(s, f, t['start_level'] - 0.5, t['start_level'], own, rise=L - t['start_level'])
             pts += line(f, beyond(SIZE['spoon']), L - 0.5, L + 0.5, own)
         elif piece == 'halfcircle_pink':
             n = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}[t['bulge']]
@@ -407,6 +413,8 @@ def footprint_points(run, st):
             way = [(s[0] + a * d[0] + b * rx, s[1] + a * d[1] + b * ry) for a, b in SIZE['squiggle']]
             for here, there in zip(way, way[1:]):
                 pts += line(here, there, L - 0.5, L, own)
+        elif piece == 'paddle_red':      # down a steep ramp to the wheel
+            pts += line(s, f, t['start_level'] - 0.5, t['start_level'], own, rise=L - t['start_level'])
         else:
             pts += line(s, f, L - 0.5, L, own)
     for sg in run.singles:
@@ -494,7 +502,7 @@ def check_steps(run):
     for t in run.tracks.values():
         rise, ring = RAISED.get(t['piece'], 0), RAISED_RING.get(t['piece'], 'end ring')
         if t['start'] and t['start_level'] - t['level'] != rise:
-            want = f'its {ring} a level above its middle ring' if rise == 1 else \
+            want = f'its {ring} a level above its {LOWER_RING.get(t["piece"], "middle ring")}' if rise == 1 else \
                 f'its {ring} {rise} levels above' if rise else 'both rings at one level'
             errs.append(f'{t["id"]}, the {t["piece"]}, needs {want}; the step puts its start '
                         f'ring at level {t["start_level"]} and its finish ring at {t["level"]}')
@@ -1237,8 +1245,8 @@ def plant_drop_test(page):
 
 
 def plant_drop_holder_test(page):
-    """Stage 5's test from the top of G is the only one past G's funnel and wheel holder."""
-    m = re.search(r'<div class="test" id="test-5\w" data-stage="5" data-start="top:G".*?</div>',
+    """Stage 4's test from the top of G is the only one past G's funnel and wheel holder."""
+    m = re.search(r'<div class="test" id="test-4\w" data-stage="4" data-start="top:G".*?</div>',
                   page, re.S)
     return page.replace(m.group(0), '', 1)
 
@@ -1334,6 +1342,20 @@ def plant_dish_flat(page):
     """A blue dish with its spout ring at its middle ring's level, as the layout first had it."""
     li = step_li(page, r'data-piece="dish_blue"')
     return page.replace(li, re.sub(r' data-start-level="\d+"', '', li, count=1), 1)
+
+
+def plant_flat(piece):
+    """One of the other stepped pieces with both rings at one level, as the layout first had it."""
+    def plant(page):
+        li = step_li(page, rf'data-piece="{piece}"')
+        return page.replace(li, re.sub(r' data-start-level="\d+"', '', li, count=1), 1)
+    return plant
+
+
+def plant_legs_short(page):
+    """A tube on B at level 3, where the orange legs still are: the plan once had them as 2."""
+    return into_level(page, 3, '<li class="step" data-kind="tubes" data-pillars="B" '
+                               'data-level="3"><span><b class="p">B</b></span></li>')
 
 
 def plant_3d_dish_flat(page3d):
@@ -1474,6 +1496,15 @@ PLANTS = [  # what is planted, how, and words the check must say about it (or ho
      'its end ring a level above its middle ring'),
     ('a blue dish with both rings at one level', plant_dish_flat,
      'its spout ring a level above its middle ring'),
+    ('a wheel track with both ends at one level', plant_flat('paddle_red'),
+     'its high end a level above its low end'),
+    ('a tan double dish with both dishes at one level', plant_flat('doubledish_tan'),
+     'its high dish a level above its low dish'),
+    ('an orange swoop with both rings at one level', plant_flat('swoop_orange'),
+     'its end ring a level above its middle ring'),
+    ('a yellow spiral with both rings at one level', plant_flat('spiral_yellow'),
+     'its outer ring a level above its centre ring'),
+    ('a tube on B inside the orange legs', plant_legs_short, 'is inside the legs_orange'),
     ('a grey arc fitted before the ring under its end ring', plant_arc_early,
      'before anything is on'),
     ('the jump aimed at a pillar with no funnel', plant_jump_off_target, 'does not land in a funnel'),

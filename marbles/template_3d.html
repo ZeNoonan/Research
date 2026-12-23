@@ -598,7 +598,7 @@ details li { margin: 4px 0; }
         }
         case "doubledish_tan": {
           var Rq = GEO.double_dish_radius, rr = 0.3, phi2 = Math.atan2(f.u[1], f.u[0]);
-          var floor1 = y0 - 0.004, surf2 = function (r) { return y1 - MR + (floor1 - MR - 0.03 - (y1 - MR)) * Math.pow(r / Rq, 1.4); };
+          var floor1 = y0 - 0.004, rim2 = yS(L) - 0.034, surf2 = function (r) { return y1 - MR + (rim2 - y1) * Math.pow(r / Rq, 1.4); };
           var out1 = [V(a[0], y0, a[1]), V(a[0] + rr * Math.cos(phi2 + Math.PI / 2), floor1, a[1] + rr * Math.sin(phi2 + Math.PI / 2))];
           var round1 = arcPts(a, rr, phi2 + Math.PI / 2, phi2 - 2 * Math.PI, 60, floor1, floor1);
           var bridge = [round1[round1.length - 1], V(b[0] - f.u[0] * rr, surf2(rr) + MR, b[1] - f.u[1] * rr)];
@@ -630,9 +630,12 @@ details li { margin: 4px 0; }
             var hex = colour(t.piece);
             for (var k = 0; k < 6; k++) {
               var th = ang0 + Math.PI / 6 + k * Math.PI / 3;
-              var bar = add(g, new T.BoxGeometry(Rs - 0.12, 0.014, 0.022), material(hex));
-              bar.position.set(b[0] + Math.cos(th) * (Rs + 0.12) / 2, y1 - MR - 0.03, b[1] + Math.sin(th) * (Rs + 0.12) / 2);
-              bar.rotation.y = -th;
+              // each bar climbs from the centre to the web's higher rim
+              var p0 = V(b[0] + 0.12 * Math.cos(th), y1 - MR - 0.03, b[1] + 0.12 * Math.sin(th));
+              var p1 = V(b[0] + Rs * Math.cos(th), y0 - MR - 0.03, b[1] + Rs * Math.sin(th));
+              var bar = add(g, new T.CylinderGeometry(0.01, 0.01, p0.distanceTo(p1), 8), material(hex));
+              bar.position.copy(p0).add(p1).multiplyScalar(0.5);
+              bar.quaternion.setFromUnitVectors(V(0, 1, 0), p1.clone().sub(p0).normalize());
             }
           };
           break;
@@ -652,7 +655,8 @@ details li { margin: 4px 0; }
           }
           ride = lift(p2, y0, y1);
           if (t.piece === "paddle_red") {
-            ride.forEach(function (p, i) { var s = i / (ride.length - 1); p.y -= 0.05 * Math.exp(-Math.pow((s - 0.5) / 0.13, 2)); });
+            // a steep ramp out of the high end, then nearly flat past the wheel to the low end
+            ride.forEach(function (p, i) { var s = i / (ride.length - 1); p.y = y1 + (y0 - y1) * Math.pow(1 - s, 2.4); p.y -= 0.05 * Math.exp(-Math.pow((s - 0.5) / 0.13, 2)); });
             extra = function (g) {
               var mid = ride[Math.round(ride.length / 2)];
               wheel(g, V(mid.x, mid.y - 0.035, mid.z), V(f.v[0], 0, f.v[1]), 0.085, t.id);

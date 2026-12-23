@@ -106,7 +106,7 @@ BASES = {
                   'a round teal base with a raised middle'),
     'disc_red': ('red disc', '#e0262e', 1, (10,), 1, False,
                  'a round red base with a raised middle'),
-    'legs_orange': ('orange legs', '#f2581f', 1, (6,), 2, False,
+    'legs_orange': ('orange legs', '#f2581f', 1, (6,), 3, False,
                     'two orange halves clipped together into an arch'),
     'block_yellow': ('yellow block', '#f7b524', 1, (3,), 2, False,
                      'a chunky yellow-orange block with a socket at one end and a tray'),
@@ -150,34 +150,34 @@ def track(tid, piece, start, finish, level, **extra):
 
 TRACKS = [
     # The long way down: lime funnel on B, fifteen tracks to the front-right dish
-    track('M1', 'spiral_yellow', 'B', 'A', 17),
-    track('M2', 'straight_orange', 'A', 'B', 15),
-    track('M3', 'straight_red', 'B', 'A', 14),
-    track('M4', 'straight_orange', 'A', 'B', 13),
-    track('M5', 'straight_red', 'B', 'A', 12),
-    track('M6', 'crank_green', 'A', 'D', 11),
-    track('M7', 'squiggle_brown', 'D', 'E', 10),
-    track('M8', 'paddle_red', 'E', 'F', 9),
-    track('M9', 'fig8_lightblue', 'F', 'I', 8),
-    track('M10', 'doubledish_tan', 'I', 'H', 7),
-    track('M11', 'curl_magenta', 'H', 'E', 6),
-    track('M12', 'paddle_red', 'E', 'B', 5),
-    track('M13', 'squiggle_brown', 'B', 'C', 4),
+    track('M1', 'spiral_yellow', 'B', 'A', 21),
+    track('M2', 'straight_orange', 'A', 'B', 19),
+    track('M3', 'straight_red', 'B', 'A', 18),
+    track('M4', 'straight_orange', 'A', 'B', 17),
+    track('M5', 'straight_red', 'B', 'A', 16),
+    track('M6', 'crank_green', 'A', 'D', 15),
+    track('M7', 'squiggle_brown', 'D', 'E', 14),
+    track('M8', 'paddle_red', 'E', 'F', 12),
+    track('M9', 'fig8_lightblue', 'F', 'I', 11),
+    track('M10', 'doubledish_tan', 'I', 'H', 9),
+    track('M11', 'curl_magenta', 'H', 'E', 8),
+    track('M12', 'paddle_red', 'E', 'B', 6),
+    track('M13', 'squiggle_brown', 'B', 'C', 5),
     track('M14', 's_darkblue', 'C', 'F', 3),
     track('M15', 'bumpy_yellow', 'F', 'I', 2),
     # The back-right start: top of C, fourteen tracks to the front-right dish
-    track('R1', 'straight_red', 'C', 'F', 17),
-    track('R2', 'halfcircle_pink', 'F', 'C', 16, bulge='right'),
-    track('R3', 'fig8_lightblue', 'C', 'F', 15),
-    track('R4', 'curl_magenta', 'F', 'C', 14),
-    track('R5', 'swoop_orange', 'C', 'F', 13),
-    track('R6', 'swoop_orange', 'F', 'C', 12),
-    track('R7', 'comb_green', 'C', 'B', 11),
-    track('R8', 'round_lime', 'B', 'C', 10),
-    track('R9', 'comb_green', 'C', 'B', 9),
-    track('R10', 'round_lime', 'B', 'C', 8),
-    track('R11', 's_darkblue', 'C', 'F', 7),
-    track('R12', 'bumpy_yellow', 'F', 'I', 6),
+    track('R1', 'straight_red', 'C', 'F', 20),
+    track('R2', 'halfcircle_pink', 'F', 'C', 19, bulge='right'),
+    track('R3', 'fig8_lightblue', 'C', 'F', 18),
+    track('R4', 'curl_magenta', 'F', 'C', 17),
+    track('R5', 'swoop_orange', 'C', 'F', 15),
+    track('R6', 'swoop_orange', 'F', 'C', 13),
+    track('R7', 'comb_green', 'C', 'B', 12),
+    track('R8', 'round_lime', 'B', 'C', 11),
+    track('R9', 'comb_green', 'C', 'B', 10),
+    track('R10', 'bumpy_yellow', 'B', 'C', 9),
+    track('R11', 's_darkblue', 'C', 'F', 8),
+    track('R12', 'round_lime', 'F', 'I', 6),
     track('R13', 's_darkblue', 'I', 'F', 5),
     track('R14', 'arc_grey', 'F', 'I', 3),          # end ring on F at 4, over the dark-blue S
     # Andrew's left funnel on G: six tracks, both blue dishes, to the front-left dish
@@ -188,33 +188,34 @@ TRACKS = [
     track('L5', 'dish_blue', 'G', 'H', 3, spokes=True),   # spout ring on G at 4, over a tube
     track('L6', 'halfcircle_pink', 'H', 'G', 2, bulge='front'),
     # Andrew's middle funnel on H (where the jump lands too), into the long way down's tail
-    track('H1', 'twocup_white', 'H', 'E', 8),
-    track('H2', 'swoop_orange', 'E', 'B', 7),
-    track('H3', 'arc_grey', 'B', 'C', 5),           # end ring on B at 6, over the wheel track
+    track('H1', 'twocup_white', 'H', 'E', 10),
+    track('H2', 'swoop_orange', 'E', 'B', 8),
+    track('H3', 'arc_grey', 'B', 'C', 6),           # end ring on B at 7, over the wheel track
     # The jump: orange cup on E, the chute drops the marble into H's funnel
-    track('J1', 'chute_purple', 'E', 'H', 11, jump=True),
+    track('J1', 'chute_purple', 'E', 'H', 15, jump=True),
     # Andrew's side cups: a two-cup held by one ring, its floored cup sticking out
-    track('S1', 'twocup_white', None, 'I', 9, cup='front'),
-    track('S2', 'twocup_white', None, 'F', 10, cup='right', topper='cup_orange'),
+    track('S1', 'twocup_white', None, 'I', 12, cup='front'),
+    track('S2', 'twocup_white', None, 'F', 13, cup='right', topper='cup_orange'),
 ]
 
 SINGLES = [
     # pillar, level, piece, extra
-    ('B', 18, 'funnel_lime', {}),
-    ('A', 16, 'holder_purple', {'toward': 'B'}),   # under the spiral's centre, over M2
-    ('E', 12, 'cup_orange', {}),
+    ('B', 23, 'funnel_lime', {}),
+    ('A', 20, 'holder_purple', {'toward': 'B'}),   # under the spiral's centre, over M2
+    ('E', 16, 'cup_orange', {}),
     ('G', 11, 'funnel_lime', {}),
     ('G', 10, 'holder_purple', {'toward': 'D'}),   # over L1
-    ('H', 9, 'funnel_pink', {}),
+    ('H', 13, 'funnel_pink', {}),
 ]
 
 # Pieces whose start ring stands higher than their finish ring, by this many levels. A track's
 # level is its finish ring's, and its step comes on that level; the raised ring goes on last,
 # on top of whatever its pillar holds at that level.
-RAISED_START = {'arc_grey': 1, 'dish_blue': 1}
+RAISED_START = {'arc_grey': 1, 'dish_blue': 1, 'paddle_red': 1, 'swoop_orange': 1,
+                'doubledish_tan': 1, 'spiral_yellow': 1}
 
 # Build in stages, bottom up; each stage ends with marble tests
-STAGES = [(1, 3), (4, 5), (6, 7), (8, 9), (10, 12), (13, 15), (16, 18)]
+STAGES = [(1, 3), (4, 6), (7, 9), (10, 12), (13, 15), (16, 18), (19, 23)]
 
 # Names for the starting points, by where the marble goes in
 START_NAMES = {
@@ -413,19 +414,21 @@ def footprints(stacks):
             else:                          # no topper: the cup itself is where the marble goes in
                 pts += _disc(c[0], c[1], g['cup_radius'], L - 0.5, L, owner)
         elif piece == 'spiral_yellow':
-            pts += _disc(f[0], f[1], g['spiral_radius'], L - 0.4, L, owner)
+            pts += _disc(f[0], f[1], g['spiral_radius'], L - 0.4, L + 0.6, owner)
         elif piece == 'dish_blue':                # the bowl sits on its middle ring, rim level
             pts += _disc(f[0], f[1], g['dish_radius'], L - 0.1, L + 0.9, owner)   # with the spout
         elif piece == 'doubledish_tan':
-            pts += _disc(s[0], s[1], g['double_dish_radius'], L - 0.6, L, owner)
+            S = start_level(t)                    # the first dish stands a level higher
+            pts += _disc(s[0], s[1], g['double_dish_radius'], S - 0.6, S, owner)
             pts += _disc(f[0], f[1], g['double_dish_radius'], L - 0.6, L, owner)
         elif piece == 'arc_grey':                 # down from the raised end ring to the middle one
             S = start_level(t)
             pts += _segment(s, f, S - 0.5, S, owner, rise=L - S)
             tip = (f[0] + d[0] * g['tail_length'], f[1] + d[1] * g['tail_length'])
             pts += _segment(f, tip, L - 0.35, L + 0.35, owner, rise=g['tail_rise'])
-        elif piece == 'swoop_orange':
-            pts += _segment(s, f, L - 0.5, L, owner)
+        elif piece == 'swoop_orange':             # down from the raised end ring
+            S = start_level(t)
+            pts += _segment(s, f, S - 0.5, S, owner, rise=L - S)
             tip = (f[0] + d[0] * g['spoon_length'], f[1] + d[1] * g['spoon_length'])
             pts += _segment(f, tip, L - 0.5, L + 0.5, owner)
         elif piece == 'halfcircle_pink':
@@ -447,6 +450,9 @@ def footprints(stacks):
                    for a, b in g['squiggle_path']]
             for p, q in zip(way, way[1:]):
                 pts += _segment(p, q, L - 0.5, L, owner, n=4)
+        elif piece == 'paddle_red':               # a steep ramp, then the wheel
+            S = start_level(t)
+            pts += _segment(s, f, S - 0.5, S, owner, rise=L - S)
         else:
             pts += _segment(s, f, L - 0.5, L, owner)
     for p, L, piece, extra in SINGLES:

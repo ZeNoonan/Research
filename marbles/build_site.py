@@ -23,7 +23,9 @@ FULL = D.stacks_upto()
 TOP = D.tops(FULL)
 DISH_WORDS = {'G': 'the front-left dish (on G)', 'I': 'the front-right dish (on I)'}
 TO_WORDS = {'front': 'the front', 'back': 'the back', 'left': 'the left', 'right': 'the right'}
-RAISED_RING = {'arc_grey': 'end ring', 'dish_blue': 'spout ring'}
+RAISED_RING = {'arc_grey': 'end ring', 'dish_blue': 'spout ring', 'paddle_red': 'high end',
+               'swoop_orange': 'end ring', 'doubledish_tan': 'high dish',
+               'spiral_yellow': 'outer ring'}
 SIDE_WORDS = {'front': 'in front of', 'back': 'behind', 'left': 'to the left of',
               'right': 'to the right of'}
 # the side on your left as you walk that way, and the way back
@@ -32,17 +34,18 @@ OPPOSITE = {'right': 'left', 'left': 'right', 'back': 'front', 'front': 'back'}
 STAGE_LEDES = {
     1: 'The bases, then the bottom of the run, where every route ends: the last tracks into '
        'both catch dishes, including the first blue dish and the first grey arc.',
-    2: 'A brown squiggle, the first wheel track, the orange straight from D to G and the '
-       'second grey arc.',
-    3: 'The lime roundabout from A to D, the second blue dish, the tan double dish, a curl and '
-       'a swoop.',
-    4: 'The figure-8, the second wheel track, and two of Andrew\'s starts: the funnel on H and '
-       'the cup in front of I.',
-    5: 'The jump, a wheel holder and Andrew\'s other two starts: the funnel on G and the cup '
-       'to the right of F.',
-    6: 'The zigzag between A and B, and the top of the right-hand route.',
-    7: 'The second wheel holder, the yellow spiral, the top funnel and the last two tracks of '
-       'the right-hand route. The long way down is complete.',
+    2: 'A brown squiggle, the first wheel track, the orange straight from D to G, two lime '
+       'roundabouts and the second grey arc.',
+    3: 'The second blue dish, a curl, a swoop and the tan double dish. Square the pillars up '
+       'before level 8: the double dish needs H and I exactly a track\'s length apart.',
+    4: 'The first figure-8, the second wheel track, three of the right-hand route\'s tracks, and '
+       'two of Andrew\'s starts: the funnel on G and the cup in front of I.',
+    5: 'The jump and the funnel it lands in, the second squiggle, the dark-green bone, two '
+       'swoops and the cup to the right of F.',
+    6: 'The start of the zigzag between A and B, the orange cup on E, and two more tracks of '
+       'the right-hand route.',
+    7: 'The top of the zigzag, the second wheel holder, the yellow spiral, the top funnel and '
+       'the last two tracks of the right-hand route. The long way down is complete.',
 }
 
 
@@ -124,8 +127,10 @@ def track_text(t):
                 f'step 22 shows the right way and the wrong way).')
     beyond = TO_WORDS[direction(s, f)]
     if piece == 'spiral_yellow':
-        return (f'{n}: outer ring on {pc(s)} (start), centre ring on {pc(f)} (finish). The web '
-                f'spreads out round {f}, over the corner.')
+        return (f'{n}, once the rest of this level is on: outer ring on {pc(s)} (start) at level '
+                f'{D.start_level(t)}, one higher than its centre ring, so it goes on top of '
+                f'{on_top_of(s, t["level"])}. Centre ring on {pc(f)} (finish), at this level. '
+                f'The web spreads out round {f}, over the corner.')
     if piece == 'dish_blue':
         text = (f'{n}, once the rest of this level is on: spout ring on {pc(s)} (start) at '
                 f'level {D.start_level(t)}, one higher than the dish\'s middle ring and level '
@@ -138,16 +143,27 @@ def track_text(t):
         return text + (' You have one steering wheel, and it is on the other dish: this one '
                        'goes without.')
     if piece == 'doubledish_tan':
-        return (f'{n}: one dish\'s ring on {pc(s)} (start), the other dish\'s ring on {pc(f)} '
-                f'(finish). The marble drops down {s} into the first dish.')
+        return (f'{n}, once the rest of this level is on: the high dish on {pc(s)} (start) at '
+                f'level {D.start_level(t)}, one higher than the low dish, so it goes on top of '
+                f'{on_top_of(s, t["level"])}. The low dish on {pc(f)} (finish), at this level. '
+                f'The marble drops down {s} into the high dish. If it won\'t reach both, the '
+                f'pillars have drifted apart: see Square it up, in Get ready.')
+    if piece == 'paddle_red':
+        return (f'{n}, once the rest of this level is on: its high end on {pc(s)} (start) at '
+                f'level {D.start_level(t)}, one higher than its low end, so it goes on top of '
+                f'{on_top_of(s, t["level"])}. Low end on {pc(f)} (finish), at this level. The '
+                f'high end is the one with the long steep ramp. Flick its {nm("wheel_yellow")}: '
+                f'it should spin freely (manual step 3 shows it clipped in).')
     if piece == 'arc_grey':
         return (f'{n}, once the rest of this level is on: end ring on {pc(s)} (start) at level '
                 f'{D.start_level(t)}, one higher than its middle ring, so it goes on top of '
                 f'{on_top_of(s, t["level"])}. Middle ring on {pc(f)} (finish), at this level. '
                 f'The tail curls up past {f}, out to {beyond}.')
     if piece == 'swoop_orange':
-        return (f'{n}: end ring on {pc(s)} (start), middle ring on {pc(f)} (finish). The spoon '
-                f'sticks out past {f}, to {beyond}.')
+        return (f'{n}, once the rest of this level is on: end ring on {pc(s)} (start) at level '
+                f'{D.start_level(t)}, one higher than its middle ring, so it goes on top of '
+                f'{on_top_of(s, t["level"])}. Middle ring on {pc(f)} (finish), at this level. '
+                f'The spoon sticks out past {f}, to {beyond}.')
     if piece == 'fig8_lightblue':
         return f'{n}: one loop\'s ring on {pc(s)} (start), the other\'s on {pc(f)} (finish).'
     if piece == 'twocup_white':
@@ -164,9 +180,6 @@ def track_text(t):
     text = f'{n}: start end on {pc(s)}, finish end on {pc(f)}.'
     if piece == 'halfcircle_pink':
         text += f' Let the curve bulge out to {TO_WORDS[t["bulge"]]}, away from the middle.'
-    if piece == 'paddle_red':
-        text += (f' Flick its {nm("wheel_yellow")}: it should spin freely (manual step 3 shows '
-                 f'it clipped in).')
     if piece == 'curl_magenta':
         text += ' The loop curls round one of the two pillars; either way round is fine.'
     return text
@@ -495,14 +508,15 @@ def test_block(stage_no, letter, test, stacks):
 
 TIPS = {
     'paddle_red': 'Stops at a yellow paddle wheel on a wheel track: check the wheel is clipped '
-                  'fully in and spins freely.',
+                  'fully in and spins freely, and that the high end, with the steep ramp, is '
+                  'where the marble comes in.',
     'holder_purple': 'Stops under a purple holder\'s wheel: turn the holder a little on its '
                      'pillar, so the wheel only just brushes the marble.',
     'dish_blue': 'Stays in a blue dish, or flies out: the spout ring must stand a whole level '
                  'above the middle ring, level with the rim, and the steering wheel must not '
                  'touch the marble.',
-    'doubledish_tan': 'Stays in the first tan dish: press both of its rings fully down so the '
-                      'two dishes sit level.',
+    'doubledish_tan': 'Stays in the first tan dish: that dish must stand a whole level above '
+                      'the other. Press both fully down and count the levels under each.',
     'squiggle_brown': 'Stops in a brown squiggle: it is on backwards. The marble comes in at '
                       'the curl end, where the track curls into the top of the ring, and leaves '
                       'through the slot in the window end.',
@@ -627,20 +641,19 @@ orange halves are apart, clip them together into the arch (manual step 6).</span
 a ring at each end. Hold a track level and drop a marble into each ring from above: at the
 <b>start</b> end the marble lands on a floor and rolls off along the track; at the
 <b>finish</b> end it falls straight through. On pieces with a ring part-way along (the grey
-arcs and orange swoops) the end ring is the start. A grey arc won't stand flat on its two
-rings: its end ring sits a level higher than the middle one. A blue dish is the same: its bowl
-sits on top of its middle ring, so the spout ring, level with the rim, sits a level higher. The
-steps build both that way.
+arcs and orange swoops) the end ring is the start. Six kinds of piece won't stand flat, because
+their start ring sits a level higher than their finish: the grey arcs, orange swoops, red wheel
+tracks, blue dishes, the tan double dish and the yellow spiral. The steps build them that way.
 Check any track whose way round you're unsure of: a track on backwards is the commonest
 mistake.</span></li>
 <li><input type="checkbox" data-tick="ready-level"><span><b>The level check.</b> The steps count
 <b>levels</b>: one tube-height each, counted up from the table. The bases fill the first ones:
 the {name('cone_blue')}s, the {name('disc_teal')}, the {name('disc_red')} and the
-{name('dish_tan')}es fill 1; the {name('legs_orange')} and the {name('block_yellow')} fill 2.
+{name('dish_tan')}es fill 1; the {name('block_yellow')} fills 2; the {name('legs_orange')} fill 3.
 {", ".join(bare)} {"has" if len(bare) == 1 else "have"} no base: {"its" if len(bare) == 1 else
-"their"} bottom tube stands straight on the table and fills level 1. Check yours: put 1 tube
-on each cone and disc and on each tan dish (in its collar), nothing on the
-{name('legs_orange')} or in the block's socket, and stand 2 tubes on the table for
+"their"} bottom tube stands straight on the table and fills level 1. Check yours: put 2 tubes
+on each cone and disc and on each tan dish (in its collar), 1 in the block's socket, nothing on
+the {name('legs_orange')}, and stand 3 tubes on the table for
 {", ".join(bare)}. All of them should
 now stand the same height. If one is a
 whole tube short, give that pillar an extra tube at the bottom when you build it. If one is a
@@ -653,8 +666,11 @@ length in front of I and to the right of F, and for the yellow block, which reac
 behind C.</span></li>
 </ul>
 {overview_map()}
-<p class="quiet">The pillars stand a track's length apart; the tracks set the exact spacing,
-so nudge a base whenever a track won't quite reach. The two tan dishes, G and I, catch every
+<p id="square-up"><b>Square it up.</b> Every pillar stands exactly one track's length from the
+next. Pillars with no track between them yet drift apart as you build. A loose red straight is
+your ruler: both its rings should fit over two neighbouring pillars. If a track won't reach,
+don't add a piece: slide the bases, low down, until it drops on.</p>
+<p class="quiet"> The two tan dishes, G and I, catch every
 marble: turn each so its dish sits in front of its pillar, on Andrew's side.</p>
 <details><summary>The pieces this run uses</summary>{pieces_table()}</details>
 </section>'''
@@ -793,9 +809,10 @@ Colours are the pieces'.</p>
 leaves out {", ".join(part for part, _ in D.NOT_IN_PHOTOS)}, which the manual lists but the
 photos don't show.</li>
 <li>Every track reaches between neighbouring pillars, with both ends at the same level, as the
-manual's own model is built. Two pieces are the exception, with one ring a level above the
-other: the grey arcs (the end ring), as your arc shows (it won't stand flat) and the manual's
-step 12 builds it, and the blue dishes (the spout ring), as your build shows.</li>
+manual's own model is built, but for six kinds of piece whose start ring stands a level above
+the finish. Your build shows it for the grey arcs, the blue dishes, the red wheel tracks and the
+tan double dish; the manual shows it for the orange swoops (steps 6 and 17) and the yellow spiral
+(step 23), which you haven't built yet.</li>
 <li>The base heights in the level check. If yours differ, the level check says what to do.</li>
 <li>Sizes of the big pieces (the spiral, the dishes, the grey arcs' tails), judged from the
 manual's drawings and your photos, which is how the layout keeps them clear of each other. If two pieces

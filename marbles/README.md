@@ -33,9 +33,8 @@ the middle row D E F, the front row (Andrew's side) G H I.
 | D | blue cone | | E | teal disc | | F | blue cone |
 | G | tan dish (catches) | | H | none: its first tube stands on the table | | I | tan dish (catches) |
 
-The tallest pillar is 18 levels (a level is one tube-height). Tracks are stacked tight: each
-one sits a single level below the track that feeds it, so the tower stays low enough to reach.
-That needs only 26 of the 80 or so tubes.
+The tallest pillar is 23 levels (a level is one tube-height). Tracks are stacked tight: each
+one sits straight under the track that feeds it. It uses 55 of the 80 or so tubes.
 
 | Way in | Tracks | Ends in |
 |---|---|---|
@@ -55,7 +54,7 @@ pink horseshoe, blue dish, lime roundabout, orange straight, blue dish (with the
 wheel), pink horseshoe.
 
 **Left in the box:** the lift (motor box, 84 chain links, 14 red buckets, the green arch, the
-lilac track with the red flower) and about 54 tubes. Every track, topper, wheel holder and
+lilac track with the red flower) and about 25 tubes. Every track, topper, wheel holder and
 paddle wheel in the photos is used, and the one steering wheel.
 
 ## The stages
@@ -64,12 +63,12 @@ paddle wheel in the photos is used, and the one steering wheel.
 |---|---|---|---|
 | Get ready | | Lift away, sort, the orange legs, the floor test, the level check, place the bases | |
 | 1 | 1–3 | The bases (H has none) and the last tracks into both catch dishes, including the blue dish with the steering wheel and the first grey arc | 3 |
-| 2 | 4–5 | A brown squiggle, the first wheel track, the orange straight from D to G, the second grey arc | 4 |
-| 3 | 6–7 | The lime roundabout from A to D, the second blue dish, the tan double dish, a curl, a swoop | 4 |
-| 4 | 8–9 | The figure-8, the second wheel track, the funnel on H, the cup in front of I | 5 |
-| 5 | 10–12 | The jump, a wheel holder, the funnel on G, the cup to the right of F | 5 |
-| 6 | 13–15 | The zigzag between A and B, the top of the right-hand route | 2 |
-| 7 | 16–18 | The second wheel holder, the yellow spiral, the top funnel, the last two tracks of the right-hand route | 2 |
+| 2 | 4–6 | A brown squiggle, the first wheel track, the orange straight from D to G, two lime roundabouts, the second grey arc | 4 |
+| 3 | 7–9 | The second blue dish, a curl, a swoop, the tan double dish | 4 |
+| 4 | 10–12 | The first figure-8, the second wheel track, the funnel on G, the cup in front of I | 5 |
+| 5 | 13–15 | The jump and the funnel on H, the second squiggle, the dark-green bone, two swoops, the cup to the right of F | 4 |
+| 6 | 16–18 | The start of the zigzag between A and B, the orange cup on E | 3 |
+| 7 | 19–23 | The top of the zigzag, the second wheel holder, the yellow spiral, the top funnel, the last two tracks of the right-hand route | 2 |
 
 Each level has its own map, seen from above with the front at the bottom: an arrow for each
 track, pointing the way the marble rolls, and finished pillars greyed out. Steps and tests tick
@@ -157,9 +156,10 @@ only.
 
 - every pillar level holds exactly one thing, from the top of its base up, with tubes filling
   any gap;
-- every track joins neighbouring pillars with both rings at one level, but for the grey arc
-  and the blue dish: the arc's end ring, and the dish's spout ring, stand a level above the
-  middle ring (`RAISED_START`). The step comes on the middle ring's level, last, so the raised
+- every track joins neighbouring pillars with both rings at one level, but for the six
+  kinds of piece whose start ring stands a level above the finish (`RAISED_START`): the grey
+  arc, blue dish, red wheel track, orange swoop, tan double dish and yellow spiral. The step
+  comes on the finish ring's level, last, so the raised
   ring goes on top of that level's ring;
 - toppers sit on top of their pillars;
 - a pillar with no base is tied to a neighbour by a track by level 2;
@@ -194,9 +194,10 @@ tests start, run and end where the build page's do, and its own marble rolls the
 level shows the build page's map and steps word for word; and each stage on the build page
 links to its own 3D view.
 
-`--self-test` plants 40 faults in copies of the pages (a track on backwards, a missing tube, a
+`--self-test` plants 45 faults in copies of the pages (a track on backwards, a missing tube, a
 wheel holder moved, a test removed, a blue dish over a grey arc's tail, a grey arc or a blue
-dish with both rings at one level, a grey arc fitted before the ring under its end ring, a pillar with no base
+dish with both rings at one level, the same for the other four stepped pieces, a tube inside the
+orange legs, a grey arc fitted before the ring under its end ring, a pillar with no base
 standing loose, a second steering wheel, a squiggle step swinging out the wrong way, a 3D
 squiggle drawn the other way out, a 3D track a level out, a 3D map drawn differently, a
 stage linked to the wrong 3D view, and more); each must be caught by the check meant for it.
@@ -211,8 +212,12 @@ drawings. From it:
   has a floor, the finish ring is open and the marble falls down the pillar to the next start
   ring;
 - how the bases compare, from pillars the manual lines up: a blue cone stands as tall as the
-  teal disc (step 1), the orange legs as a tan dish plus a tube (step 6). The design takes the
-  cones, discs and tan dishes as 1 level and the orange legs as 2;
+  teal disc (step 1). The design takes the cones, discs and tan dishes as 1 level. Step 6
+  stands the orange legs beside a tan dish plus a tube, under a swoop whose end ring is a level
+  up, so the legs are 3 levels (first read as 2), as the user's build confirms;
+- the orange swoop's end ring (steps 6, 17 and 25) and the yellow spiral's outer ring (step 23)
+  stand a level above their other ring. Neither has been built yet, so check these two first
+  if a step doesn't fit;
 - the parts list, checked against the photos: the run uses only what the photos show.
 
 From the photos:
@@ -228,8 +233,13 @@ From the photos:
   on the table (the manual's step 12 builds it that way too), and its tail rises about a level
   past the middle ring, to about its end ring's height;
 - the blue dish: its bowl sits on top of its middle ring, its rim level with the spout, so the
-  spout ring stands a level above the middle ring (the user's half-built run shows it). Every
-  other track has both rings at one level;
+  spout ring stands a level above the middle ring (the user's half-built run shows it);
+- the red wheel track and the tan double dish: each has a high end a level above its low end,
+  and the marble goes in at the high end. Every other track, but for the swoop and the spiral
+  above, has both rings at one level;
+- the orange legs' 3 levels, measured with the same photos of the run built to level 7: a
+  camera was fitted to pillars F and I, whose levels are known, and B, C, E and H read against
+  it, each to within about a tenth of a level;
 - the brown squiggle: a big S, not a gentle wiggle. The marble comes in at the curl end, where
   the track curls into the top of the ring, and leaves through a slot in the side of the
   window end. Both end rings are the same height, so it sits level. Its middle line was traced
@@ -313,3 +323,15 @@ drooping side cup.
   user's photo, the steps now name its curl end and window end, the 3D page draws the S and
   the window, and the user was sent marked-up pictures of the fix (take off the straight and
   the green tube; curl end on B's tube, window end straight on the dark-blue S's ring on C).
+  That fix was half wrong: the green tube on C was needed (next entry).
+- Stuck at the tan double dish (December 2026, built to level 7), the user sent photos that
+  showed more wrong heights. The orange legs fill 3 levels, not 2, so the user had needed the
+  green tube on C to get the squiggle level. The red wheel track steps down a level: on the
+  plan's flat heights it only went on backwards, high end on B, so a marble couldn't run from E
+  to B. The double dish steps down a level too, and pillars H and I had drifted a third too far
+  apart. Checking every piece against the photos and the manual found two more that step down:
+  the orange swoop and the yellow spiral. The run was re-planned round what was standing. The
+  wheel track turns round, and E, H and I gain tubes; everything else stays, including the lime
+  roundabout the user had put from F to I at level 6 (a yellow bumpy track takes its place from
+  B to C at level 9). The tower grew from 18 levels to 23. The page gained *Square it up*: a
+  loose red straight is a ruler for the gaps between pillars.
