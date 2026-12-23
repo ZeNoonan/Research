@@ -36,7 +36,9 @@ def scene():
         item = dict(kind='track', id=t['id'], piece=t['piece'], start=t['start'],
                     finish=t['finish'], level=t['level'])
         if t.get('cup'):
-            item.update(cup=t['cup'], cupAt=list(D.cup_position(t)), topper=t['topper'])
+            item.update(cup=t['cup'], cupAt=list(D.cup_position(t)), topper=t.get('topper'))
+        if t.get('spokes'):
+            item['spokes'] = True
         if t.get('jump'):
             item['jump'] = True
         if t.get('bulge'):
@@ -93,6 +95,7 @@ def stage_nav():
 
 
 def content():
+    bare = [p for p in D.PILLARS if D.base_levels(p) == 0]
     panels = []
     for stage in D.plan():
         lo, hi = stage['levels']
@@ -114,8 +117,10 @@ three.js). The steps and maps below still work.</p></div>
 <button type="button" id="home">Reset the view</button></div>
 <div id="panels">{"".join(panels)}</div>
 <details><summary>How to read the picture</summary><ul>
-<li>A <b>level</b> is one tube's height. The bases fill the first one to three levels; every
-tube, track end and topper above them fills one more.</li>
+<li>A <b>level</b> is one tube's height. The bases fill the first one or two levels; every
+tube, track end and topper above them fills one more. {" and ".join(bare)} {"has" if len(bare) == 1
+else "have"} no base: a ring on the table marks where {"its" if len(bare) == 1 else "their"} bottom
+tube stands.</li>
 <li>Grey see-through pieces are plain <b>tubes</b>. A coloured band in a pillar is a
 <b>track's end</b>, in that track's colour.</li>
 <li>Each track joins two pillars at the same level. Its dark arrow points the way the marble
@@ -126,8 +131,8 @@ letters float above the pillars, as on the maps.</li>
 <li><b>Look from above</b> turns the picture to match the map, front at the bottom.</li>
 <li>When you roll a test, the marble is red with a ring round it, so you can follow it down
 inside a pillar, and the track it is on lights up.</li>
-<li>The shapes are drawn simply and the sizes are estimates: check each piece against its
-picture in the manual.</li>
+<li>The shapes are drawn simply, after your photos of the pieces, and the sizes are
+estimates: check each piece against yours and against its picture in the manual.</li>
 </ul></details>
 <p class="back"><a href="index.html#stage-1" id="back">Back to the build steps</a></p>
 <script type="application/json" id="scene">{data}</script>'''

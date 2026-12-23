@@ -6,11 +6,12 @@ pillars itself and rolls its own marbles, then checks:
 1. the page: template.html with only the instructions written in, loading nothing from
    anywhere else and linking only to its own sections and the 3D page's stages;
 2. the steps: every level of every pillar filled exactly once, from its base to its top, with
-   nothing inside a base; every track between neighbouring pillars, both ends at one level;
-   toppers on top; a tube above each blue dish's centre; a wheel holder right above the start
-   of the track its arm points along; nothing poking up into the spiral; the jump landing in a
-   funnel at least two levels down; no two pieces where they would touch;
-3. the box: nothing used more often than the manual's parts list has it;
+   nothing inside a base; a pillar with no base held by a track by level 2; every track
+   between neighbouring pillars, both ends at one level; toppers on top; the steering wheel
+   only on a blue dish, with a tube above the dish's centre for its hub; a wheel holder right
+   above the start of the track its arm points along; nothing poking up into the spiral; the
+   jump landing in a funnel at least two levels down; no two pieces where they would touch;
+3. the box: nothing used more often than the user's photos of the set show it;
 4. the tests: every marble test, rolled again on the part of the run built by then, takes the
    route the page says and ends in the dish it says, and each stage's tests run every track
    that stage adds and pass every topper and wheel holder it adds;
@@ -50,23 +51,26 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SLOT = '<!--CONTENT-->'
 
-# The manual's parts list (Smyths 242702), lift parts left out. key: how many are in the box.
+# The pieces in the user's photos of their set (December 2026): the manual's parts list
+# (Smyths 242702) less the lift, and less four pieces the photos don't show (the pink legs, a
+# second pink funnel, a second dark-green bone, a second steering wheel). key: how many.
 TRACKS_IN_BOX = {
-    'straight_orange': 3, 'straight_red': 3, 'comb_green': 2, 's_yellow': 2, 's_lime': 3,
-    's_darkblue': 3, 'crank_green': 2, 'halfcircle_pink': 3, 'fig8_lightblue': 2,
+    'straight_orange': 3, 'straight_red': 3, 'comb_green': 2, 'bumpy_yellow': 2, 'round_lime': 3,
+    's_darkblue': 3, 'crank_green': 1, 'halfcircle_pink': 3, 'fig8_lightblue': 2,
     'twocup_white': 3, 'arc_grey': 2, 'swoop_orange': 3, 'squiggle_brown': 2,
-    'curl_purple': 2, 'dish_blue': 2, 'spiral_yellow': 1, 'doubledish_tan': 1,
+    'curl_magenta': 2, 'dish_blue': 2, 'spiral_yellow': 1, 'doubledish_tan': 1,
     'chute_purple': 1, 'paddle_red': 2,
 }
-OTHERS_IN_BOX = {'holder_purple': 2, 'funnel_lime': 2, 'funnel_pink': 2, 'cup_orange': 2,
-                 'wheel_yellow': 4, 'spokes_orange': 2}
-# base: (how many in the box, levels it fills, catches marbles); the heights are the manual's
-# step 1 (cone = green disc), step 3 (pink legs = orange block + a tube) and step 6 (orange
-# legs = tan dish + a tube)
-BASES_IN_BOX = {'cone_blue': (2, 1, False), 'disc_green': (1, 1, False),
-                'disc_red': (1, 1, False), 'legs_pink': (1, 3, False),
-                'legs_orange': (1, 2, False), 'block_orange': (1, 2, False),
-                'dish_tan': (2, 1, True)}
+OTHERS_IN_BOX = {'holder_purple': 2, 'funnel_lime': 2, 'funnel_pink': 1, 'cup_orange': 2,
+                 'wheel_yellow': 4, 'spokes_yellow': 1}
+# base: (how many, levels it fills, catches marbles); the heights are the manual's step 1
+# (cone = teal disc) and step 6 (orange legs = tan dish + a tube), and the photos for the
+# yellow block: half as high as the orange legs, its socket sunk into it. 'table' is no base:
+# the first tube stands on the table, so it fills no levels.
+BASES_IN_BOX = {'cone_blue': (2, 1, False), 'disc_teal': (1, 1, False),
+                'disc_red': (1, 1, False), 'legs_orange': (1, 2, False),
+                'block_yellow': (1, 1, False), 'dish_tan': (2, 1, True),
+                'table': (9, 0, False)}
 TUBES_IN_BOX = 80
 # Estimated sizes, in pillar spacings and levels, judged from the manual's drawings
 SIZE = dict(spiral=1.0, dish=0.67, double_dish=0.45, tail=0.9, tail_rise=2.5, spoon=0.6,
@@ -171,8 +175,9 @@ class Run:
                 self.tracks[tid] = dict(
                     id=tid, piece=st.get('data-piece'), start=st.get('data-start') or None,
                     finish=st.get('data-finish'), level=int(st.get('data-level')),
-                    cup=st.get('data-cup'), topper=st.get('data-topper'),
-                    jump=st.get('data-jump') == '1', bulge=st.get('data-bulge'), node=st)
+                    cup=st.get('data-cup'), topper=st.get('data-topper') or None,
+                    jump=st.get('data-jump') == '1', bulge=st.get('data-bulge'),
+                    spokes=st.get('data-spokes') == '1', node=st)
             elif kind == 'single':
                 self.singles.append(dict(pillar=st.get('data-pillar'), piece=st.get('data-piece'),
                                          level=int(st.get('data-level')),
@@ -340,10 +345,12 @@ def footprint_points(run, st):
         piece = t['piece']
         if t['jump']:
             pts += line(s, f, L - 1, L, own)
-        elif t['cup']:
+        elif t['cup'] and t['topper']:
             pts += line(f, s, L - 0.5, L, own)
             r = SIZE['funnel'] if t['topper'].startswith('funnel') else SIZE['cup']
             pts += disc(s, r, L + 0.8, L + 2.5, own)
+        elif t['cup']:
+            pts += line(f, s, L - 0.5, L, own) + disc(s, SIZE['cup'], L - 0.5, L, own)
         elif piece == 'spiral_yellow':
             pts += disc(f, SIZE['spiral'], L - 0.4, L, own)
         elif piece == 'dish_blue':
@@ -365,7 +372,7 @@ def footprint_points(run, st):
                 a = math.pi * j / 12
                 pts.append((m[0] + r * (math.cos(a) * d[0] + math.sin(a) * n[0]),
                             m[1] + r * (math.cos(a) * d[1] + math.sin(a) * n[1]), L - 0.5, L, own))
-        elif piece == 'curl_purple':
+        elif piece == 'curl_magenta':
             pts += line(s, f, L - 0.5, L, own) + ring(s, SIZE['curl'], L - 0.5, L, own)
         elif piece == 'fig8_lightblue':
             pts += ring(s, SIZE['fig8'], L - 0.5, L, own) + ring(f, SIZE['fig8'], L - 0.5, L, own)
@@ -427,6 +434,12 @@ def check_steps(run):
     order = [run.level_of(s) for s in run.steps]
     if order != sorted(order):
         errs.append('the steps are not in level order')
+    for p in st:
+        if run.base_h(p) == 0:
+            ends = [lv for lv, item in st[p].items() if item[0] in ('start', 'finish')]
+            if not ends or min(ends) > 2:
+                errs.append(f'{p} has no base, and nothing holds it up until level '
+                            f'{min(ends) if ends else "-"}')
     grid = set(run.pos.values())
     for t in run.tracks.values():
         f = run.pos.get(t['finish'])
@@ -459,18 +472,19 @@ def check_steps(run):
                 errs.append(f'{t["id"]}: the funnel on {q} is too high to land in')
             if not run.neighbours(run.pos[t['start']], run.pos[q]):
                 errs.append(f'{t["id"]} lands too far away')
-        if t['piece'] == 'dish_blue':
+        if t['spokes']:
             above = st[t['finish']].get(t['level'] + 1)
-            if not above or above[0] != 'tube':
-                errs.append(f'{t["id"]}: the spoke ring has no tube to go round on {t["finish"]}')
+            if t['piece'] != 'dish_blue':
+                errs.append(f'{t["id"]}: a steering wheel on a {t["piece"]}')
+            elif not above or above[0] != 'tube':
+                errs.append(f'{t["id"]}: the steering wheel has no tube to go round on '
+                            f'{t["finish"]}')
         if t['piece'] == 'spiral_yellow':
             centre = run.pos[t['finish']]
             for q, qp in run.pos.items():
                 if q not in (t['start'], t['finish']) and run.neighbours(qp, centre) \
                         and tops[q] > t['level'] - 2:
                     errs.append(f'{q} pokes up into the spiral')
-        if t['cup'] and not t['topper']:
-            errs.append(f'{t["id"]}: a side cup needs a funnel or cup on it')
     for pair in touching(run, st):
         errs.append('these would touch: ' + pair)
     return errs
@@ -486,7 +500,7 @@ def check_box(run):
     for s in run.singles:
         used[s['piece']] = used.get(s['piece'], 0) + 1
     used['wheel_yellow'] = used.get('paddle_red', 0) + used.get('holder_purple', 0)
-    used['spokes_orange'] = used.get('dish_blue', 0)
+    used['spokes_yellow'] = sum(1 for t in run.tracks.values() if t['spokes'])
     for key, n in used.items():
         have = TRACKS_IN_BOX.get(key, OTHERS_IN_BOX.get(key))
         if have is None:
@@ -590,8 +604,9 @@ def check_tests(run):
             if item[0] == 'single' and word.get(item[1], '?') not in intro.text():
                 errs.append(f'{key}: does not say the marble goes into the {item[1]}')
         else:
-            if word.get(run.tracks[ref]['topper'], '?') not in intro.text():
-                errs.append(f'{key}: does not name the side cup\'s topper')
+            cup = run.tracks[ref]
+            if word.get(cup['topper'] or cup['piece'], '?') not in intro.text():
+                errs.append(f'{key}: does not name the side cup or what tops it')
         covered.setdefault(stage, set()).update(said)
         passed.setdefault(stage, set()).update(met)
     for stage, top_level in run.stage_top.items():
@@ -638,8 +653,11 @@ def check_words(run):
             errs.append(f'{t["id"]}: the step names pillars {node.chips()}, not {want}')
         if word.get(t['piece'], '?') not in text:
             errs.append(f'{t["id"]}: the step does not name the {t["piece"]}')
-        if t['cup'] and (word.get(t['topper'], '?') not in text or side[t['cup']] not in text):
+        if t['cup'] and (side[t['cup']] not in text or
+                         (t['topper'] and word.get(t['topper'], '?') not in text)):
             errs.append(f'{t["id"]}: the step does not say where the cup goes or what tops it')
+        if t['spokes'] and word.get('spokes_yellow', '?') not in text:
+            errs.append(f'{t["id"]}: the step does not say to put the steering wheel on')
         if t['bulge'] and f'bulge out to the {t["bulge"]}' not in text:
             errs.append(f'{t["id"]}: the step does not say which way the curve bulges')
         if not t['cup'] and t['start']:
@@ -664,7 +682,11 @@ def check_words(run):
             if st.chips() != list(run.bases):
                 errs.append('the bases step names other pillars')
             for p, b in run.bases.items():
-                if word.get(b, '?') not in st.text():
+                if b == 'table':
+                    if not re.search(rf'\b{p} none \(its first tube stands straight on the '
+                                     rf'table\)', ' '.join(st.text().split())):
+                        errs.append(f'the bases step does not say {p} stands on the table')
+                elif word.get(b, '?') not in st.text():
                     errs.append(f'the bases step does not name the {b}')
     return errs
 
@@ -811,7 +833,8 @@ def scene_items(scene, errs):
             cup = tuple(float(v) for v in it['cupAt']) if it.get('cupAt') else None
             key = f'track {it["id"]}'
             val = (it['piece'], it.get('start'), it['finish'], it['level'], it.get('cup'),
-                   it.get('topper'), bool(it.get('jump')), it.get('bulge'), cup)
+                   it.get('topper'), bool(it.get('jump')), it.get('bulge'), cup,
+                   bool(it.get('spokes')))
         elif it['kind'] == 'single':
             key, val = f'{it["piece"]} on {it["pillar"]}{it["level"]}', (it.get('toward'),)
         elif it['kind'] == 'tube':
@@ -879,7 +902,7 @@ def check_3d(run, page, page3d, template3d):
     for t in run.tracks.values():
         want[f'track {t["id"]}'] = (t['piece'], t['start'], t['finish'], t['level'], t['cup'],
                                     t['topper'], t['jump'], t['bulge'],
-                                    run.cup_pos(t) if t['cup'] else None)
+                                    run.cup_pos(t) if t['cup'] else None, t['spokes'])
     for x in run.singles:
         want[f'{x["piece"]} on {x["pillar"]}{x["level"]}'] = (x['toward'],)
     for p, lv in run.tubes:
@@ -1156,12 +1179,33 @@ def plant_spiral_crowded(page):
 
 def plant_base(page):
     m = re.search(r'data-bases="([^"]*)"', page)
-    swapped = m.group(1).replace('A:legs_pink', 'A:cone_blue', 1)
+    swapped = m.group(1).replace('B:legs_orange', 'B:cone_blue', 1)
     return page.replace(m.group(0), f'data-bases="{swapped}"', 1)
 
 
+def plant_bare_pillar(page):
+    """E's base taken away, and a tube put in its place: E stands loose up to level 5."""
+    m = re.search(r'data-bases="([^"]*)"', page)
+    page = page.replace(m.group(0), 'data-bases="{}"'.format(
+        re.sub(r'E:\w+', 'E:table', m.group(1))), 1)
+    return into_level(page, 1, '<li class="step" data-kind="tubes" data-pillars="E" '
+                               'data-level="1"><span><b class="p">E</b></span></li>')
+
+
+def plant_spokes_twice(page):
+    """A steering wheel on both blue dishes: the photos show one."""
+    m = re.search(r'<li class="step" data-kind="track"[^>]*data-piece="dish_blue"'
+                  r'(?![^>]*data-spokes)[^>]*', page)
+    return page.replace(m.group(0), m.group(0) + ' data-spokes="1"', 1)
+
+
+def plant_spokes_on_straight(page):
+    m = re.search(r'<li class="step" data-kind="track"[^>]*data-piece="straight_red"[^>]*', page)
+    return page.replace(m.group(0), m.group(0) + ' data-spokes="1"', 1)
+
+
 def plant_dish_tube(page):
-    """A cup where a blue dish's spoke ring needs its tube."""
+    """A wheel holder where the steering wheel's hub needs its tube."""
     m = re.search(r'data-piece="dish_blue" data-start="\w" data-finish="(\w)" data-level="(\d+)"', page)
     p, lv = m.group(1), int(m.group(2)) + 1
     tubes = re.search(rf'<li class="step" data-kind="tubes" data-pillars="([^"]*)" data-level="{lv}">',
@@ -1236,7 +1280,7 @@ def plant_3d_pillar(page3d):
 
 
 def plant_3d_colour(page3d):
-    return scene_edit(page3d, lambda s: s['pieces']['s_yellow'].update(colour='#000000'))
+    return scene_edit(page3d, lambda s: s['pieces']['bumpy_yellow'].update(colour='#000000'))
 
 
 def plant_3d_size(page3d):
@@ -1278,8 +1322,12 @@ PLANTS = [  # what is planted, how, and words the check must say about it
     ('a stage test removed', plant_drop_test, 'no test runs'),
     ('the only test past a wheel holder removed', plant_drop_holder_test, 'no test passes'),
     ('a pillar built up into the spiral', plant_spiral_crowded, 'pokes up into the spiral'),
-    ('the wrong base under A', plant_base, 'A has nothing at level'),
+    ('the wrong base under B', plant_base, 'B has nothing at level'),
+    ('a pillar with no base standing loose', plant_bare_pillar, 'nothing holds it up'),
     ('a blue dish without its hub tube', plant_dish_tube, 'no tube to go round'),
+    ('a steering wheel on both blue dishes', plant_spokes_twice,
+     'spokes_yellow: 2 used, 1 in the box'),
+    ('a steering wheel on a straight', plant_spokes_on_straight, 'a steering wheel on a'),
     ('a grey arc tail rising into a blue dish', plant_tail_into_dish, 'would touch'),
     ('the jump aimed at a pillar with no funnel', plant_jump_off_target, 'does not land in a funnel'),
     ('a side cup sticking out onto a pillar', plant_cup_on_pillar, 'where a pillar stands'),

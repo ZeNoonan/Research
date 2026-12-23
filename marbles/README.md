@@ -8,9 +8,14 @@ flat maps are hard to picture (see [In 3D](#in-3d)).
 
 A marble run for the Smyths **Electronic Marble Run** (310 pieces, product 242702), built
 **without the motor lift** on a small, low kids' table about 60 cm square, with Andrew (3).
-It uses **41 of the box's 42 tracks**: one long route past the yellow spiral, a zigzag, three
-yellow wheels, both brown squiggles and a blue dish, plus six shorter ways in, four of them at
-Andrew's height. Every marble ends in one of the two tan catch dishes.
+It uses **all 41 tracks in the photos of the set**: one long route past the yellow spiral, a
+zigzag, three yellow paddle wheels, both brown squiggles and a blue dish, plus six shorter ways
+in, four of them at Andrew's height. Every marble ends in one of the two tan catch dishes.
+
+The pieces are the ones in the user's photos of their set (December 2026), named and coloured
+as they look there. Four pieces in the manual's parts boxes weren't in the photos: the pink
+legs, a second pink funnel, a second dark-green bone and a second steering wheel. The run
+doesn't use them (`NOT_IN_PHOTOS` in `design.py`).
 
 The page takes you through it from the table up in **seven stages**. Each stage ends with
 **marble tests**: drop a marble where the test says and check it takes every track the test
@@ -24,13 +29,13 @@ the middle row D E F, the front row (Andrew's side) G H I.
 
 | Pillar | Base | | Pillar | Base | | Pillar | Base |
 |---|---|---|---|---|---|---|---|
-| A | pink legs | | B | orange legs | | C | orange block |
-| D | blue cone | | E | red disc | | F | blue cone |
-| G | tan dish (catches) | | H | green disc | | I | tan dish (catches) |
+| A | red disc | | B | orange legs | | C | yellow block |
+| D | blue cone | | E | teal disc | | F | blue cone |
+| G | tan dish (catches) | | H | none: its first tube stands on the table | | I | tan dish (catches) |
 
 The tallest pillar is 18 levels (a level is one tube-height). Tracks are stacked tight: each
 one sits a single level below the track that feeds it, so the tower stays low enough to reach.
-That needs only 19 of the 80 tubes.
+That needs only 23 of the 80 or so tubes.
 
 | Way in | Tracks | Ends in |
 |---|---|---|
@@ -39,24 +44,24 @@ That needs only 19 of the 80 tubes.
 | The jump: the orange cup on top of E | 6 | front-left dish (G) |
 | Andrew's left funnel: the lime funnel on top of G | 8 | front-right dish (I) |
 | Andrew's middle funnel: the pink funnel on top of H | 5 | front-left dish (G) |
-| Andrew's front funnel: the pink funnel sticking out in front of I | 7 | front-left dish (G) |
+| Andrew's front cup: the white two-cup's cup sticking out in front of I | 7 | front-left dish (G) |
 | Andrew's side cup: the orange cup sticking out to the right of F | 8 | front-left dish (G) |
 
 The long way down, in order: yellow spiral, the four-track zigzag between A and B (orange,
-red, orange, red straights, the first under a yellow wheel), green crank, brown squiggle, red
-wheel track, light-blue figure-8, tan double dish, purple curl, red wheel track, brown
-squiggle, blue dish, grey arc.
+red, orange, red straights, the first under a yellow paddle wheel), dark-green bone, brown
+squiggle, red wheel track, light-blue figure-8, tan double dish, magenta curl, red wheel track,
+brown squiggle, blue dish (with the steering wheel), grey arc.
 
 **Left in the box:** the lift (motor box, 84 chain links, 14 red buckets, the green arch, the
-lilac track with the red flower), one orange swoop and 61 tubes. Every topper, both wheel
-holders, all four yellow wheels and both orange spoke rings are used.
+lilac track with the red flower) and about 57 tubes. Every track, topper, wheel holder and
+paddle wheel in the photos is used, and the one steering wheel.
 
 ## The stages
 
 | Stage | Levels | What goes on | Tests |
 |---|---|---|---|
-| Get ready | | Lift away, sort, clip the legs, the floor test, the level check, place the bases | |
-| 1 | 1–3 | The bases and the last tracks into both catch dishes, including the first blue dish | 2 |
+| Get ready | | Lift away, sort, the orange legs, the floor test, the level check, place the bases | |
+| 1 | 1–3 | The bases (H has none) and the last tracks into both catch dishes, including the blue dish with the steering wheel | 2 |
 | 2 | 4–5 | A brown squiggle, the first wheel track, two pink horseshoes | 3 |
 | 3 | 6–7 | The tan double dish, a curl, a grey arc, a swoop | 4 |
 | 4 | 8–9 | The second blue dish, the figure-8, the second wheel track, the funnel on H, the cup in front of I | 5 |
@@ -82,8 +87,12 @@ level, each of the stage's tests can be rolled: a red marble with a ring round i
 route, lighting up each track as it goes, while the test's lines light up below.
 
 Each stage on the build page links to its view (*See Stage N in 3D*). The shapes are drawn
-simply, at the estimated sizes the design uses (`GEOMETRY`), so check each piece against its
-picture in the manual. The page draws with three.js 0.128.0, loaded from jsDelivr, so it needs
+simply, after the photos of the pieces and at the estimated sizes the design uses
+(`GEOMETRY`): the bumpy yellow track's dotted diamond, the lime roundabout's bowl, the
+dark-green bone's bulges, the green ribs, the white two-cup's zigzag, the stepped blue cones,
+the orange arch, the yellow block with its tray behind C, and the tan dishes in front of their
+pillars, which stand in the dishes' collars. A ring on the table marks where H's first tube
+stands. The page draws with three.js 0.128.0, loaded from jsDelivr, so it needs
 an internet connection and WebGL; without them it says so, and the maps and steps still work.
 
 Two checks before building, both on the page under *Get ready*:
@@ -92,8 +101,9 @@ Two checks before building, both on the page under *Get ready*:
   floor and the marble rolls off along the track; at the finish end it falls through. A track
   on backwards is the easiest mistake to make.
 - **The level check.** The steps count levels up from the table, and the bases fill the first
-  one to three. With tubes on each base as the page says, all nine should stand the same
-  height; if one doesn't, the page says how to make it up.
+  one or two (H has no base). With tubes on each base, and two on the table for H, as the page
+  says, all nine should stand the same height; if one doesn't, the page says how to make it
+  up.
 
 ## Files
 
@@ -143,7 +153,8 @@ only.
   any gap;
 - every track joins neighbouring pillars with both rings at one level;
 - toppers sit on top of their pillars;
-- each blue dish has a tube above its centre for the orange spoke ring to go round;
+- a pillar with no base is tied to a neighbour by a track by level 2;
+- the steering wheel goes on a blue dish with a tube above its centre for its hub to go round;
 - each wheel holder sits right above the start of the track its arm points along;
 - nothing pokes up into the spiral, which spreads a track's length round A;
 - the jump lands in a funnel at least two levels below its ring;
@@ -151,7 +162,7 @@ only.
 - no two pieces touch, using footprints sized from the manual's drawings (`GEOMETRY`);
 - a marble from the top of every pillar, and from each side cup, ends in a catch dish, and
   every track is on some route;
-- nothing is used more often than the box has it;
+- nothing is used more often than the photos show it;
 - each stage's tests run every track that stage adds and pass every topper and wheel holder
   it adds.
 
@@ -171,10 +182,11 @@ tests start, run and end where the build page's do, and its own marble rolls the
 level shows the build page's map and steps word for word; and each stage on the build page
 links to its own 3D view.
 
-`--self-test` plants 30 faults in copies of the pages (a track on backwards, a missing tube, a
-wheel holder moved, a test removed, a grey arc's tail rising into a blue dish, a 3D track a
-level out, a 3D map drawn differently, a stage linked to the wrong 3D view, and more); each
-must be caught by the check meant for it.
+`--self-test` plants 33 faults in copies of the pages (a track on backwards, a missing tube, a
+wheel holder moved, a test removed, a grey arc's tail rising into a blue dish, a pillar with
+no base standing loose, a second steering wheel, a 3D track a level out, a 3D map drawn
+differently, a stage linked to the wrong 3D view, and more); each must be caught by the check
+meant for it.
 
 ## What comes from the manual, and what is estimated
 
@@ -186,19 +198,28 @@ drawings. From it:
   has a floor, the finish ring is open and the marble falls down the pillar to the next start
   ring;
 - how the bases compare, from pillars the manual lines up: a blue cone stands as tall as the
-  green disc (step 1), the pink legs as the orange block plus a tube (step 3), the orange legs
-  as a tan dish plus a tube (step 6; step 12 shows them well short of the pink legs). The
-  design takes the cones, discs and tan dishes as 1 level, the orange block and orange legs as
-  2 and the pink legs as 3;
-- the parts list: how many of each piece the box has.
+  teal disc (step 1), the orange legs as a tan dish plus a tube (step 6). The design takes the
+  cones, discs and tan dishes as 1 level and the orange legs as 2;
+- the parts list, checked against the photos: the run uses only what the photos show.
+
+From the photos:
+
+- what each piece looks like and its colour;
+- the yellow block's height: about half the orange legs', with its socket sunk into its top,
+  so the design takes it as 1 level (the manual's step 3, with the pink legs as tall as the
+  block plus a tube, had suggested 2);
+- the tan dishes: the pillar stands in a collar at the dish's edge, so the dish sits beside
+  it, turned to the front.
 
 Estimated, and checked by building:
 
-- the base heights themselves, and the red disc's (taken as the green disc's): the level check
+- the base heights themselves, and the red disc's (taken as the teal disc's): the level check
   on the page catches a base a tube out;
+- the pillar with no base: H's first tube stands on the table, and a track ties it to G at
+  level 2;
 - piece sizes for the clearance check (`GEOMETRY` in `design.py`, `SIZE` in the test): judged
   from the drawings, so the tests are what really confirm nothing touches;
-- the side cups: a clear two-cup held by one ring, its floored cup sticking out level (manual
+- the side cups: a white two-cup held by one ring, its floored cup sticking out level (manual
   step 19 shows one like it);
 - the wheel holders: the wheel clipped near the pillar so its paddles hang over the start of
   the track below.
@@ -223,3 +244,14 @@ drooping side cup.
   as its tracks. That added stage 5's test from G's funnel, the only one past G's wheel holder.
 - The flat maps proved hard to picture, so `3d.html` was added: the same steps, maps and tests,
   with each stage built up in 3D beside them.
+- The user's photos of their set showed every piece but four: the pink legs, a second pink
+  funnel, a second dark-green bone (the manual's step 8 piece, first called the green crank)
+  and a second steering wheel (first called the orange spoke ring). The run was rebuilt round
+  them. A moved onto the red disc and E onto the teal disc. H has no base: its first tube
+  stands on the table, tied to G at level 2. The dark-blue S at R4 replaced the missing bone
+  at R9, and the spare orange swoop took R4, its spoon behind C. The side cup in front of I
+  goes without a funnel, and the one steering wheel goes on the blue dish at H. Pieces were
+  renamed and recoloured as the photos show them: the yellow and lime "S-bends" are straight
+  tracks, a bumpy one and one with a round bowl; the "purple" curl is magenta; the two-cup is
+  white; the "orange" block is yellow and fills 1 level, not 2. The 3D shapes were redrawn to
+  match.
