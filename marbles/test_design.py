@@ -83,6 +83,14 @@ TUBES_IN_BOX = 80
 SIZE = dict(spiral=1.0, dish=0.67, double_dish=0.45, tail=0.9, tail_rise=1.0, spoon=0.6,
             horseshoe=0.5, curl=0.4, fig8=0.35, funnel=0.48, cup=0.3, arm=0.6, ring=0.15,
             plan_gap=0.1, pillar_gap=0.2, height_gap=0.05)
+# The brown squiggle's middle line, traced off the user's photo of their two squiggles lying
+# on a table (December 2026): from the curl end (start) to the window end (finish), as [share
+# of the way along, distance to the right of the way the marble goes], in track lengths. Out
+# of the curl end it swings out to the left first, round its bigger loop, then back across and
+# round its smaller loop on the right.
+SIZE['squiggle'] = [[0, 0], [0.03, -0.17], [0.08, -0.4], [0.32, -0.64], [0.6, -0.63],
+                    [0.62, -0.42], [0.5, -0.18], [0.32, 0.15], [0.32, 0.47], [0.59, 0.45],
+                    [0.74, 0.11], [1, 0]]
 # A grey arc's end ring, where the marble comes in, stands a level above its ring part-way
 # along: the user's arc won't stand flat on its two rings (December 2026), and the manual's
 # step 12 builds it that way. A blue dish's spout ring stands a level above its middle ring:
@@ -394,6 +402,11 @@ def footprint_points(run, st):
             pts += line(s, f, L - 0.5, L, own) + ring(s, SIZE['curl'], L - 0.5, L, own)
         elif piece == 'fig8_lightblue':
             pts += ring(s, SIZE['fig8'], L - 0.5, L, own) + ring(f, SIZE['fig8'], L - 0.5, L, own)
+        elif piece == 'squiggle_brown':  # an S, out to both sides of the line between its rings
+            rx, ry = d[1], -d[0]         # the right-hand side, going from start to finish
+            way = [(s[0] + a * d[0] + b * rx, s[1] + a * d[1] + b * ry) for a, b in SIZE['squiggle']]
+            for here, there in zip(way, way[1:]):
+                pts += line(here, there, L - 0.5, L, own)
         else:
             pts += line(s, f, L - 0.5, L, own)
     for sg in run.singles:
@@ -711,6 +724,14 @@ def check_words(run):
             errs.append(f'{t["id"]}: the step does not say to put the steering wheel on')
         if t['bulge'] and f'bulge out to the {t["bulge"]}' not in text:
             errs.append(f'{t["id"]}: the step does not say which way the curve bulges')
+        if t['piece'] == 'squiggle_brown':
+            a, b = run.pos[t['start']], run.pos[t['finish']]
+            left = {(0, 1): 'back', (0, -1): 'front', (-1, 0): 'left', (1, 0): 'right'}.get(
+                (round(a[1] - b[1]), round(b[0] - a[0])))
+            if 'curl end on' not in text or 'window end on' not in text or \
+                    f'swings out to the {left} first' not in text:
+                errs.append(f'{t["id"]}: the step does not say which end of the squiggle goes '
+                            f'where, or that it swings out to the {left} first')
         if not t['cup'] and t['start']:
             a, b = run.pos[t['start']], run.pos[t['finish']]
             way = {(0, -1): 'front', (0, 1): 'back', (-1, 0): 'left', (1, 0): 'right'}.get(
@@ -866,7 +887,7 @@ SCENE_SIZE = {'spiral_radius': 'spiral', 'dish_radius': 'dish', 'double_dish_rad
               'tail_length': 'tail', 'tail_rise': 'tail_rise', 'spoon_length': 'spoon',
               'horseshoe_radius': 'horseshoe', 'curl_radius': 'curl', 'fig8_radius': 'fig8',
               'funnel_radius': 'funnel', 'cup_radius': 'cup', 'holder_arm': 'arm',
-              'ring_radius': 'ring'}
+              'ring_radius': 'ring', 'squiggle_path': 'squiggle'}
 SCENE_RE = re.compile(r'(<script type="application/json" id="scene">)(.*?)(</script>)', re.S)
 
 
@@ -1401,6 +1422,16 @@ def plant_3d_path(page3d):
     return scene_edit(page3d, lambda s: s['stages'][0]['tests'][0]['path'].pop())
 
 
+def plant_squiggle_side(page):
+    return page.replace('swings out to the back first', 'swings out to the front first', 1)
+
+
+def plant_3d_squiggle(page3d):
+    # the squiggle drawn the other way out: its big loop on the right
+    return scene_edit(page3d, lambda s: s['geometry'].update(
+        squiggle_path=[[a, -b] for a, b in s['geometry']['squiggle_path']]))
+
+
 def plant_3d_script(page3d):
     return page3d.replace('<h1>', '<script src="https://example.com/extra.js"></script><h1>', 1)
 
@@ -1448,6 +1479,8 @@ PLANTS = [  # what is planted, how, and words the check must say about it (or ho
     ('the jump aimed at a pillar with no funnel', plant_jump_off_target, 'does not land in a funnel'),
     ('a side cup sticking out onto a pillar', plant_cup_on_pillar, 'where a pillar stands'),
     ('the parts list miscounted', plant_parts_count, 'the parts list says'),
+    ('a squiggle step swinging out the wrong way', plant_squiggle_side,
+     'which end of the squiggle'),
     # on the 3D page, or in the build page's links to it
     ('a 3D track a level too high', plant_3d_level, 'in 3D is', '3d'),
     ('a 3D grey arc with both rings at one level', plant_3d_arc_flat, 'in 3D is', '3d'),
@@ -1456,6 +1489,7 @@ PLANTS = [  # what is planted, how, and words the check must say about it (or ho
     ('a 3D pillar moved', plant_3d_pillar, 'stands at', '3d'),
     ('a 3D piece in the wrong colour', plant_3d_colour, 'is drawn as', '3d'),
     ('a 3D dish drawn the wrong size', plant_3d_size, 'draws dish_radius', '3d'),
+    ('a 3D squiggle drawn the other way out', plant_3d_squiggle, 'draws squiggle_path', '3d'),
     ('a 3D test cut short', plant_3d_path, 'but a marble goes', '3d'),
     ('the 3D page loading another script', plant_3d_script, 'not only three.js', '3d'),
     ('a 3D map drawn differently', plant_3d_map, "map is not the build page's", '3d'),

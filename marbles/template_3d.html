@@ -386,6 +386,16 @@ details li { margin: 4px 0; }
     function ring(g, p, lv, hex) {
       return cyl(g, pxz(p), (lv - 1) * H + 0.006, lv * H - 0.006, RR, RR, hex);
     }
+    // a ring with a slot in its side, facing the way phi (as three.js measures round a cylinder),
+    // where a track runs in: the brown squiggle's window end
+    function windowRing(g, p, lv, hex, phi) {
+      var xz = pxz(p), w0 = (lv - 0.64) * H, w1 = (lv - 0.16) * H, gap = 1.2;
+      cyl(g, xz, (lv - 1) * H + 0.006, w0, RR, RR, hex);
+      cyl(g, xz, w1, lv * H - 0.006, RR, RR, hex);
+      var side = add(g, new T.CylinderGeometry(RR, RR, w1 - w0, 28, 1, true, phi + gap / 2, 2 * Math.PI - gap), material(hex));
+      side.position.set(xz[0], (w0 + w1) / 2, xz[1]);
+      return side;
+    }
     function wheel(g, centre, axis, r, serves) {
       var holder = new T.Group(), spin = new T.Group(), hex = colour("wheel_yellow"), m = material(hex);
       g.userData.mats.push(m);
@@ -419,7 +429,7 @@ details li { margin: 4px 0; }
     // ---- each kind of piece ----
     function trackShape(t) {
       var b = pxz(t.finish), a = t.cup ? gxz(t.cupAt) : pxz(t.start), f = frame2(a, b), L = t.level;
-      var y0 = yS(t.startLevel || L), y1 = yF(L), ride, body = [], arrow = 0.5, extra = null, labelAt = null, p2, walls = 1;
+      var y0 = yS(t.startLevel || L), y1 = yF(L), ride, body = [], arrow = 0.5, extra = null, labelAt = null, p2, walls = 1, windowAt = null;
       switch (t.piece) {
         case "s_darkblue":
           ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0.13 * Math.sin(2 * Math.PI * s)); }, 44), y0, y1);
@@ -456,9 +466,16 @@ details li { margin: 4px 0; }
           };
           break;
         }
-        case "squiggle_brown":
-          ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0.1 * Math.sin(4 * Math.PI * s)); }, 64), y0, y1);
+        case "squiggle_brown": {
+          // a big S, traced off the user's photo: out of the curl end round the big loop on the
+          // left, back across the middle, round the small loop on the right, in at the window end
+          ride = lift(catmull(GEO.squiggle_path.map(function (q) { return loc(a, f, q[0] * f.L, q[1] * f.L); }), 160), y0, y1);
+          var k = ride.length - 1;
+          while (k > 0 && Math.hypot(ride[k].x - b[0], ride[k].z - b[1]) < RR) { k--; }
+          windowAt = Math.atan2(ride[k].x - b[0], ride[k].z - b[1]);
+          arrow = 0.52;
           break;
+        }
         case "crank_green": {
           // a bone: straight, with two round bulges along it
           ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0); }, 50), y0, y1);
@@ -657,7 +674,7 @@ details li { margin: 4px 0; }
       // the first trough starts and ends at the rings' edges, not inside the pillars
       if (t.start && !t.cup && t.piece !== "doubledish_tan") { body = body.map(function (pts) { return trim(pts, a, true); }); }
       if (!t.jump && ["arc_grey", "swoop_orange", "dish_blue", "doubledish_tan"].indexOf(t.piece) < 0) { body = body.map(function (pts) { return trim(pts, b, false); }); }
-      return { ride: ride, body: body, arrow: arrow, extra: extra, labelAt: labelAt, walls: walls };
+      return { ride: ride, body: body, arrow: arrow, extra: extra, labelAt: labelAt, walls: walls, windowAt: windowAt };
     }
 
     function topBelow(p, lv) {   // the highest thing on pillar p below level lv, as a height
@@ -762,7 +779,8 @@ details li { margin: 4px 0; }
     function buildTrack(it) {
       var g = newGroup(it), shape = trackShape(it), hex = colour(it.piece);
       if (it.start) { ring(g, it.start, levelOn(it, it.start), hex); }
-      if (!it.jump) { ring(g, it.finish, it.level, hex); }
+      if (!it.jump && shape.windowAt !== null) { windowRing(g, it.finish, it.level, hex, shape.windowAt); }
+      else if (!it.jump) { ring(g, it.finish, it.level, hex); }
       shape.body.forEach(function (pts) { if (pts.length > 1) { trough(g, pts, hex, shape.walls); } });
       if (shape.extra) { shape.extra(g); }
       var mid = arrowOn(g, shape.ride, shape.arrow, PC[it.piece].ink === "#fff" ? "#ffffff" : "#1a1a1a");

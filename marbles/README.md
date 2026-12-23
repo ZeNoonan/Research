@@ -180,9 +180,10 @@ parser, its own stacking, its own marble and its own clearance check. It **never
 `design.py` or `build_site.py`: a check that reuses the design's code repeats the design's
 mistakes. It also follows the steps in the order the page gives them and checks each ring and
 tube goes on top of what is already there, re-rolls every test on the part of the run built by
-then, and checks the words (each step names its piece and its pillars, start first, and a grey
-arc's or blue dish's step the level of its raised ring), the maps, the build chart and every
-figure at the top of the page.
+then, and checks the words (each step names its piece and its pillars, start first, a grey
+arc's or blue dish's step the level of its raised ring, and a squiggle's step its curl end,
+its window end and the side it swings out to first, worked out afresh), the maps, the build
+chart and every figure at the top of the page.
 
 It then checks `3d.html` against the build page, with the same independence (it never imports
 `build_3d.py` either): the page is `template_3d.html` with only the stages written in and loads
@@ -193,10 +194,11 @@ tests start, run and end where the build page's do, and its own marble rolls the
 level shows the build page's map and steps word for word; and each stage on the build page
 links to its own 3D view.
 
-`--self-test` plants 38 faults in copies of the pages (a track on backwards, a missing tube, a
+`--self-test` plants 40 faults in copies of the pages (a track on backwards, a missing tube, a
 wheel holder moved, a test removed, a blue dish over a grey arc's tail, a grey arc or a blue
 dish with both rings at one level, a grey arc fitted before the ring under its end ring, a pillar with no base
-standing loose, a second steering wheel, a 3D track a level out, a 3D map drawn differently, a
+standing loose, a second steering wheel, a squiggle step swinging out the wrong way, a 3D
+squiggle drawn the other way out, a 3D track a level out, a 3D map drawn differently, a
 stage linked to the wrong 3D view, and more); each must be caught by the check meant for it.
 
 ## What comes from the manual, and what is estimated
@@ -227,7 +229,16 @@ From the photos:
   past the middle ring, to about its end ring's height;
 - the blue dish: its bowl sits on top of its middle ring, its rim level with the spout, so the
   spout ring stands a level above the middle ring (the user's half-built run shows it). Every
-  other track has both rings at one level.
+  other track has both rings at one level;
+- the brown squiggle: a big S, not a gentle wiggle. The marble comes in at the curl end, where
+  the track curls into the top of the ring, and leaves through a slot in the side of the
+  window end. Both end rings are the same height, so it sits level. Its middle line was traced
+  off a photo of the user's two squiggles lying on a table (`squiggle_path` in `GEOMETRY`,
+  `SIZE['squiggle']` in the test): from the curl end it swings out to the left of the way the
+  marble goes, about two thirds of a track length, round its bigger loop, then crosses to the
+  right, round a smaller loop about half a track length out, and into the window end. The
+  clearance check and the 3D page use that line, and each squiggle step says which end goes on
+  which pillar and which way it swings out first.
 
 Estimated, and checked by building:
 
@@ -294,3 +305,11 @@ drooping side cup.
   bumpy track; the red straight and a pink horseshoe moved to the top of C and F. The page's
   ticks are now kept for the layout they were made on, since the new layout reused the old
   track ids, and the 3D page's labels are off unless asked for.
+- The first squiggle, from B to C at level 4, didn't fit as built: the user's photos showed its
+  curl end on C, raised on a green tube and an orange straight they had added from B to bridge
+  the gap. The step had called it a track with a start end and a finish end, and the 3D page
+  had drawn it as a gentle wiggle between its rings, so nothing showed which end was which or
+  how far it swings out. The layout didn't change: the squiggle's shape was traced off the
+  user's photo, the steps now name its curl end and window end, the 3D page draws the S and
+  the window, and the user was sent marked-up pictures of the fix (take off the straight and
+  the green tube; curl end on B's tube, window end straight on the dark-blue S's ring on C).

@@ -26,6 +26,9 @@ TO_WORDS = {'front': 'the front', 'back': 'the back', 'left': 'the left', 'right
 RAISED_RING = {'arc_grey': 'end ring', 'dish_blue': 'spout ring'}
 SIDE_WORDS = {'front': 'in front of', 'back': 'behind', 'left': 'to the left of',
               'right': 'to the right of'}
+# the side on your left as you walk that way, and the way back
+LEFT_OF = {'right': 'back', 'left': 'front', 'back': 'left', 'front': 'right'}
+OPPOSITE = {'right': 'left', 'left': 'right', 'back': 'front', 'front': 'back'}
 STAGE_LEDES = {
     1: 'The bases, then the bottom of the run, where every route ends: the last tracks into '
        'both catch dishes, including the first blue dish and the first grey arc.',
@@ -150,6 +153,14 @@ def track_text(t):
     if piece == 'twocup_white':
         return (f'{n}: the cup with a floor on {pc(s)} (start), the open cup on {pc(f)} '
                 f'(finish).')
+    if piece == 'squiggle_brown':
+        first = LEFT_OF[direction(s, f)]   # the way its first loop goes, as traced
+        return (f'{n}: curl end on {pc(s)} (start), window end on {pc(f)} (finish). The curl '
+                f'end is the ring the track curls into at the top; the window end has a slot in '
+                f'its side where the track runs in. Both rings sit straight on their pillars at '
+                f'this level, with nothing in between. Out of the curl end the track swings out '
+                f'to {TO_WORDS[first]} first, then round to {TO_WORDS[OPPOSITE[first]]} and '
+                f'into the window end.')
     text = f'{n}: start end on {pc(s)}, finish end on {pc(f)}.'
     if piece == 'halfcircle_pink':
         text += f' Let the curve bulge out to {TO_WORDS[t["bulge"]]}, away from the middle.'
@@ -421,7 +432,7 @@ VERBS = {
     'swoop_orange': 'rolls to {f}, runs up the spoon and back, and drops in',
     'fig8_lightblue': 'loops round the figure-8 to {f}',
     'curl_magenta': 'runs round the curl to {f}',
-    'squiggle_brown': 'wiggles along to {f}',
+    'squiggle_brown': 'winds round the squiggle\'s two loops to {f}',
 }
 
 
@@ -492,6 +503,9 @@ TIPS = {
                  'touch the marble.',
     'doubledish_tan': 'Stays in the first tan dish: press both of its rings fully down so the '
                       'two dishes sit level.',
+    'squiggle_brown': 'Stops in a brown squiggle: it is on backwards. The marble comes in at '
+                      'the curl end, where the track curls into the top of the ring, and leaves '
+                      'through the slot in the window end.',
     'spiral_yellow': 'Flies off the spiral: push its outer ring fully down on B and check the '
                      'web is not resting on anything.',
     'chute_purple': 'Misses the funnel after the jump: turn the jump a little on E until its '

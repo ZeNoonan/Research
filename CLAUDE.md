@@ -163,7 +163,10 @@ Research/
   stand a level up (`RAISED_START`; the test's `RAISED`): the step comes last on its middle
   ring's level. The yellow block fills 2 levels. Both facts came from the user's half-built
   run: ask for photos of their build when a step seems not to fit, and re-plan from what is
-  built. Ticks on the page are keyed by track id and kept only for the layout they were made
+  built. The brown squiggle is a big S traced off the user's photo (`squiggle_path`; the
+  test's `SIZE['squiggle']`): its steps name the curl end (start) and the window end (finish)
+  and the side it swings out to first. When words aren't enough, send the user pictures: their
+  own photo marked up, and 3D views from their angle. Ticks on the page are keyed by track id and kept only for the layout they were made
   on (a fingerprint in `build_site.py`), so a re-plan clears them, saying so.
   `design.py` holds the layout and
   checks its rules (stacking, neighbouring pillars, clearance from piece sizes estimated off the
@@ -528,6 +531,10 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-23 - marbles: the brown squiggle's real shape
+- Noted that the squiggle is drawn and checked as the S traced off the user's photo, and that
+  its steps name its curl end and window end
 
 ### 2026-12-23 - marbles: re-planned from the user's half-built run
 - Noted the blue dish's raised spout ring and the yellow block's two levels, from the user's build

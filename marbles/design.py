@@ -64,7 +64,9 @@ TRACK_PIECES = {
                      'a yellow-orange track: a ring at one end, a ring in the middle, a flat '
                      'spoon at the other end'),
     'squiggle_brown': ('brown squiggle', '#a66a40', 2, (12, 17),
-                       'a brown track that wiggles back and forth'),
+                       'a brown track that winds round in a big S: at one end it curls into '
+                       'the top of its ring, at the other it runs in through a window in the '
+                       'side of its ring'),
     'curl_magenta': ('magenta curl', '#b01a63', 2, (4, 20),
                      'a magenta track that curls round in a loop'),
     'dish_blue': ('blue dish', '#3cb0df', 2, (13, 19),
@@ -232,6 +234,14 @@ GEOMETRY = {
     'horseshoe_radius': 0.5, 'curl_radius': 0.4, 'fig8_radius': 0.35,
     'funnel_radius': 0.48, 'cup_radius': 0.3, 'holder_arm': 0.6, 'ring_radius': 0.15,
     'clear_plan': 0.1, 'clear_pillar': 0.2, 'clear_height': 0.05,
+    # The brown squiggle's middle line, traced off the user's photo of their two squiggles: from
+    # its curl end (the start) to its window end (the finish), as [share of the way along,
+    # distance to the right of the way the marble goes], in track lengths. Out of the curl end
+    # it swings out to the left first, round its bigger loop, then round the smaller one on the
+    # right.
+    'squiggle_path': [[0, 0], [0.03, -0.17], [0.08, -0.4], [0.32, -0.64], [0.6, -0.63],
+                      [0.62, -0.42], [0.5, -0.18], [0.32, 0.15], [0.32, 0.47], [0.59, 0.45],
+                      [0.74, 0.11], [1, 0]],
 }
 
 
@@ -431,6 +441,12 @@ def footprints(stacks):
         elif piece == 'fig8_lightblue':
             pts += _circle(s[0], s[1], g['fig8_radius'], L - 0.5, L, owner)
             pts += _circle(f[0], f[1], g['fig8_radius'], L - 0.5, L, owner)
+        elif piece == 'squiggle_brown':           # the S swings out to both sides
+            right = (d[1], -d[0])
+            way = [(s[0] + d[0] * a + right[0] * b, s[1] + d[1] * a + right[1] * b)
+                   for a, b in g['squiggle_path']]
+            for p, q in zip(way, way[1:]):
+                pts += _segment(p, q, L - 0.5, L, owner, n=4)
         else:
             pts += _segment(s, f, L - 0.5, L, owner)
     for p, L, piece, extra in SINGLES:
