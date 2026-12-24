@@ -39,7 +39,7 @@ part,name,colour,count,confidence,photo,notes
 553,dome 2x2,clear,1,sure,floor,
 ,cone 1x1,clear orange,1,likely,floor,
 30150,crate 3x4,light brown,1,sure,floor,
-,small leaves 1x1,lime,4,sure,floor,on a cream 4x6 plate in the photo
+,small leaves 1x1,lime,5,sure,floor,on a cream 4x6 plate in the photo
 3031,plate 4x4,dark blue,2,sure,leftovers,
 3031,plate 4x4,sky blue,1,sure,leftovers,partly under the snowflake wall
 3020,plate 2x4,yellow,1,sure,leftovers,
@@ -57,10 +57,10 @@ part,name,colour,count,confidence,photo,notes
 3003,brick 2x2,lilac,1,sure,leftovers,
 3003,brick 2x2,dark red,2,likely,leftovers,
 3010,brick 1x4,yellow,1,sure,leftovers,
-3009,brick 1x6,light grey,3,sure,leftovers,
+3009,brick 1x6,light grey,7,sure,leftovers,
 3004,brick 1x2,light grey,2,sure,leftovers,
-,railing 1x4x2,light brown,4,likely,leftovers,some have a pink piece stuck on
-,picket fence 1x4x2,white,1,sure,leftovers,
+,railing 1x4x2,light brown,2,sure,leftovers,"both on the restaurant; the flat ladder pieces look alike but have no base, so they do not click on"
+,picket fence 1x4x2,white,2,sure,leftovers,
 ,slide with a hinge,clear blue,1,sure,leftovers,6 studs long and 2 wide plus the hinge
 ,ladder,bright pink,1,sure,leftovers,
 ,landing pad with an H,dark grey,1,sure,second floor photos,8 studs wide with white tiles on top: they may lift off
@@ -73,7 +73,7 @@ part,name,colour,count,confidence,photo,notes
 3002,brick 2x3,lime,1,sure,second floor photos,
 3010,brick 1x4,bright blue,3,sure,second floor photos,
 3010,brick 1x4,orange,2,sure,second floor photos,
-3009,brick 1x6,red,4,sure,second floor photos,
+3009,brick 1x6,red,6,sure,second floor photos,
 3004,brick 1x2,orange,2,sure,second floor photos,
 3004,brick 1x2,bright blue,2,sure,second floor photos,
 3004,brick 1x2,lime,2,likely,second floor photos,
@@ -101,3 +101,8 @@ part,name,colour,count,confidence,photo,notes
 3039,slope 2x2,white,3,sure,third floor photos,one or two may have a second slope
 ,tall window 1x4x6,black,3,likely,third floor photos,height estimated: nothing stands on them
 ,tall window 1x4x6,dark grey,2,likely,third floor photos,printed glass
+2454,tall brick 1x2x5,cream,2,likely,third floor photos,height estimated: there is a white one too
+3008,brick 1x8,cream,1,sure,third floor photos,
+3010,brick 1x4,cream,1,sure,third floor photos,
+3010,brick 1x4,light grey,1,sure,gate photos,
+3622,brick 1x3,soft blue,3,sure,gate photos,

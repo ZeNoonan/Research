@@ -51,6 +51,11 @@ def top_studs(p):
     return {(a, b) for a in range(x, x + w) for b in rows}
 
 
+def octagon(p):
+    x, y, z = p["at"]
+    return {(x + a, z + b) for a in range(8) for b in range(8) if min(a, 7 - a) + min(b, 7 - b) >= 1}
+
+
 def white_h(p):
     x, y, z = p["at"]
     return ({(x + a, z + b) for a in range(1, 7) for b in (2, 5)}
@@ -80,7 +85,8 @@ def check(model, have):
             for q in placed:
                 if q["kind"] == "pad" and at[1] == 2 and under(p) & white_h(q):
                     bad.append(f"{p['label']}: on the smooth white H")
-                if all(at[i] < q["at"][i] + q["size"][i] and q["at"][i] < at[i] + p["size"][i] for i in range(3)):
+                cut = q["kind"] == "pad" and at[1] == 1 and not under(p) & octagon(q)   # the pad has no corners
+                if not cut and all(at[i] < q["at"][i] + q["size"][i] and q["at"][i] < at[i] + p["size"][i] for i in range(3)):
                     bad.append(f"{p['label']}: same space as {q['label']}")
                 # it has to be pushed down from above, so nothing may already be over it
                 if q["at"][1] >= at[1] + p["size"][1] and under(p) & under(q):
@@ -94,6 +100,7 @@ def check(model, have):
         if p["at"][1] >= 1 and p["at"][1] < door["at"][1] + door["size"][1] and under(p) & swing:
             bad.append(f"{p['label']}: in the way of the door")
     bad += slide_checks(placed)
+    bad += gate_checks(placed)
     return bad, placed
 
 
@@ -119,6 +126,31 @@ def slide_checks(placed):
             continue
         if (y + h) * 0.4 + 0.18 > y0 - drop * (x0 - max(x, x0 - run)) / run:
             bad.append(f"{p['label']}: in the way of the slide")
+    return bad
+
+
+def gate_checks(placed):
+    """Walk a Lego person in from the front: the shop door must be the only way to Santa and the restaurant."""
+    walls = {c for p in placed if p["kind"] not in ("door", "base", "p612")
+             and p["at"][1] < 9 and p["at"][1] + p["size"][1] > 2 for c in under(p)}
+
+    def reach(shut):
+        seen = {(x, -1) for x in range(-17, 33)} | {(x, z) for x in (-17, 32) for z in range(16)}
+        todo = list(seen)
+        while todo:
+            x, z = todo.pop()
+            for c in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if c not in seen | walls | shut and -16 <= c[0] < 32 and 0 <= c[1] < 16:
+                    seen.add(c)
+                    todo.append(c)
+        return seen
+    door = next(p for p in placed if p["kind"] == "door")
+    bad = []
+    for name, spot in (("the restaurant", (20, 8)), ("the slide's ladder", (18, 13)), ("Santa", (-5, 8))):
+        if spot not in reach(set()):
+            bad.append(f"no way through the shop to {name}")
+        if spot in reach(under(door)):
+            bad.append(f"you can reach {name} without going through the shop")
     return bad
 
 
@@ -160,6 +192,10 @@ def self_test(have):
         fault("a tree branch off the trunk", lambda m: move(m, 55, 1, [-10, 4, 10])),
         fault("a bed off the back edge", lambda m: move(m, 78, 0, [-13, 1, 19])),
         fault("a window with no wall under it", lambda m: move(m, 84, 0, [-10, 4, 16])),
+        fault("an arch with only air under it", lambda m: s(m, 87).clear()),
+        fault("a fence through the honey crate", lambda m: move(m, 94, 0, [14, 1, 1])),
+        fault("a missing fence", lambda m: s(m, 93).clear()),
+        fault("a stone blocking the way through", lambda m: s(m, 45).append(["b12", "light grey", 9, 1, 11])),
         fault("a size that doesn't match its name", lambda m: m["kinds"]["b24"].__setitem__("size", [3, 3, 2])),
     ]
     return all(ok)
