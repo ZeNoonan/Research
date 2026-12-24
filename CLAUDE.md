@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-23
+**Last Updated**: 2026-12-24
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -159,11 +159,20 @@ Research/
   photos of their set, built in seven stages from the table up, each ending with marble tests.
   Pieces are named and coloured as the photos show them; `NOT_IN_PHOTOS` in `design.py` lists
   the four manual pieces the photos don't show, which the run must not use. Every track has
-  both rings at one level except the grey arc and the blue dish, whose end ring and spout ring
-  stand a level up (`RAISED_START`; the test's `RAISED`): the step comes last on its middle
-  ring's level. The yellow block fills 2 levels. Both facts came from the user's half-built
-  run: ask for photos of their build when a step seems not to fit, and re-plan from what is
-  built. Ticks on the page are keyed by track id and kept only for the layout they were made
+  both rings at one level except six kinds of piece whose start ring stands a level up
+  (`RAISED_START`; the test's `RAISED`): grey arc, blue dish, red wheel track, orange swoop, tan
+  double dish, yellow spiral. Their step comes last on the finish ring's level. A blue dish is a
+  bowl with a bare hole: nothing may stand on it but the steering wheel, clipped to its rim,
+  whose hub fills a level; the set has one, so the other bowl tops its pillar. The grey arc's
+  and orange swoop's channels run past their middle ring, on the right of the marble's way, not
+  through it (`arc_path`, `swoop_path`). So the arc beside I holds I a little wide of H
+  (`STANDS`, in the design and the test): no solid track may join H and I, only the jump. The yellow block
+  fills 2 levels, the orange legs 3. The swoop's and spiral's step is read from the manual, not
+  yet built; the rest came from the user's half-built run: ask for photos of their build when a step seems not to fit, and re-plan from what is
+  built. The brown squiggle is a big S traced off the user's photo (`squiggle_path`; the
+  test's `SIZE['squiggle']`): its steps name the curl end (start) and the window end (finish)
+  and the side it swings out to first. When words aren't enough, send the user pictures: their
+  own photo marked up, and 3D views from their angle. Ticks on the page are keyed by track id and kept only for the layout they were made
   on (a fingerprint in `build_site.py`), so a re-plan clears them, saying so.
   `design.py` holds the layout and
   checks its rules (stacking, neighbouring pillars, clearance from piece sizes estimated off the
@@ -528,6 +537,20 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-24 - marbles: the grey arc's and orange swoop's channels
+- Noted that both run to the right of their middle ring, which kept two pillars apart
+- Noted that no solid track may join H and I: the tan double dish could not reach across
+
+### 2026-12-23 - marbles: the bowls' open holes
+- Noted that nothing may stand on a blue dish's hole but the steering wheel
+
+### 2026-12-23 - marbles: four more stepped pieces, and the orange legs' height
+- Noted the six kinds of piece whose start ring stands a level up, and that the orange legs fill 3
+
+### 2026-12-23 - marbles: the brown squiggle's real shape
+- Noted that the squiggle is drawn and checked as the S traced off the user's photo, and that
+  its steps name its curl end and window end
 
 ### 2026-12-23 - marbles: re-planned from the user's half-built run
 - Noted the blue dish's raised spout ring and the yellow block's two levels, from the user's build
