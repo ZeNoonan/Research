@@ -6,12 +6,12 @@ part,name,colour,count,confidence,photo,notes
 3001,brick 2x4,green,2,likely,floor,
 3001,brick 2x4,red,2,sure,floor,
 3001,brick 2x4,pink,2,sure,floor,
-3001,brick 2x4,dark blue,3,sure,floor,
+3001,brick 2x4,dark blue,5,sure,floor,
 3001,brick 2x4,bright blue,4,sure,floor,
-3001,brick 2x4,sky blue,1,sure,floor,
+3001,brick 2x4,sky blue,2,sure,floor,
 3001,brick 2x4,dark purple,2,sure,floor,
 3001,brick 2x4,light purple,1,sure,floor,
-3001,brick 2x4,cream,1,sure,floor,a second one may be a flat plate
+3001,brick 2x4,cream,2,sure,floor,a second one may be a flat plate
 3001,brick 2x4,light grey,4,sure,floor,
 3001,brick 2x4,dark grey,1,sure,floor,
 3001,brick 2x4,dark green,1,sure,floor,almost black
@@ -20,10 +20,10 @@ part,name,colour,count,confidence,photo,notes
 3003,brick 2x2,yellow,3,likely,floor,
 3003,brick 2x2,lime,2,sure,floor,
 3003,brick 2x2,orange,1,sure,floor,
-3003,brick 2x2,red,5,likely,floor,two are near the middle of the photo where height is hard to see
+3003,brick 2x2,red,6,likely,floor,two are near the middle of the photo where height is hard to see
 3003,brick 2x2,green,2,sure,floor,
 3003,brick 2x2,sky blue,3,sure,floor,
-3003,brick 2x2,bright pink,3,likely,floor,
+3003,brick 2x2,bright pink,4,likely,floor,
 3003,brick 2x2,pink,1,sure,floor,
 3003,brick 2x2,dark purple,1,sure,floor,
 3003,brick 2x2,light brown,5,sure,leftovers,
@@ -40,18 +40,18 @@ part,name,colour,count,confidence,photo,notes
 ,cone 1x1,clear orange,1,likely,floor,
 30150,crate 3x4,light brown,1,sure,floor,
 ,small leaves 1x1,lime,4,sure,floor,on a cream 4x6 plate in the photo
-3031,plate 4x4,dark blue,1,sure,leftovers,
+3031,plate 4x4,dark blue,2,sure,leftovers,
 3031,plate 4x4,sky blue,1,sure,leftovers,partly under the snowflake wall
 3020,plate 2x4,yellow,1,sure,leftovers,
 3002,brick 2x3,cream,1,sure,leftovers,
 3004,brick 1x2,pale yellow,2,sure,leftovers,
 3023,plate 1x2,red,1,likely,leftovers,may be a full brick: works either way
 3003,brick 2x2,brown-grey,2,sure,leftovers,
-,flower,yellow,2,likely,leftovers,
+,flower,yellow,3,likely,leftovers,
 91405,base 16x16,dark grey,2,sure,plates,
-3020,plate 2x4,green,2,sure,plates,
+3020,plate 2x4,green,3,likely,plates,
 ,picture wall 1x6x5,cream,1,likely,leftovers,6 studs wide: its height is a guess
-3941,round brick 2x2,dark grey,2,sure,leftovers,hole in the middle
+3941,round brick 2x2,dark grey,3,sure,leftovers,hole in the middle
 60474,round plate 4x4,lilac,1,sure,leftovers,hole in the middle: there is a sky blue one too
 ,umbrella,purple,1,sure,leftovers,thin gold stick
 3003,brick 2x2,lilac,1,sure,leftovers,
@@ -71,7 +71,7 @@ part,name,colour,count,confidence,photo,notes
 3031,plate 4x4,green,2,sure,second floor photos,
 3002,brick 2x3,dark brown,2,sure,second floor photos,
 3002,brick 2x3,lime,1,sure,second floor photos,
-3010,brick 1x4,bright blue,2,sure,second floor photos,
+3010,brick 1x4,bright blue,3,sure,second floor photos,
 3010,brick 1x4,orange,2,sure,second floor photos,
 3009,brick 1x6,red,4,sure,second floor photos,
 3004,brick 1x2,orange,2,sure,second floor photos,
@@ -86,3 +86,18 @@ part,name,colour,count,confidence,photo,notes
 3039,slope 2x2,red,1,sure,second floor photos,
 3942,big cone 2x2,dark blue,1,sure,second floor photos,
 ,horse,black,1,sure,second floor photos,
+3028,plate 6x12,green,2,sure,third floor photos,
+3028,plate 6x12,black,2,sure,third floor photos,measured against pieces beside them
+3001,brick 2x4,brown-grey,3,sure,third floor photos,
+3020,plate 2x4,white,1,sure,third floor photos,
+3020,plate 2x4,sky blue,1,sure,third floor photos,
+3020,plate 2x4,bright yellow,1,sure,third floor photos,
+3020,plate 2x4,lime,1,likely,third floor photos,upside down
+3020,plate 2x4,dark green,1,likely,third floor photos,may be a full brick
+3010,brick 1x4,pale yellow,1,sure,third floor photos,
+3010,brick 1x4,pink,1,sure,third floor photos,
+3004,brick 1x2,dark blue,1,sure,third floor photos,
+3039,slope 2x2,dark pink,3,sure,third floor photos,
+3039,slope 2x2,white,3,sure,third floor photos,one or two may have a second slope
+,tall window 1x4x6,black,3,likely,third floor photos,height estimated: nothing stands on them
+,tall window 1x4x6,dark grey,2,likely,third floor photos,printed glass
