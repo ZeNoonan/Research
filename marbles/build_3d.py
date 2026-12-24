@@ -29,14 +29,14 @@ def pieces():
 
 
 def scene():
-    pillars = {p: dict(x=x, y=y, base=b, levels=D.base_levels(p), catches=D.BASES[b][5])
-               for p, (x, y, b) in D.PILLARS.items()}
+    pillars = {p: dict(x=D.spot(p)[0], y=D.spot(p)[1], base=b, levels=D.base_levels(p), catches=D.BASES[b][5])
+               for p, (_, _, b) in D.PILLARS.items()}
     items = []
     for t in D.TRACKS:
         item = dict(kind='track', id=t['id'], piece=t['piece'], start=t['start'],
                     finish=t['finish'], level=t['level'])
         if t.get('cup'):
-            item.update(cup=t['cup'], cupAt=list(D.cup_position(t)), topper=t.get('topper'))
+            item.update(cup=t['cup'], cupAt=list(D.cup_spot(t)), topper=t.get('topper'))
         if t.get('spokes'):
             item['spokes'] = True
         if t.get('jump'):

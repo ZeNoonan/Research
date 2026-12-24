@@ -386,6 +386,16 @@ details li { margin: 4px 0; }
     function ring(g, p, lv, hex) {
       return cyl(g, pxz(p), (lv - 1) * H + 0.006, lv * H - 0.006, RR, RR, hex);
     }
+    // a ring with a slot in its side, facing the way phi (as three.js measures round a cylinder),
+    // where a track runs in: the brown squiggle's window end
+    function windowRing(g, p, lv, hex, phi) {
+      var xz = pxz(p), w0 = (lv - 0.64) * H, w1 = (lv - 0.16) * H, gap = 1.2;
+      cyl(g, xz, (lv - 1) * H + 0.006, w0, RR, RR, hex);
+      cyl(g, xz, w1, lv * H - 0.006, RR, RR, hex);
+      var side = add(g, new T.CylinderGeometry(RR, RR, w1 - w0, 28, 1, true, phi + gap / 2, 2 * Math.PI - gap), material(hex));
+      side.position.set(xz[0], (w0 + w1) / 2, xz[1]);
+      return side;
+    }
     function wheel(g, centre, axis, r, serves) {
       var holder = new T.Group(), spin = new T.Group(), hex = colour("wheel_yellow"), m = material(hex);
       g.userData.mats.push(m);
@@ -419,7 +429,7 @@ details li { margin: 4px 0; }
     // ---- each kind of piece ----
     function trackShape(t) {
       var b = pxz(t.finish), a = t.cup ? gxz(t.cupAt) : pxz(t.start), f = frame2(a, b), L = t.level;
-      var y0 = yS(t.startLevel || L), y1 = yF(L), ride, body = [], arrow = 0.5, extra = null, labelAt = null, p2, walls = 1;
+      var y0 = yS(t.startLevel || L), y1 = yF(L), ride, body = [], arrow = 0.5, extra = null, labelAt = null, p2, walls = 1, windowAt = null;
       switch (t.piece) {
         case "s_darkblue":
           ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0.13 * Math.sin(2 * Math.PI * s)); }, 44), y0, y1);
@@ -456,9 +466,16 @@ details li { margin: 4px 0; }
           };
           break;
         }
-        case "squiggle_brown":
-          ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0.1 * Math.sin(4 * Math.PI * s)); }, 64), y0, y1);
+        case "squiggle_brown": {
+          // a big S, traced off the user's photo: out of the curl end round the big loop on the
+          // left, back across the middle, round the small loop on the right, in at the window end
+          ride = lift(catmull(GEO.squiggle_path.map(function (q) { return loc(a, f, q[0] * f.L, q[1] * f.L); }), 160), y0, y1);
+          var k = ride.length - 1;
+          while (k > 0 && Math.hypot(ride[k].x - b[0], ride[k].z - b[1]) < RR) { k--; }
+          windowAt = Math.atan2(ride[k].x - b[0], ride[k].z - b[1]);
+          arrow = 0.52;
           break;
+        }
         case "crank_green": {
           // a bone: straight, with two round bulges along it
           ride = lift(sample(function (s) { return loc(a, f, s * f.L, 0); }, 50), y0, y1);
@@ -509,20 +526,19 @@ details li { margin: 4px 0; }
           break;
         }
         case "arc_grey": case "swoop_orange": {
-          var grey = t.piece === "arc_grey", len = grey ? GEO.tail_length : GEO.spoon_length;
-          var rise = grey ? GEO.tail_rise * H : 0.5 * H, power = grey ? 1.7 : 2;
+          // the channel runs past the middle ring on its right; a short neck joins the two
+          var grey = t.piece === "arc_grey", rise = grey ? GEO.tail_rise * H : 0.5 * H, power = grey ? 1.7 : 2;
+          var way = grey ? GEO.arc_path : GEO.swoop_path, end = way[way.length - 1][0], main = [], tail = [];
           // the grey arc dips like a smile: steep out of its raised end ring, level at the middle ring
-          var main = grey ? sample(function (s) {
-            var q = loc(a, f, s * f.L, 0);
-            return V(q[0], y1 + (y0 - y1) * Math.pow(1 - s, 1.6), q[1]);
-          }, 24) : lift(sample(function (s) { return loc(a, f, s * f.L, 0); }, 24), y0, y1);
-          var tail = sample(function (s) {
-            var q = loc(a, f, f.L + s * len, 0);
-            return V(q[0], y1 + rise * Math.pow(s, power), q[1]);
-          }, 30);
-          var upTo = grey ? 0.45 : 0.6, part = tail.slice(0, Math.round(30 * upTo) + 1);
-          ride = join(main, part, part.slice().reverse());
-          body = [join(main, tail)];
+          catmull(way.map(function (q) { return loc(a, f, q[0] * f.L, q[1] * f.L); }), 100).forEach(function (q) {
+            var s = ((q[0] - a[0]) * f.u[0] + (q[1] - a[1]) * f.u[1]) / f.L;
+            if (s <= 1) { main.push(V(q[0], y1 + 0.03 + (y0 - y1 - 0.03) * Math.pow(1 - Math.max(s, 0), grey ? 1.6 : 1.2), q[1])); }
+            else { tail.push(V(q[0], y1 + 0.03 + rise * Math.pow((s - 1) / (end - 1), power), q[1])); }
+          });
+          var part = tail.slice(0, Math.round(tail.length * (grey ? 0.45 : 0.6)));
+          var neck = [main[main.length - 1], V(b[0], y1, b[1])];
+          ride = join(main, part, part.slice().reverse(), neck);
+          body = [join(main, tail), neck];
           arrow = 0.22;
           if (!grey) {
             extra = function (g) {
@@ -563,16 +579,18 @@ details li { margin: 4px 0; }
             lip.rotation.x = Math.PI / 2;
             lip.position.set(b[0], lipTop, b[1]);
             if (!t.spokes) { return; }
-            // the steering wheel, clipped on top round the pillar
-            var spokes = colour("spokes_yellow"), top = Math.max(surf(0.16) + 0.13, lipTop - 0.03);
-            var torus = add(g, new T.TorusGeometry(0.15, 0.016, 10, 32), material(spokes));
+            // the steering wheel, clipped to the rim: its hub holds the pillar up over the open bowl
+            var spokes = colour("spokes_yellow"), top = (L + 1) * H - 0.035, Rw = Rd * 0.55;
+            var hub = add(g, new T.CylinderGeometry(RR, RR, 0.07, 32, 1, true), material(spokes, true));
+            hub.position.set(b[0], top, b[1]);
+            var torus = add(g, new T.TorusGeometry(Rw, 0.02, 10, 48), material(spokes));
             torus.rotation.x = Math.PI / 2;
             torus.position.set(b[0], top, b[1]);
             for (var k = 0; k < 3; k++) {
-              var th = ang + Math.PI / 3 + k * 2 * Math.PI / 3, r0 = 0.15, r1 = Rd - 0.04;
+              var th = ang + Math.PI / 3 + k * 2 * Math.PI / 3, r0 = RR, r1 = Rd;
               var p0 = V(b[0] + r0 * Math.cos(th), top, b[1] + r0 * Math.sin(th));
-              var p1 = V(b[0] + r1 * Math.cos(th), surf(r1) + 0.03, b[1] + r1 * Math.sin(th));
-              var bar = add(g, new T.CylinderGeometry(0.012, 0.012, p0.distanceTo(p1), 8), material(spokes));
+              var p1 = V(b[0] + r1 * Math.cos(th), lipTop, b[1] + r1 * Math.sin(th));
+              var bar = add(g, new T.CylinderGeometry(0.02, 0.02, p0.distanceTo(p1), 10), material(spokes));
               bar.position.copy(p0).add(p1).multiplyScalar(0.5);
               bar.quaternion.setFromUnitVectors(V(0, 1, 0), p1.clone().sub(p0).normalize());
             }
@@ -581,7 +599,7 @@ details li { margin: 4px 0; }
         }
         case "doubledish_tan": {
           var Rq = GEO.double_dish_radius, rr = 0.3, phi2 = Math.atan2(f.u[1], f.u[0]);
-          var floor1 = y0 - 0.004, surf2 = function (r) { return y1 - MR + (floor1 - MR - 0.03 - (y1 - MR)) * Math.pow(r / Rq, 1.4); };
+          var floor1 = y0 - 0.004, rim2 = yS(L) - 0.034, surf2 = function (r) { return y1 - MR + (rim2 - y1) * Math.pow(r / Rq, 1.4); };
           var out1 = [V(a[0], y0, a[1]), V(a[0] + rr * Math.cos(phi2 + Math.PI / 2), floor1, a[1] + rr * Math.sin(phi2 + Math.PI / 2))];
           var round1 = arcPts(a, rr, phi2 + Math.PI / 2, phi2 - 2 * Math.PI, 60, floor1, floor1);
           var bridge = [round1[round1.length - 1], V(b[0] - f.u[0] * rr, surf2(rr) + MR, b[1] - f.u[1] * rr)];
@@ -613,9 +631,12 @@ details li { margin: 4px 0; }
             var hex = colour(t.piece);
             for (var k = 0; k < 6; k++) {
               var th = ang0 + Math.PI / 6 + k * Math.PI / 3;
-              var bar = add(g, new T.BoxGeometry(Rs - 0.12, 0.014, 0.022), material(hex));
-              bar.position.set(b[0] + Math.cos(th) * (Rs + 0.12) / 2, y1 - MR - 0.03, b[1] + Math.sin(th) * (Rs + 0.12) / 2);
-              bar.rotation.y = -th;
+              // each bar climbs from the centre to the web's higher rim
+              var p0 = V(b[0] + 0.12 * Math.cos(th), y1 - MR - 0.03, b[1] + 0.12 * Math.sin(th));
+              var p1 = V(b[0] + Rs * Math.cos(th), y0 - MR - 0.03, b[1] + Rs * Math.sin(th));
+              var bar = add(g, new T.CylinderGeometry(0.01, 0.01, p0.distanceTo(p1), 8), material(hex));
+              bar.position.copy(p0).add(p1).multiplyScalar(0.5);
+              bar.quaternion.setFromUnitVectors(V(0, 1, 0), p1.clone().sub(p0).normalize());
             }
           };
           break;
@@ -635,7 +656,8 @@ details li { margin: 4px 0; }
           }
           ride = lift(p2, y0, y1);
           if (t.piece === "paddle_red") {
-            ride.forEach(function (p, i) { var s = i / (ride.length - 1); p.y -= 0.05 * Math.exp(-Math.pow((s - 0.5) / 0.13, 2)); });
+            // a steep ramp out of the high end, then nearly flat past the wheel to the low end
+            ride.forEach(function (p, i) { var s = i / (ride.length - 1); p.y = y1 + (y0 - y1) * Math.pow(1 - s, 2.4); p.y -= 0.05 * Math.exp(-Math.pow((s - 0.5) / 0.13, 2)); });
             extra = function (g) {
               var mid = ride[Math.round(ride.length / 2)];
               wheel(g, V(mid.x, mid.y - 0.035, mid.z), V(f.v[0], 0, f.v[1]), 0.085, t.id);
@@ -657,7 +679,7 @@ details li { margin: 4px 0; }
       // the first trough starts and ends at the rings' edges, not inside the pillars
       if (t.start && !t.cup && t.piece !== "doubledish_tan") { body = body.map(function (pts) { return trim(pts, a, true); }); }
       if (!t.jump && ["arc_grey", "swoop_orange", "dish_blue", "doubledish_tan"].indexOf(t.piece) < 0) { body = body.map(function (pts) { return trim(pts, b, false); }); }
-      return { ride: ride, body: body, arrow: arrow, extra: extra, labelAt: labelAt, walls: walls };
+      return { ride: ride, body: body, arrow: arrow, extra: extra, labelAt: labelAt, walls: walls, windowAt: windowAt };
     }
 
     function topBelow(p, lv) {   // the highest thing on pillar p below level lv, as a height
@@ -762,7 +784,8 @@ details li { margin: 4px 0; }
     function buildTrack(it) {
       var g = newGroup(it), shape = trackShape(it), hex = colour(it.piece);
       if (it.start) { ring(g, it.start, levelOn(it, it.start), hex); }
-      if (!it.jump) { ring(g, it.finish, it.level, hex); }
+      if (!it.jump && shape.windowAt !== null) { windowRing(g, it.finish, it.level, hex, shape.windowAt); }
+      else if (!it.jump) { ring(g, it.finish, it.level, hex); }
       shape.body.forEach(function (pts) { if (pts.length > 1) { trough(g, pts, hex, shape.walls); } });
       if (shape.extra) { shape.extra(g); }
       var mid = arrowOn(g, shape.ride, shape.arrow, PC[it.piece].ink === "#fff" ? "#ffffff" : "#1a1a1a");
