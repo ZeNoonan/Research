@@ -21,6 +21,8 @@ RESTAURANT = next(i for i, s in enumerate(MODEL["steps"], 1) if s.get("part") ==
 
 SANTA = next(i for i, s in enumerate(MODEL["steps"], 1) if s.get("part") == "Santa")
 
+BEDROOMS = next(i for i, s in enumerate(MODEL["steps"], 1) if s.get("part") == "Bedrooms")
+
 
 def pieces_we_have():
     have = Counter()
@@ -73,7 +75,7 @@ def check(model, have):
             used[k["name"], colour] += 1
             if used[k["name"], colour] > have[k["name"], colour]:
                 bad.append(f"{p['label']}: we only have {have[k['name'], colour]}")
-            if at[0] < (-16 if n >= SANTA else 0) or at[2] < 0 or at[0] + p["size"][0] > (32 if n >= RESTAURANT else 16) or at[2] + p["size"][2] > 16:
+            if at[0] < (-16 if n >= SANTA else 0) or at[2] < 0 or at[0] + p["size"][0] > (32 if n >= RESTAURANT else 16) or at[2] + p["size"][2] > (22 if n >= BEDROOMS else 16):
                 bad.append(f"{p['label']}: off the base")
             for q in placed:
                 if q["kind"] == "pad" and at[1] == 2 and under(p) & white_h(q):
@@ -156,6 +158,8 @@ def self_test(have):
         fault("a face on the smooth part of an elf's jacket", lambda m: move(m, 66, 2, [-7, 8, 10])),
         fault("a runner on the smooth white H", lambda m: move(m, 59, 0, [-15, 2, 3])),
         fault("a tree branch off the trunk", lambda m: move(m, 55, 1, [-10, 4, 10])),
+        fault("a bed off the back edge", lambda m: move(m, 78, 0, [-13, 1, 19])),
+        fault("a window with no wall under it", lambda m: move(m, 84, 0, [-10, 4, 16])),
         fault("a size that doesn't match its name", lambda m: m["kinds"]["b24"].__setitem__("size", [3, 3, 2])),
     ]
     return all(ok)
