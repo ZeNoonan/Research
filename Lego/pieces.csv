@@ -26,7 +26,7 @@ part,name,colour,count,confidence,photo,notes
 3003,brick 2x2,bright pink,2,likely,floor,
 3003,brick 2x2,pink,1,sure,floor,
 3003,brick 2x2,dark purple,1,sure,floor,
-3003,brick 2x2,light brown,1,sure,floor,
+3003,brick 2x2,light brown,4,sure,leftovers,
 3456,plate 6x14,cream,1,sure,floor,
 3795,plate 2x6,lime,1,sure,floor,
 3297,roof slope 3x4,purple,4,sure,floor,
@@ -48,3 +48,18 @@ part,name,colour,count,confidence,photo,notes
 3023,plate 1x2,red,1,likely,leftovers,may be a full brick: works either way
 3003,brick 2x2,brown-grey,2,sure,leftovers,
 ,flower,yellow,1,likely,leftovers,
+91405,base 16x16,dark grey,2,sure,plates,
+3020,plate 2x4,green,2,sure,plates,
+,picture wall 1x6x5,cream,1,likely,leftovers,6 studs wide: its height is a guess
+3941,round brick 2x2,dark grey,2,sure,leftovers,hole in the middle
+60474,round plate 4x4,lilac,1,sure,leftovers,hole in the middle: there is a sky blue one too
+,umbrella,purple,1,sure,leftovers,thin gold stick
+3003,brick 2x2,lilac,1,sure,leftovers,
+3003,brick 2x2,dark red,2,likely,leftovers,
+3010,brick 1x4,yellow,1,sure,leftovers,
+3009,brick 1x6,light grey,3,sure,leftovers,
+3004,brick 1x2,light grey,2,sure,leftovers,
+,railing 1x4x2,light brown,4,likely,leftovers,some have a pink piece stuck on
+,picket fence 1x4x2,white,1,sure,leftovers,
+,slide with a hinge,clear blue,1,sure,leftovers,6 studs long and 2 wide plus the hinge
+,ladder,bright pink,1,sure,leftovers,

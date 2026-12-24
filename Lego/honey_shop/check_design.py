@@ -13,7 +13,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PAGE = (HERE / "index.html").read_text(encoding="utf-8")
 MODEL = json.loads(re.search(r'id="model">(.*?)</script>', PAGE, re.S).group(1))
-NO_STUDS = {"dome", "cone", "crate", "leaf", "sign", "flower"}
+NO_STUDS = {"dome", "cone", "crate", "leaf", "sign", "flower", "umbrella", "ladder"}
+
+
+RESTAURANT = next(i for i, s in enumerate(MODEL["steps"], 1) if s.get("part") == "Restaurant")
 
 
 def pieces_we_have():
@@ -51,7 +54,7 @@ def check(model, have):
             used[k["name"], colour] += 1
             if used[k["name"], colour] > have[k["name"], colour]:
                 bad.append(f"{p['label']}: we only have {have[k['name'], colour]}")
-            if at[0] < 0 or at[2] < 0 or at[0] + p["size"][0] > 16 or at[2] + p["size"][2] > 16:
+            if at[0] < 0 or at[2] < 0 or at[0] + p["size"][0] > (32 if n >= RESTAURANT else 16) or at[2] + p["size"][2] > 16:
                 bad.append(f"{p['label']}: off the base")
             for q in placed:
                 if all(at[i] < q["at"][i] + q["size"][i] and q["at"][i] < at[i] + p["size"][i] for i in range(3)):
@@ -59,7 +62,7 @@ def check(model, have):
                 # it has to be pushed down from above, so nothing may already be over it
                 if q["at"][1] >= at[1] + p["size"][1] and under(p) & under(q):
                     bad.append(f"{p['label']}: blocked from above by {q['label']}")
-            if placed and not any(q["at"][1] + q["size"][1] == at[1] and under(p) & top_studs(q) for q in placed):
+            if at[1] > 0 and not any(q["at"][1] + q["size"][1] == at[1] and under(p) & top_studs(q) for q in placed):
                 bad.append(f"{p['label']}: nothing to click onto")
             placed.append(p)
     door = next(p for p in placed if p["kind"] == "door")
@@ -67,7 +70,33 @@ def check(model, have):
     for p in placed:
         if p["at"][1] >= 1 and p["at"][1] < door["at"][1] + door["size"][1] and under(p) & swing:
             bad.append(f"{p['label']}: in the way of the door")
+    bad += slide_checks(placed)
     return bad, placed
+
+
+def slide_checks(placed):
+    """The slide hangs from its hinge down to the water: about 6.3 studs long, sloping to the left."""
+    bad = []
+    s = next((p for p in placed if p["kind"] == "slide"), None)
+    if not s:
+        return ["no slide"]
+    x0, y0, z0 = s["at"][0], s["at"][1] * 0.4 + 0.16, s["at"][2]
+    water = 2 * 0.4 + 0.18                     # top of the studs on the blue plates
+    drop = y0 - water
+    if not 0 < drop < 6.3:
+        return [f"the slide can't reach the water: {drop:.1f} studs to drop"]
+    run = (6.3 ** 2 - drop ** 2) ** 0.5
+    if not any(p["at"][1] == 1 and p["size"] == [4, 1, 4] and p["at"][0] <= x0 - run < p["at"][0] + 4
+               and p["at"][2] <= z0 < p["at"][2] + 4 for p in placed):
+        bad.append("the slide doesn't end in the pool")
+    for p in placed:
+        x, y, z = p["at"]
+        w, h, d = p["size"]
+        if p is s or y < 2 and h == 1 or z >= z0 + 2 or z + d <= z0 or x >= x0 or x + w <= x0 - run:
+            continue
+        if (y + h) * 0.4 + 0.18 > y0 - drop * (x0 - max(x, x0 - run)) / run:
+            bad.append(f"{p['label']}: in the way of the slide")
+    return bad
 
 
 def page_checks():
@@ -101,6 +130,8 @@ def self_test(have):
         fault("a piece resting on a smooth slope", lambda m: move(m, 21, 0, [6, 26, 5])),
         fault("the crate in front of the door", lambda m: move(m, 25, 0, [6, 1, 2])),
         fault("the counter added after the roof", lambda m: m["steps"].insert(20, m["steps"].pop(8))),
+        fault("the duck in the way of the slide", lambda m: move(m, 31, 0, [8, 2, 14])),
+        fault("a tower too short to clear the rock", lambda m: (s(m, 47).clear(), move(m, 48, 0, [14, 7, 14]))),
         fault("a size that doesn't match its name", lambda m: m["kinds"]["b24"].__setitem__("size", [3, 3, 2])),
     ]
     return all(ok)

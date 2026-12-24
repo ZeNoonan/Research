@@ -83,7 +83,18 @@ dialog::backdrop{background:#3a2a1088}
 "p12":{"name":"plate 1x2","size":[2,1,1]},
 "b23":{"name":"brick 2x3","size":[3,3,2]},
 "b12":{"name":"brick 1x2","size":[2,3,1]},
-"flower":{"name":"flower","size":[1,2,1]}},
+"flower":{"name":"flower","size":[1,2,1]},
+"b14":{"name":"brick 1x4","size":[4,3,1]},
+"b14d":{"name":"brick 1x4","size":[1,3,4]},
+"b16":{"name":"brick 1x6","size":[6,3,1]},
+"round":{"name":"round brick 2x2","size":[2,3,2]},
+"table":{"name":"round plate 4x4","size":[4,1,4]},
+"umbrella":{"name":"umbrella","size":[4,14,4]},
+"panel":{"name":"picture wall 1x6x5","size":[6,15,1]},
+"rail":{"name":"railing 1x4x2","size":[4,6,1]},
+"picket":{"name":"picket fence 1x4x2","size":[4,6,1]},
+"ladder":{"name":"ladder","size":[2,14,2]},
+"slide":{"name":"slide with a hinge","size":[1,1,2]}},
 "steps":[
 {"title":"The garden","text":"Put the big green base on the table. This is the ground for the whole shop.","put":[["base","green",0,0,0]]},
 {"title":"Start the front","text":"Leave 5 rows of studs at the front for the garden. Put one dark yellow brick 2 studs in from the left edge, and one 2 studs in from the right edge. The gap in the middle is for the door.","put":[["b24","dark yellow",2,1,5],["b24","dark yellow",10,1,5]]},
@@ -115,17 +126,33 @@ dialog::backdrop{background:#3a2a1088}
 {"part":"Pond","title":"The water","text":"Turn the shop around to the back. Put the two blue plates side by side, right along the back edge. Leave 4 studs empty at each end.","view":"pond","put":[["p44","dark blue",4,1,12],["p44","sky blue",8,1,12]]},
 {"title":"The stones","text":"Put a light grey brick at each end of the water, touching it.","view":"pond","put":[["b24d","light grey",2,1,12],["b24d","light grey",12,1,12]]},
 {"title":"The diving board","text":"Put the light brown brick on the right-hand stone. Put the yellow plate on top, so it sticks out over the water. Boing!","view":"pond","put":[["b22","light brown",2,4,13],["p24","yellow",2,7,13]]},
-{"title":"A duck!","text":"The cream brick is the duck's body, floating on the light blue water. The little red piece is the beak. It sticks out over the edge by one stud.","view":"pond","put":[["b23","cream",8,2,13],["p12","red",7,5,13]]},
-{"title":"The duck's head","text":"Put the pale yellow brick on top, one stud back from the tip of the beak. Quack!","view":"pond","put":[["b12","pale yellow",8,6,13]]},
-{"title":"A flower and a rock","text":"The yellow flower goes on the water like a water lily. The brown-grey brick is a rock for the duck to climb.","view":"pond","put":[["flower","yellow",11,2,12],["b22","brown-grey",12,4,14]]},
-{"title":"Splash!","text":"The pond is done! Add your big green leaves around it if you like. Now, what is the duck's name?","view":"pond","put":[]}
+{"title":"A duck!","text":"The cream brick is the duck's body, floating on the light blue water. The little red piece is the beak. It sticks out over the edge by one stud.","view":"pond","put":[["b23","cream",8,2,12],["p12","red",7,5,12]]},
+{"title":"The duck's head","text":"Put the pale yellow brick on top, one stud back from the tip of the beak. Quack!","view":"pond","put":[["b12","pale yellow",8,6,12]]},
+{"title":"A flower and a rock","text":"The yellow flower goes on the left-hand stone. The brown-grey brick is a rock for the duck to climb.","view":"pond","put":[["flower","yellow",12,4,12],["b22","brown-grey",12,4,14]]},
+{"title":"Splash!","text":"The pond is done! Add your big green leaves around it if you like. Now, what is the duck's name?","view":"pond","next":"Add a restaurant","put":[]},
+{"part":"Restaurant","title":"More room!","text":"Put one big dark grey plate beside the shop, on the right-hand side as you look at the front door. Push the edges together.","view":"cafe","put":[["base","dark grey",16,0,0]]},
+{"title":"Join them up","text":"Look from the back. Press the green 2x4 plate down across the join, half on the green and half on the grey. Now lift gently with both hands if you move the shop!","view":"join","put":[["p24","green",14,1,12]]},
+{"title":"The kitchen wall","text":"The picture wall goes near the back of the grey plate, with the picture facing the front. The waiter can pass food through the window.","view":"cafe","put":[["panel","cream",24,1,14]]},
+{"title":"The food counter","text":"Two lime bricks in a row, right in front of the kitchen wall.","view":"cafe","put":[["b24","lime",23,1,12],["b24","lime",27,1,12]]},
+{"title":"The table","text":"Put the round grey brick down first, then the round purple plate on top of it, with the brick right under the middle.","view":"cafe","put":[["round","dark grey",22,1,5],["table","lilac",21,4,4]]},
+{"title":"Four seats","text":"One seat on each side of the table. Leave one stud of space between each seat and the table edge.","view":"cafe","put":[["b22","light brown",22,1,1],["b22","light brown",22,1,9],["b22","lilac",18,1,5],["b22","pink",26,1,5]]},
+{"title":"The umbrella","text":"Pop the umbrella stick through the hole in the middle of the table. It might lean a little, and that's fine.","view":"cafe","put":[["umbrella","purple",21,5,4]]},
+{"title":"A comfy sofa","text":"The blue brick is the seat. The yellow brick goes on top, along the outside edge, for people to lean back on.","view":"cafe","put":[["b24d","bright blue",30,1,4],["b14d","yellow",31,4,4]]},
+{"title":"Railings","text":"Put two brown railings and the white picket fence along the front. The gap is the way in.","view":"cafe","put":[["rail","light brown",16,1,0],["rail","light brown",20,1,0],["picket","white",28,1,0]]},
+{"title":"Dinner is served!","text":"Add big green leaves in the corners, and tiny pieces on the counter for food. Who is the waiter? What's on the menu?","view":"cafe","next":"Add a water slide","put":[]},
+{"part":"Slide","title":"Move the duck","text":"Look from the back. If your duck is in the middle of the pool, move it one row closer to the shop, like in the picture. Then put grey stones along the shop side of the pool.","view":"pond","put":[["b16","light grey",4,1,11],["b12","light grey",10,1,11]]},
+{"title":"Start the tower","text":"The tower goes in the back corner of the green plate, next to the rock. Stack these two bricks.","view":"slide","put":[["b22","dark red",14,1,14],["b22","dark purple",14,4,14]]},
+{"title":"Finish the tower","text":"Two more bricks on top. Press down firmly.","view":"slide","put":[["b22","sky blue",14,7,14],["b22","dark red",14,10,14]]},
+{"title":"The slide","text":"Press the little hinge end on to the top of the tower, on the side nearest the pool. Then bend the slide down, over the rock, until it touches the water.","view":"slide","put":[["slide","clear blue",14,13,14]]},
+{"title":"The ladder","text":"Lean the pink ladder on the tower, on the grey side, so people can climb up.","view":"slide","put":[["ladder","bright pink",16,1,14]]},
+{"title":"Wheeee!","text":"All done! A honey shop, a duck pond, a restaurant and a water slide. Who goes down first?","view":"party","put":[]}
 ]}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
 'use strict';
 const M=JSON.parse(document.getElementById('model').textContent),K=M.kinds,S=M.steps,P=.4,$=id=>document.getElementById(id);
-const COL={'green':0x2f9e4f,'dark yellow':0xf7ac14,'yellow':0xfbdc3a,'lime':0x9bcb3c,'dark blue':0x1f56c4,'bright blue':0x3b98ea,'sky blue':0x55c3ea,'dark red':0x7c1d24,'red':0xd42027,'pink':0xf0a8d4,'bright pink':0xcf57b4,'dark purple':0x46309b,'light purple':0x9a72cf,'purple':0x8f63cc,'dark green':0x1d4a47,'orange':0xf27d1e,'cream':0xeee0b4,'white':0xf6f6f2,'light brown':0xb9794f,'light grey':0xa3aab0,'brown-grey':0x8d8270,'pale yellow':0xfff0a0,'clear':0xd8f0fa,'clear orange':0xff7a1a};
+const COL={'green':0x2f9e4f,'dark yellow':0xf7ac14,'yellow':0xfbdc3a,'lime':0x9bcb3c,'dark blue':0x1f56c4,'bright blue':0x3b98ea,'sky blue':0x55c3ea,'dark red':0x7c1d24,'red':0xd42027,'pink':0xf0a8d4,'bright pink':0xcf57b4,'dark purple':0x46309b,'light purple':0x9a72cf,'purple':0x8f63cc,'dark green':0x1d4a47,'orange':0xf27d1e,'cream':0xeee0b4,'white':0xf6f6f2,'light brown':0xb9794f,'light grey':0xa3aab0,'brown-grey':0x8d8270,'pale yellow':0xfff0a0,'dark grey':0x59636e,'lilac':0xb7a2ea,'clear blue':0x3aa0ee,'clear':0xd8f0fa,'clear orange':0xff7a1a};
 if(!window.THREE){$('text').textContent='The 3D part could not load. Check the internet connection, then reload the page.';throw new Error('three.js missing')}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mats={};
@@ -166,6 +193,26 @@ function make(kind,col){
     box(e,0,e,w-2*e,.35,d-2*e,m);box(e,.35,e,w-2*e,h-.35,.25,m);box(e,.35,d-.25-e,w-2*e,h-.35,.25,m);box(e,.35,.27,.25,h-.35,d-.54,m);box(w-.25-e,.35,.27,.25,h-.35,d-.54,m);
   }else if(kind==='leaf'){
     cyl(.5,0,.5,.3,.3,.45,m,14);for(let i=0;i<3;i++){const a=i*2.094+.5,o=new THREE.Mesh(new THREE.SphereGeometry(.42,12,8),m);o.scale.set(1,.22,.55);o.rotation.set(0,-a,.35);o.position.set(.5+Math.cos(a)*.42,.5,-.5+Math.sin(a)*.42);o.castShadow=true;g.add(o)}cyl(.5,.5,.5,.2,.2,.25,m,14);
+  }else if(kind==='round'){cyl(1,0,1,.96,.96,h,m,28);for(const[a,b]of[[.5,.5],[1.5,.5],[.5,1.5],[1.5,1.5]])cyl(a,h,b,.3,.3,.18,m,14);
+  }else if(kind==='table'){
+    const s=new THREE.Shape();s.absarc(0,0,1.97,0,Math.PI*2,false);const o=new THREE.Path();o.absarc(0,0,.28,0,Math.PI*2,true);s.holes.push(o);
+    const q=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false,curveSegments:24});q.rotateX(-Math.PI/2);const t=new THREE.Mesh(q,m);t.position.set(2,0,-2);t.castShadow=t.receiveShadow=true;g.add(t);
+    for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(!((a===0||a===3)&&(b===0||b===3)))cyl(a+.5,h,b+.5,.3,.3,.18,m,14);
+  }else if(kind==='umbrella'){
+    cyl(2,-1.5,2,.1,.1,h+1.2,mat('dark yellow'),10);const c=mat(col,.8),o=new THREE.Mesh(new THREE.CylinderGeometry(.35,2,1.05,8,1,true),c);c.side=THREE.DoubleSide;o.position.set(2,h-.7,-2);o.castShadow=true;g.add(o);cyl(2,h-.18,2,.35,.35,.1,c,8);cyl(2,h-.1,2,.2,.2,.2,c,10);
+  }else if(kind==='panel'){
+    box(e,0,e,1.5,h,1-2*e,m);box(4.5,0,e,1.5-e,h,1-2*e,m);box(1.5,0,e,3,2.1,1-2*e,m,false);box(1.5,4.5,e,3,h-4.5,1-2*e,m,false);studs(0,0,w,1,h,m);
+    const p=(x,y,a,b,c)=>box(x,y,-.03,a,b,.04,mat(c),false);p(.1,5,5.8,.9,'sky blue');p(.45,3.2,.6,.6,'light purple');p(.68,2.4,.14,.8,'light purple');p(4.85,2.6,.7,.7,'white');for(const x of[.4,1.2,2.2,3.2,4.3,5.1])p(x,.35,.55,.3,'lime');p(2.6,.8,.8,.7,'white');
+  }else if(kind==='rail'||kind==='picket'){
+    const n=kind==='rail'?4:5,k=.22;box(e,kind==='rail'?0:.35,.25,w-2*e,.3,.5,m);box(e,h-(kind==='rail'?.3:.8),.25,w-2*e,.3,.5,m);for(let i=0;i<n;i++)box(.2+i*(3.38/(n-1)),0,.36,k,h-(kind==='rail'?.02:0),.28,m,false);
+  }else if(kind==='ladder'){
+    const L=new THREE.Group(),bar=(x,y,a,b)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(a,b,.18),m);o.position.set(x,y,0);o.castShadow=true;L.add(o)};bar(-.8,2.8,.18,5.6);bar(.8,2.8,.18,5.6);for(let i=0;i<6;i++)bar(0,.5+i*.9,1.6,.18);
+    L.rotation.set(0,Math.PI/2,0);const T=new THREE.Group();T.add(L);T.rotation.z=.3;T.position.set(1.62,.02,-1);g.add(T);
+  }else if(kind==='slide'){
+    box(e,0,e,1-2*e,h,2-2*e,m);studs(0,0,1,2,h,m);
+    const s=new THREE.Shape(),n=16,L=6.3;s.moveTo(0,0);for(let i=0;i<=n;i++)s.lineTo(L*i/n,.42*Math.sin(Math.PI*i/n)+.32);for(let i=n;i>=0;i--)s.lineTo(L*i/n,.42*Math.sin(Math.PI*i/n));
+    const q=new THREE.ExtrudeGeometry(s,{depth:1.9,bevelEnabled:false}),o=new THREE.Mesh(q,mat(col,.72)),T=new THREE.Group();o.castShadow=true;T.add(o);const l=new THREE.LineSegments(new THREE.EdgesGeometry(q,30),lineMat);l.userData.edge=1;T.add(l);T.rotation.set(0,Math.PI,0);const Q=new THREE.Group();Q.add(T);Q.rotation.z=.72;Q.position.set(0,.16,-.05);g.add(Q);T.position.z=0;
+    const j=cyl(0,0,1,.16,.16,1.9,m,12);j.rotation.x=Math.PI/2;j.position.set(0,.16,-1);
   }else if(kind==='flower'){
     cyl(.5,0,.5,.3,.3,.4,m,14);for(let i=0;i<5;i++){const a=i*1.2566,o=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),m);o.scale.y=.5;o.position.set(.5+Math.cos(a)*.34,.48,-.5+Math.sin(a)*.34);o.castShadow=true;g.add(o)}cyl(.5,.45,.5,.18,.18,.22,mat('orange'),14);
   }else{box(e,0,e,w-2*e,h,d-2*e,m);studs(0,0,w,d,h,m);const o=new THREE.Mesh(new THREE.BoxGeometry(w+.14,h+.14,d+.14),glow);o.position.set(w/2,h/2,-d/2);o.visible=false;o.userData.glow=1;g.add(o)}
@@ -173,7 +220,7 @@ function make(kind,col){
 }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xdff0f7);
 scene.add(new THREE.HemisphereLight(0xffffff,0xb9a988,.72));
-const sun=new THREE.DirectionalLight(0xfff3dc,.68);sun.position.set(-11,24,17);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-15,right:15,top:17,bottom:-13,near:1,far:60});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xfff3dc,.68);sun.position.set(-11,24,17);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-24,right:24,top:20,bottom:-18,near:1,far:60});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);
 const fill=new THREE.DirectionalLight(0xffffff,.25);fill.position.set(10,8,-18);scene.add(fill);
 const table=new THREE.Mesh(new THREE.CircleGeometry(60,40),new THREE.MeshStandardMaterial({color:new THREE.Color(0xe6cf9f).convertSRGBToLinear(),roughness:1}));table.rotation.x=-Math.PI/2;table.position.y=-.01;table.receiveShadow=true;scene.add(table);
 const cam=new THREE.PerspectiveCamera(34,1,.5,200),R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -184,24 +231,26 @@ S.forEach((s,i)=>s.put.forEach(([k,c,x,y,z])=>{const g=make(k,c);g.position.set(
 // Small pictures of each piece, drawn with the same models.
 const thumbs={};
 const TR=(()=>{const s=new THREE.Scene();s.background=new THREE.Color(0xffffff);s.add(new THREE.HemisphereLight(0xffffff,0xc8b890,.85));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(-4,8,6);s.add(l);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(228,162,false);r.outputEncoding=THREE.sRGBEncoding;return{s,r,c:new THREE.PerspectiveCamera(24,228/162,.1,200)}})();
-const turned={b24d:'b24',b26d:'b26d'};
+const turned={b24d:'b24',b14d:'b14'};
 function thumb(k,c){k=turned[k]||k;const id=k+c;if(thumbs[id])return thumbs[id];const g=make(k,c),b=new THREE.Box3().setFromObject(g),o=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;TR.s.add(g);const D=r/Math.sin(12*Math.PI/180)*.98,u=new THREE.Vector3(.55,.75,1).normalize();TR.c.position.copy(o).addScaledVector(u,D);TR.c.lookAt(o);TR.r.render(TR.s,TR.c);TR.s.remove(g);return thumbs[id]=TR.r.domElement.toDataURL()}
 function tally(put){const m=new Map();put.forEach(([k,c])=>{const id=K[k].name+'|'+c;m.has(id)?m.get(id).n++:m.set(id,{k,c,n:1})});return[...m.values()]}
 const nice=n=>n.replace(/(\d)x(?=\d)/g,'$1×');
-function card(p,tag){const e=document.createElement(tag);e.className='part';const i=new Image();i.src=thumb(p.k,p.c);i.alt='';const b=document.createElement('b');b.textContent=p.n+'×';e.append(i,b,document.createElement('br'),(/sign|door|window/.test(p.k)?'':p.c+' ')+nice(K[p.k].name));return e}
+function card(p,tag){const e=document.createElement(tag);e.className='part';const i=new Image();i.src=thumb(p.k,p.c);i.alt='';const b=document.createElement('b');b.textContent=p.n+'×';e.append(i,b,document.createElement('br'),(/sign|door|window|panel/.test(p.k)?'':p.c+' ')+nice(K[p.k].name));return e}
 
 const view={az:-.5,el:.5,r:36,t:new THREE.Vector3(0,2,0)};let goal=null,step=0,drop=1,raf=0,last=0;
-const VIEWS={front:[-.5,.5],back:[Math.PI-.55,.62],high:[-.42,.72],pond:[Math.PI-.4,.74,.79,-3.2]};
+const VIEWS={front:[-.5,.5],back:[Math.PI-.55,.62],high:[-.42,.72],pond:[Math.PI-.4,.74,.79,-3.2],
+  // turn, tilt, zoom, then the point to look at: z and x
+  cafe:[.42,.66,.86,0,15],join:[Math.PI+.25,.72,.72,-4,8],slide:[Math.PI-.25,.6,.72,-4,7],party:[-.3,.52,1.6,0,8]};
 // The build comes in parts: the shop, then the pond. Each has its own step count and piece list.
 const parts=[];S.forEach((s,i)=>{if(!i||s.part)parts.push({name:s.part||'',from:i,to:i});parts[parts.length-1].to=i});
 const partOf=i=>parts.find(p=>i<=p.to);
 function fit(top){const a=cam.aspect,half=Math.tan(17*Math.PI/180);return Math.max(12.6/(half*Math.min(a,1.6)),(9.5+top*.5)/half)*.97}
-function aim(name){const v=VIEWS[name||'front'];const behind=Math.cos(v[0])<0?-1:1;sun.position.set(-11*behind,24,17*behind);fill.position.set(10,8,-18*behind);let top=1;placed.forEach(g=>{if(g.userData.step<=step)top=Math.max(top,g.userData.y+1.2)});let az=v[0];while(az-view.az>Math.PI)az-=2*Math.PI;while(az-view.az<-Math.PI)az+=2*Math.PI;goal={az,el:v[1],r:fit(top)*(v[2]||1),z:v[3]||0,y:Math.max(.5,top*.42)};if(reduce)snap()}
-function snap(){if(goal){view.az=goal.az;view.el=goal.el;view.r=goal.r;view.t.set(0,goal.y,goal.z);goal=null}}
+function aim(name){const v=VIEWS[name||'front'];const behind=Math.cos(v[0])<0?-1:1;const X=v[4]||0;sun.position.set(X-11*behind,24,17*behind);sun.target.position.set(X,0,0);sun.target.updateMatrixWorld();fill.position.set(10,8,-18*behind);let top=1;placed.forEach(g=>{if(g.userData.step<=step)top=Math.max(top,g.userData.y+1.2)});let az=v[0];while(az-view.az>Math.PI)az-=2*Math.PI;while(az-view.az<-Math.PI)az+=2*Math.PI;goal={az,el:v[1],r:fit(top)*(v[2]||1),z:v[3]||0,x:X,y:Math.max(.5,top*.42)};if(reduce)snap()}
+function snap(){if(goal){view.az=goal.az;view.el=goal.el;view.r=goal.r;view.t.set(goal.x,goal.y,goal.z);goal=null}}
 function wake(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
 function draw(){const c=Math.cos(view.el);cam.position.set(view.t.x+view.r*Math.sin(view.az)*c,view.t.y+view.r*Math.sin(view.el),view.t.z+view.r*Math.cos(view.az)*c);cam.lookAt(view.t);R.render(scene,cam);const a=Math.cos(view.az);$('where').textContent=a>.45?'Front':a<-.45?'Back':'Side'}
 function tick(t){raf=0;const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;let more=false;
-  if(goal){const k=1-Math.exp(-dt*6);view.az+=(goal.az-view.az)*k;view.el+=(goal.el-view.el)*k;view.r+=(goal.r-view.r)*k;view.t.y+=(goal.y-view.t.y)*k;view.t.z+=(goal.z-view.t.z)*k;if(Math.abs(goal.az-view.az)+Math.abs(goal.r-view.r)+Math.abs(goal.el-view.el)+Math.abs(goal.y-view.t.y)<.01)snap();else more=true}
+  if(goal){const k=1-Math.exp(-dt*6);view.az+=(goal.az-view.az)*k;view.el+=(goal.el-view.el)*k;view.r+=(goal.r-view.r)*k;view.t.y+=(goal.y-view.t.y)*k;view.t.z+=(goal.z-view.t.z)*k;view.t.x+=(goal.x-view.t.x)*k;if(Math.abs(goal.az-view.az)+Math.abs(goal.r-view.r)+Math.abs(goal.el-view.el)+Math.abs(goal.y-view.t.y)+Math.abs(goal.x-view.t.x)+Math.abs(goal.z-view.t.z)<.01)snap();else more=true}
   if(drop<1){drop=Math.min(1,drop+dt/1.15);more=true}
   place();draw();if(more)raf=requestAnimationFrame(tick)}
 function place(){const n=placed.filter(g=>g.userData.step===step),N=n.length;n.forEach((g,i)=>{const q=Math.max(0,Math.min(1,(drop*(1+.25*(N-1))-.25*i)));g.position.y=g.userData.y+5*Math.pow(1-q,3)})}
@@ -216,7 +265,7 @@ let sw=0,sh=0;function size(){const e=$('stage'),w=e.clientWidth,h=e.clientHeigh
 new ResizeObserver(()=>{const w=sw,h=sh;size();if(sw!==w||sh!==h){aim(S[step].view);snap();draw()}}).observe($('stage'));
 $('next').onclick=()=>show(step===S.length-1?0:step+1);$('back').onclick=()=>show(step-1);
 $('again').onclick=()=>{aim(S[step].view);drop=reduce?1:0;wake()};
-$('turn').onclick=()=>{goal={az:view.az+Math.PI,el:view.el,r:view.r,y:view.t.y,z:view.t.z};if(reduce)snap();wake()};
+$('turn').onclick=()=>{goal={az:view.az+Math.PI,el:view.el,r:view.r,y:view.t.y,z:view.t.z,x:view.t.x};if(reduce)snap();wake()};
 addEventListener('keydown',e=>{if($('dlg').open)return;if(e.key==='ArrowRight'&&step<S.length-1)show(step+1);if(e.key==='ArrowLeft'&&step)show(step-1)});
 const pts=new Map(),cv=R.domElement;let pinch=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);goal=null;pinch=0});
@@ -224,7 +273,7 @@ cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;
   if(pts.size===1){view.az-=dx*.009;view.el=Math.max(.05,Math.min(1.5,view.el+dy*.007))}
   else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d}wake()});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pts.delete(e.pointerId);pinch=0});
-function zoom(k){view.r=Math.max(10,Math.min(80,view.r*k))}
+function zoom(k){view.r=Math.max(10,Math.min(95,view.r*k))}
 cv.addEventListener('wheel',e=>{e.preventDefault();goal=null;zoom(Math.exp(e.deltaY*.001));wake()},{passive:false});
 let got={};try{got=JSON.parse(localStorage.getItem('lego-honey-got'))||{}}catch(e){}
 function list(){const P=partOf(step);$('all').replaceChildren(...tally(S.slice(P.from,P.to+1).flatMap(s=>s.put)).map(p=>{const e=card(p,'button'),id=P.name+K[p.k].name+'|'+p.c,set=()=>{e.classList.toggle('got',!!got[id]);e.setAttribute('aria-pressed',!!got[id])};set();e.onclick=()=>{got[id]=!got[id];set();try{localStorage.setItem('lego-honey-got',JSON.stringify(got))}catch(x){}};return e}));$('dlg').showModal()}
