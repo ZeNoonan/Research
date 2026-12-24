@@ -9,7 +9,7 @@ flat maps are hard to picture (see [In 3D](#in-3d)).
 A marble run for the Smyths **Electronic Marble Run** (310 pieces, product 242702), built
 **without the motor lift** on a small, low kids' table about 60 cm square, with Andrew (3).
 It uses **all 41 tracks in the photos of the set**: one long route past the yellow spiral, a
-zigzag, three yellow paddle wheels and both brown squiggles, plus six shorter ways in, four of
+zigzag, two yellow paddle wheels and the tan double dish, plus seven shorter ways in, five of
 them at Andrew's height. Every marble ends in one of the two tan catch dishes.
 
 The pieces are the ones in the user's photos of their set (December 2026), named and coloured
@@ -24,7 +24,8 @@ just built, while it's still easy to fix. There are 25 tests in all.
 
 ## The run
 
-Nine pillars in a 3 × 3 square, each one track's length from the next. The back row is A B C,
+Nine pillars in a 3 × 3 square, each one track's length from the next, except that I
+stands a little wide of H (nothing solid joins them). The back row is A B C,
 the middle row D E F, the front row (Andrew's side) G H I.
 
 | Pillar | Base | | Pillar | Base | | Pillar | Base |
@@ -33,27 +34,28 @@ the middle row D E F, the front row (Andrew's side) G H I.
 | D | blue cone | | E | teal disc | | F | blue cone |
 | G | tan dish (catches) | | H | none: its first tube stands on the table | | I | tan dish (catches) |
 
-The tallest pillar is 25 levels (a level is one tube-height). Tracks are stacked tight: each
-one sits straight under the track that feeds it. It uses 58 of the 80 or so tubes.
+The tallest pillar is 24 levels (a level is one tube-height). Tracks are stacked tight: each
+one sits straight under the track that feeds it. It uses 53 of the 80 or so tubes.
 
 | Way in | Tracks | Ends in |
 |---|---|---|
-| **The long way down**: the lime funnel on top of B | 15 | front-right dish (I) |
-| Back-right: the top of C | 14 | front-right dish (I) |
-| The jump: the orange cup on top of E | 6 | front-right dish (I) |
-| Andrew's left funnel: the lime funnel on top of G | 6 | front-left dish (G) |
+| **The long way down**: the lime funnel on top of B | 13 | front-right dish (I) |
+| Back-right: the lime funnel on top of C | 14 | front-right dish (I) |
+| The tan dishes: the top of E | 6 | front-right dish (I) |
+| Andrew's left cup: the orange cup on top of G | 6 | front-left dish (G) |
 | Andrew's middle funnel: the pink funnel on top of H | 5 | front-right dish (I) |
-| Andrew's front cup: the white two-cup's cup sticking out in front of I | 7 | front-right dish (I) |
-| Andrew's side cup: the orange cup sticking out to the right of F | 8 | front-right dish (I) |
+| Andrew's front cup, over the jump: the white two-cup's cup in front of I | 7 | front-right dish (I) |
+| Andrew's right cup, over the jump: the orange cup to the right of F | 8 | front-right dish (I) |
+| Andrew's low cup: the white two-cup's cup to the left of D | 6 | front-left dish (G) |
 
-The long way down, in order: the open blue dish at the very top, grey arc, yellow spiral, orange straight (under a yellow paddle wheel), red straight, dark-green bone, brown
-squiggle, red wheel track, light-blue figure-8, tan double dish, magenta curl, red wheel track,
-brown squiggle, dark-blue S, yellow bumpy track. Andrew's left funnel:
-pink horseshoe, red straight, lime roundabout, orange straight, blue dish (with the steering
-wheel), pink horseshoe.
+The long way down, in order: the open blue dish at the very top, orange straight, yellow
+spiral, orange straight (under a yellow paddle wheel), red straight, dark-green bone, brown
+squiggle, tan double dish, red wheel track, orange swoop, grey arc, dark-blue S, yellow bumpy
+track. Andrew's left cup: pink horseshoe, red straight, lime roundabout, orange straight, blue
+dish (with the steering wheel), pink horseshoe.
 
 **Left in the box:** the lift (motor box, 84 chain links, 14 red buckets, the green arch, the
-lilac track with the red flower) and about 22 tubes. Every track, topper, wheel holder and
+lilac track with the red flower) and about 27 tubes. Every track, topper, wheel holder and
 paddle wheel in the photos is used, and the one steering wheel.
 
 ## The stages
@@ -61,13 +63,13 @@ paddle wheel in the photos is used, and the one steering wheel.
 | Stage | Levels | What goes on | Tests |
 |---|---|---|---|
 | Get ready | | Lift away, sort, the orange legs, the floor test, the level check, place the bases | |
-| 1 | 1–3 | The bases (H has none) and the last tracks into both catch dishes, including the blue dish with the steering wheel | 2 |
-| 2 | 4–6 | A brown squiggle, the first wheel track, two orange straights, two lime roundabouts, the first grey arc | 4 |
-| 3 | 7–9 | A red straight from D to A, a curl, a swoop, the tan double dish | 4 |
-| 4 | 10–12 | The first figure-8, the second wheel track, the funnel on G, the cup in front of I | 5 |
-| 5 | 13–15 | The jump and the funnel on H, the second squiggle, the dark-green bone, two swoops, the cup to the right of F | 4 |
-| 6 | 16–20 | The zigzag between A and B, the second wheel holder, the yellow spiral, the orange cup on E, the last four tracks of the right-hand route | 3 |
-| 7 | 21–25 | The second grey arc, then the second blue dish at the very top, an open bowl, with the lime funnel beside it | 1 |
+| 1 | 1–3 | The bases (H has none) and the last tracks into both catch dishes, including the blue dish with the steering wheel and the first grey arc | 3 |
+| 2 | 4–6 | A brown squiggle, the first wheel track, an orange straight, two lime roundabouts, the second grey arc | 4 |
+| 3 | 7–9 | A red straight from D to A, a curl, a swoop, the cup to the left of D, the pink funnel on H | 5 |
+| 4 | 10–12 | The second wheel track, the tan double dish straight above it, the figure-8, the jump, the cup on G | 4 |
+| 5 | 13–15 | The second squiggle, the dark-green bone, two swoops, the cups in front of I and to the right of F | 4 |
+| 6 | 16–20 | The zigzag between A and B, the second wheel holder, the yellow spiral, the last four tracks of the right-hand route | 2 |
+| 7 | 21–24 | The second blue dish at the very top, an open bowl, with a lime funnel beside it and another on C | 2 |
 
 Each level has its own map, seen from above with the front at the bottom: an arrow for each
 track, pointing the way the marble rolls, and finished pillars greyed out. Steps and tests tick
@@ -343,11 +345,12 @@ drooping side cup.
   wheel, so the second bowl needs nothing above it. It swapped places with a red straight: the
   bowl opens the long way down at the very top (24 levels), and the straight runs D to A at
   level 7. Both checks now hold the open-hole rule.
-- The tan double dish still wouldn't reach I (24 December 2026). The new photos showed why the
-  gap wouldn't close: the grey arc's channel doesn't run through its middle ring, as the plan
-  and both checks had drawn it, but past it, a third of a track to the right of the way the
-  marble goes. From F to I that is towards H, and it pressed on the lower bowl's rim. The orange
-  swoop is built the same way. With the real shapes (`arc_path`, `swoop_path`; the test's own
-  `SIZE['arc']`, `SIZE['swoop']`) both checks flag that one clash and no other. The arc swaps
-  with an orange straight: the straight runs F to I at level 4, and the arc runs A to B at level
-  21, where its channel swings out over the front (25 levels).
+- The tan double dish still wouldn't reach from H to I (24 December 2026). The new photos showed
+  why: the lower grey arc's channel runs past its middle ring on the right of the marble's way,
+  not through it, and presses on the lower bowl's rim. The orange swoop is alike. Both pages and
+  the test now draw and check the real shape. Moving the arc first looked like the fix, but it
+  meant taking half the run apart to make one piece reach. Instead nothing solid joins H and I
+  any more: I stands a little wide (`STANDS` in both `design.py` and the test), and the jump
+  crosses the gap from I into the pink funnel on H. The double dish moved to E and D, straight
+  above a red wheel track that already holds them a track's length apart. Everything built up to
+  level 9 stays but the double dish and one tube on D (24 levels).

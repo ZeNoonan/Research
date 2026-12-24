@@ -108,6 +108,9 @@ SIZE['squiggle'] = [[0, 0], [0.03, -0.17], [0.08, -0.4], [0.32, -0.64], [0.6, -0
 # and the yellow spiral (step 23). Every other track has both rings at one level.
 RAISED = {'arc_grey': 1, 'dish_blue': 1, 'paddle_red': 1, 'doubledish_tan': 1, 'swoop_orange': 1,
           'spiral_yellow': 1}
+# On the user's table I can't stand square to H: the grey arc beside it meets the lower bowl's rim
+# (measured off the photos, a fifth to a quarter of a track too wide). It swings out round F.
+STANDS = {'I': (2.25, 0.03)}
 RAISED_RING = {'arc_grey': 'end ring', 'dish_blue': 'spout ring', 'paddle_red': 'high end',
                'doubledish_tan': 'high dish', 'swoop_orange': 'end ring',
                'spiral_yellow': 'outer ring'}
@@ -322,6 +325,13 @@ class Run:
             pillar = t['finish']
             above = self.top(st, pillar) + 1 if t['jump'] else t['level']
 
+    def stands(self, p):
+        return STANDS.get(p, self.pos[p])
+
+    def cup_stands(self, t):
+        there, grid, cup = self.stands(t['finish']), self.pos[t['finish']], self.cup_pos(t)
+        return (there[0] + cup[0] - grid[0], there[1] + cup[1] - grid[1])
+
     def cup_pos(self, t):
         x, y = self.pos[t['finish']]
         dx, dy = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}[t['cup']]
@@ -374,11 +384,11 @@ def footprint_points(run, st):
                  zlo + rise * i / 10, zhi + rise * i / 10, owner) for i in range(11)]
 
     for p in run.bases:
-        pts.append((run.pos[p][0], run.pos[p][1], 0, run.top(st, p), 'pillar ' + p))
+        pts.append((run.stands(p)[0], run.stands(p)[1], 0, run.top(st, p), 'pillar ' + p))
     for t in run.tracks.values():
         L, own = t['level'], t['id']
-        f = run.pos[t['finish']]
-        s = run.cup_pos(t) if t['cup'] else run.pos[t['start']]
+        f = run.stands(t['finish'])
+        s = run.cup_stands(t) if t['cup'] else run.stands(t['start'])
         d = (f[0] - s[0], f[1] - s[1])
         beyond = lambda k: (f[0] + d[0] * k, f[1] + d[1] * k)
         piece = t['piece']
@@ -431,20 +441,20 @@ def footprint_points(run, st):
         else:
             pts += line(s, f, L - 0.5, L, own)
     for sg in run.singles:
-        c, L, own = run.pos[sg['pillar']], sg['level'], f'{sg["pillar"]}{sg["level"]}'
+        c, L, own = run.stands(sg['pillar']), sg['level'], f'{sg["pillar"]}{sg["level"]}'
         if sg['piece'].startswith('funnel'):
             pts += disc(c, SIZE['funnel'], L - 0.2, L + 1.5, own)
         elif sg['piece'].startswith('cup'):
             pts += disc(c, SIZE['cup'], L - 0.2, L + 0.8, own)
         elif sg['piece'] == 'holder_purple':
-            q = run.pos[sg['toward']]
+            q = run.stands(sg['toward'])
             tip = (c[0] + (q[0] - c[0]) * SIZE['arm'], c[1] + (q[1] - c[1]) * SIZE['arm'])
             pts += line(c, tip, L - 1.0, L + 0.4, own)
     # inside a ring is the pillar's own business (one thing per level)
     home = {t['id']: [t['start'], t['finish']] for t in run.tracks.values()}
     home.update({f'{s["pillar"]}{s["level"]}': [s['pillar']] for s in run.singles})
     return [pt for pt in pts if pt[4].startswith('pillar ') or not any(
-        p and math.dist(pt[:2], run.pos[p]) < SIZE['ring'] for p in home[pt[4]])]
+        p and math.dist(pt[:2], run.stands(p)) < SIZE['ring'] for p in home[pt[4]])]
 
 
 def touching(run, st):
@@ -537,6 +547,8 @@ def check_steps(run):
                 errs.append(f'{t["id"]}: only a two-cup can stick out on its own')
         elif not run.neighbours(run.pos[t['start']], f):
             errs.append(f'{t["id"]} does not join neighbouring pillars')
+        elif not t['jump'] and abs(math.dist(run.stands(t['start']), run.stands(t['finish'])) - 1) > 0.02:
+            errs.append(f'{t["id"]} cannot reach across from {t["start"]} to {t["finish"]}')
         if t['jump'] and t['piece'] != 'chute_purple':
             errs.append(f'{t["id"]}: only the jump flies')
     for s in run.singles:
@@ -997,8 +1009,8 @@ def check_3d(run, page, page3d, template3d):
     for p, q in pillars.items():
         if p not in run.pos:
             continue
-        if abs(q['x'] - run.pos[p][0]) > 1e-9 or abs(q['y'] - run.pos[p][1]) > 1e-9:
-            errs.append(f'in 3D pillar {p} stands at ({q["x"]}, {q["y"]}), on the maps at {run.pos[p]}')
+        if math.dist((q['x'], q['y']), run.stands(p)) > 1e-9:
+            errs.append(f'in 3D pillar {p} stands at ({q["x"]}, {q["y"]}), it should be at {run.stands(p)}')
         base = run.bases.get(p)
         _, levels, catches = BASES_IN_BOX.get(base, (0, None, None))
         if (q['base'], q['levels'], q['catches']) != (base, levels, catches):
@@ -1011,7 +1023,7 @@ def check_3d(run, page, page3d, template3d):
         want[f'track {t["id"]}'] = (t['piece'], t['start'], t['finish'], t['level'],
                                     t['start_level'] if t['start'] else None, t['cup'],
                                     t['topper'], t['jump'], t['bulge'],
-                                    run.cup_pos(t) if t['cup'] else None, t['spokes'])
+                                    run.cup_stands(t) if t['cup'] else None, t['spokes'])
     for x in run.singles:
         want[f'{x["piece"]} on {x["pillar"]}{x["level"]}'] = (x['toward'],)
     for p, lv in run.tubes:
@@ -1267,7 +1279,7 @@ def plant_drop_test(page):
 
 
 def plant_drop_holder_test(page):
-    """Stage 4's test from the top of G is the only one past G's funnel and wheel holder."""
+    """Stage 4's test from the top of G is the only one past G's cup and wheel holder."""
     m = re.search(r'<div class="test" id="test-4\w" data-stage="4" data-start="top:G".*?</div>',
                   page, re.S)
     return page.replace(m.group(0), '', 1)
@@ -1322,13 +1334,11 @@ def plant_dish_tube(page):
                                 f'data-level="{lv}"><span><b class="p">{p}</b></span></li>')
 
 
-def plant_arc_by_bowl(page):
-    """A grey arc from F to I at level 3, beside the lower bowl: its channel keeps H and I apart.
-    The user could not get the tan double dish on for it."""
-    return into_level(page, 3, '<li class="step" data-kind="track" data-track="X1" '
-                               'data-piece="arc_grey" data-start="F" data-finish="I" '
-                               'data-level="3" data-start-level="4"><span><b class="p">F</b> '
-                               '<b class="p">I</b></span></li>')
+def plant_across_the_gap(page):
+    """The tan double dish from I to H, where the user could not make it reach."""
+    li = step_li(page, r'data-piece="doubledish_tan"')
+    new = re.sub(r'data-start="\w" data-finish="\w"', 'data-start="I" data-finish="H"', li, count=1)
+    return page.replace(li, new, 1)
 
 
 def plant_bowl_plugged(page):
@@ -1341,15 +1351,9 @@ def plant_bowl_plugged(page):
 
 
 def plant_track_in_tail(page):
-    """The first sketch's kind of mistake: a track where a grey arc's tail rises. C and F are
-    built up to carry a straight across the tail of the arc that runs from A to B."""
-    arc = re.search(r'data-piece="arc_grey" data-start="A" data-finish="B" data-level="(\d+)"', page)
-    lv = int(arc.group(1)) + 1
-    st = Run(parse(page)).stacks(errors=[])
-    for p in 'CF':
-        for at in range(max(st[p]) + 1, lv):
-            page = into_level(page, at, f'<li class="step" data-kind="tubes" data-pillars="{p}" '
-                                        f'data-level="{at}"><span><b class="p">{p}</b></span></li>')
+    """The first sketch's kind of mistake: a track where a grey arc's tail runs. A straight from C
+    to F, level with the arc from B to C, crosses its channel."""
+    lv = re.search(r'data-piece="arc_grey" data-start="B" data-finish="C" data-level="(\d+)"', page).group(1)
     return into_level(page, lv, f'<li class="step" data-kind="track" data-track="X1" '
                                 f'data-piece="straight_red" data-start="C" data-finish="F" '
                                 f'data-level="{lv}"><span><b class="p">C</b> '
@@ -1358,7 +1362,7 @@ def plant_track_in_tail(page):
 
 def tail_pair(page):
     """What the clearance check must say about plant_track_in_tail: the arc and the new track."""
-    arc = re.search(r'data-track="(\w+)" data-piece="arc_grey" data-start="A"', page).group(1)
+    arc = re.search(r'data-track="(\w+)" data-piece="arc_grey" data-start="B"', page).group(1)
     return 'these would touch: ' + ' and '.join(sorted((arc, 'X1')))
 
 
@@ -1444,7 +1448,7 @@ def panel_edit(page3d, step, old, new):
 
 
 def plant_3d_level(page3d):
-    return scene_edit(page3d, lambda s: scene_item(s, 'M15').update(level=scene_item(s, 'M15')['level'] + 1))
+    return scene_edit(page3d, lambda s: scene_item(s, 'M13').update(level=scene_item(s, 'M13')['level'] + 1))
 
 
 def plant_3d_arc_flat(page3d):
@@ -1518,7 +1522,7 @@ PLANTS = [  # what is planted, how, and words the check must say about it (or ho
     ('the wrong base under B', plant_base, 'B has nothing at level'),
     ('a pillar with no base standing loose', plant_bare_pillar, 'nothing holds it up'),
     ('a tube in the bowl under the steering wheel', plant_dish_tube, 'holds two things'),
-    ('a grey arc squeezed in beside the lower bowl', plant_arc_by_bowl, 'would touch: L5 and X1'),
+    ('the tan double dish across the gap from I to H', plant_across_the_gap, 'cannot reach across from I to H'),
     ('a tube over the open bowl\'s hole', plant_bowl_plugged, 'has its hole plugged'),
     ('a steering wheel on both blue dishes', plant_spokes_twice,
      'spokes_yellow: 2 used, 1 in the box'),

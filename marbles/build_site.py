@@ -35,19 +35,19 @@ RIGHT_OF = {way: {'front': 'back', 'back': 'front', 'left': 'right', 'right': 'l
 OPPOSITE = {'right': 'left', 'left': 'right', 'back': 'front', 'front': 'back'}
 STAGE_LEDES = {
     1: 'The bases, then the bottom of the run, where every route ends: the last tracks into '
-       'both catch dishes, including the blue dish with the steering wheel.',
-    2: 'A brown squiggle, the first wheel track, two orange straights, two lime '
-       'roundabouts and the first grey arc.',
-    3: 'A red straight from D to A, a curl, a swoop and the tan double dish. Square the pillars up '
-       'before level 8: the double dish needs H and I exactly a track\'s length apart.',
-    4: 'The first figure-8, the second wheel track, three of the right-hand route\'s tracks, and '
-       'two of Andrew\'s starts: the funnel on G and the cup in front of I.',
-    5: 'The jump and the funnel it lands in, the second squiggle, the dark-green bone, two '
-       'swoops and the cup to the right of F.',
-    6: 'The zigzag between A and B, the second wheel holder, the yellow spiral, the orange cup '
-       'on E, and the last four tracks of the right-hand route.',
+       'both catch dishes, including the blue dish with the steering wheel and the first grey arc.',
+    2: 'A brown squiggle, the first wheel track, the orange straight from D to G, two lime '
+       'roundabouts and the second grey arc.',
+    3: 'A red straight from D to A, a curl, a swoop, the cup to the left of D and the pink funnel '
+       'on H. Leave I standing a little wide of H: nothing solid joins them.',
+    4: 'The second wheel track from D to E, then the tan double dish straight above it, the '
+       'figure-8, the jump from I into H\'s funnel, and the orange cup on G.',
+    5: 'The second squiggle, the dark-green bone, two swoops, and the cups '
+       'in front of I and to the right of F.',
+    6: 'The zigzag between A and B, the second wheel holder, the yellow spiral, and the last '
+       'four tracks of the right-hand route.',
     7: 'The grand opening: the second blue dish at the very top, a big open bowl for the marble '
-       'to spin round, with the lime funnel beside it, and the second grey arc under it. The long way down is complete.',
+       'to spin round, with a lime funnel beside it, and another on C. The long way down is complete.',
 }
 
 
@@ -150,8 +150,9 @@ def track_text(t):
         return (f'{n}, once the rest of this level is on: the high dish on {pc(s)} (start) at '
                 f'level {D.start_level(t)}, one higher than the low dish, so it goes on top of '
                 f'{on_top_of(s, t["level"])}. The low dish on {pc(f)} (finish), at this level. '
-                f'The marble drops down {s} into the high dish. If it won\'t reach both, the '
-                f'pillars have drifted apart: see Square it up, in Get ready.')
+                f'The marble drops down {s} into the high dish. The red wheel '
+                f'track below already holds {s} and {f} the right distance apart, so it should '
+                f'drop straight on.')
     if piece == 'paddle_red':
         return (f'{n}, once the rest of this level is on: its high end on {pc(s)} (start) at '
                 f'level {D.start_level(t)}, one higher than its low end, so it goes on top of '
@@ -382,7 +383,7 @@ def level_items(level):
                 attrs += f' data-bulge="{t["bulge"]}"'
             if D.start_level(t) != level:
                 attrs += f' data-start-level="{D.start_level(t)}"'
-                raised.append((f'{t["id"]}', attrs, track_text(t)))
+                raised.append((t, (f'{t["id"]}', attrs, track_text(t))))
             else:
                 items.append((f'{t["id"]}', attrs, track_text(t)))
     for p, lv, piece, extra in D.SINGLES:
@@ -397,7 +398,13 @@ def level_items(level):
         items.append((f'L{level}-tubes', f' class="step" data-kind="tubes" data-pillars='
                                          f'"{" ".join(tubes)}" data-level="{level}"',
                       tubes_text(level, tubes)))
-    return items + raised
+    # and where one raised ring goes on top of another raised track's low ring, the low one first
+    while raised:
+        ready = next(r for r in raised if r[0]['start'] not in
+                     [o[0]['finish'] for o in raised if o is not r])
+        raised.remove(ready)
+        items.append(ready[1])
+    return items
 
 
 def level_note(level):
@@ -530,7 +537,7 @@ TIPS = {
                       'through the slot in the window end.',
     'spiral_yellow': 'Flies off the spiral: push its outer ring fully down on B and check the '
                      'web is not resting on anything.',
-    'chute_purple': 'Misses the funnel after the jump: turn the jump a little on E until its '
+    'chute_purple': 'Misses the funnel after the jump: turn the jump a little on I until its '
                     'down-pointing end is over the middle of the funnel (manual step 22).',
     'twocup_white': 'A side cup droops: press its open cup fully down on the pillar so the '
                     'other cup sticks out level.',
@@ -669,13 +676,14 @@ whole tube taller, give every other pillar an extra tube at the bottom instead. 
 tubes off again.</span></li>
 <li><input type="checkbox" data-tick="ready-place"><span><b>Choose the spot:</b> the middle of
 the table, the front row (G, H, I) on Andrew's side. Leave room for the spiral, which spreads
-a track's length round A at the back-left, for the two side cups, which stick out a track's
-length in front of I and to the right of F, and for the yellow block, which reaches back
+a track's length round A at the back-left, for the three side cups, which stick out a
+track's length in front of I, to the right of F and to the left of D, and for the yellow block, which reaches back
 behind C.</span></li>
 </ul>
 {overview_map()}
 <p id="square-up"><b>Square it up.</b> Every pillar stands exactly one track's length from the
-next. Pillars with no track between them yet drift apart as you build. A loose red straight is
+next, but for one pair: I stands a little wide of H, so the grey arc beside I clears the blue bowl
+on H. Nothing solid joins those two; a marble jumps the gap. Other pillars with no track between them yet drift apart as you build. A loose red straight is
 your ruler: both its rings should fit over two neighbouring pillars. If a track won't reach,
 don't add a piece: slide the bases, low down, until it drops on.</p>
 <p class="quiet"> The two tan dishes, G and I, catch every
@@ -686,10 +694,11 @@ marble: turn each so its dish sits in front of its pillar, on Andrew's side.</p>
 
 def route_rows():
     rows = []
-    order = ['top:B', 'top:C', 'top:E', 'top:G', 'top:H', 'cup:S1', 'cup:S2']
-    who = {'top:B': 'The long way down', 'top:C': 'Back-right', 'top:E': 'The jump',
-           'top:G': "Andrew's left funnel", 'top:H': "Andrew's middle funnel",
-           'cup:S1': "Andrew's front cup", 'cup:S2': "Andrew's side cup"}
+    order = ['top:B', 'top:C', 'top:E', 'top:G', 'top:H', 'cup:S1', 'cup:S2', 'cup:S3']
+    who = {'top:B': 'The long way down', 'top:C': 'Back-right', 'top:E': 'The tan dishes',
+           'top:G': "Andrew's left cup", 'top:H': "Andrew's middle funnel",
+           'cup:S1': "Andrew's front cup, over the jump",
+           'cup:S2': "Andrew's right cup, over the jump", 'cup:S3': "Andrew's low cup"}
     for s in order:
         path = D.route(FULL, s)
         n = sum(1 for x in path if x in D.TRACK_BY_ID)
@@ -719,14 +728,14 @@ def long_way():
 
 def play():
     options = ''.join(f'<option>{w}</option>' for w in (
-        'B (long way down)', 'C', 'E (jump)', 'G', 'H', 'front cup', 'side cup'))
+        'B (long way down)', 'C', 'E (tan dishes)', 'G', 'H', 'front cup (jump)', 'right cup (jump)', 'low cup'))
     return f'''<section class="stage" id="play"><h2>Play</h2>
-<p class="lede">Seven ways in, four of them at Andrew's height.</p>
+<p class="lede">Eight ways in, five of them at Andrew's height.</p>
 {route_rows()}
 <h3>The long way down, track by track</h3>
 {long_way()}
-<p>It passes three of the four yellow paddle wheels: the one under the spiral and the two
-wheel tracks. Andrew's left funnel on G turns the fourth.</p>
+<p>It passes two of the four yellow paddle wheels: the one under the spiral and the wheel track
+from D to E. Andrew's left cup on G turns the third, and his middle funnel on H the fourth.</p>
 <h3>The timing game</h3>
 <div class="card stopwatch"><label>Start point <select id="sw-start">{options}</select></label>
 <div class="sw-time" id="sw-time">0.0 s</div>
@@ -852,14 +861,14 @@ def header():
     return f'''<h1>The long way down</h1>
 <p class="lede">A marble run for the 310-piece Electronic Marble Run, built without the lift:
 a tower of nine pillars on a small table, with one long route past the spiral, a zigzag,
-three wheels and both squiggles, and four starts at Andrew's height. Built from the table up in seven stages; each stage ends with
+two wheels and the tan double dish, and five starts at Andrew's height. Built from the table up in seven stages; each stage ends with
 marble tests, so a mistake shows up while it's still easy to fix.</p>
 <p class="see3d"><a href="3d.html#stage-1">See it in 3D</a> <span class="quiet">Hard to picture
 from the maps? Each stage builds up there level by level, and a marble rolls the tests.</span></p>
 <ul class="facts">
 <li><b data-fact="tracks">{tracks}</b>of your {box} tracks</li>
 <li><b data-fact="long-way">{longest}</b>tracks on the long way down</li>
-<li><b data-fact="starts">7</b>places to start</li>
+<li><b data-fact="starts">8</b>places to start</li>
 <li><b data-fact="levels">{max(TOP.values())}</b>levels tall, about a tube each</li>
 <li><b data-fact="tests">{tests}</b>marble tests on the way</li>
 <li><b data-fact="tubes">{tubes}</b>tubes; the rest stay in the box</li>
