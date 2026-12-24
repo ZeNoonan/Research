@@ -77,7 +77,13 @@ dialog::backdrop{background:#3a2a1088}
 "dome":{"name":"dome 2x2","size":[2,4,2]},
 "cone":{"name":"cone 1x1","size":[1,3,1]},
 "crate":{"name":"crate 3x4","size":[4,5,3]},
-"leaf":{"name":"small leaves 1x1","size":[1,2,1]}},
+"leaf":{"name":"small leaves 1x1","size":[1,2,1]},
+"p44":{"name":"plate 4x4","size":[4,1,4]},
+"p24":{"name":"plate 2x4","size":[4,1,2]},
+"p12":{"name":"plate 1x2","size":[2,1,1]},
+"b23":{"name":"brick 2x3","size":[3,3,2]},
+"b12":{"name":"brick 1x2","size":[2,3,1]},
+"flower":{"name":"flower","size":[1,2,1]}},
 "steps":[
 {"title":"The garden","text":"Put the big green base on the table. This is the ground for the whole shop.","put":[["base","green",0,0,0]]},
 {"title":"Start the front","text":"Leave 5 rows of studs at the front for the garden. Put one dark yellow brick 2 studs in from the left edge, and one 2 studs in from the right edge. The gap in the middle is for the door.","put":[["b24","dark yellow",2,1,5],["b24","dark yellow",10,1,5]]},
@@ -105,14 +111,21 @@ dialog::backdrop{background:#3a2a1088}
 {"title":"The honey sign","text":"Stand the sign on the left, behind the fence, with the honey jar facing out.","put":[["sign","white",2,1,2]]},
 {"title":"The honey crate","text":"Put the crate under the right-hand window. Fill it with any little yellow or orange bits you can find.","put":[["crate","light brown",11,1,2]]},
 {"title":"Something green","text":"Two little plants in the garden and two on the roof.","put":[["leaf","lime",0,1,3],["leaf","lime",5,1,1],["leaf","lime",1,23,9],["leaf","lime",14,23,9]]},
-{"title":"Open for business!","text":"Now it's your turn. Pick a shopkeeper, plant the big green leaves behind the shop, and add anything else you like. What does the honey cost?","put":[]}
+{"title":"Open for business!","text":"Now it's your turn. Pick a shopkeeper, and add anything else you like. What does the honey cost?","next":"Add a pond","put":[]},
+{"part":"Pond","title":"The water","text":"Turn the shop around to the back. Put the two blue plates side by side, right along the back edge. Leave 4 studs empty at each end.","view":"pond","put":[["p44","dark blue",4,1,12],["p44","sky blue",8,1,12]]},
+{"title":"The stones","text":"Put a light grey brick at each end of the water, touching it.","view":"pond","put":[["b24d","light grey",2,1,12],["b24d","light grey",12,1,12]]},
+{"title":"The diving board","text":"Put the light brown brick on the right-hand stone. Put the yellow plate on top, so it sticks out over the water. Boing!","view":"pond","put":[["b22","light brown",2,4,13],["p24","yellow",2,7,13]]},
+{"title":"A duck!","text":"The cream brick is the duck's body, floating on the light blue water. The little red piece is the beak. It sticks out over the edge by one stud.","view":"pond","put":[["b23","cream",8,2,13],["p12","red",7,5,13]]},
+{"title":"The duck's head","text":"Put the pale yellow brick on top, one stud back from the tip of the beak. Quack!","view":"pond","put":[["b12","pale yellow",8,6,13]]},
+{"title":"A flower and a rock","text":"The yellow flower goes on the water like a water lily. The brown-grey brick is a rock for the duck to climb.","view":"pond","put":[["flower","yellow",11,2,12],["b22","brown-grey",12,4,14]]},
+{"title":"Splash!","text":"The pond is done! Add your big green leaves around it if you like. Now, what is the duck's name?","view":"pond","put":[]}
 ]}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
 'use strict';
 const M=JSON.parse(document.getElementById('model').textContent),K=M.kinds,S=M.steps,P=.4,$=id=>document.getElementById(id);
-const COL={'green':0x2f9e4f,'dark yellow':0xf7ac14,'yellow':0xfbdc3a,'lime':0x9bcb3c,'dark blue':0x1f56c4,'bright blue':0x3b98ea,'sky blue':0x55c3ea,'dark red':0x7c1d24,'red':0xd42027,'pink':0xf0a8d4,'bright pink':0xcf57b4,'dark purple':0x46309b,'light purple':0x9a72cf,'purple':0x8f63cc,'dark green':0x1d4a47,'orange':0xf27d1e,'cream':0xeee0b4,'white':0xf6f6f2,'light brown':0xb9794f,'clear':0xd8f0fa,'clear orange':0xff7a1a};
+const COL={'green':0x2f9e4f,'dark yellow':0xf7ac14,'yellow':0xfbdc3a,'lime':0x9bcb3c,'dark blue':0x1f56c4,'bright blue':0x3b98ea,'sky blue':0x55c3ea,'dark red':0x7c1d24,'red':0xd42027,'pink':0xf0a8d4,'bright pink':0xcf57b4,'dark purple':0x46309b,'light purple':0x9a72cf,'purple':0x8f63cc,'dark green':0x1d4a47,'orange':0xf27d1e,'cream':0xeee0b4,'white':0xf6f6f2,'light brown':0xb9794f,'light grey':0xa3aab0,'brown-grey':0x8d8270,'pale yellow':0xfff0a0,'clear':0xd8f0fa,'clear orange':0xff7a1a};
 if(!window.THREE){$('text').textContent='The 3D part could not load. Check the internet connection, then reload the page.';throw new Error('three.js missing')}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mats={};
@@ -153,6 +166,8 @@ function make(kind,col){
     box(e,0,e,w-2*e,.35,d-2*e,m);box(e,.35,e,w-2*e,h-.35,.25,m);box(e,.35,d-.25-e,w-2*e,h-.35,.25,m);box(e,.35,.27,.25,h-.35,d-.54,m);box(w-.25-e,.35,.27,.25,h-.35,d-.54,m);
   }else if(kind==='leaf'){
     cyl(.5,0,.5,.3,.3,.45,m,14);for(let i=0;i<3;i++){const a=i*2.094+.5,o=new THREE.Mesh(new THREE.SphereGeometry(.42,12,8),m);o.scale.set(1,.22,.55);o.rotation.set(0,-a,.35);o.position.set(.5+Math.cos(a)*.42,.5,-.5+Math.sin(a)*.42);o.castShadow=true;g.add(o)}cyl(.5,.5,.5,.2,.2,.25,m,14);
+  }else if(kind==='flower'){
+    cyl(.5,0,.5,.3,.3,.4,m,14);for(let i=0;i<5;i++){const a=i*1.2566,o=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),m);o.scale.y=.5;o.position.set(.5+Math.cos(a)*.34,.48,-.5+Math.sin(a)*.34);o.castShadow=true;g.add(o)}cyl(.5,.45,.5,.18,.18,.22,mat('orange'),14);
   }else{box(e,0,e,w-2*e,h,d-2*e,m);studs(0,0,w,d,h,m);const o=new THREE.Mesh(new THREE.BoxGeometry(w+.14,h+.14,d+.14),glow);o.position.set(w/2,h/2,-d/2);o.visible=false;o.userData.glow=1;g.add(o)}
   return g;
 }
@@ -176,29 +191,32 @@ const nice=n=>n.replace(/(\d)x(?=\d)/g,'$1×');
 function card(p,tag){const e=document.createElement(tag);e.className='part';const i=new Image();i.src=thumb(p.k,p.c);i.alt='';const b=document.createElement('b');b.textContent=p.n+'×';e.append(i,b,document.createElement('br'),(/sign|door|window/.test(p.k)?'':p.c+' ')+nice(K[p.k].name));return e}
 
 const view={az:-.5,el:.5,r:36,t:new THREE.Vector3(0,2,0)};let goal=null,step=0,drop=1,raf=0,last=0;
-const VIEWS={front:[-.5,.5],back:[Math.PI-.55,.62],high:[-.42,.72]};
+const VIEWS={front:[-.5,.5],back:[Math.PI-.55,.62],high:[-.42,.72],pond:[Math.PI-.4,.74,.79,-3.2]};
+// The build comes in parts: the shop, then the pond. Each has its own step count and piece list.
+const parts=[];S.forEach((s,i)=>{if(!i||s.part)parts.push({name:s.part||'',from:i,to:i});parts[parts.length-1].to=i});
+const partOf=i=>parts.find(p=>i<=p.to);
 function fit(top){const a=cam.aspect,half=Math.tan(17*Math.PI/180);return Math.max(12.6/(half*Math.min(a,1.6)),(9.5+top*.5)/half)*.97}
-function aim(name){const v=VIEWS[name||'front'];let top=1;placed.forEach(g=>{if(g.userData.step<=step)top=Math.max(top,g.userData.y+1.2)});let az=v[0];while(az-view.az>Math.PI)az-=2*Math.PI;while(az-view.az<-Math.PI)az+=2*Math.PI;goal={az,el:v[1],r:fit(top),y:Math.max(.5,top*.42)};if(reduce)snap()}
-function snap(){if(goal){view.az=goal.az;view.el=goal.el;view.r=goal.r;view.t.set(0,goal.y,0);goal=null}}
+function aim(name){const v=VIEWS[name||'front'];const behind=Math.cos(v[0])<0?-1:1;sun.position.set(-11*behind,24,17*behind);fill.position.set(10,8,-18*behind);let top=1;placed.forEach(g=>{if(g.userData.step<=step)top=Math.max(top,g.userData.y+1.2)});let az=v[0];while(az-view.az>Math.PI)az-=2*Math.PI;while(az-view.az<-Math.PI)az+=2*Math.PI;goal={az,el:v[1],r:fit(top)*(v[2]||1),z:v[3]||0,y:Math.max(.5,top*.42)};if(reduce)snap()}
+function snap(){if(goal){view.az=goal.az;view.el=goal.el;view.r=goal.r;view.t.set(0,goal.y,goal.z);goal=null}}
 function wake(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
 function draw(){const c=Math.cos(view.el);cam.position.set(view.t.x+view.r*Math.sin(view.az)*c,view.t.y+view.r*Math.sin(view.el),view.t.z+view.r*Math.cos(view.az)*c);cam.lookAt(view.t);R.render(scene,cam);const a=Math.cos(view.az);$('where').textContent=a>.45?'Front':a<-.45?'Back':'Side'}
 function tick(t){raf=0;const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;let more=false;
-  if(goal){const k=1-Math.exp(-dt*6);view.az+=(goal.az-view.az)*k;view.el+=(goal.el-view.el)*k;view.r+=(goal.r-view.r)*k;view.t.y+=(goal.y-view.t.y)*k;if(Math.abs(goal.az-view.az)+Math.abs(goal.r-view.r)+Math.abs(goal.el-view.el)+Math.abs(goal.y-view.t.y)<.01)snap();else more=true}
+  if(goal){const k=1-Math.exp(-dt*6);view.az+=(goal.az-view.az)*k;view.el+=(goal.el-view.el)*k;view.r+=(goal.r-view.r)*k;view.t.y+=(goal.y-view.t.y)*k;view.t.z+=(goal.z-view.t.z)*k;if(Math.abs(goal.az-view.az)+Math.abs(goal.r-view.r)+Math.abs(goal.el-view.el)+Math.abs(goal.y-view.t.y)<.01)snap();else more=true}
   if(drop<1){drop=Math.min(1,drop+dt/1.15);more=true}
   place();draw();if(more)raf=requestAnimationFrame(tick)}
 function place(){const n=placed.filter(g=>g.userData.step===step),N=n.length;n.forEach((g,i)=>{const q=Math.max(0,Math.min(1,(drop*(1+.25*(N-1))-.25*i)));g.position.y=g.userData.y+5*Math.pow(1-q,3)})}
-function show(i,first){step=Math.max(0,Math.min(S.length-1,i));const s=S[step],end=step===S.length-1;
+function show(i,first){step=Math.max(0,Math.min(S.length-1,i));const s=S[step],p=partOf(step),end=step===S.length-1;
   placed.forEach(g=>{const d=g.userData;g.visible=d.step<=step;g.position.y=d.y;g.traverse(o=>{if(o.userData.edge)o.material=d.step===step&&step?newMat:lineMat;if(o.userData.glow)o.visible=d.step===step&&step>0})});
-  $('title').textContent=s.title;$('count').textContent='Step '+(step+1)+' of '+S.length;$('bar').firstElementChild.style.width=100*(step+1)/S.length+'%';$('text').textContent=s.text;
+  $('title').textContent=s.title;const n=step-p.from+1,N=p.to-p.from+1;$('count').textContent=(p.name?p.name+' step ':'Step ')+n+' of '+N;$('bar').firstElementChild.style.width=100*n/N+'%';$('text').textContent=s.text;
   $('parts').replaceChildren(...tally(s.put).map(p=>card(p,'div')));$('parts').scrollLeft=0;$('info').scrollTop=0;
-  $('back').disabled=!step;$('next').textContent=end?'Start again':'Next';
+  $('back').disabled=!step;$('next').textContent=end?'Start again':s.next||'Next';
   try{localStorage.setItem('lego-honey-step',step)}catch(e){}
   size();aim(s.view);if(first)snap();drop=reduce?1:0;wake()}
 let sw=0,sh=0;function size(){const e=$('stage'),w=e.clientWidth,h=e.clientHeight;if(!w||!h||(w===sw&&h===sh))return;sw=w;sh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(()=>{const w=sw,h=sh;size();if(sw!==w||sh!==h){aim(S[step].view);snap();draw()}}).observe($('stage'));
 $('next').onclick=()=>show(step===S.length-1?0:step+1);$('back').onclick=()=>show(step-1);
 $('again').onclick=()=>{aim(S[step].view);drop=reduce?1:0;wake()};
-$('turn').onclick=()=>{goal={az:view.az+Math.PI,el:view.el,r:view.r,y:view.t.y};if(reduce)snap();wake()};
+$('turn').onclick=()=>{goal={az:view.az+Math.PI,el:view.el,r:view.r,y:view.t.y,z:view.t.z};if(reduce)snap();wake()};
 addEventListener('keydown',e=>{if($('dlg').open)return;if(e.key==='ArrowRight'&&step<S.length-1)show(step+1);if(e.key==='ArrowLeft'&&step)show(step-1)});
 const pts=new Map(),cv=R.domElement;let pinch=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);goal=null;pinch=0});
@@ -209,9 +227,10 @@ for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pts.delete
 function zoom(k){view.r=Math.max(10,Math.min(80,view.r*k))}
 cv.addEventListener('wheel',e=>{e.preventDefault();goal=null;zoom(Math.exp(e.deltaY*.001));wake()},{passive:false});
 let got={};try{got=JSON.parse(localStorage.getItem('lego-honey-got'))||{}}catch(e){}
-function list(){if(!$('all').children.length)$('all').append(...tally(S.flatMap(s=>s.put)).map(p=>{const e=card(p,'button'),id=K[p.k].name+'|'+p.c,set=()=>{e.classList.toggle('got',!!got[id]);e.setAttribute('aria-pressed',!!got[id])};set();e.onclick=()=>{got[id]=!got[id];set();try{localStorage.setItem('lego-honey-got',JSON.stringify(got))}catch(x){}};return e}));$('dlg').showModal()}
+function list(){const P=partOf(step);$('all').replaceChildren(...tally(S.slice(P.from,P.to+1).flatMap(s=>s.put)).map(p=>{const e=card(p,'button'),id=P.name+K[p.k].name+'|'+p.c,set=()=>{e.classList.toggle('got',!!got[id]);e.setAttribute('aria-pressed',!!got[id])};set();e.onclick=()=>{got[id]=!got[id];set();try{localStorage.setItem('lego-honey-got',JSON.stringify(got))}catch(x){}};return e}));$('dlg').showModal()}
 $('list').onclick=list;$('close').onclick=()=>$('dlg').close();
 let saved=0;try{saved=+localStorage.getItem('lego-honey-step')||0}catch(e){}
+const jump=parts.find(p=>p.name&&'#'+p.name.toLowerCase()===location.hash);if(jump&&partOf(saved)!==jump)saved=jump.from;
 show(saved,true);if(!saved&&!Object.keys(got).length)list();
 </script>
 </body>

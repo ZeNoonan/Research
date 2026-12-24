@@ -12,7 +12,7 @@ part,name,colour,count,confidence,photo,notes
 3001,brick 2x4,dark purple,2,sure,floor,
 3001,brick 2x4,light purple,1,sure,floor,
 3001,brick 2x4,cream,1,sure,floor,a second one may be a flat plate
-3001,brick 2x4,light grey,2,sure,floor,
+3001,brick 2x4,light grey,4,sure,floor,
 3001,brick 2x4,dark grey,1,sure,floor,
 3001,brick 2x4,dark green,1,sure,floor,almost black
 2456,brick 2x6,dark red,2,sure,floor,
@@ -40,3 +40,11 @@ part,name,colour,count,confidence,photo,notes
 ,cone 1x1,clear orange,1,likely,floor,
 30150,crate 3x4,light brown,1,sure,floor,
 ,small leaves 1x1,lime,4,sure,floor,on a cream 4x6 plate in the photo
+3031,plate 4x4,dark blue,1,sure,leftovers,
+3031,plate 4x4,sky blue,1,sure,leftovers,partly under the snowflake wall
+3020,plate 2x4,yellow,1,sure,leftovers,
+3002,brick 2x3,cream,1,sure,leftovers,
+3004,brick 1x2,pale yellow,1,sure,leftovers,
+3023,plate 1x2,red,1,likely,leftovers,may be a full brick: works either way
+3003,brick 2x2,brown-grey,2,sure,leftovers,
+,flower,yellow,1,likely,leftovers,

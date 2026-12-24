@@ -13,7 +13,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PAGE = (HERE / "index.html").read_text(encoding="utf-8")
 MODEL = json.loads(re.search(r'id="model">(.*?)</script>', PAGE, re.S).group(1))
-NO_STUDS = {"dome", "cone", "crate", "leaf", "sign"}
+NO_STUDS = {"dome", "cone", "crate", "leaf", "sign", "flower"}
 
 
 def pieces_we_have():
@@ -75,7 +75,7 @@ def page_checks():
     outside = set(re.findall(r'(?:src|href)="(https?://[^"]+)"', PAGE))
     if outside != {"https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"}:
         bad.append(f"page loads something unexpected: {outside}")
-    colours = set(re.findall(r"'([a-z ]+)':0x", PAGE))
+    colours = set(re.findall(r"'([a-z -]+)':0x", PAGE))
     for s in MODEL["steps"]:
         for p in s["put"]:
             if p[1] not in colours:

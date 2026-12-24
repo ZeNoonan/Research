@@ -4,7 +4,9 @@ Work out what Anna could build from the Lego already in the house, then give her
 step-by-step instructions in 3D for the one she picks.
 
 **First build: [the honey shop](https://zenoonan.github.io/Research/Lego/honey_shop/)**, 61 pieces
-in 27 steps, about an hour, easy to medium. The page works on a phone or tablet: one step at a
+in 27 steps, about an hour, easy to medium. Built with the real bricks on 24 December 2026.
+**Extra: [the duck pond](https://zenoonan.github.io/Research/Lego/honey_shop/#pond)** behind the shop,
+11 pieces in 7 more steps. The page works on a phone or tablet: one step at a
 time, the pieces for that step, and a model to turn round. It goes live when merged to the
 default branch.
 
@@ -15,12 +17,14 @@ with a beehive, a counter with a honey pot, and a garden with the honey sign.
 
 - `honey_shop/index.html` is the whole thing. The design (every piece, its place and its step) is
   the JSON block with id `model`; there is no build step.
+- Extras are more steps in the same `model`. A step with a `part` starts a new part, with its own
+  step count, piece list and link (`#pond`).
 - `honey_shop/check_design.py` reads the design off the page and checks it against `pieces.csv`:
   no piece we don't have, no two in the same space, every piece clicked onto one below it and
   not blocked from above, and room for the door to open. Run it after any change, then
   `check_design.py --self-test`, which must catch every planted fault.
 - Sizes and colours come from the photo of the pieces on the floor. The foot of the honey sign,
-  and whether some 2x2s are bricks or plates, are the least certain. Nobody has built it yet.
+  and whether some 2x2s are bricks or plates, were the least certain.
 
 ## The plan
 
