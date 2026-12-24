@@ -106,7 +106,11 @@ dialog::backdrop{background:#3a2a1088}
 "p612":{"name":"plate 6x12","size":[12,1,6]},
 "p24d":{"name":"plate 2x4","size":[2,1,4]},
 "b12d":{"name":"brick 1x2","size":[1,3,2]},
-"bigwin":{"name":"tall window 1x4x6","size":[1,18,4]}},
+"bigwin":{"name":"tall window 1x4x6","size":[1,18,4]},
+"post":{"name":"tall brick 1x2x5","size":[1,15,2]},
+"b18":{"name":"brick 1x8","size":[8,3,1]},
+"b23d":{"name":"brick 2x3","size":[2,3,3]},
+"raild":{"name":"railing 1x4x2","size":[1,6,4]}},
 "steps":[
 {"title":"The garden","text":"Put the big green base on the table. This is the ground for the whole shop.","put":[["base","green",0,0,0]]},
 {"title":"Start the front","text":"Leave 5 rows of studs at the front for the garden. Put one dark yellow brick 2 studs in from the left edge, and one 2 studs in from the right edge. The gap in the middle is for the door.","put":[["b24","dark yellow",2,1,5],["b24","dark yellow",10,1,5]]},
@@ -152,7 +156,7 @@ dialog::backdrop{background:#3a2a1088}
 {"title":"A comfy sofa","text":"The blue brick is the seat. The yellow brick goes on top, along the outside edge, for people to lean back on.","view":"cafe","put":[["b24d","bright blue",30,1,4],["b14d","yellow",31,4,4]]},
 {"title":"Railings","text":"Put two brown railings and the white picket fence along the front. The gap is the way in.","view":"cafe","put":[["rail","light brown",16,1,0],["rail","light brown",20,1,0],["picket","white",28,1,0]]},
 {"title":"Dinner is served!","text":"Add big green leaves in the corners, and tiny pieces on the counter for food. Who is the waiter? What's on the menu?","view":"cafe","next":"Add a water slide","put":[]},
-{"part":"Slide","title":"Move the duck","text":"Look from the back. If your duck is in the middle of the pool, move it one row closer to the shop, like in the picture. Then put grey stones along the shop side of the pool.","view":"pond","put":[["b16","light grey",4,1,11],["b12","light grey",10,1,11]]},
+{"part":"Slide","title":"Move the duck","text":"Look from the back. If your duck is in the middle of the pool, move it one row closer to the shop, like in the picture. Then put a long grey stone along the shop side of the pool. Leave a gap at each end, so people can walk through.","view":"pond","put":[["b16","light grey",3,1,11]]},
 {"title":"Start the tower","text":"The tower goes in the back corner of the green plate, next to the rock. Stack these two bricks.","view":"slide","put":[["b22","dark red",14,1,14],["b22","lilac",14,4,14]]},
 {"title":"Finish the tower","text":"Two more bricks on top. Press down firmly.","view":"slide","put":[["b22","sky blue",14,7,14],["b22","red",14,10,14]]},
 {"title":"The slide","text":"Press the little hinge end on to the top of the tower, on the side nearest the pool. Then bend the slide down, over the rock, until it touches the water.","view":"slide","put":[["slide","clear blue",14,13,14]]},
@@ -193,7 +197,18 @@ dialog::backdrop{background:#3a2a1088}
 {"title":"The breakfast room","text":"The last bed is right behind the restaurant kitchen, so breakfast comes first here!","view":"bedC","put":[["b24d","dark grey",26,1,18],["p24d","dark green",26,4,18],["sl22","white",26,5,20],["b12","dark blue",28,1,21]]},
 {"title":"Big windows, part 1","text":"Stand two tall windows on top of the walls. They go on the wall beside Tinsel's room and the wall beside Timber's room.","view":"bedM","put":[["bigwin","black",-9,4,16],["bigwin","black",0,4,16]]},
 {"title":"Big windows, part 2","text":"Three more tall windows, one on each of the other walls. If you can't find five, leave one out.","view":"bedN","put":[["bigwin","black",7,4,16],["bigwin","dark grey",16,4,18],["bigwin","dark grey",23,4,16]]},
-{"title":"Goodnight!","text":"Six bedrooms, all finished! Who sleeps where? Don't forget to leave space for Santa.","view":"night","put":[]}
+{"title":"Goodnight!","text":"Six bedrooms, all finished! Who sleeps where? Don't forget to leave space for Santa.","view":"night","next":"Add a gate","put":[]},
+{"part":"Gate","title":"The gate posts","text":"Go back to the front of the honey shop. Stand one tall cream brick beside each curly fence, on the inside. These are your gate posts.","view":"garden","put":[["post","cream",4,1,0],["post","cream",11,1,0]]},
+{"title":"The archway","text":"Lay the long cream brick across the top of both posts. This is the only way in!","view":"garden","put":[["b18","cream",4,16,0]]},
+{"title":"Wall in front of Santa","text":"Two long red bricks along the front edge, starting from the outside corner.","view":"santa","put":[["b16","red",-16,1,0],["b16","red",-10,1,0]]},
+{"title":"Make it taller","text":"Two more red bricks on top.","view":"santa","put":[["b16","red",-16,4,0],["b16","red",-10,4,0]]},
+{"title":"Close the gap beside Santa","text":"Two brown railings make a corner between the garden and the sleigh. One touches the end of the red wall. The other goes behind the green joining plate.","view":"gap","put":[["raild","light brown",-4,1,0],["rail","light brown",-3,1,4]]},
+{"title":"The far side of Santa","text":"A cream 1x4 brick goes on the outside edge, beside the tree. The little red brick fills the gap between it and the sleigh. A tiny plant goes at the front corner, just behind the red wall.","view":"tree","put":[["b14d","cream",-16,1,10],["b12d","red",-16,1,8],["leaf","lime",-16,1,1]]},
+{"title":"Close the restaurant's front gate","text":"The white picket fence fills the gap in the front. No sneaking in!","view":"cafe","put":[["picket","white",24,1,0]]},
+{"title":"Close the gap beside the garden","text":"A brown railing goes along the edge of the grass, between the honey crate and the restaurant.","view":"garden","put":[["raild","light brown",15,1,1]]},
+{"title":"The far side of the restaurant","text":"The dark brown brick goes in front of the blue sofa. The railing goes behind the sofa, and the little grey brick goes behind that.","view":"cafe","put":[["b23d","dark brown",30,1,1],["raild","light brown",31,1,8],["b12d","light grey",31,1,12]]},
+{"title":"Open the way through","text":"Turn around to the back. Take away the little grey stone beside the pool. Then move the long grey stone one stud towards Santa, like in the picture. Now there is a gap at each end to walk through.","view":"pond","put":[]},
+{"title":"The secret way through","text":"Try it with a Lego person! Go under the arch, in the orange door and through the honey shop. At the back, turn one way for the restaurant and the slide, or the other way for Santa's sleigh.","view":"village","put":[]}
 ]}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -216,6 +231,7 @@ function make(kind,col){
   const cyl=(x,y,z,r1,r2,b,m,n=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,b,n),m);o.position.set(x,y+b/2,-z);o.castShadow=!m.transparent;g.add(o);return o};
   const m=mat(col);
   if(kind==='sl22x'){const s=make('sl22',col);s.rotation.y=Math.PI/2;s.position.x=2;g.add(s);return g}
+  if(kind==='raild'){const s=make('rail',col);s.rotation.y=Math.PI/2;s.position.x=1;g.add(s);return g}
   if(kind==='pad'){
     const c=2.35,s=new THREE.Shape();[[c,0],[8-c,0],[8,c],[8,8-c],[8-c,8],[c,8],[0,8-c],[0,c]].forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
     const q=new THREE.ExtrudeGeometry(s,{depth:P,bevelEnabled:false});q.rotateX(-Math.PI/2);const o=new THREE.Mesh(q,m);o.castShadow=o.receiveShadow=true;g.add(o);
@@ -299,7 +315,7 @@ S.forEach((s,i)=>s.put.forEach(([k,c,x,y,z])=>{const g=make(k,c);g.position.set(
 // Small pictures of each piece, drawn with the same models.
 const thumbs={};
 const TR=(()=>{const s=new THREE.Scene();s.background=new THREE.Color(0xffffff);s.add(new THREE.HemisphereLight(0xffffff,0xc8b890,.85));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(-4,8,6);s.add(l);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(228,162,false);r.outputEncoding=THREE.sRGBEncoding;return{s,r,c:new THREE.PerspectiveCamera(24,228/162,.1,200)}})();
-const turned={b24d:'b24',b14d:'b14',sl22x:'sl22',p24d:'p24',b12d:'b12'};
+const turned={b24d:'b24',b14d:'b14',sl22x:'sl22',p24d:'p24',b12d:'b12',b23d:'b23',raild:'rail'};
 function thumb(k,c){k=turned[k]||k;const id=k+c;if(thumbs[id])return thumbs[id];const g=make(k,c),b=new THREE.Box3().setFromObject(g),o=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;TR.s.add(g);const D=r/Math.sin(12*Math.PI/180)*.98,u=new THREE.Vector3(.55,.75,1).normalize();TR.c.position.copy(o).addScaledVector(u,D);TR.c.lookAt(o);TR.r.render(TR.s,TR.c);TR.s.remove(g);return thumbs[id]=TR.r.domElement.toDataURL()}
 function tally(put){const m=new Map();put.forEach(([k,c])=>{const id=K[k].name+'|'+c;m.has(id)?m.get(id).n++:m.set(id,{k,c,n:1})});return[...m.values()]}
 const nice=n=>n.replace(/(\d)x(?=\d)/g,'$1×');
@@ -310,6 +326,7 @@ const VIEWS={front:[-.5,.5],back:[Math.PI-.55,.62],high:[-.42,.72],pond:[Math.PI
   // turn, tilt, zoom, then the point to look at: z and x
   cafe:[.42,.66,.86,0,15],join:[Math.PI+.25,.72,.72,-4,8],slide:[Math.PI-.25,.6,.72,-4,7],party:[-.3,.52,1.6,0,8],
   santa:[-.3,.62,.92,0,-16],joinl:[-.25,.8,.62,5,-8],tree:[-.45,.5,.72,-3,-19],sleigh:[-.35,.62,.62,3,-19],elves:[-.2,.45,.6,-2,-12.5],village:[-.22,.55,2.15,0,0],
+  garden:[-.3,.6,.72,6,0],gap:[-.3,.8,.62,5,-8],
   hall:[Math.PI-.12,.66,2.1,-9,0],night:[Math.PI-.62,.62,1.95,-7,0],bedA:[Math.PI-.3,.72,.8,-9,-17],bedB:[Math.PI-.3,.72,.8,-9,0],bedC:[Math.PI-.3,.72,.85,-9,16],bedM:[Math.PI-.5,.68,1.15,-9,-6],bedN:[Math.PI-.5,.68,1.2,-9,8]};
 // The build comes in parts: the shop, then the pond. Each has its own step count and piece list.
 const parts=[];S.forEach((s,i)=>{if(!i||s.part)parts.push({name:s.part||'',from:i,to:i});parts[parts.length-1].to=i});
