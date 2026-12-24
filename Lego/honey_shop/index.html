@@ -95,10 +95,10 @@ dialog::backdrop{background:#3a2a1088}
 "picket":{"name":"picket fence 1x4x2","size":[4,6,1]},
 "ladder":{"name":"ladder","size":[2,14,2]},
 "slide":{"name":"slide with a hinge","size":[1,1,2]},
-"pad":{"name":"landing pad with an H","size":[8,2,8]},
+"pad":{"name":"landing pad with an H","size":[8,1,8]},
 "snow":{"name":"half-round plate 8x8","size":[8,1,8]},
 "round66":{"name":"round plate 6x6","size":[6,1,6]},
-"p46":{"name":"plate 4x6","size":[6,1,4]},
+"p68":{"name":"plate 6x8","size":[8,1,6]},
 "sl22":{"name":"slope 2x2","size":[2,3,2]},
 "sl22x":{"name":"slope 2x2","size":[2,3,2]},
 "hat":{"name":"big cone 2x2","size":[2,6,2]},
@@ -156,17 +156,18 @@ dialog::backdrop{background:#3a2a1088}
 {"title":"Wheeee!","text":"All done! A honey shop, a duck pond, a restaurant and a water slide. Who goes down first?","view":"party","next":"Add Santa's landing pad","put":[]},
 {"part":"Santa","title":"More room for Santa","text":"Put the other big dark grey plate on the left-hand side of the honey shop, as you look at the front door. Push the edges together.","view":"santa","put":[["base","dark grey",-16,0,0]]},
 {"title":"Join them up","text":"Press a green 2x4 plate across the join, just behind the curly fence. Half goes on the grey and half on the green.","view":"joinl","put":[["p24","green",-2,1,1]]},
-{"title":"The landing pad","text":"Put the H pad on the left, one row back from the front. The two long white lines should go from left to right, because the sleigh will land on them.","view":"santa","put":[["pad","dark grey",-16,1,1]]},
+{"title":"The landing pad","text":"Put the H pad on the left, one row back from the front. The two long white lines should go from left to right.","view":"santa","put":[["pad","dark grey",-16,1,1]]},
 {"title":"Snow!","text":"The big white plate is the snow. It goes in the back corner nearest the honey shop, with the round side facing the front.","view":"santa","put":[["snow","white",-8,1,8]]},
 {"title":"Start the tree","text":"The dark brown brick is the tree trunk. The round lime plate goes on top of it. These are the biggest branches.","view":"tree","put":[["b23","dark brown",-13,1,12],["round66","lime",-15,4,10]]},
 {"title":"More branches","text":"Stack the lime brick in the middle, then the green 4x4 plate on top.","view":"tree","put":[["b23","lime",-13,5,12],["p44","green",-14,8,11]]},
 {"title":"The star","text":"One more brick, then the yellow flower is the star on top!","view":"tree","put":[["b22","brown-grey",-13,9,12],["flower","yellow",-13,12,12]]},
 {"title":"A present under the tree","text":"The long blue brick is the present and the orange brick is the bow. Put them in front of the tree.","view":"tree","put":[["b14","bright blue",-14,1,9],["b12","orange",-13,4,9]]},
-{"title":"Start the sleigh","text":"Build this on the table, not on the H! Put the two long grey bricks down with a gap of 2 studs between them. Press the yellow plate on top, so its long edges line up with the outside of the grey bricks.","view":"bench","loose":true,"aside":[0,-3,-8],"put":[["b16","light grey",-15,3,3],["b16","light grey",-15,3,6],["p46","yellow",-15,6,3]]},
-{"title":"Land it on the H","text":"Lift the whole sleigh and stand it on the H, with a grey brick on each white line. It just sits there. It doesn't click on, so it can really take off!","view":"sleigh","land":true,"put":[]},
-{"title":"The sides of the sleigh","text":"One long red brick along each side.","view":"sleigh","put":[["b16","red",-15,7,3],["b16","red",-15,7,6]]},
-{"title":"Seat, sack and nose","text":"Between the red sides, from back to front: the dark red seat, the light brown sack, then the red slope. The slope points forwards, towards the honey shop.","view":"sleigh","put":[["b22","dark red",-15,7,4],["b22","light brown",-13,7,4],["sl22x","red",-11,7,4]]},
-{"title":"Backrest and toys","text":"The orange brick goes across the back for Santa to lean on. The two little bricks are toys sticking out of the sack.","view":"sleigh","put":[["b14d","orange",-15,10,3],["b12","bright blue",-13,10,4],["b12","lime",-13,10,5]]},
+{"title":"The sleigh's runners","text":"Press the two long grey bricks on to the bumpy studs right beside the white lines. One goes in front of the front line, and one goes behind the back line. Don't put them on the white, because it's too smooth to stick.","view":"sleigh","put":[["b16","light grey",-15,2,2],["b16","light grey",-15,2,7]]},
+{"title":"The sleigh's floor","text":"Use the big cream 6x8 plate, not the yellow one. Press it down across both grey bricks. It sticks out by one stud at each end.","view":"sleigh","put":[["p68","cream",-16,5,2]]},
+{"title":"The sides of the sleigh","text":"One long red brick along each side, right above the grey ones.","view":"sleigh","put":[["b16","red",-15,6,2],["b16","red",-15,6,7]]},
+{"title":"The backrest","text":"Stack two orange bricks between the red sides, at the left-hand end. Santa can lean on them.","view":"sleigh","put":[["b14d","orange",-15,6,3],["b14d","orange",-15,9,3]]},
+{"title":"Seat, sack and nose","text":"The dark red seat and the light brown sack go side by side, touching the backrest. The red slope goes in the middle at the front, pointing towards the honey shop.","view":"sleigh","put":[["b22","dark red",-14,6,3],["b22","light brown",-14,6,5],["sl22x","red",-11,6,4]]},
+{"title":"Toys in the sack","text":"Two little bricks on top of the sack. They're toys poking out!","view":"sleigh","put":[["b12","bright blue",-14,9,5],["b12","lime",-14,9,6]]},
 {"title":"The horse","text":"Your black horse stands in front of the sleigh, ready to pull it. The reindeer needed a rest!","view":"santa","put":[["horse","black",-7,1,4]]},
 {"title":"Tinsel the elf","text":"Tinsel stands on the snow. From the bottom up: dark blue boots, a lime jacket, a pale yellow face and a red hat. The face goes on the two studs at the back of the jacket.","view":"elves","put":[["b22","dark blue",-7,2,10],["sl22","lime",-7,5,10],["b12","pale yellow",-7,8,11],["b12","red",-7,11,11]]},
 {"title":"Emily the elf","text":"Emily stands beside Tinsel. She has bright pink boots, a light purple dress, a light brown face and a tall blue hat.","view":"elves","put":[["b22","bright pink",-3,2,10],["sl22","light purple",-3,5,10],["b12","light brown",-3,8,11],["hat","dark blue",-3,11,10]]},
@@ -271,7 +272,7 @@ const cam=new THREE.PerspectiveCamera(34,1,.5,200),R=new THREE.WebGLRenderer({an
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
 $('stage').prepend(R.domElement);
 const placed=[];
-S.forEach((s,i)=>s.put.forEach(([k,c,x,y,z])=>{const g=make(k,c);g.position.set(x-8,y*P,8-z);g.userData={step:i,y:y*P,x:g.position.x,z:g.position.z,off:s.aside||[0,0,0]};g.visible=false;scene.add(g);placed.push(g)}));
+S.forEach((s,i)=>s.put.forEach(([k,c,x,y,z])=>{const g=make(k,c);g.position.set(x-8,y*P,8-z);g.userData={step:i,y:y*P};g.visible=false;scene.add(g);placed.push(g)}));
 // Small pictures of each piece, drawn with the same models.
 const thumbs={};
 const TR=(()=>{const s=new THREE.Scene();s.background=new THREE.Color(0xffffff);s.add(new THREE.HemisphereLight(0xffffff,0xc8b890,.85));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(-4,8,6);s.add(l);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(228,162,false);r.outputEncoding=THREE.sRGBEncoding;return{s,r,c:new THREE.PerspectiveCamera(24,228/162,.1,200)}})();
@@ -285,7 +286,7 @@ const view={az:-.5,el:.5,r:36,t:new THREE.Vector3(0,2,0)};let goal=null,step=0,d
 const VIEWS={front:[-.5,.5],back:[Math.PI-.55,.62],high:[-.42,.72],pond:[Math.PI-.4,.74,.79,-3.2],
   // turn, tilt, zoom, then the point to look at: z and x
   cafe:[.42,.66,.86,0,15],join:[Math.PI+.25,.72,.72,-4,8],slide:[Math.PI-.25,.6,.72,-4,7],party:[-.3,.52,1.6,0,8],
-  santa:[-.3,.62,.92,0,-16],joinl:[-.25,.8,.62,5,-8],tree:[-.45,.5,.72,-3,-19],sleigh:[-.35,.62,.62,3,-19],bench:[-.35,.72,.6,8,-19],elves:[-.2,.45,.6,-2,-12.5],village:[-.22,.55,2.15,0,0]};
+  santa:[-.3,.62,.92,0,-16],joinl:[-.25,.8,.62,5,-8],tree:[-.45,.5,.72,-3,-19],sleigh:[-.35,.62,.62,3,-19],elves:[-.2,.45,.6,-2,-12.5],village:[-.22,.55,2.15,0,0]};
 // The build comes in parts: the shop, then the pond. Each has its own step count and piece list.
 const parts=[];S.forEach((s,i)=>{if(!i||s.part)parts.push({name:s.part||'',from:i,to:i});parts[parts.length-1].to=i});
 const partOf=i=>parts.find(p=>i<=p.to);
@@ -298,11 +299,9 @@ function tick(t){raf=0;const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;let
   if(goal){const k=1-Math.exp(-dt*6);view.az+=(goal.az-view.az)*k;view.el+=(goal.el-view.el)*k;view.r+=(goal.r-view.r)*k;view.t.y+=(goal.y-view.t.y)*k;view.t.z+=(goal.z-view.t.z)*k;view.t.x+=(goal.x-view.t.x)*k;if(Math.abs(goal.az-view.az)+Math.abs(goal.r-view.r)+Math.abs(goal.el-view.el)+Math.abs(goal.y-view.t.y)+Math.abs(goal.x-view.t.x)+Math.abs(goal.z-view.t.z)<.01)snap();else more=true}
   if(drop<1){drop=Math.min(1,drop+dt/1.15);more=true}
   place();draw();if(more)raf=requestAnimationFrame(tick)}
-// A step's pieces can be built to one side ("aside") and moved into place by the next step ("land").
-const isNew=d=>d.step===step||!!S[step].land&&d.step===step-1,away=d=>d.step===step?d.off:[0,0,0];
-function place(){const n=placed.filter(g=>isNew(g.userData)),N=n.length;n.forEach((g,i)=>{const q=Math.max(0,Math.min(1,(drop*(1+.25*(N-1))-.25*i)));g.position.y=g.userData.y+away(g.userData)[1]*P+5*Math.pow(1-(S[step].land?drop:q),3)})}
+function place(){const n=placed.filter(g=>g.userData.step===step),N=n.length;n.forEach((g,i)=>{const q=Math.max(0,Math.min(1,(drop*(1+.25*(N-1))-.25*i)));g.position.y=g.userData.y+5*Math.pow(1-q,3)})}
 function show(i,first){step=Math.max(0,Math.min(S.length-1,i));const s=S[step],p=partOf(step),end=step===S.length-1;
-  placed.forEach(g=>{const d=g.userData;const o=away(d);g.visible=d.step<=step;g.position.set(d.x+o[0],d.y+o[1]*P,d.z-o[2]);g.traverse(o=>{if(o.userData.edge)o.material=isNew(d)&&step?newMat:lineMat;if(o.userData.glow)o.visible=isNew(d)&&step>0})});
+  placed.forEach(g=>{const d=g.userData;g.visible=d.step<=step;g.position.y=d.y;g.traverse(o=>{if(o.userData.edge)o.material=d.step===step&&step?newMat:lineMat;if(o.userData.glow)o.visible=d.step===step&&step>0})});
   $('title').textContent=s.title;const n=step-p.from+1,N=p.to-p.from+1;$('count').textContent=(p.name?p.name+' step ':'Step ')+n+' of '+N;$('bar').firstElementChild.style.width=100*n/N+'%';$('text').textContent=s.text;
   $('parts').replaceChildren(...tally(s.put).map(p=>card(p,'div')));$('parts').scrollLeft=0;$('info').scrollTop=0;
   $('back').disabled=!step;$('next').textContent=end?'Start again':s.next||'Next';
