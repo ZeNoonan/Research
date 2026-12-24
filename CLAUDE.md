@@ -36,7 +36,7 @@ Research/
 ├── README.md                 # Repository readme
 ├── index.html                # Root landing page
 ├── .gitignore
-├── Lego/                     # Lego build for the user's daughter: piece list, options, 3D instructions to come (see below)
+├── Lego/                     # Lego build for the user's daughter: piece list, 3D step-by-step pages (see below)
 ├── TB/                       # Intercompany consolidation worked example: web page, CSVs, Python, workbook, independent check (see below)
 ├── VAR/                      # Brown's three VaR backtests on the NASDAQ: site and independent check (see below)
 ├── baseball_var/             # Project folder
@@ -207,10 +207,12 @@ Research/
   - recalculate `value_walkthrough.xlsx` (open and save it in Excel, or LibreOffice):
     openpyxl writes no values, and phone previews show only stored values.
   See `march_madness/README.md`.
-- **`Lego/`** — a Lego model for the user's daughter, from pieces they already own. Set up, nothing
-  designed yet. Order of work: the user's photos, then `pieces.csv`, then a few options (steps,
-  time, difficulty), then 3D step-by-step instructions for the one she picks. The repo is public:
-  **don't commit the photos**. See `Lego/README.md`.
+- **`Lego/`** — Lego builds for the user's daughter, from pieces they already own, listed in
+  `pieces.csv` (read off the user's photos). First build: `honey_shop/index.html`, 3D steps on
+  GitHub Pages (three.js 0.128.0 from jsDelivr); the design is the page's own `model` JSON. After
+  any change to it or `pieces.csv`, run `python3 Lego/honey_shop/check_design.py` (must end "all
+  checks passed") and again with `--self-test`; look at render changes in a browser. The repo is
+  public: **don't commit the photos**. See `Lego/README.md`.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -542,6 +544,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-24 - Lego: the honey shop
+- Documented the first build, where its design lives and its check
 
 ### 2026-12-24 - marbles: the grey arc's and orange swoop's channels
 - Noted that both run to the right of their middle ring, which kept two pillars apart

@@ -3,7 +3,24 @@
 Work out what Anna could build from the Lego already in the house, then give her
 step-by-step instructions in 3D for the one she picks.
 
-**Status: waiting for photos of the Lego.** Nothing has been designed yet.
+**First build: [the honey shop](https://zenoonan.github.io/Research/Lego/honey_shop/)**, 61 pieces
+in 27 steps, about an hour, easy to medium. The page works on a phone or tablet: one step at a
+time, the pieces for that step, and a model to turn round. It goes live when merged to the
+default branch.
+
+## The honey shop
+
+An open-backed shop on the green 16x16 base: orange door, two yellow windows, purple tiled roof
+with a beehive, a counter with a honey pot, and a garden with the honey sign.
+
+- `honey_shop/index.html` is the whole thing. The design (every piece, its place and its step) is
+  the JSON block with id `model`; there is no build step.
+- `honey_shop/check_design.py` reads the design off the page and checks it against `pieces.csv`:
+  no piece we don't have, no two in the same space, every piece clicked onto one below it and
+  not blocked from above, and room for the door to open. Run it after any change, then
+  `check_design.py --self-test`, which must catch every planted fault.
+- Sizes and colours come from the photo of the pieces on the floor. The foot of the honey sign,
+  and whether some 2x2s are bricks or plates, are the least certain. Nobody has built it yet.
 
 ## The plan
 
@@ -47,13 +64,7 @@ The photos are sent in the chat and are not kept here, because this repo is publ
 
 Models are designed from the `sure` and `likely` rows only.
 
-## The options
+## Other ideas
 
-To be filled in once the piece list is done.
-
-| Model | Pieces | Steps | Time | Difficulty | Pieces we're short of |
-|---|---|---|---|---|---|
-
-Steps, time and difficulty are estimates until a model is fully designed.
-**Difficulty** is easy (stacking bricks), medium (some small pieces or overhangs) or
-hard (moving parts, or building sideways).
+Ice palace, treehouse with a slide, dragon with a chain tail, castle with a drawbridge, marble
+maze, a toilet with a lid that lifts, a working crane, and a treasure box with a secret drawer.

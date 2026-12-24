@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anna's Honey Shop</title>
+<style>
+:root{--ink:#3a2a10;--honey:#f6b51e;--deep:#a85a00;--paper:#fff8e6;--line:#ecd9a8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;color:var(--ink);background:var(--paper);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #2467c9;outline-offset:2px}
+header{padding:calc(8px + env(safe-area-inset-top)) 16px 6px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+h1{font-size:21px;margin:0;line-height:1.2}
+#count{font-weight:700;color:var(--deep);white-space:nowrap}
+#bar{height:7px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}
+#bar i{display:block;height:100%;background:var(--honey);border-radius:9px;transition:width .3s}
+#stage{flex:1;min-height:0;position:relative;background:#dff0f7}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.tools{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:center;gap:8px}
+.tools button{background:#fffffff0;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;font-weight:600;font-size:14px}
+#where{position:absolute;left:12px;bottom:8px;font-size:13px;font-weight:600;background:#ffffffd9;padding:3px 9px;border-radius:9px}
+#info{padding:10px 16px 4px;max-height:42dvh;overflow:auto}
+#text{margin:0 0 8px;font-size:17px;line-height:1.35}
+#parts{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.part{flex:0 0 auto;width:92px;text-align:center;font-size:12.5px;line-height:1.2;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 4px 6px}
+.part img{width:76px;height:54px;object-fit:contain;display:block;margin:0 auto}
+.part b{font-size:16px;color:var(--deep)}
+nav{display:flex;gap:10px;padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-height:52px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:18px}
+nav #next{flex:2;background:var(--honey);border-color:var(--honey)}
+nav button:disabled{opacity:.4}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:88dvh;color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#3a2a1088}
+.dh{position:sticky;top:0;background:var(--paper);padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:1}
+.dh h2{margin:0;font-size:20px}.dh button{min-height:44px;border-radius:12px;border:0;background:var(--honey);font-weight:700;padding:0 16px}
+.db{padding:0 16px 18px}.db p{margin:4px 0 12px;line-height:1.4}
+#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#all .part{width:auto;cursor:pointer}#all .part.got{background:#dff3cf;border-color:#7dba55}
+@media(min-width:800px) and (min-height:500px){body{display:grid;grid-template:auto 1fr auto/1fr 380px}header{grid-column:1/3}#stage{grid-row:2/4}#info{max-height:none}#parts{flex-wrap:wrap}}
+@media(max-height:480px) and (orientation:landscape){body{display:grid;grid-template:auto 1fr auto/1fr 300px}header{grid-column:2}#stage{grid-column:1;grid-row:1/4}#info{max-height:none;grid-column:2}nav{grid-column:2}}
+</style>
+</head>
+<body>
+<header>
+  <div class="row"><h1 id="title">Anna's Honey Shop</h1><span id="count"></span></div>
+  <div id="bar"><i></i></div>
+</header>
+<div id="stage">
+  <div class="tools"><button id="again">Show again</button><button id="turn">Other side</button><button id="list">All pieces</button></div>
+  <div id="where"></div>
+</div>
+<div id="info"><p id="text" aria-live="polite"></p><div id="parts"></div></div>
+<nav><button id="back">Back</button><button id="next">Next</button></nav>
+<dialog id="dlg"><div class="dh"><h2>Find these pieces first</h2><button id="close">Done</button></div>
+<div class="db"><p>Tap each one when you've found it. A brick is about 1 cm tall. A plate is flat, a third as tall. If a colour is missing, any colour in the same size works.</p><p>In the steps, new pieces have a pink outline. Drag to turn the shop, pinch to zoom.</p><div id="all"></div></div></dialog>
+
+<!-- The whole design. Position is [x, y, z]: x studs from the left, y in plates up from the table
+     (a brick is 3), z studs from the front. Size is [wide, tall, deep] in the same units. -->
+<script type="application/json" id="model">
+{"kinds":{
+"base":{"name":"base 16x16","size":[16,1,16]},
+"b24":{"name":"brick 2x4","size":[4,3,2]},
+"b24d":{"name":"brick 2x4","size":[2,3,4]},
+"b26d":{"name":"brick 2x6","size":[2,3,6]},
+"b28":{"name":"brick 2x8","size":[8,3,2]},
+"b22":{"name":"brick 2x2","size":[2,3,2]},
+"p614":{"name":"plate 6x14","size":[14,1,6]},
+"p26d":{"name":"plate 2x6","size":[2,1,6]},
+"slope":{"name":"roof slope 3x4","size":[4,3,3]},
+"door":{"name":"door with frame 1x4x6","size":[4,18,1]},
+"window":{"name":"window with shutters 1x4x3","size":[4,9,1]},
+"fence":{"name":"fence 1x4x2","size":[4,6,1]},
+"sign":{"name":"honey sign on a pole","size":[2,16,2]},
+"dome":{"name":"dome 2x2","size":[2,4,2]},
+"cone":{"name":"cone 1x1","size":[1,3,1]},
+"crate":{"name":"crate 3x4","size":[4,5,3]},
+"leaf":{"name":"small leaves 1x1","size":[1,2,1]}},
+"steps":[
+{"title":"The garden","text":"Put the big green base on the table. This is the ground for the whole shop.","put":[["base","green",0,0,0]]},
+{"title":"Start the front","text":"Leave 5 rows of studs at the front for the garden. Put one dark yellow brick 2 studs in from the left edge, and one 2 studs in from the right edge. The gap in the middle is for the door.","put":[["b24","dark yellow",2,1,5],["b24","dark yellow",10,1,5]]},
+{"title":"Start the sides","text":"Put a green 2x4 at each end, pointing towards the back. Then a green 2x2 behind each one.","put":[["b24d","green",0,1,5],["b24d","green",14,1,5],["b22","green",0,1,9],["b22","green",14,1,9]]},
+{"title":"Second row, front","text":"These bricks go over the joins, like in a real wall. That's what makes it strong.","put":[["b24","dark yellow",0,4,5],["b24","dark yellow",12,4,5],["b22","yellow",4,4,5],["b22","yellow",10,4,5]]},
+{"title":"Second row, sides","text":"One lime 2x4 on each side.","put":[["b24d","lime",0,4,7],["b24d","lime",14,4,7]]},
+{"title":"The door","text":"Push the door down into the gap, right at the front edge of the wall.","put":[["door","orange",6,1,5]]},
+{"title":"Two windows","text":"If one window has a flat brown piece on top, take it off first. Then put a window on each side of the door, along the front edge.","put":[["window","yellow",2,7,5],["window","yellow",10,7,5]]},
+{"title":"Blue row","text":"A dark blue 2x4 on each side, then a sky blue 2x2 behind it.","put":[["b24d","dark blue",0,7,5],["b24d","dark blue",14,7,5],["b22","sky blue",0,7,9],["b22","sky blue",14,7,9]]},
+{"title":"The counter","text":"Turn the shop around so you're looking in from the back. Stack these two bricks on the left, touching the wall and level with its end.","view":"back","put":[["b24","dark green",10,1,9],["b24","light purple",10,4,9]]},
+{"title":"The honey pot","text":"Put the orange brick on the counter. The clear dome is its lid.","view":"back","put":[["b22","orange",10,7,9],["dome","clear",10,10,9]]},
+{"title":"Dark red row","text":"One long 2x6 brick on each side.","put":[["b26d","dark red",0,10,5],["b26d","dark red",14,10,5]]},
+{"title":"Pink row","text":"A pink 2x4 on each side, then a bright pink 2x2 behind it. The sides are now as tall as the windows.","put":[["b24d","pink",0,13,5],["b24d","pink",14,13,5],["b22","bright pink",0,13,9],["b22","bright pink",14,13,9]]},
+{"title":"Over the windows","text":"The red bricks sit on the wall and on top of the windows, to hold them in place.","put":[["b24","red",0,16,5],["b24","red",12,16,5],["b22","red",4,16,5],["b22","red",10,16,5]]},
+{"title":"Purple row","text":"One dark purple 2x4 on each side.","put":[["b24d","dark purple",0,16,7],["b24d","dark purple",14,16,7]]},
+{"title":"The long red brick","text":"This is the longest brick. It goes across the top of the door and joins the two halves of the shop.","put":[["b28","red",4,19,5]]},
+{"title":"Finish the front","text":"A red 2x2 at each end of the long brick, then a bright blue 2x4 on each side.","put":[["b22","red",2,19,5],["b22","red",12,19,5],["b24d","bright blue",0,19,5],["b24d","bright blue",14,19,5]]},
+{"title":"Last wall bricks","text":"One lime 2x2 at the back of each side. The walls are done!","put":[["b22","lime",0,19,9],["b22","lime",14,19,9]]},
+{"title":"Flat roof","text":"Line the big cream plate up with the left side. The lime plate fills the space on the right. Press down hard all along the walls.","put":[["p614","cream",0,22,5],["p26d","lime",14,22,5]]},
+{"title":"Roof tiles, left","text":"The sloping side faces the front.","put":[["slope","purple",0,23,5],["slope","purple",4,23,5]]},
+{"title":"Roof tiles, right","text":"Two more. The last one also holds the cream and lime plates together.","put":[["slope","purple",8,23,5],["slope","purple",12,23,5]]},
+{"title":"The beehive","text":"Every honey shop needs bees. Stack these on the roof behind the tiles, in the middle.","view":"high","put":[["b24","cream",6,23,8],["b24","yellow",6,26,8]]},
+{"title":"Top of the hive","text":"Put the yellow 2x2 in the middle and the little orange cone on one of its studs.","view":"high","put":[["b22","yellow",7,29,8],["cone","clear orange",7,32,8]]},
+{"title":"Garden fence","text":"One curly white fence in each front corner. Leave the middle open so customers can get in.","put":[["fence","white",0,1,0],["fence","white",12,1,0]]},
+{"title":"The honey sign","text":"Stand the sign on the left, behind the fence, with the honey jar facing out.","put":[["sign","white",2,1,2]]},
+{"title":"The honey crate","text":"Put the crate under the right-hand window. Fill it with any little yellow or orange bits you can find.","put":[["crate","light brown",11,1,2]]},
+{"title":"Something green","text":"Two little plants in the garden and two on the roof.","put":[["leaf","lime",0,1,3],["leaf","lime",5,1,1],["leaf","lime",1,23,9],["leaf","lime",14,23,9]]},
+{"title":"Open for business!","text":"Now it's your turn. Pick a shopkeeper, plant the big green leaves behind the shop, and add anything else you like. What does the honey cost?","put":[]}
+]}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+'use strict';
+const M=JSON.parse(document.getElementById('model').textContent),K=M.kinds,S=M.steps,P=.4,$=id=>document.getElementById(id);
+const COL={'green':0x2f9e4f,'dark yellow':0xf7ac14,'yellow':0xfbdc3a,'lime':0x9bcb3c,'dark blue':0x1f56c4,'bright blue':0x3b98ea,'sky blue':0x55c3ea,'dark red':0x7c1d24,'red':0xd42027,'pink':0xf0a8d4,'bright pink':0xcf57b4,'dark purple':0x46309b,'light purple':0x9a72cf,'purple':0x8f63cc,'dark green':0x1d4a47,'orange':0xf27d1e,'cream':0xeee0b4,'white':0xf6f6f2,'light brown':0xb9794f,'clear':0xd8f0fa,'clear orange':0xff7a1a};
+if(!window.THREE){$('text').textContent='The 3D part could not load. Check the internet connection, then reload the page.';throw new Error('three.js missing')}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mats={};
+function mat(c,o){const k=c+(o||'');return mats[k]||(mats[k]=new THREE.MeshStandardMaterial({color:new THREE.Color(COL[c]).convertSRGBToLinear(),roughness:.45,metalness:0,transparent:!!o,opacity:o||1,depthWrite:!o}))}
+const lineMat=new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.28}),newMat=new THREE.LineBasicMaterial({color:0xe6006f}),glow=new THREE.MeshBasicMaterial({color:0xe6006f,side:THREE.BackSide});
+const studG=new THREE.CylinderGeometry(.3,.3,.18,16);
+const signTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#b81f86';g.fillRect(0,0,128,128);g.fillStyle='#fff';g.fillRect(36,22,56,14);g.fillStyle='#ffc21f';g.beginPath();g.moveTo(34,40);g.lineTo(94,40);g.quadraticCurveTo(108,72,94,108);g.lineTo(34,108);g.quadraticCurveTo(20,72,34,40);g.fill();g.fillStyle='#fff';g.fillRect(36,60,56,28);g.fillStyle='#b81f86';g.font='bold 24px sans-serif';g.textAlign='center';g.fillText('bee',64,82);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+// Every piece is built in its own box: x 0..w, y 0..h, front at z = 0 and going back to -d.
+function make(kind,col){
+  const g=new THREE.Group(),[w,hp,d]=K[kind].size,h=hp*P,e=.02;
+  const box=(x,y,z,a,b,c,m,edge=true)=>{const q=new THREE.BoxGeometry(a,b,c),o=new THREE.Mesh(q,m);o.position.set(x+a/2,y+b/2,-(z+c/2));o.castShadow=o.receiveShadow=!m.transparent;g.add(o);if(edge){const l=new THREE.LineSegments(new THREE.EdgesGeometry(q),lineMat);l.position.copy(o.position);l.userData.edge=1;g.add(l)}return o};
+  const studs=(x0,z0,nx,nz,y,m)=>{const s=new THREE.InstancedMesh(studG,m,nx*nz),t=new THREE.Matrix4();let i=0;for(let a=0;a<nx;a++)for(let b=0;b<nz;b++)s.setMatrixAt(i++,t.makeTranslation(x0+a+.5,y+.09,-(z0+b+.5)));s.castShadow=nx*nz<100;s.receiveShadow=true;g.add(s)};
+  const cyl=(x,y,z,r1,r2,b,m,n=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,b,n),m);o.position.set(x,y+b/2,-z);o.castShadow=!m.transparent;g.add(o);return o};
+  const m=mat(col);
+  if(kind==='slope'){
+    const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(d-e,0);s.lineTo(d-e,h);s.lineTo(d-1,h);s.lineTo(0,.2);s.lineTo(0,0);
+    const q=new THREE.ExtrudeGeometry(s,{depth:w-2*e,bevelEnabled:false});q.rotateY(Math.PI/2);
+    const o=new THREE.Mesh(q,m);o.position.set(e,0,0);o.castShadow=o.receiveShadow=true;g.add(o);
+    const l=new THREE.LineSegments(new THREE.EdgesGeometry(q),lineMat);l.position.copy(o.position);l.userData.edge=1;g.add(l);studs(0,d-1,w,1,h,m);
+  }else if(kind==='door'||kind==='window'){
+    const f=mat(kind==='door'?'white':'yellow'),n=mat(kind==='door'?'orange':'white'),t=.28;
+    box(e,0,e,t,h,1-2*e,f);box(w-t-e,0,e,t,h,1-2*e,f);box(t+e,0,e,w-2*t-2*e,.2,1-2*e,f);box(t+e,h-.22,e,w-2*t-2*e,.22,1-2*e,f);studs(0,0,w,1,h,f);
+    const pane=(x,y,a,b)=>{const r=.17;box(x,y,.1,r,b,.2,n,false);box(x+a-r,y,.1,r,b,.2,n,false);box(x,y,.1,a,r,.2,n,false);box(x,y+b-r,.1,a,r,.2,n,false);box(x,y+b/2-r/2,.1,a,r,.2,n,false)};
+    if(kind==='window'){pane(.32,.22,1.66,h-.46);pane(2.02,.22,1.66,h-.46)}
+    else{box(.32,.24,.1,3.36,3.9,.2,n);pane(.32,4.1,1.7,h-4.36);pane(1.98,4.1,1.7,h-4.36);const k=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),n);k.position.set(3.25,3.3,.12);g.add(k)}
+  }else if(kind==='fence'){
+    box(e,0,e,w-2*e,.3,1-2*e,m);box(e,h-.3,e,w-2*e,.3,1-2*e,m);box(e,.3,.2,.25,h-.6,.6,m);box(w-.25-e,.3,.2,.25,h-.6,.6,m);studs(0,0,w,1,h,m);
+    const r=new THREE.Mesh(new THREE.TorusGeometry(1.05,.11,8,24,Math.PI),m);r.position.set(2,.35,-.5);g.add(r);
+    for(const x of[.75,3.25]){const c=new THREE.Mesh(new THREE.TorusGeometry(.34,.09,8,18),m);c.position.set(x,1.65,-.5);g.add(c)}
+  }else if(kind==='sign'){
+    box(.05,0,.05,1.9,.35,1.9,m);cyl(1,.35,1,.17,.17,h-.9,m);cyl(1,h-.75,1,.42,.42,.3,mat('yellow'));cyl(1,h-.45,1,.42,.42,.45,m);
+    const t=new THREE.MeshStandardMaterial({map:signTex,roughness:.5}),b=new THREE.Mesh(new THREE.BoxGeometry(2,2,.16),[m,m,m,m,t,t]);b.position.set(2.15,4,-1);b.castShadow=true;g.add(b);
+    const l=new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry),lineMat);l.position.copy(b.position);l.userData.edge=1;g.add(l);
+  }else if(kind==='dome'){
+    const c=mat('clear',.42);cyl(1,0,1,.94,.94,.7,c,28);const s=new THREE.Mesh(new THREE.SphereGeometry(.94,24,12,0,7,0,Math.PI/2),c);s.position.set(1,.7,-1);s.scale.y=.75;g.add(s);cyl(1,1.38,1,.28,.28,.2,c);
+  }else if(kind==='cone'){const c=mat('clear orange',.85);cyl(.5,0,.5,.45,.45,.3,c);cyl(.5,.3,.5,.27,.44,h-.3,c);
+  }else if(kind==='crate'){
+    box(e,0,e,w-2*e,.35,d-2*e,m);box(e,.35,e,w-2*e,h-.35,.25,m);box(e,.35,d-.25-e,w-2*e,h-.35,.25,m);box(e,.35,.27,.25,h-.35,d-.54,m);box(w-.25-e,.35,.27,.25,h-.35,d-.54,m);
+  }else if(kind==='leaf'){
+    cyl(.5,0,.5,.3,.3,.45,m,14);for(let i=0;i<3;i++){const a=i*2.094+.5,o=new THREE.Mesh(new THREE.SphereGeometry(.42,12,8),m);o.scale.set(1,.22,.55);o.rotation.set(0,-a,.35);o.position.set(.5+Math.cos(a)*.42,.5,-.5+Math.sin(a)*.42);o.castShadow=true;g.add(o)}cyl(.5,.5,.5,.2,.2,.25,m,14);
+  }else{box(e,0,e,w-2*e,h,d-2*e,m);studs(0,0,w,d,h,m);const o=new THREE.Mesh(new THREE.BoxGeometry(w+.14,h+.14,d+.14),glow);o.position.set(w/2,h/2,-d/2);o.visible=false;o.userData.glow=1;g.add(o)}
+  return g;
+}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdff0f7);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb9a988,.72));
+const sun=new THREE.DirectionalLight(0xfff3dc,.68);sun.position.set(-11,24,17);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-15,right:15,top:17,bottom:-13,near:1,far:60});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,.25);fill.position.set(10,8,-18);scene.add(fill);
+const table=new THREE.Mesh(new THREE.CircleGeometry(60,40),new THREE.MeshStandardMaterial({color:new THREE.Color(0xe6cf9f).convertSRGBToLinear(),roughness:1}));table.rotation.x=-Math.PI/2;table.position.y=-.01;table.receiveShadow=true;scene.add(table);
+const cam=new THREE.PerspectiveCamera(34,1,.5,200),R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
+$('stage').prepend(R.domElement);
+const placed=[];
+S.forEach((s,i)=>s.put.forEach(([k,c,x,y,z])=>{const g=make(k,c);g.position.set(x-8,y*P,8-z);g.userData={step:i,y:y*P};g.visible=false;scene.add(g);placed.push(g)}));
+// Small pictures of each piece, drawn with the same models.
+const thumbs={};
+const TR=(()=>{const s=new THREE.Scene();s.background=new THREE.Color(0xffffff);s.add(new THREE.HemisphereLight(0xffffff,0xc8b890,.85));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(-4,8,6);s.add(l);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(228,162,false);r.outputEncoding=THREE.sRGBEncoding;return{s,r,c:new THREE.PerspectiveCamera(24,228/162,.1,200)}})();
+const turned={b24d:'b24',b26d:'b26d'};
+function thumb(k,c){k=turned[k]||k;const id=k+c;if(thumbs[id])return thumbs[id];const g=make(k,c),b=new THREE.Box3().setFromObject(g),o=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;TR.s.add(g);const D=r/Math.sin(12*Math.PI/180)*.98,u=new THREE.Vector3(.55,.75,1).normalize();TR.c.position.copy(o).addScaledVector(u,D);TR.c.lookAt(o);TR.r.render(TR.s,TR.c);TR.s.remove(g);return thumbs[id]=TR.r.domElement.toDataURL()}
+function tally(put){const m=new Map();put.forEach(([k,c])=>{const id=K[k].name+'|'+c;m.has(id)?m.get(id).n++:m.set(id,{k,c,n:1})});return[...m.values()]}
+const nice=n=>n.replace(/(\d)x(?=\d)/g,'$1×');
+function card(p,tag){const e=document.createElement(tag);e.className='part';const i=new Image();i.src=thumb(p.k,p.c);i.alt='';const b=document.createElement('b');b.textContent=p.n+'×';e.append(i,b,document.createElement('br'),(/sign|door|window/.test(p.k)?'':p.c+' ')+nice(K[p.k].name));return e}
+
+const view={az:-.5,el:.5,r:36,t:new THREE.Vector3(0,2,0)};let goal=null,step=0,drop=1,raf=0,last=0;
+const VIEWS={front:[-.5,.5],back:[Math.PI-.55,.62],high:[-.42,.72]};
+function fit(top){const a=cam.aspect,half=Math.tan(17*Math.PI/180);return Math.max(12.6/(half*Math.min(a,1.6)),(9.5+top*.5)/half)*.97}
+function aim(name){const v=VIEWS[name||'front'];let top=1;placed.forEach(g=>{if(g.userData.step<=step)top=Math.max(top,g.userData.y+1.2)});let az=v[0];while(az-view.az>Math.PI)az-=2*Math.PI;while(az-view.az<-Math.PI)az+=2*Math.PI;goal={az,el:v[1],r:fit(top),y:Math.max(.5,top*.42)};if(reduce)snap()}
+function snap(){if(goal){view.az=goal.az;view.el=goal.el;view.r=goal.r;view.t.set(0,goal.y,0);goal=null}}
+function wake(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
+function draw(){const c=Math.cos(view.el);cam.position.set(view.t.x+view.r*Math.sin(view.az)*c,view.t.y+view.r*Math.sin(view.el),view.t.z+view.r*Math.cos(view.az)*c);cam.lookAt(view.t);R.render(scene,cam);const a=Math.cos(view.az);$('where').textContent=a>.45?'Front':a<-.45?'Back':'Side'}
+function tick(t){raf=0;const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;let more=false;
+  if(goal){const k=1-Math.exp(-dt*6);view.az+=(goal.az-view.az)*k;view.el+=(goal.el-view.el)*k;view.r+=(goal.r-view.r)*k;view.t.y+=(goal.y-view.t.y)*k;if(Math.abs(goal.az-view.az)+Math.abs(goal.r-view.r)+Math.abs(goal.el-view.el)+Math.abs(goal.y-view.t.y)<.01)snap();else more=true}
+  if(drop<1){drop=Math.min(1,drop+dt/1.15);more=true}
+  place();draw();if(more)raf=requestAnimationFrame(tick)}
+function place(){const n=placed.filter(g=>g.userData.step===step),N=n.length;n.forEach((g,i)=>{const q=Math.max(0,Math.min(1,(drop*(1+.25*(N-1))-.25*i)));g.position.y=g.userData.y+5*Math.pow(1-q,3)})}
+function show(i,first){step=Math.max(0,Math.min(S.length-1,i));const s=S[step],end=step===S.length-1;
+  placed.forEach(g=>{const d=g.userData;g.visible=d.step<=step;g.position.y=d.y;g.traverse(o=>{if(o.userData.edge)o.material=d.step===step&&step?newMat:lineMat;if(o.userData.glow)o.visible=d.step===step&&step>0})});
+  $('title').textContent=s.title;$('count').textContent='Step '+(step+1)+' of '+S.length;$('bar').firstElementChild.style.width=100*(step+1)/S.length+'%';$('text').textContent=s.text;
+  $('parts').replaceChildren(...tally(s.put).map(p=>card(p,'div')));$('parts').scrollLeft=0;$('info').scrollTop=0;
+  $('back').disabled=!step;$('next').textContent=end?'Start again':'Next';
+  try{localStorage.setItem('lego-honey-step',step)}catch(e){}
+  size();aim(s.view);if(first)snap();drop=reduce?1:0;wake()}
+let sw=0,sh=0;function size(){const e=$('stage'),w=e.clientWidth,h=e.clientHeight;if(!w||!h||(w===sw&&h===sh))return;sw=w;sh=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(()=>{const w=sw,h=sh;size();if(sw!==w||sh!==h){aim(S[step].view);snap();draw()}}).observe($('stage'));
+$('next').onclick=()=>show(step===S.length-1?0:step+1);$('back').onclick=()=>show(step-1);
+$('again').onclick=()=>{aim(S[step].view);drop=reduce?1:0;wake()};
+$('turn').onclick=()=>{goal={az:view.az+Math.PI,el:view.el,r:view.r,y:view.t.y};if(reduce)snap();wake()};
+addEventListener('keydown',e=>{if($('dlg').open)return;if(e.key==='ArrowRight'&&step<S.length-1)show(step+1);if(e.key==='ArrowLeft'&&step)show(step-1)});
+const pts=new Map(),cv=R.domElement;let pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);goal=null;pinch=0});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
+  if(pts.size===1){view.az-=dx*.009;view.el=Math.max(.05,Math.min(1.5,view.el+dy*.007))}
+  else{const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d}wake()});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{pts.delete(e.pointerId);pinch=0});
+function zoom(k){view.r=Math.max(10,Math.min(80,view.r*k))}
+cv.addEventListener('wheel',e=>{e.preventDefault();goal=null;zoom(Math.exp(e.deltaY*.001));wake()},{passive:false});
+let got={};try{got=JSON.parse(localStorage.getItem('lego-honey-got'))||{}}catch(e){}
+function list(){if(!$('all').children.length)$('all').append(...tally(S.flatMap(s=>s.put)).map(p=>{const e=card(p,'button'),id=K[p.k].name+'|'+p.c,set=()=>{e.classList.toggle('got',!!got[id]);e.setAttribute('aria-pressed',!!got[id])};set();e.onclick=()=>{got[id]=!got[id];set();try{localStorage.setItem('lego-honey-got',JSON.stringify(got))}catch(x){}};return e}));$('dlg').showModal()}
+$('list').onclick=list;$('close').onclick=()=>$('dlg').close();
+let saved=0;try{saved=+localStorage.getItem('lego-honey-step')||0}catch(e){}
+show(saved,true);if(!saved&&!Object.keys(got).length)list();
+</script>
+</body>
+</html>
