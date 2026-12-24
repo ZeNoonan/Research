@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-22
+**Last Updated**: 2026-12-23
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -156,8 +156,17 @@ Research/
   4, 5, 6, 9, 10 / 4, 5 / 4, 6, 9, 10 to fail.
   See `TB/README.md`.
 - **`marbles/`** — "the long way down", a build for the Smyths Electronic Marble Run (310
-  pieces) without its motor lift, on the user's small kids' table: 41 of the 42 tracks, built in
-  seven stages from the table up, each ending with marble tests. `design.py` holds the layout and
+  pieces) without its motor lift, on the user's small kids' table: all 41 tracks in the user's
+  photos of their set, built in seven stages from the table up, each ending with marble tests.
+  Pieces are named and coloured as the photos show them; `NOT_IN_PHOTOS` in `design.py` lists
+  the four manual pieces the photos don't show, which the run must not use. Every track has
+  both rings at one level except the grey arc and the blue dish, whose end ring and spout ring
+  stand a level up (`RAISED_START`; the test's `RAISED`): the step comes last on its middle
+  ring's level. The yellow block fills 2 levels. Both facts came from the user's half-built
+  run: ask for photos of their build when a step seems not to fit, and re-plan from what is
+  built. Ticks on the page are keyed by track id and kept only for the layout they were made
+  on (a fingerprint in `build_site.py`), so a re-plan clears them, saying so.
+  `design.py` holds the layout and
   checks its rules (stacking, neighbouring pillars, clearance from piece sizes estimated off the
   manual's drawings, every route ending in a catch dish, each stage's tests covering what it
   adds); `build_site.py` writes the GitHub Pages `index.html` from `template.html`, then runs
@@ -524,6 +533,16 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-23 - marbles: re-planned from the user's half-built run
+- Noted the blue dish's raised spout ring and the yellow block's two levels, from the user's build
+- Noted that the page's ticks are kept only for the layout they were made on
+
+### 2026-12-23 - marbles: the grey arc's raised end ring
+- Noted that the grey arc's end ring stands a level above its middle ring, in both the design and the test
+
+### 2026-12-23 - marbles: rebuilt from the user's photos of the pieces
+- Noted that the pieces follow the user's photos, and the four manual pieces the run must not use
 
 ### 2026-12-22 - Add Lego/
 - Documented the new folder, its order of work and that the photos stay out of the repo

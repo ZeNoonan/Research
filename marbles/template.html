@@ -157,8 +157,17 @@ footer { margin-top: 30px; color: var(--muted); font-size: 14px; }
     });
   }
 
-  // Ticks: every step and every test can be ticked off, and the page remembers them.
+  // Ticks: every step and every test can be ticked off, and the page remembers them, for the
+  // layout they were made on only: a new layout reuses the track ids its ticks are keyed by.
   var boxes = Array.prototype.slice.call(document.querySelectorAll("input[data-tick]"));
+  var planEl = document.getElementById("ticks"), plan = planEl ? planEl.getAttribute("data-plan") : "";
+  if (state.plan !== plan) {
+    var had = state.ticks && Object.keys(state.ticks).some(function (k) { return state.ticks[k]; });
+    state.ticks = {};
+    state.plan = plan;
+    save();
+    if (had && document.getElementById("ticks-cleared")) { document.getElementById("ticks-cleared").hidden = false; }
+  }
   function update() {
     var meters = document.querySelectorAll("[data-progress]");
     for (var i = 0; i < meters.length; i++) {
