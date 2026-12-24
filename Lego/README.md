@@ -9,7 +9,9 @@ in 27 steps, about an hour, easy to medium. Built with the real bricks on 24 Dec
 11 pieces in 7 more steps. Then
 [the restaurant](https://zenoonan.github.io/Research/Lego/honey_shop/#restaurant) on a second base
 beside it, 17 pieces in 10 steps, and
-[the water slide](https://zenoonan.github.io/Research/Lego/honey_shop/#slide), 8 pieces in 6 steps. The page works on a phone or tablet: one step at a
+[the water slide](https://zenoonan.github.io/Research/Lego/honey_shop/#slide), 8 pieces in 6 steps. Last,
+[Santa's landing pad](https://zenoonan.github.io/Research/Lego/honey_shop/#santa) on a third base:
+a sleigh that lifts off, a tree, a horse and two elves, 36 pieces in 17 steps. The page works on a phone or tablet: one step at a
 time, the pieces for that step, and a model to turn round. It goes live when merged to the
 default branch.
 

@@ -13,10 +13,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PAGE = (HERE / "index.html").read_text(encoding="utf-8")
 MODEL = json.loads(re.search(r'id="model">(.*?)</script>', PAGE, re.S).group(1))
-NO_STUDS = {"dome", "cone", "crate", "leaf", "sign", "flower", "umbrella", "ladder"}
+NO_STUDS = {"dome", "cone", "crate", "leaf", "sign", "flower", "umbrella", "ladder", "pad", "hat", "horse"}
 
 
 RESTAURANT = next(i for i, s in enumerate(MODEL["steps"], 1) if s.get("part") == "Restaurant")
+
+
+SANTA = next(i for i, s in enumerate(MODEL["steps"], 1) if s.get("part") == "Santa")
 
 
 def pieces_we_have():
@@ -32,6 +35,14 @@ def top_studs(p):
         return set()
     x, y, z = p["at"]
     w, h, d = p["size"]
+    if p["kind"] in ("round66", "snow"):       # round edges: the corner studs are missing (snow is square at the back)
+        c = w / 2
+        return {(x + a, z + b) for a in range(w) for b in range(d)
+                if ((a + .5 - c) ** 2 + (b + .5 - c if p["kind"] == "round66" else min(0, b + .5 - c)) ** 2) ** .5 < c - .15}
+    if p["kind"] == "sl22":                    # one row at the back
+        return {(a, z + 1) for a in (x, x + 1)}
+    if p["kind"] == "sl22x":                   # slopes to the right: one row on the left
+        return {(x, b) for b in (z, z + 1)}
     rows = [z + d - 1] if p["kind"] == "slope" else range(z, z + d)   # a slope has one row, at the back
     return {(a, b) for a in range(x, x + w) for b in rows}
 
@@ -54,7 +65,7 @@ def check(model, have):
             used[k["name"], colour] += 1
             if used[k["name"], colour] > have[k["name"], colour]:
                 bad.append(f"{p['label']}: we only have {have[k['name'], colour]}")
-            if at[0] < 0 or at[2] < 0 or at[0] + p["size"][0] > (32 if n >= RESTAURANT else 16) or at[2] + p["size"][2] > 16:
+            if at[0] < (-16 if n >= SANTA else 0) or at[2] < 0 or at[0] + p["size"][0] > (32 if n >= RESTAURANT else 16) or at[2] + p["size"][2] > 16:
                 bad.append(f"{p['label']}: off the base")
             for q in placed:
                 if all(at[i] < q["at"][i] + q["size"][i] and q["at"][i] < at[i] + p["size"][i] for i in range(3)):
@@ -62,7 +73,9 @@ def check(model, have):
                 # it has to be pushed down from above, so nothing may already be over it
                 if q["at"][1] >= at[1] + p["size"][1] and under(p) & under(q):
                     bad.append(f"{p['label']}: blocked from above by {q['label']}")
-            if at[1] > 0 and not any(q["at"][1] + q["size"][1] == at[1] and under(p) & top_studs(q) for q in placed):
+            # a "loose" step may also stand on something smooth: the sleigh on its landing pad
+            if at[1] > 0 and not any(q["at"][1] + q["size"][1] == at[1]
+                                     and under(p) & (under(q) if step.get("loose") else top_studs(q)) for q in placed):
                 bad.append(f"{p['label']}: nothing to click onto")
             placed.append(p)
     door = next(p for p in placed if p["kind"] == "door")
@@ -132,6 +145,9 @@ def self_test(have):
         fault("the counter added after the roof", lambda m: m["steps"].insert(20, m["steps"].pop(8))),
         fault("the duck in the way of the slide", lambda m: move(m, 31, 0, [8, 2, 14])),
         fault("a tower too short to clear the rock", lambda m: (s(m, 47).clear(), move(m, 48, 0, [14, 7, 14]))),
+        fault("a face on the smooth part of an elf's jacket", lambda m: move(m, 64, 2, [-7, 8, 10])),
+        fault("a sleigh hanging in the air", lambda m: move(m, 59, 0, [-15, 4, 3])),
+        fault("a tree branch off the trunk", lambda m: move(m, 55, 1, [-10, 4, 10])),
         fault("a size that doesn't match its name", lambda m: m["kinds"]["b24"].__setitem__("size", [3, 3, 2])),
     ]
     return all(ok)
