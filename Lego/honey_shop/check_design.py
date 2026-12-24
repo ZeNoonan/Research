@@ -145,7 +145,7 @@ def self_test(have):
         fault("the counter added after the roof", lambda m: m["steps"].insert(20, m["steps"].pop(8))),
         fault("the duck in the way of the slide", lambda m: move(m, 31, 0, [8, 2, 14])),
         fault("a tower too short to clear the rock", lambda m: (s(m, 47).clear(), move(m, 48, 0, [14, 7, 14]))),
-        fault("a face on the smooth part of an elf's jacket", lambda m: move(m, 64, 2, [-7, 8, 10])),
+        fault("a face on the smooth part of an elf's jacket", lambda m: move(m, 65, 2, [-7, 8, 10])),
         fault("a sleigh hanging in the air", lambda m: move(m, 59, 0, [-15, 4, 3])),
         fault("a tree branch off the trunk", lambda m: move(m, 55, 1, [-10, 4, 10])),
         fault("a size that doesn't match its name", lambda m: m["kinds"]["b24"].__setitem__("size", [3, 3, 2])),

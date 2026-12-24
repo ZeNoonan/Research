@@ -162,7 +162,8 @@ dialog::backdrop{background:#3a2a1088}
 {"title":"More branches","text":"Stack the lime brick in the middle, then the green 4x4 plate on top.","view":"tree","put":[["b23","lime",-13,5,12],["p44","green",-14,8,11]]},
 {"title":"The star","text":"One more brick, then the yellow flower is the star on top!","view":"tree","put":[["b22","brown-grey",-13,9,12],["flower","yellow",-13,12,12]]},
 {"title":"A present under the tree","text":"The long blue brick is the present and the orange brick is the bow. Put them in front of the tree.","view":"tree","put":[["b14","bright blue",-14,1,9],["b12","orange",-13,4,9]]},
-{"title":"Start the sleigh","text":"Lay the two long grey bricks on the white lines of the H. These are the runners. Then press the yellow plate on top of both. The sleigh isn't stuck to the H, so it can really take off!","view":"sleigh","loose":true,"put":[["b16","light grey",-15,3,3],["b16","light grey",-15,3,6],["p46","yellow",-15,6,3]]},
+{"title":"Start the sleigh","text":"Build this on the table, not on the H! Put the two long grey bricks down with a gap of 2 studs between them. Press the yellow plate on top, so its long edges line up with the outside of the grey bricks.","view":"bench","loose":true,"aside":[0,-3,-8],"put":[["b16","light grey",-15,3,3],["b16","light grey",-15,3,6],["p46","yellow",-15,6,3]]},
+{"title":"Land it on the H","text":"Lift the whole sleigh and stand it on the H, with a grey brick on each white line. It just sits there. It doesn't click on, so it can really take off!","view":"sleigh","land":true,"put":[]},
 {"title":"The sides of the sleigh","text":"One long red brick along each side.","view":"sleigh","put":[["b16","red",-15,7,3],["b16","red",-15,7,6]]},
 {"title":"Seat, sack and nose","text":"Between the red sides, from back to front: the dark red seat, the light brown sack, then the red slope. The slope points forwards, towards the honey shop.","view":"sleigh","put":[["b22","dark red",-15,7,4],["b22","light brown",-13,7,4],["sl22x","red",-11,7,4]]},
 {"title":"Backrest and toys","text":"The orange brick goes across the back for Santa to lean on. The two little bricks are toys sticking out of the sack.","view":"sleigh","put":[["b14d","orange",-15,10,3],["b12","bright blue",-13,10,4],["b12","lime",-13,10,5]]},
@@ -270,7 +271,7 @@ const cam=new THREE.PerspectiveCamera(34,1,.5,200),R=new THREE.WebGLRenderer({an
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
 $('stage').prepend(R.domElement);
 const placed=[];
-S.forEach((s,i)=>s.put.forEach(([k,c,x,y,z])=>{const g=make(k,c);g.position.set(x-8,y*P,8-z);g.userData={step:i,y:y*P};g.visible=false;scene.add(g);placed.push(g)}));
+S.forEach((s,i)=>s.put.forEach(([k,c,x,y,z])=>{const g=make(k,c);g.position.set(x-8,y*P,8-z);g.userData={step:i,y:y*P,x:g.position.x,z:g.position.z,off:s.aside||[0,0,0]};g.visible=false;scene.add(g);placed.push(g)}));
 // Small pictures of each piece, drawn with the same models.
 const thumbs={};
 const TR=(()=>{const s=new THREE.Scene();s.background=new THREE.Color(0xffffff);s.add(new THREE.HemisphereLight(0xffffff,0xc8b890,.85));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(-4,8,6);s.add(l);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(228,162,false);r.outputEncoding=THREE.sRGBEncoding;return{s,r,c:new THREE.PerspectiveCamera(24,228/162,.1,200)}})();
@@ -284,7 +285,7 @@ const view={az:-.5,el:.5,r:36,t:new THREE.Vector3(0,2,0)};let goal=null,step=0,d
 const VIEWS={front:[-.5,.5],back:[Math.PI-.55,.62],high:[-.42,.72],pond:[Math.PI-.4,.74,.79,-3.2],
   // turn, tilt, zoom, then the point to look at: z and x
   cafe:[.42,.66,.86,0,15],join:[Math.PI+.25,.72,.72,-4,8],slide:[Math.PI-.25,.6,.72,-4,7],party:[-.3,.52,1.6,0,8],
-  santa:[-.3,.62,.92,0,-16],joinl:[-.25,.8,.62,5,-8],tree:[-.45,.5,.72,-3,-19],sleigh:[-.35,.62,.62,3,-19],elves:[-.2,.45,.6,-2,-12.5],village:[-.22,.55,2.15,0,0]};
+  santa:[-.3,.62,.92,0,-16],joinl:[-.25,.8,.62,5,-8],tree:[-.45,.5,.72,-3,-19],sleigh:[-.35,.62,.62,3,-19],bench:[-.35,.72,.6,8,-19],elves:[-.2,.45,.6,-2,-12.5],village:[-.22,.55,2.15,0,0]};
 // The build comes in parts: the shop, then the pond. Each has its own step count and piece list.
 const parts=[];S.forEach((s,i)=>{if(!i||s.part)parts.push({name:s.part||'',from:i,to:i});parts[parts.length-1].to=i});
 const partOf=i=>parts.find(p=>i<=p.to);
@@ -297,9 +298,11 @@ function tick(t){raf=0;const dt=last?Math.min(.05,(t-last)/1000):.016;last=t;let
   if(goal){const k=1-Math.exp(-dt*6);view.az+=(goal.az-view.az)*k;view.el+=(goal.el-view.el)*k;view.r+=(goal.r-view.r)*k;view.t.y+=(goal.y-view.t.y)*k;view.t.z+=(goal.z-view.t.z)*k;view.t.x+=(goal.x-view.t.x)*k;if(Math.abs(goal.az-view.az)+Math.abs(goal.r-view.r)+Math.abs(goal.el-view.el)+Math.abs(goal.y-view.t.y)+Math.abs(goal.x-view.t.x)+Math.abs(goal.z-view.t.z)<.01)snap();else more=true}
   if(drop<1){drop=Math.min(1,drop+dt/1.15);more=true}
   place();draw();if(more)raf=requestAnimationFrame(tick)}
-function place(){const n=placed.filter(g=>g.userData.step===step),N=n.length;n.forEach((g,i)=>{const q=Math.max(0,Math.min(1,(drop*(1+.25*(N-1))-.25*i)));g.position.y=g.userData.y+5*Math.pow(1-q,3)})}
+// A step's pieces can be built to one side ("aside") and moved into place by the next step ("land").
+const isNew=d=>d.step===step||!!S[step].land&&d.step===step-1,away=d=>d.step===step?d.off:[0,0,0];
+function place(){const n=placed.filter(g=>isNew(g.userData)),N=n.length;n.forEach((g,i)=>{const q=Math.max(0,Math.min(1,(drop*(1+.25*(N-1))-.25*i)));g.position.y=g.userData.y+away(g.userData)[1]*P+5*Math.pow(1-(S[step].land?drop:q),3)})}
 function show(i,first){step=Math.max(0,Math.min(S.length-1,i));const s=S[step],p=partOf(step),end=step===S.length-1;
-  placed.forEach(g=>{const d=g.userData;g.visible=d.step<=step;g.position.y=d.y;g.traverse(o=>{if(o.userData.edge)o.material=d.step===step&&step?newMat:lineMat;if(o.userData.glow)o.visible=d.step===step&&step>0})});
+  placed.forEach(g=>{const d=g.userData;const o=away(d);g.visible=d.step<=step;g.position.set(d.x+o[0],d.y+o[1]*P,d.z-o[2]);g.traverse(o=>{if(o.userData.edge)o.material=isNew(d)&&step?newMat:lineMat;if(o.userData.glow)o.visible=isNew(d)&&step>0})});
   $('title').textContent=s.title;const n=step-p.from+1,N=p.to-p.from+1;$('count').textContent=(p.name?p.name+' step ':'Step ')+n+' of '+N;$('bar').firstElementChild.style.width=100*n/N+'%';$('text').textContent=s.text;
   $('parts').replaceChildren(...tally(s.put).map(p=>card(p,'div')));$('parts').scrollLeft=0;$('info').scrollTop=0;
   $('back').disabled=!step;$('next').textContent=end?'Start again':s.next||'Next';
