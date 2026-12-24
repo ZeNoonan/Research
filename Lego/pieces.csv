@@ -1,1 +1,42 @@
 part,name,colour,count,confidence,photo,notes
+91405,base 16x16,green,1,sure,floor,both sides counted stud by stud
+3001,brick 2x4,dark yellow,4,sure,floor,one is lying upside down
+3001,brick 2x4,yellow,1,sure,floor,
+3001,brick 2x4,lime,4,sure,floor,
+3001,brick 2x4,green,2,likely,floor,
+3001,brick 2x4,red,2,sure,floor,
+3001,brick 2x4,pink,2,sure,floor,
+3001,brick 2x4,dark blue,3,sure,floor,
+3001,brick 2x4,bright blue,4,sure,floor,
+3001,brick 2x4,sky blue,1,sure,floor,
+3001,brick 2x4,dark purple,2,sure,floor,
+3001,brick 2x4,light purple,1,sure,floor,
+3001,brick 2x4,cream,1,sure,floor,a second one may be a flat plate
+3001,brick 2x4,light grey,2,sure,floor,
+3001,brick 2x4,dark grey,1,sure,floor,
+3001,brick 2x4,dark green,1,sure,floor,almost black
+2456,brick 2x6,dark red,2,sure,floor,
+3007,brick 2x8,red,1,sure,floor,
+3003,brick 2x2,yellow,3,likely,floor,
+3003,brick 2x2,lime,2,sure,floor,
+3003,brick 2x2,orange,1,sure,floor,
+3003,brick 2x2,red,4,likely,floor,two are near the middle of the photo where height is hard to see
+3003,brick 2x2,green,2,sure,floor,
+3003,brick 2x2,sky blue,3,sure,floor,
+3003,brick 2x2,bright pink,2,likely,floor,
+3003,brick 2x2,pink,1,sure,floor,
+3003,brick 2x2,dark purple,1,sure,floor,
+3003,brick 2x2,light brown,1,sure,floor,
+3456,plate 6x14,cream,1,sure,floor,
+3795,plate 2x6,lime,1,sure,floor,
+3297,roof slope 3x4,purple,4,sure,floor,
+,door with frame 1x4x6,orange,1,sure,floor,white frame
+,window with shutters 1x4x3,yellow,2,sure,floor,one has a flat brown piece on top: take it off
+,window with shutters 1x4x3,white,1,sure,floor,yellow shutters
+,window with shutters 1x4x3,red,2,sure,floor,lattice shutters
+,fence 1x4x2,white,2,sure,floor,curly pattern
+,honey sign on a pole,white,1,sure,floor,the size of its foot is a guess
+553,dome 2x2,clear,1,sure,floor,
+,cone 1x1,clear orange,1,likely,floor,
+30150,crate 3x4,light brown,1,sure,floor,
+,small leaves 1x1,lime,4,sure,floor,on a cream 4x6 plate in the photo
