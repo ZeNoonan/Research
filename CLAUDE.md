@@ -36,6 +36,7 @@ Research/
 ├── README.md                 # Repository readme
 ├── index.html                # Root landing page
 ├── .gitignore
+├── Lego/                     # Lego build for the user's daughter: piece list, options, 3D instructions to come (see below)
 ├── TB/                       # Intercompany consolidation worked example: web page, CSVs, Python, workbook, independent check (see below)
 ├── VAR/                      # Brown's three VaR backtests on the NASDAQ: site and independent check (see below)
 ├── baseball_var/             # Project folder
@@ -206,6 +207,10 @@ Research/
   - recalculate `value_walkthrough.xlsx` (open and save it in Excel, or LibreOffice):
     openpyxl writes no values, and phone previews show only stored values.
   See `march_madness/README.md`.
+- **`Lego/`** — a Lego model for the user's daughter, from pieces they already own. Set up, nothing
+  designed yet. Order of work: the user's photos, then `pieces.csv`, then a few options (steps,
+  time, difficulty), then 3D step-by-step instructions for the one she picks. The repo is public:
+  **don't commit the photos**. See `Lego/README.md`.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -561,6 +566,9 @@ _To be documented: How to get help, who to contact for specific areas_
 
 ### 2026-12-23 - marbles: rebuilt from the user's photos of the pieces
 - Noted that the pieces follow the user's photos, and the four manual pieces the run must not use
+
+### 2026-12-22 - Add Lego/
+- Documented the new folder, its order of work and that the photos stay out of the repo
 
 ### 2026-12-12 - hurling: the final's team from media ratings
 - Noted that the final's team is built from media player ratings, and where they are kept
