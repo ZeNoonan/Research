@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-23
+**Last Updated**: 2026-12-24
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -163,7 +163,9 @@ Research/
   (`RAISED_START`; the test's `RAISED`): grey arc, blue dish, red wheel track, orange swoop, tan
   double dish, yellow spiral. Their step comes last on the finish ring's level. A blue dish is a
   bowl with a bare hole: nothing may stand on it but the steering wheel, clipped to its rim,
-  whose hub fills a level; the set has one, so the other bowl tops its pillar. The yellow block
+  whose hub fills a level; the set has one, so the other bowl tops its pillar. The grey arc's
+  and orange swoop's channels run past their middle ring, on the right of the marble's way, not
+  through it (`arc_path`, `swoop_path`). The yellow block
   fills 2 levels, the orange legs 3. The swoop's and spiral's step is read from the manual, not
   yet built; the rest came from the user's half-built run: ask for photos of their build when a step seems not to fit, and re-plan from what is
   built. The brown squiggle is a big S traced off the user's photo (`squiggle_path`; the
@@ -534,6 +536,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-24 - marbles: the grey arc's and orange swoop's channels
+- Noted that both run to the right of their middle ring, which kept two pillars apart
 
 ### 2026-12-23 - marbles: the bowls' open holes
 - Noted that nothing may stand on a blue dish's hole but the steering wheel

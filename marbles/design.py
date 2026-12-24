@@ -150,8 +150,8 @@ def track(tid, piece, start, finish, level, **extra):
 
 TRACKS = [
     # The long way down: lime funnel on B, fifteen tracks to the front-right dish
-    track('M1', 'dish_blue', 'B', 'A', 22),         # open: nothing stands over its hole
-    track('M2', 'straight_orange', 'A', 'B', 21),
+    track('M1', 'dish_blue', 'B', 'A', 23),         # open: nothing stands over its hole
+    track('M2', 'arc_grey', 'A', 'B', 21),           # its channel swings out to the front
     track('M3', 'spiral_yellow', 'B', 'A', 19),
     track('M4', 'straight_orange', 'A', 'B', 17),
     track('M5', 'straight_red', 'B', 'A', 16),
@@ -179,7 +179,7 @@ TRACKS = [
     track('R11', 's_darkblue', 'C', 'F', 8),
     track('R12', 'round_lime', 'F', 'I', 6),
     track('R13', 's_darkblue', 'I', 'F', 5),
-    track('R14', 'arc_grey', 'F', 'I', 3),          # end ring on F at 4, over the dark-blue S
+    track('R14', 'straight_orange', 'F', 'I', 4),
     # Andrew's left funnel on G: six tracks, the blue dish with the wheel, to the front-left dish
     track('L1', 'halfcircle_pink', 'G', 'D', 9, bulge='left'),
     track('L2', 'straight_red', 'D', 'A', 7),
@@ -200,7 +200,7 @@ TRACKS = [
 
 SINGLES = [
     # pillar, level, piece, extra
-    ('B', 24, 'funnel_lime', {}),
+    ('B', 25, 'funnel_lime', {}),
     ('A', 18, 'holder_purple', {'toward': 'B'}),   # under the spiral's centre, over M4
     ('E', 16, 'cup_orange', {}),
     ('G', 11, 'funnel_lime', {}),
@@ -215,7 +215,7 @@ RAISED_START = {'arc_grey': 1, 'dish_blue': 1, 'paddle_red': 1, 'swoop_orange': 
                 'doubledish_tan': 1, 'spiral_yellow': 1}
 
 # Build in stages, bottom up; each stage ends with marble tests
-STAGES = [(1, 3), (4, 6), (7, 9), (10, 12), (13, 15), (16, 20), (21, 24)]
+STAGES = [(1, 3), (4, 6), (7, 9), (10, 12), (13, 15), (16, 20), (21, 25)]
 
 # Names for the starting points, by where the marble goes in
 START_NAMES = {
@@ -231,10 +231,17 @@ START_NAMES = {
 # Estimated sizes (pillar spacings for plan sizes, levels for heights) for the clearance check
 GEOMETRY = {
     'spiral_radius': 1.0, 'dish_radius': 0.67, 'double_dish_radius': 0.45,
-    'tail_length': 0.9, 'tail_rise': 1.0, 'spoon_length': 0.6,
+    'tail_rise': 1.0,
     'horseshoe_radius': 0.5, 'curl_radius': 0.4, 'fig8_radius': 0.35,
     'funnel_radius': 0.48, 'cup_radius': 0.3, 'holder_arm': 0.6, 'ring_radius': 0.15,
     'clear_plan': 0.1, 'clear_pillar': 0.2, 'clear_height': 0.05,
+    # The grey arc and the orange swoop don't run through their middle ring: the channel passes
+    # it on the right of the way the marble goes, joined on by a short neck. Read off the user's
+    # photos: [share of the way along, distance to the right], in track lengths, past the middle
+    # ring at 1 to the tip; and how far the channel reaches either side of that line.
+    'arc_path': [[0, 0], [0.3, 0.06], [0.65, 0.25], [1, 0.35], [1.5, 0.35], [2.1, 0.28]],
+    'swoop_path': [[0, 0], [0.4, 0.06], [0.7, 0.2], [1, 0.28], [1.6, 0.28]],
+    'arc_half': 0.1, 'swoop_half': 0.15,
     # The brown squiggle's middle line, traced off the user's photo of their two squiggles: from
     # its curl end (the start) to its window end (the finish), as [share of the way along,
     # distance to the right of the way the marble goes], in track lengths. Out of the curl end
@@ -423,16 +430,18 @@ def footprints(stacks):
             S = start_level(t)                    # the first dish stands a level higher
             pts += _disc(s[0], s[1], g['double_dish_radius'], S - 0.6, S, owner)
             pts += _disc(f[0], f[1], g['double_dish_radius'], L - 0.6, L, owner)
-        elif piece == 'arc_grey':                 # down from the raised end ring to the middle one
-            S = start_level(t)
-            pts += _segment(s, f, S - 0.5, S, owner, rise=L - S)
-            tip = (f[0] + d[0] * g['tail_length'], f[1] + d[1] * g['tail_length'])
-            pts += _segment(f, tip, L - 0.35, L + 0.35, owner, rise=g['tail_rise'])
-        elif piece == 'swoop_orange':             # down from the raised end ring
-            S = start_level(t)
-            pts += _segment(s, f, S - 0.5, S, owner, rise=L - S)
-            tip = (f[0] + d[0] * g['spoon_length'], f[1] + d[1] * g['spoon_length'])
-            pts += _segment(f, tip, L - 0.5, L + 0.5, owner)
+        elif piece in ('arc_grey', 'swoop_orange'):   # past the middle ring, on its right
+            S, kind = start_level(t), piece.split('_')[0]
+            right, half = (d[1], -d[0]), g[kind + '_half']
+            tip_at = g[kind + '_path'][-1][0]
+            rise = g['tail_rise'] if kind == 'arc' else 0.5
+            for (a0, b0), (a1, b1) in zip(g[kind + '_path'], g[kind + '_path'][1:]):
+                for k in range(7):
+                    a, b = a0 + (a1 - a0) * k / 6, b0 + (b1 - b0) * k / 6
+                    z = S + (L - S) * a if a <= 1 else L + rise * (a - 1) / (tip_at - 1)
+                    for e in (-half, 0, half):
+                        pts.append((s[0] + d[0] * a + right[0] * (b + e),
+                                    s[1] + d[1] * a + right[1] * (b + e), z - 0.5, z, owner))
         elif piece == 'halfcircle_pink':
             n = DIRECTIONS[t['bulge']]
             mx, my = (s[0] + f[0]) / 2, (s[1] + f[1]) / 2

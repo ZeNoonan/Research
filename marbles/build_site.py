@@ -30,12 +30,14 @@ SIDE_WORDS = {'front': 'in front of', 'back': 'behind', 'left': 'to the left of'
               'right': 'to the right of'}
 # the side on your left as you walk that way, and the way back
 LEFT_OF = {'right': 'back', 'left': 'front', 'back': 'left', 'front': 'right'}
+RIGHT_OF = {way: {'front': 'back', 'back': 'front', 'left': 'right', 'right': 'left'}[side]
+            for way, side in LEFT_OF.items()}
 OPPOSITE = {'right': 'left', 'left': 'right', 'back': 'front', 'front': 'back'}
 STAGE_LEDES = {
     1: 'The bases, then the bottom of the run, where every route ends: the last tracks into '
-       'both catch dishes, including the blue dish with the steering wheel and the first grey arc.',
-    2: 'A brown squiggle, the first wheel track, the orange straight from D to G, two lime '
-       'roundabouts and the second grey arc.',
+       'both catch dishes, including the blue dish with the steering wheel.',
+    2: 'A brown squiggle, the first wheel track, two orange straights, two lime '
+       'roundabouts and the first grey arc.',
     3: 'A red straight from D to A, a curl, a swoop and the tan double dish. Square the pillars up '
        'before level 8: the double dish needs H and I exactly a track\'s length apart.',
     4: 'The first figure-8, the second wheel track, three of the right-hand route\'s tracks, and '
@@ -45,7 +47,7 @@ STAGE_LEDES = {
     6: 'The zigzag between A and B, the second wheel holder, the yellow spiral, the orange cup '
        'on E, and the last four tracks of the right-hand route.',
     7: 'The grand opening: the second blue dish at the very top, a big open bowl for the marble '
-       'to spin round, with the lime funnel beside it. The long way down is complete.',
+       'to spin round, with the lime funnel beside it, and the second grey arc under it. The long way down is complete.',
 }
 
 
@@ -160,12 +162,14 @@ def track_text(t):
         return (f'{n}, once the rest of this level is on: end ring on {pc(s)} (start) at level '
                 f'{D.start_level(t)}, one higher than its middle ring, so it goes on top of '
                 f'{on_top_of(s, t["level"])}. Middle ring on {pc(f)} (finish), at this level. '
-                f'The tail curls up past {f}, out to {beyond}.')
+                f'The channel runs past {f} on its {RIGHT_OF[direction(s, f)]} side, joined on by a '
+                f'short neck, and the tail curls up beyond, out to {beyond}.')
     if piece == 'swoop_orange':
         return (f'{n}, once the rest of this level is on: end ring on {pc(s)} (start) at level '
                 f'{D.start_level(t)}, one higher than its middle ring, so it goes on top of '
                 f'{on_top_of(s, t["level"])}. Middle ring on {pc(f)} (finish), at this level. '
-                f'The spoon sticks out past {f}, to {beyond}.')
+                f'The channel runs past {f} on its {RIGHT_OF[direction(s, f)]} side, and the spoon '
+                f'sticks out beyond, to {beyond}.')
     if piece == 'fig8_lightblue':
         return f'{n}: one loop\'s ring on {pc(s)} (start), the other\'s on {pc(f)} (finish).'
     if piece == 'twocup_white':

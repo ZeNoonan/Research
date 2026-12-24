@@ -82,9 +82,17 @@ BASES_IN_BOX = {'cone_blue': (2, 1, False), 'disc_teal': (1, 1, False),
 TUBES_IN_BOX = 80
 # Estimated sizes, in pillar spacings and levels, judged from the manual's drawings; the grey
 # arc's tail rise from the user's build, where its tip stands about as high as its end ring
-SIZE = dict(spiral=1.0, dish=0.67, double_dish=0.45, tail=0.9, tail_rise=1.0, spoon=0.6,
+SIZE = dict(spiral=1.0, dish=0.67, double_dish=0.45, tail_rise=1.0,
             horseshoe=0.5, curl=0.4, fig8=0.35, funnel=0.48, cup=0.3, arm=0.6, ring=0.15,
             plan_gap=0.1, pillar_gap=0.2, height_gap=0.05)
+# The grey arc and the orange swoop, off the user's photos of December 2026: the channel doesn't
+# go through the middle ring but past it, on the right of the way the marble goes, a short neck
+# joining the two. As [share of the way along, distance to the right] up to the tip, and half the
+# channel's width. Seen from the front of the user's build, the arc from F to I reached from I
+# as far as the lower bowl's rim, and kept H and I a fifth of a track too far apart.
+SIZE['arc'] = [[0, 0], [0.3, 0.06], [0.65, 0.25], [1, 0.35], [1.5, 0.35], [2.1, 0.28]]
+SIZE['swoop'] = [[0, 0], [0.4, 0.06], [0.7, 0.2], [1, 0.28], [1.6, 0.28]]
+SIZE['arc_half'], SIZE['swoop_half'] = 0.1, 0.15
 # The brown squiggle's middle line, traced off the user's photo of their two squiggles lying
 # on a table (December 2026): from the curl end (start) to the window end (finish), as [share
 # of the way along, distance to the right of the way the marble goes], in track lengths. Out
@@ -391,13 +399,16 @@ def footprint_points(run, st):
         elif piece == 'doubledish_tan':
             pts += disc(s, SIZE['double_dish'], t['start_level'] - 0.6, t['start_level'], own)
             pts += disc(f, SIZE['double_dish'], L - 0.6, L, own)
-        elif piece == 'arc_grey':        # down from its end ring to its middle ring
-            S = t['start_level']
-            pts += line(s, f, S - 0.5, S, own, rise=L - S)
-            pts += line(f, beyond(SIZE['tail']), L - 0.35, L + 0.35, own, rise=SIZE['tail_rise'])
-        elif piece == 'swoop_orange':
-            pts += line(s, f, t['start_level'] - 0.5, t['start_level'], own, rise=L - t['start_level'])
-            pts += line(f, beyond(SIZE['spoon']), L - 0.5, L + 0.5, own)
+        elif piece in ('arc_grey', 'swoop_orange'):
+            way, w, up = (SIZE['arc'], SIZE['arc_half'], SIZE['tail_rise']) if piece == 'arc_grey' \
+                else (SIZE['swoop'], SIZE['swoop_half'], 0.5)
+            S, end = t['start_level'], way[-1][0]
+            level = lambda a: S + (L - S) * a if a <= 1 else L + up * (a - 1) / (end - 1)
+            for side in (-w, 0, w):      # both walls of the channel and its middle
+                at = [((s[0] + a * d[0] + (b + side) * d[1], s[1] + a * d[1] - (b + side) * d[0]),
+                       level(a)) for a, b in way]
+                for (here, z0), (there, z1) in zip(at, at[1:]):
+                    pts += line(here, there, z0 - 0.5, z0, own, rise=z1 - z0)
         elif piece == 'halfcircle_pink':
             n = {'front': (0, -1), 'back': (0, 1), 'left': (-1, 0), 'right': (1, 0)}[t['bulge']]
             m = ((s[0] + f[0]) / 2, (s[1] + f[1]) / 2)
@@ -752,6 +763,9 @@ def check_words(run):
             if t['piece'] in ('arc_grey', 'swoop_orange', 'chute_purple') and \
                     f'to the {way}' not in text:
                 errs.append(f'{t["id"]}: the step does not say it points to the {way}')
+            on = {'front': 'left', 'left': 'back', 'back': 'right', 'right': 'front'}.get(way)
+            if t['piece'] in ('arc_grey', 'swoop_orange') and f'on its {on} side' not in text:
+                errs.append(f'{t["id"]}: the step does not say its channel passes on the {on}')
         if t['start'] and t['start_level'] != t['level'] and \
                 f'level {t["start_level"]}' not in text:
             errs.append(f'{t["id"]}: the step does not say its '
@@ -899,7 +913,8 @@ THREE_JS = ['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
             'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js']
 # the scene's names for the estimates in SIZE
 SCENE_SIZE = {'spiral_radius': 'spiral', 'dish_radius': 'dish', 'double_dish_radius': 'double_dish',
-              'tail_length': 'tail', 'tail_rise': 'tail_rise', 'spoon_length': 'spoon',
+              'tail_rise': 'tail_rise', 'arc_path': 'arc', 'swoop_path': 'swoop',
+              'arc_half': 'arc_half', 'swoop_half': 'swoop_half',
               'horseshoe_radius': 'horseshoe', 'curl_radius': 'curl', 'fig8_radius': 'fig8',
               'funnel_radius': 'funnel', 'cup_radius': 'cup', 'holder_arm': 'arm',
               'ring_radius': 'ring', 'squiggle_path': 'squiggle'}
@@ -1307,6 +1322,15 @@ def plant_dish_tube(page):
                                 f'data-level="{lv}"><span><b class="p">{p}</b></span></li>')
 
 
+def plant_arc_by_bowl(page):
+    """A grey arc from F to I at level 3, beside the lower bowl: its channel keeps H and I apart.
+    The user could not get the tan double dish on for it."""
+    return into_level(page, 3, '<li class="step" data-kind="track" data-track="X1" '
+                               'data-piece="arc_grey" data-start="F" data-finish="I" '
+                               'data-level="3" data-start-level="4"><span><b class="p">F</b> '
+                               '<b class="p">I</b></span></li>')
+
+
 def plant_bowl_plugged(page):
     """A tube on the open bowl's hole: the plan the user caught, where no marble could drop."""
     m = re.search(r'data-piece="dish_blue" data-start="\w" data-finish="(\w)" data-level="(\d+)"'
@@ -1316,40 +1340,25 @@ def plant_bowl_plugged(page):
                                 f'data-level="{lv}"><span><b class="p">{p}</b></span></li>')
 
 
-def tail_arc(page):
-    """A grey arc with a tube over its middle ring and one beside it: (step, that ring's pillar,
-    the level above, the tubes there, the pillar beside)."""
-    pos = Run(parse(page)).pos
-    for m in re.finditer(r'<li class="step" data-kind="track"[^>]*data-piece="arc_grey".*?</li>', page, re.S):
-        li = m.group(0)
-        f = re.search(r'data-finish="(\w)"', li).group(1)
-        lv = int(re.search(r'data-level="(\d+)"', li).group(1)) + 1
-        t = re.search(rf'data-kind="tubes" data-pillars="([^"]*)" data-level="{lv}"', page)
-        tubes = t.group(1).split() if t else []
-        beside = [p for p in tubes if math.dist(pos[p], pos[f]) == 1]
-        if f in tubes and beside:
-            return li, f, lv, tubes, beside[0]
-    raise ValueError('no grey arc with tubes over and beside its middle ring')
-
-
-def plant_tail_into_dish(page):
-    """The first sketch's mistake: a blue dish right over a grey arc, where its tail rises. Two
-    tubes a level above the arc's middle ring become a blue dish centred over that ring."""
-    li, f, lv, tubes, q = tail_arc(page)
-    m = re.search(rf'<li class="step" data-kind="tubes" data-pillars="([^"]*)" data-level="{lv}">',
-                  page)
-    rest = ' '.join(p for p in tubes if p not in (q, f))
-    page = page.replace(m.group(0), f'<li class="step" data-kind="tubes" data-pillars="{rest}" '
-                                    f'data-level="{lv}">', 1)
+def plant_track_in_tail(page):
+    """The first sketch's kind of mistake: a track where a grey arc's tail rises. C and F are
+    built up to carry a straight across the tail of the arc that runs from A to B."""
+    arc = re.search(r'data-piece="arc_grey" data-start="A" data-finish="B" data-level="(\d+)"', page)
+    lv = int(arc.group(1)) + 1
+    st = Run(parse(page)).stacks(errors=[])
+    for p in 'CF':
+        for at in range(max(st[p]) + 1, lv):
+            page = into_level(page, at, f'<li class="step" data-kind="tubes" data-pillars="{p}" '
+                                        f'data-level="{at}"><span><b class="p">{p}</b></span></li>')
     return into_level(page, lv, f'<li class="step" data-kind="track" data-track="X1" '
-                                f'data-piece="dish_blue" data-start="{q}" data-finish="{f}" '
-                                f'data-level="{lv}"><span><b class="p">{q}</b> '
-                                f'<b class="p">{f}</b></span></li>')
+                                f'data-piece="straight_red" data-start="C" data-finish="F" '
+                                f'data-level="{lv}"><span><b class="p">C</b> '
+                                f'<b class="p">F</b></span></li>')
 
 
 def tail_pair(page):
-    """What the clearance check must say about plant_tail_into_dish: the arc and the new dish."""
-    arc = re.search(r'data-track="(\w+)"', tail_arc(page)[0]).group(1)
+    """What the clearance check must say about plant_track_in_tail: the arc and the new track."""
+    arc = re.search(r'data-track="(\w+)" data-piece="arc_grey" data-start="A"', page).group(1)
     return 'these would touch: ' + ' and '.join(sorted((arc, 'X1')))
 
 
@@ -1509,11 +1518,12 @@ PLANTS = [  # what is planted, how, and words the check must say about it (or ho
     ('the wrong base under B', plant_base, 'B has nothing at level'),
     ('a pillar with no base standing loose', plant_bare_pillar, 'nothing holds it up'),
     ('a tube in the bowl under the steering wheel', plant_dish_tube, 'holds two things'),
+    ('a grey arc squeezed in beside the lower bowl', plant_arc_by_bowl, 'would touch: L5 and X1'),
     ('a tube over the open bowl\'s hole', plant_bowl_plugged, 'has its hole plugged'),
     ('a steering wheel on both blue dishes', plant_spokes_twice,
      'spokes_yellow: 2 used, 1 in the box'),
     ('a steering wheel on a straight', plant_spokes_on_straight, 'a steering wheel on a'),
-    ('a blue dish over a grey arc\'s tail', plant_tail_into_dish, tail_pair),
+    ('a track across a grey arc\'s tail', plant_track_in_tail, tail_pair),
     ('a grey arc with both rings at one level', plant_arc_flat,
      'its end ring a level above its middle ring'),
     ('a blue dish with both rings at one level', plant_dish_flat,

@@ -526,20 +526,19 @@ details li { margin: 4px 0; }
           break;
         }
         case "arc_grey": case "swoop_orange": {
-          var grey = t.piece === "arc_grey", len = grey ? GEO.tail_length : GEO.spoon_length;
-          var rise = grey ? GEO.tail_rise * H : 0.5 * H, power = grey ? 1.7 : 2;
+          // the channel runs past the middle ring on its right; a short neck joins the two
+          var grey = t.piece === "arc_grey", rise = grey ? GEO.tail_rise * H : 0.5 * H, power = grey ? 1.7 : 2;
+          var way = grey ? GEO.arc_path : GEO.swoop_path, end = way[way.length - 1][0], main = [], tail = [];
           // the grey arc dips like a smile: steep out of its raised end ring, level at the middle ring
-          var main = grey ? sample(function (s) {
-            var q = loc(a, f, s * f.L, 0);
-            return V(q[0], y1 + (y0 - y1) * Math.pow(1 - s, 1.6), q[1]);
-          }, 24) : lift(sample(function (s) { return loc(a, f, s * f.L, 0); }, 24), y0, y1);
-          var tail = sample(function (s) {
-            var q = loc(a, f, f.L + s * len, 0);
-            return V(q[0], y1 + rise * Math.pow(s, power), q[1]);
-          }, 30);
-          var upTo = grey ? 0.45 : 0.6, part = tail.slice(0, Math.round(30 * upTo) + 1);
-          ride = join(main, part, part.slice().reverse());
-          body = [join(main, tail)];
+          catmull(way.map(function (q) { return loc(a, f, q[0] * f.L, q[1] * f.L); }), 100).forEach(function (q) {
+            var s = ((q[0] - a[0]) * f.u[0] + (q[1] - a[1]) * f.u[1]) / f.L;
+            if (s <= 1) { main.push(V(q[0], y1 + 0.03 + (y0 - y1 - 0.03) * Math.pow(1 - Math.max(s, 0), grey ? 1.6 : 1.2), q[1])); }
+            else { tail.push(V(q[0], y1 + 0.03 + rise * Math.pow((s - 1) / (end - 1), power), q[1])); }
+          });
+          var part = tail.slice(0, Math.round(tail.length * (grey ? 0.45 : 0.6)));
+          var neck = [main[main.length - 1], V(b[0], y1, b[1])];
+          ride = join(main, part, part.slice().reverse(), neck);
+          body = [join(main, tail), neck];
           arrow = 0.22;
           if (!grey) {
             extra = function (g) {
