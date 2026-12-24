@@ -14,8 +14,8 @@ beside it, 17 pieces in 10 steps, and
 a sleigh, a tree, a horse and two elves, 37 pieces in 19 steps.
 Then [the bedrooms](https://zenoonan.github.io/Research/Lego/honey_shop/#bedrooms): six rooms on four
 6x12 plates along the back of all three bases, 47 pieces in 17 steps.
-Last, [the gate](https://zenoonan.github.io/Research/Lego/honey_shop/#gate): walls and railings that leave
-the honey shop as the only way in, 17 pieces in 11 steps. The check walks a figure through it. The page works on a phone or tablet: one step at a
+Last, [the gate](https://zenoonan.github.io/Research/Lego/honey_shop/#gate): walls and fences that leave
+the honey shop as the only way in, 16 pieces in 11 steps. The check walks a figure through it. The page works on a phone or tablet: one step at a
 time, the pieces for that step, and a model to turn round. It goes live when merged to the
 default branch.
 

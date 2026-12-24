@@ -110,7 +110,9 @@ dialog::backdrop{background:#3a2a1088}
 "post":{"name":"tall brick 1x2x5","size":[1,15,2]},
 "b18":{"name":"brick 1x8","size":[8,3,1]},
 "b23d":{"name":"brick 2x3","size":[2,3,3]},
-"raild":{"name":"railing 1x4x2","size":[1,6,4]}},
+"b16d":{"name":"brick 1x6","size":[1,3,6]},
+"b13":{"name":"brick 1x3","size":[3,3,1]},
+"b13d":{"name":"brick 1x3","size":[1,3,3]}},
 "steps":[
 {"title":"The garden","text":"Put the big green base on the table. This is the ground for the whole shop.","put":[["base","green",0,0,0]]},
 {"title":"Start the front","text":"Leave 5 rows of studs at the front for the garden. Put one dark yellow brick 2 studs in from the left edge, and one 2 studs in from the right edge. The gap in the middle is for the door.","put":[["b24","dark yellow",2,1,5],["b24","dark yellow",10,1,5]]},
@@ -202,11 +204,11 @@ dialog::backdrop{background:#3a2a1088}
 {"title":"The archway","text":"Lay the long cream brick across the top of both posts. This is the only way in!","view":"garden","put":[["b18","cream",4,16,0]]},
 {"title":"Wall in front of Santa","text":"Two long red bricks along the front edge, starting from the outside corner.","view":"santa","put":[["b16","red",-16,1,0],["b16","red",-10,1,0]]},
 {"title":"Make it taller","text":"Two more red bricks on top.","view":"santa","put":[["b16","red",-16,4,0],["b16","red",-10,4,0]]},
-{"title":"Close the gap beside Santa","text":"Two brown railings make a corner between the garden and the sleigh. One touches the end of the red wall. The other goes behind the green joining plate.","view":"gap","put":[["raild","light brown",-4,1,0],["rail","light brown",-3,1,4]]},
+{"title":"Close the gap beside Santa","text":"A grey 1x4 brick and a long grey 1x6 brick make a corner between the garden and the sleigh. The short one touches the end of the red wall. The long one goes behind the green joining plate.","view":"gap","put":[["b14d","light grey",-4,1,0],["b16","light grey",-3,1,4]]},
 {"title":"The far side of Santa","text":"A cream 1x4 brick goes on the outside edge, beside the tree. The little red brick fills the gap between it and the sleigh. A tiny plant goes at the front corner, just behind the red wall.","view":"tree","put":[["b14d","cream",-16,1,10],["b12d","red",-16,1,8],["leaf","lime",-16,1,1]]},
 {"title":"Close the restaurant's front gate","text":"The white picket fence fills the gap in the front. No sneaking in!","view":"cafe","put":[["picket","white",24,1,0]]},
-{"title":"Close the gap beside the garden","text":"A brown railing goes along the edge of the grass, between the honey crate and the restaurant.","view":"garden","put":[["raild","light brown",15,1,1]]},
-{"title":"The far side of the restaurant","text":"The dark brown brick goes in front of the blue sofa. The railing goes behind the sofa, and the little grey brick goes behind that.","view":"cafe","put":[["b23d","dark brown",30,1,1],["raild","light brown",31,1,8],["b12d","light grey",31,1,12]]},
+{"title":"Close the gap beside the garden","text":"A blue 1x3 brick goes along the edge of the grass, right behind the curly fence, between the honey crate and the restaurant.","view":"garden","put":[["b13d","soft blue",15,1,1]]},
+{"title":"The far side of the restaurant","text":"The dark brown brick goes in front of the blue sofa. A long grey 1x6 brick goes behind the sofa, along the same edge.","view":"cafe","put":[["b23d","dark brown",30,1,1],["b16d","light grey",31,1,8]]},
 {"title":"Open the way through","text":"Turn around to the back. Take away the little grey stone beside the pool. Then move the long grey stone one stud towards Santa, like in the picture. Now there is a gap at each end to walk through.","view":"pond","put":[]},
 {"title":"The secret way through","text":"Try it with a Lego person! Go under the arch, in the orange door and through the honey shop. At the back, turn one way for the restaurant and the slide, or the other way for Santa's sleigh.","view":"village","put":[]}
 ]}
@@ -215,7 +217,7 @@ dialog::backdrop{background:#3a2a1088}
 <script>
 'use strict';
 const M=JSON.parse(document.getElementById('model').textContent),K=M.kinds,S=M.steps,P=.4,$=id=>document.getElementById(id);
-const COL={'green':0x2f9e4f,'dark yellow':0xf7ac14,'yellow':0xfbdc3a,'lime':0x9bcb3c,'dark blue':0x1f56c4,'bright blue':0x3b98ea,'sky blue':0x55c3ea,'dark red':0x7c1d24,'red':0xd42027,'pink':0xf0a8d4,'bright pink':0xcf57b4,'dark purple':0x46309b,'light purple':0x9a72cf,'purple':0x8f63cc,'dark green':0x1d4a47,'orange':0xf27d1e,'cream':0xeee0b4,'white':0xf6f6f2,'light brown':0xb9794f,'light grey':0xa3aab0,'brown-grey':0x8d8270,'pale yellow':0xfff0a0,'dark grey':0x59636e,'lilac':0xb7a2ea,'clear blue':0x3aa0ee,'dark brown':0x4d2d20,'black':0x24272d,'dark pink':0xb3127f,'bright yellow':0xe9f02a,'clear':0xd8f0fa,'clear orange':0xff7a1a};
+const COL={'soft blue':0x6c97d8,'green':0x2f9e4f,'dark yellow':0xf7ac14,'yellow':0xfbdc3a,'lime':0x9bcb3c,'dark blue':0x1f56c4,'bright blue':0x3b98ea,'sky blue':0x55c3ea,'dark red':0x7c1d24,'red':0xd42027,'pink':0xf0a8d4,'bright pink':0xcf57b4,'dark purple':0x46309b,'light purple':0x9a72cf,'purple':0x8f63cc,'dark green':0x1d4a47,'orange':0xf27d1e,'cream':0xeee0b4,'white':0xf6f6f2,'light brown':0xb9794f,'light grey':0xa3aab0,'brown-grey':0x8d8270,'pale yellow':0xfff0a0,'dark grey':0x59636e,'lilac':0xb7a2ea,'clear blue':0x3aa0ee,'dark brown':0x4d2d20,'black':0x24272d,'dark pink':0xb3127f,'bright yellow':0xe9f02a,'clear':0xd8f0fa,'clear orange':0xff7a1a};
 if(!window.THREE){$('text').textContent='The 3D part could not load. Check the internet connection, then reload the page.';throw new Error('three.js missing')}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mats={};
@@ -231,7 +233,6 @@ function make(kind,col){
   const cyl=(x,y,z,r1,r2,b,m,n=20)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,b,n),m);o.position.set(x,y+b/2,-z);o.castShadow=!m.transparent;g.add(o);return o};
   const m=mat(col);
   if(kind==='sl22x'){const s=make('sl22',col);s.rotation.y=Math.PI/2;s.position.x=2;g.add(s);return g}
-  if(kind==='raild'){const s=make('rail',col);s.rotation.y=Math.PI/2;s.position.x=1;g.add(s);return g}
   if(kind==='pad'){
     const c=2.35,s=new THREE.Shape();[[c,0],[8-c,0],[8,c],[8,8-c],[8-c,8],[c,8],[0,8-c],[0,c]].forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
     const q=new THREE.ExtrudeGeometry(s,{depth:P,bevelEnabled:false});q.rotateX(-Math.PI/2);const o=new THREE.Mesh(q,m);o.castShadow=o.receiveShadow=true;g.add(o);
@@ -315,7 +316,7 @@ S.forEach((s,i)=>s.put.forEach(([k,c,x,y,z])=>{const g=make(k,c);g.position.set(
 // Small pictures of each piece, drawn with the same models.
 const thumbs={};
 const TR=(()=>{const s=new THREE.Scene();s.background=new THREE.Color(0xffffff);s.add(new THREE.HemisphereLight(0xffffff,0xc8b890,.85));const l=new THREE.DirectionalLight(0xffffff,.6);l.position.set(-4,8,6);s.add(l);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(228,162,false);r.outputEncoding=THREE.sRGBEncoding;return{s,r,c:new THREE.PerspectiveCamera(24,228/162,.1,200)}})();
-const turned={b24d:'b24',b14d:'b14',sl22x:'sl22',p24d:'p24',b12d:'b12',b23d:'b23',raild:'rail'};
+const turned={b24d:'b24',b14d:'b14',sl22x:'sl22',p24d:'p24',b12d:'b12',b23d:'b23',b16d:'b16',b13d:'b13'};
 function thumb(k,c){k=turned[k]||k;const id=k+c;if(thumbs[id])return thumbs[id];const g=make(k,c),b=new THREE.Box3().setFromObject(g),o=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;TR.s.add(g);const D=r/Math.sin(12*Math.PI/180)*.98,u=new THREE.Vector3(.55,.75,1).normalize();TR.c.position.copy(o).addScaledVector(u,D);TR.c.lookAt(o);TR.r.render(TR.s,TR.c);TR.s.remove(g);return thumbs[id]=TR.r.domElement.toDataURL()}
 function tally(put){const m=new Map();put.forEach(([k,c])=>{const id=K[k].name+'|'+c;m.has(id)?m.get(id).n++:m.set(id,{k,c,n:1})});return[...m.values()]}
 const nice=n=>n.replace(/(\d)x(?=\d)/g,'$1×');
