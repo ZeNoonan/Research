@@ -55,9 +55,9 @@ round,date,home,away,neutral,opening_line,closing_line,line_source,home_score,aw
 7,2026-12-19,Sharks,Bulls,,-2.5,-1.5,,14,23,13,11,5,3
 7,2026-12-19,Stormers,Lions,,-10.5,-12.5,,57,15,16,20,7,6
 7,2026-12-19,Zebre,Benetton,,7.5,13.5,,17,21,11,11,5,5
-8,2026-12-26,Dragons,Cardiff,,3.5,,,,,,,,
-8,2026-12-26,Ospreys,Scarlets,,-6.5,,,,,,,,
-8,2026-12-27,Benetton,Zebre,,-16.5,,,,,,,,
+8,2026-12-26,Dragons,Cardiff,,3.5,1.5,,,,,,,
+8,2026-12-26,Ospreys,Scarlets,,-6.5,-5.5,,,,,,,
+8,2026-12-27,Benetton,Zebre,,-16.5,-16.5,,,,,,,
 8,2026-12-27,Edinburgh,Glasgow,,5.5,,,,,,,,
 8,2026-12-27,Munster,Leinster,,7.5,,,,,,,,
 8,2026-12-27,Ulster,Connacht,,-11.5,,,,,,,,
