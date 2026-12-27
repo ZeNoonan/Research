@@ -72,6 +72,11 @@ h3{font-size:.95rem;margin:20px 0 8px;color:var(--text-secondary);font-weight:60
 :root[data-theme="dark"] .tabs button[aria-selected="true"]{color:#121211}
 .panel[hidden]{display:none}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* The headings stay put while the rows scroll. The box needs its own height: it
+   also scrolls sideways, so a heading can only stick to it, not to the page. */
+.pinned{max-height:80vh;overflow-y:auto}
+.pinned thead th{position:sticky;top:0;z-index:1;background:var(--surface-0);
+ box-shadow:0 1px 0 var(--line)}
 table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
 th,td{padding:6px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th{color:var(--text-muted);font-weight:600;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}
@@ -278,7 +283,7 @@ def report_table(df: pd.DataFrame) -> str:
     held = int(df["lgt_unknown"].sum())
     note = (f'<p class="sub">{held} match{"" if held == 1 else "es"} held back: '
             f"{HELD}.</p>" if held else "")
-    return (f'{note}<div class="scroll"><table><thead>{head}</thead>'
+    return (f'{note}<div class="scroll pinned"><table><thead>{head}</thead>'
             f"<tbody>{''.join(rows)}</tbody></table></div>")
 
 
