@@ -24,14 +24,15 @@ body { margin: 0; background: var(--page); color: var(--ink);
 main { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
 h1 { font-size: 26px; line-height: 1.2; margin: 0 0 14px; }
 h2 { font-size: 20px; line-height: 1.3; margin: 0; }
-#words { min-height: 136px; }
+#words { min-height: 162px; }
 #count, .label { font-size: 14px; color: var(--muted); margin: 0; }
 #caption { margin: 4px 0 0; }
-#stage { min-height: 335px; margin: 10px 0; }
+#stage { min-height: 350px; margin: 10px 0; }
 .row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .piles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .pile { border: 3px solid transparent; border-radius: 12px; padding: 5px; }
 .pile.hot { border-color: var(--hot); }
+.label b { display: block; color: var(--ink); }
 .label { text-align: center; margin-bottom: 4px; }
 .card { display: flex; align-items: center; justify-content: center; min-width: 0; height: 58px;
   padding: 0; border: 1px solid #b3b3b3; border-radius: 6px; background: #ffffff; color: #1f1f1f;
@@ -44,7 +45,9 @@ button.card { cursor: pointer; }
 .piles .label + .card { margin-top: 0; }
 .pop { animation: pop .5s ease-out; }
 @keyframes pop { from { transform: scale(.4) rotate(-12deg); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+.slide { animation: slide 1s .5s ease-in-out both; }
+@keyframes slide { from { transform: translateX(var(--from)); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pop, .slide { animation: none; } }
 nav { display: flex; gap: 8px; }
 nav button { min-height: 50px; border-radius: 10px; font: 600 17px system-ui, sans-serif; cursor: pointer; }
 #back { flex: 1; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
@@ -96,6 +99,7 @@ const SUITS = {
 };
 const RANKS = { A: 'ace', K: 'king', Q: 'queen', J: 'jack' };
 const PILES = ['left', 'middle', 'right'];
+const NAMES = ['Left', 'Middle', 'Right'];
 const LAST = 7;
 const $ = id => document.getElementById(id);
 let secret = START[4];
@@ -131,36 +135,52 @@ function deckAfter(rounds) {
   return deck;
 }
 
+// Every step after the first is drawn as the same three columns. `from` is how many
+// columns away a pile was in the step before, so that it can be seen to slide across.
+const columns = piles => `<div class="piles">${piles.map(({ label, cards, hot, from = 0 }) =>
+  `<div class="pile ${hot ? 'hot' : ''} ${from ? 'slide' : ''}" style="--from: calc(${from} * (100% + 6px))">
+    <p class="label">${label}</p>${cards}</div>`).join('')}</div>`;
+
 function view() {
   if (step === 0) return {
     title: 'Pick a secret card',
     caption: 'Tap any card, then press Next. In the real trick, your friend keeps it secret!',
     html: `<div class="row">${START.map(c => card(c, { button: true })).join('')}</div>`,
   };
-  if (step === LAST) return {
-    title: 'Count to 11. Ta-da!',
-    caption: `With the cards face down, count from the top. Number 11 is the ${spoken(secret)}!`,
-    html: `<div class="row">${deckAfter(3).map((c, i) => i === 10
+  if (step === LAST) {
+    const backs = deckAfter(3).map((c, i) => i === 10
       ? card(c, { extra: 'pop' })
-      : `<div class="card back">${i < 10 ? i + 1 : ''}</div>`).join('')}</div>
-      <p class="label" style="margin-top:14px">10 cards before it, 10 cards after it</p>`,
-  };
+      : `<div class="card back">${i + 1}</div>`);
+    return {
+      title: 'Count to 11. Ta-da!',
+      caption: `Turn the whole deck face down and count from the top. Number 11 is the ${spoken(secret)}! It’s the very middle card, with 10 before it and 10 after it.`,
+      html: columns([0, 1, 2].map(p => ({
+        label: `<b>${['Top', 'Middle', 'Bottom'][p]}</b>${p * 7 + 1} to ${p * 7 + 7}`,
+        cards: backs.slice(p * 7, p * 7 + 7).join(''), hot: p === 1,
+      }))),
+    };
+  }
   const round = Math.ceil(step / 2);
   const piles = deal(deckAfter(round - 1));
   const order = stackOrder(piles);
+  const hot = order[1];
   if (step % 2) return {
     title: `Deal number ${round}`,
-    caption: `Deal 3 piles, one card at a time: left, middle, right. Ask “Which pile is it in?” It’s in the ${PILES[order[1]]} pile.`,
-    html: `<div class="piles">${piles.map((pile, p) => `<div class="pile ${p === order[1] ? 'hot' : ''}">
-      <p class="label">${PILES[p]}</p>${pile.map(c => card(c)).join('')}</div>`).join('')}</div>`,
+    caption: `${round === 1 ? 'Deal the cards' : 'Take the deck and deal it out again'} into 3 ${round === 1 ? '' : 'new '}piles, one card at a time: left, middle, right. Ask “Which pile is it in?” It’s in the ${PILES[hot]} pile.`,
+    html: columns(piles.map((pile, p) => ({
+      label: `<b>${NAMES[p]}</b>pile`, cards: pile.map(c => card(c)).join(''), hot: p === hot,
+    }))),
   };
   const place = deckAfter(round).indexOf(secret) + 1;
-  const labels = ['On top', 'In the middle: the secret pile', 'On the bottom'];
   return {
     title: `Pick up number ${round}`,
-    caption: `Put the secret pile between the other two. The secret card is now number ${place} from the top${round === 3 ? ', right in the middle!' : '.'}`,
-    html: order.map((p, i) => `<div class="pile ${i === 1 ? 'hot' : ''}"><p class="label">${labels[i]}</p>
-      <div class="row">${piles[p].map(c => card(c)).join('')}</div></div>`).join(''),
+    caption: `${hot === 1
+      ? 'These are the same 3 piles. The secret pile is already in the middle, so nothing moves.'
+      : `These are the same 3 piles. The secret pile swaps places, from the ${PILES[hot]} to the middle.`} Now stack them into one deck. The secret card is number ${place} from the top.`,
+    html: columns(order.map((p, i) => ({
+      label: `<b>${['Top', 'Middle', 'Bottom'][i]}</b>of the deck`,
+      cards: piles[p].map(c => card(c)).join(''), hot: i === 1, from: p - i,
+    }))),
   };
 }
 
