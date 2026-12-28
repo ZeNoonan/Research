@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-24
+**Last Updated**: 2026-12-28
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -41,6 +41,7 @@ Research/
 ├── VAR/                      # Brown's three VaR backtests on the NASDAQ: site and independent check (see below)
 ├── baseball_var/             # Project folder
 ├── bets/                     # Shared log of the user's actual bets, every sport (see below)
+├── card_trick/               # The 21 card trick, a step-by-step page for a child (see below)
 ├── expense/                  # Personal cash-flow Streamlit app on bank exports (see below)
 ├── golf/                     # Project folder
 ├── hurling/                  # GAA hurling Team/Hurler of the Week app (see below)
@@ -214,6 +215,8 @@ Research/
   any change to it or `pieces.csv`, run `python3 Lego/honey_shop/check_design.py` (must end "all
   checks passed") and again with `--self-test`; look at render changes in a browser. The repo is
   public: **don't commit the photos**. See `Lego/README.md`.
+- **`card_trick/`** — the 21 card trick as one self-contained GitHub Pages page, `index.html`, with
+  no build step. After a change, step through it in a browser: any card picked must end 11th.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -545,6 +548,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-28 - Add card_trick/
+- Documented the 21 card trick page
 
 ### 2026-12-24 - Lego: the honey shop
 - Documented the first build, where its design lives and its check

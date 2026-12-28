@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 21 card trick, step by step</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f4ee; --surface: #ffffff; --ink: #171717; --muted: #66635b;
+  --line: #d6d2c6; --hot: #6a60d0; --main: #4a40a8; --main-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #121211; --surface: #1d1c1a; --ink: #f2f0ea; --muted: #aba79c;
+    --line: #45423b; --hot: #9d95f0; --main: #cecbf6; --main-ink: #26215c;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 14px; }
+h2 { font-size: 20px; line-height: 1.3; margin: 0; }
+#words { min-height: 136px; }
+#count, .label { font-size: 14px; color: var(--muted); margin: 0; }
+#caption { margin: 4px 0 0; }
+#stage { min-height: 335px; margin: 10px 0; }
+.row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.piles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pile { border: 3px solid transparent; border-radius: 12px; padding: 5px; }
+.pile.hot { border-color: var(--hot); }
+.label { text-align: center; margin-bottom: 4px; }
+.card { display: flex; align-items: center; justify-content: center; min-width: 0; height: 58px;
+  padding: 0; border: 1px solid #b3b3b3; border-radius: 6px; background: #ffffff; color: #1f1f1f;
+  font: 600 17px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.card.red { color: #a32d2d; }
+.card.secret { background: #cecbf6; border: 2px solid #534ab7; color: #26215c; }
+.card.back { background: #185fa5; border-color: #0c447c; color: #ffffff; }
+button.card { cursor: pointer; }
+.piles .card { height: 46px; margin-top: -9px; align-items: flex-start; padding-top: 7px; }
+.piles .label + .card { margin-top: 0; }
+.pop { animation: pop .5s ease-out; }
+@keyframes pop { from { transform: scale(.4) rotate(-12deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
+nav { display: flex; gap: 8px; }
+nav button { min-height: 50px; border-radius: 10px; font: 600 17px system-ui, sans-serif; cursor: pointer; }
+#back { flex: 1; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+#next { flex: 2; border: 0; background: var(--main); color: var(--main-ink); }
+button:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+section { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 18px; }
+li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+<h1>The 21 card trick</h1>
+<div id="words" aria-live="polite" aria-atomic="true">
+  <p id="count"></p>
+  <h2 id="title"></h2>
+  <p id="caption"></p>
+</div>
+<div id="stage"></div>
+<nav aria-label="Steps">
+  <button id="back" type="button">Back</button>
+  <button id="next" type="button">Next</button>
+</nav>
+<noscript>This page needs JavaScript to show the cards.</noscript>
+
+<section>
+<h2>When you do it for real</h2>
+<ul>
+  <li>Count your cards first. You need exactly 21.</li>
+  <li>Deal across: left, middle, right, and round again.</li>
+  <li>Keep each pile in order when you pick it up. Stack all three face up, with the secret pile in the middle, then turn the whole stack face down.</li>
+  <li>Don't shuffle between deals.</li>
+  <li>Don't stare at the secret pile!</li>
+</ul>
+</section>
+<section>
+<h2>A magic ending</h2>
+<p>Spell A-B-R-A-C-A-D-A-B-R-A, putting down one card for each letter. It has 11 letters, so the last A lands on the secret card.</p>
+</section>
+<section>
+<h2>Why it works</h2>
+<p>Putting the secret pile in the middle always leaves 7 cards on each side of it. Every deal moves the secret card closer to the centre. After three deals it has to be number 11, with 10 cards before it and 10 after it.</p>
+</section>
+</main>
+<script>
+const START = '7H 2S KD 9C 4H JS AD 6C QH 3S 10D 8C 5H KS 2D AC 9H 6S JD 4C QS'.split(' ');
+const SUITS = {
+  H: ['\u2665\uFE0E', 'hearts'], S: ['\u2660\uFE0E', 'spades'],
+  D: ['\u2666\uFE0E', 'diamonds'], C: ['\u2663\uFE0E', 'clubs'],
+};
+const RANKS = { A: 'ace', K: 'king', Q: 'queen', J: 'jack' };
+const PILES = ['left', 'middle', 'right'];
+const LAST = 7;
+const $ = id => document.getElementById(id);
+let secret = START[4];
+let step = 0;
+
+const rank = c => c.slice(0, -1);
+const suit = c => SUITS[c.slice(-1)];
+const spoken = c => `${RANKS[rank(c)] || rank(c)} of ${suit(c)[1]}`;
+
+function card(c, { button = false, extra = '' } = {}) {
+  const cls = `card ${/[HD]$/.test(c) ? 'red' : ''} ${c === secret ? 'secret' : ''} ${extra}`;
+  const face = rank(c) + suit(c)[0];
+  return button
+    ? `<button type="button" class="${cls}" data-card="${c}" aria-label="${spoken(c)}" aria-pressed="${c === secret}">${face}</button>`
+    : `<div class="${cls}">${face}</div>`;
+}
+
+const deal = deck => PILES.map((_, p) => deck.filter((_, i) => i % 3 === p));
+
+// Pile numbers from the top of the stack down, with the secret card's pile in the middle.
+function stackOrder(piles) {
+  const hot = piles.findIndex(p => p.includes(secret));
+  const [top, bottom] = [0, 1, 2].filter(p => p !== hot);
+  return [top, hot, bottom];
+}
+
+function deckAfter(rounds) {
+  let deck = START;
+  for (let r = 0; r < rounds; r++) {
+    const piles = deal(deck);
+    deck = stackOrder(piles).flatMap(p => piles[p]);
+  }
+  return deck;
+}
+
+function view() {
+  if (step === 0) return {
+    title: 'Pick a secret card',
+    caption: 'Tap any card, then press Next. In the real trick, your friend keeps it secret!',
+    html: `<div class="row">${START.map(c => card(c, { button: true })).join('')}</div>`,
+  };
+  if (step === LAST) return {
+    title: 'Count to 11. Ta-da!',
+    caption: `With the cards face down, count from the top. Number 11 is the ${spoken(secret)}!`,
+    html: `<div class="row">${deckAfter(3).map((c, i) => i === 10
+      ? card(c, { extra: 'pop' })
+      : `<div class="card back">${i < 10 ? i + 1 : ''}</div>`).join('')}</div>
+      <p class="label" style="margin-top:14px">10 cards before it, 10 cards after it</p>`,
+  };
+  const round = Math.ceil(step / 2);
+  const piles = deal(deckAfter(round - 1));
+  const order = stackOrder(piles);
+  if (step % 2) return {
+    title: `Deal number ${round}`,
+    caption: `Deal 3 piles, one card at a time: left, middle, right. Ask “Which pile is it in?” It’s in the ${PILES[order[1]]} pile.`,
+    html: `<div class="piles">${piles.map((pile, p) => `<div class="pile ${p === order[1] ? 'hot' : ''}">
+      <p class="label">${PILES[p]}</p>${pile.map(c => card(c)).join('')}</div>`).join('')}</div>`,
+  };
+  const place = deckAfter(round).indexOf(secret) + 1;
+  const labels = ['On top', 'In the middle: the secret pile', 'On the bottom'];
+  return {
+    title: `Pick up number ${round}`,
+    caption: `Put the secret pile between the other two. The secret card is now number ${place} from the top${round === 3 ? ', right in the middle!' : '.'}`,
+    html: order.map((p, i) => `<div class="pile ${i === 1 ? 'hot' : ''}"><p class="label">${labels[i]}</p>
+      <div class="row">${piles[p].map(c => card(c)).join('')}</div></div>`).join(''),
+  };
+}
+
+function draw() {
+  const v = view();
+  $('count').textContent = `Step ${step + 1} of ${LAST + 1}`;
+  $('title').textContent = v.title;
+  $('caption').textContent = v.caption;
+  $('stage').innerHTML = v.html;
+  $('back').style.visibility = step ? 'visible' : 'hidden';
+  $('next').textContent = step === LAST ? 'Try another card' : 'Next';
+}
+
+$('stage').addEventListener('click', e => {
+  const picked = e.target.closest('[data-card]');
+  if (!picked) return;
+  secret = picked.dataset.card;
+  draw();
+  document.querySelector(`[data-card="${secret}"]`).focus();
+  $('caption').textContent = `You picked the ${spoken(secret)}. Now press Next.`;
+});
+$('next').addEventListener('click', () => { step = step === LAST ? 0 : step + 1; draw(); });
+$('back').addEventListener('click', () => { step -= 1; draw(); });
+draw();
+</script>
+</body>
+</html>
