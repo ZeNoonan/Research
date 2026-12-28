@@ -1367,7 +1367,7 @@ penalties rather than who is getting shots away. Left in, one spot kick
 outranks four good chances in the same week. So every attempt fbref records
 costs its taker **`PENALTY_XG = 0.75`** in that gameweek, subtracted from
 the *weekly* count so a penalty is charged once, in its own week. Through
-GW16 that is thirty-four kicks; Gibbs-White's 0.79 xG week becomes 0.04, which is
+GW17 that is thirty-four kicks; Gibbs-White's 0.79 xG week becomes 0.04, which is
 the check that the constant is the right size.
 
 ### Ranking
@@ -1410,24 +1410,24 @@ every week. The rule is `DROP_EVERY = 3` and `DROP_COUNT = 1` in
 `shots.py`. It began as one week per 5, became two per 5 after GW8, and
 one per 3 after GW10.
 
-Through GW16, 423 of the 469 players have weeks left out: 49 have one
-dropped, 58 two, 73 three, 108 four and 135 five. The top of the board:
-* Bruno Fernandes, 1st on the full average too, is 1st (9.8), without his
+Through GW17, 427 of the 472 players have weeks left out: 46 have one
+dropped, 48 two, 69 three, 99 four and 165 five. The top of the board:
+* Bruno Fernandes, 1st on the full average too, is 1st (9.6), without his
   58th, 83rd, 45th, 50th and 24th.
 * Saka is 2nd (11.6), up from 3rd, without his 36th in GW2 and his 142nd in
   GW7.
-* Mbeumo is 3rd (15.0), up from 6th, without his 74th, 82nd, 35th, 75th and
-  233rd.
+* Gibbs-White is 3rd (14.2), up from 6th, without his 84th, 50th, 164th,
+  174th and 42nd.
 
 A player at three gameweeks is judged on his best two, so the **GWs** column
-matters here. The best placed with four or fewer is Reece James, 29th.
+matters here. The best placed with four or fewer is Reece James, 31st.
 
 Sorting on the average has one failure mode, and the page says so rather
 than hiding it: **one cameo ranked well is an average of one number**, and
 it lands near the top. Through GW5 the shots board had five one-gameweek
 players inside the top twenty — Tyler Dibling was 2nd off 24 minutes; by
 GW6, as more weeks filled in, it was down to one (Jack Hinshelwood, 11th
-off 63 minutes), and by GW7 none. Through GW16 the highest is Nick
+off 63 minutes), and by GW7 none. Through GW17 the highest is Nick
 Woltemade, 122nd off 19 minutes. So a
 **gameweeks played** filter sits with the search and position controls, and
 Total, which already charges absence, is one click on its heading away.
@@ -1458,7 +1458,7 @@ people. The key is **name + nationality + birth year**, and his spells are
 summed *before* the sheets are differenced — his club totals are each
 cumulative, so their sum is the cumulative total for the man, and
 differencing that gives his week. Five players have two fbref rows through
-GW16; the page lists them, oldest club first.
+GW17; the page lists them, oldest club first.
 
 Leftovers are settled on **minutes**: a club he has played for, and accepted
 only when exactly one unclaimed candidate is within `MINUTES_TOL = 10` plus
@@ -1475,10 +1475,10 @@ believable rather than plausible:
 
 ```
 verdict: clean (0 rows to check)
-gameweeks ranked: GW1, GW2, GW3, GW4, GW5, GW6, GW7, GW8, GW9, GW10, GW11, GW12, GW13, GW14, GW15, GW16
-fbref players: 469
-matched: exact 394, partial 58, surname 10, minutes 4, token 3
-minutes agree within 10 + 1 a game: 469 of 469
+gameweeks ranked: GW1, GW2, GW3, GW4, GW5, GW6, GW7, GW8, GW9, GW10, GW11, GW12, GW13, GW14, GW15, GW16, GW17
+fbref players: 472
+matched: exact 396, partial 59, surname 10, minutes 4, token 3
+minutes agree within 10 + 1 a game: 472 of 472
 renamed by fbref in GW6: 'Jair Cunha' -> 'Jair' (Nott'm Forest) — same nationality, birth year, club and totals; one player
 nationality changed by fbref in GW10: Abdoul Ouattara (Ipswich Town) 'fr FRA' -> 'ci CIV' — same name, birth year, club and totals; one player
 renamed by fbref in GW11: 'Riquelme Angulo' -> 'Juan Riquelme Angulo' (Sunderland) — same nationality, birth year, club and totals; one player
@@ -1487,13 +1487,13 @@ played but absent from fbref: 0
 ```
 
 Two sources that counted the same minutes independently agreeing on **all
-469** players is the evidence. The residual disagreement is fbref quoting
+472** players is the evidence. The residual disagreement is fbref quoting
 `90s` to one decimal — 9-minute steps — plus the two disagreeing on
 stoppage time. The stoppage-time part adds up: the counts drift apart by
 about a minute an appearance. So the audit allows 10 minutes plus 1 for
-every gameweek a player has played (`MINUTES_PER_GAME`). Through GW16 the
-widest correct pairs are 14 minutes out, Lewis Koumas and Ibrahim Mbaye over
-thirteen appearances each, against an allowance of 23. At GW10 a flat 10 had flagged
+every gameweek a player has played (`MINUTES_PER_GAME`). Through GW17 the
+widest correct pairs are 14 minutes out, Ross Barkley and Lukas Nmecha over
+fifteen appearances each, against an allowance of 25. At GW10 a flat 10 had flagged
 Muniz's 12 over eight for nothing. A wrong match, or a week missing from one source, is
 out by far more: Abdoul Ouattara's broken GW10 (below) showed as 86
 minutes against an allowance of 20.
@@ -1502,11 +1502,11 @@ fbref's minutes are also rounded to the whole minute before the
 comparison. Computed from one-decimal 90s they are always whole, but the
 arithmetic leaves binary noise. At GW9 that turned Rio Ngumoha's gap of
 exactly 10 into 10.000000000000028, just over the tolerance, until the
-rounding went in. And 469 is not a coincidence either: FPL says 310 played
+rounding went in. And 472 is not a coincidence either: FPL says 310 played
 GW1, 312 GW2, 307 GW3, 307 GW4, 302 GW5, 315 GW6, 305 GW7, 303 GW8, 310 GW9,
-313 GW10, 313 GW11, 310 GW12, 307 GW13, 309 GW14, 303 GW15 and 310 GW16;
-fbref's cumulative GW1 sheet has exactly 310 rows, and its GW16 sheet's 474
-rows are those 469 people plus the five movers counted twice. The two sources agree on *who has played*,
+313 GW10, 313 GW11, 310 GW12, 307 GW13, 309 GW14, 303 GW15, 310 GW16
+and 306 GW17; fbref's cumulative GW1 sheet has exactly 310 rows, and its GW17
+sheet's 477 rows are those 472 people plus the five movers counted twice. The two sources agree on *who has played*,
 not just on how long.
 
 The audit earned its place on the GW3 update: fbref's per-club split was new
@@ -1547,9 +1547,9 @@ like a broken join — but it never passes unnoticed.
 `defcon.html`, built by the same command, is the same board narrowed and
 widened at once: **defenders and midfielders only**, on the same three
 categories **plus FPL's defensive contributions**. It has the same tabs,
-including the worst-weeks-dropped aggregate. There Diego Gómez leads
-(9.8), up from 3rd, once his five worst weeks are set aside. Bruno
-Fernandes, 1st on the full average, is 2nd.
+including the worst-weeks-dropped aggregate. There Bruno Fernandes
+leads (9.9), as he does on the full average. Diego Gómez is 2nd, up from
+4th, once his five worst weeks are set aside.
 
 **Ranked against each other.** The population is cut *before* the ranking,
 not after, so a defender's three shots are ranked against other defenders
@@ -1569,19 +1569,19 @@ midfielder** — so the raw count and the reward do not line up: a midfielder's
 count includes recoveries and needs two more of them. Rather than distort
 the ranking to patch that, the threshold is displayed: a cell that cleared
 it carries a green ✓, and a **DC pts** column counts the gameweeks a player
-has done it. Through GW16 that is defenders 378 of 1,666 player-gameweeks
-(23%), midfielders 211 of 2,391 (9%).
+has done it. Through GW17 that is defenders 399 of 1,771 player-gameweeks
+(23%), midfielders 226 of 2,541 (9%).
 
 **Three of the four categories are attacking**, so the aggregate leans that
-way — 45 of the top 50 are midfielders, and the first defender is 39th.
+way — 47 of the top 50 are midfielders, and the first defender is 35th.
 That is the honest consequence of the categories asked for, not a bug, and
 there are two ways round it on the page: the position filter reads it as a
 defenders' board, and the **Defensive contributions** tab opens on the
 season total, which reads it as a purely defensive one. Chris Richards
-leads that tab on 190 defensive actions, with eleven weeks over the bar, but
-sits 163rd on the aggregate. James Hill has 188 and ten weeks over the bar,
-and sits 97th. Both are good illustrations of how far apart the two
-questions are. Vitaly Janelt, on 156, is 89th, because he also gets
+leads that tab on 201 defensive actions, with twelve weeks over the bar, but
+sits 168th on the aggregate. James Hill has 198 and eleven weeks over the
+bar, and sits 106th. Both are good illustrations of how far apart the two
+questions are. Vitaly Janelt, on 165, is 81st, because he also gets
 forward.
 
 ### Keeping it current
@@ -1636,13 +1636,13 @@ season fills in.
 **Net is a difference, not a sum of the other two boards.** Adding the
 attack and defence composite ranks would throw away the margins twice; the
 differences keep them, so a club that outshoots its opponent by ten ranks
-above one that edges it by two. Through GW16 the three sides are led by
+above one that edges it by two. Through GW17 the three sides are led by
 Man City (attack), Spurs (defence) and Man City (net).
 
 ### The fixture ticker
 
-At the foot of the team board: every club's remaining fixtures — GW17 to
-GW38 as of the GW16 update — one column a gameweek, each cell shaded by the **opponent's season
+At the foot of the team board: every club's remaining fixtures — GW18 to
+GW38 as of the GW17 update — one column a gameweek, each cell shaded by the **opponent's season
 rank on the Defence composite** — the same ramp as the boards above, so the
 leakiest defence so far is deep green and the meanest deep red. Under each
 opponent's three-letter code is H or A and that defence rank. **Next 6**
@@ -1675,8 +1675,8 @@ both fixtures in the one cell.
   a player at home was on the home team, and the home team is the opponent
   named by anyone who played away in the same fixture.
 * **Goals — the handicap app's results file**, not fbref. fbref's `Gls`
-  counts goals by players, so it misses own goals: eighteen through GW16,
-  and each accounts for exactly one of the eighteen team-games where fbref
+  counts goals by players, so it misses own goals: nineteen through GW17,
+  and each accounts for exactly one of the nineteen team-games where fbref
   and the score disagree.
 
 Penalties follow the player boards' rule: every attempt costs the attacking
@@ -1697,15 +1697,15 @@ The audit runs on every build and is on the page, verdict first:
 
 ```
 verdict: clean (0 rows to check)
-gameweeks ranked: GW1, GW2, GW3, GW4, GW5, GW6, GW7, GW8, GW9, GW10, GW11, GW12, GW13, GW14, GW15, GW16
-matches: 160 in the results file, 160 found in FPL's fixtures
-scores agree with FPL: 160 of 160
-FPL round agrees with the results gameweek: 160 of 160
-clubs per gameweek: GW1 20, GW2 20, GW3 20, GW4 20, GW5 20, GW6 20, GW7 20, GW8 20, GW9 20, GW10 20, GW11 20, GW12 20, GW13 20, GW14 20, GW15 20, GW16 20
+gameweeks ranked: GW1, GW2, GW3, GW4, GW5, GW6, GW7, GW8, GW9, GW10, GW11, GW12, GW13, GW14, GW15, GW16, GW17
+matches: 170 in the results file, 170 found in FPL's fixtures
+scores agree with FPL: 170 of 170
+FPL round agrees with the results gameweek: 170 of 170
+clubs per gameweek: GW1 20, GW2 20, GW3 20, GW4 20, GW5 20, GW6 20, GW7 20, GW8 20, GW9 20, GW10 20, GW11 20, GW12 20, GW13 20, GW14 20, GW15 20, GW16 20, GW17 20
 club shots add up to the league's every week: yes
 doubles (shots conceded left blank): 0
 player-weeks whose xG goes to the club he played for, not FPL's current club: 6
-own goals (in the results, missed by fbref's Gls): 18
+own goals (in the results, missed by fbref's Gls): 19
 ```
 
 Beyond those lines the board is **conserved**: every shot, xG, goal and
