@@ -223,37 +223,37 @@ Week,Day,Date,Time,Winner/tie,venue_marker,Loser/tie,Pts,Pts.1,TOW,TOL
 15,Sun,2026-12-20,4:25PM,Denver Broncos,@,Las Vegas Raiders,31.0,30.0,2.0,1.0
 15,Sun,2026-12-20,8:20PM,Detroit Lions,@,Minnesota Vikings,27.0,24.0,0.0,2.0
 15,Mon,2026-12-21,8:15PM,New England Patriots,@,Kansas City Chiefs,23.0,20.0,1.0,0.0
-16,Thu,2026-12-24,8:15PM,Houston Texans,@,Philadelphia Eagles,,,,
-16,Fri,2026-12-25,1:00PM,Green Bay Packers,@,Chicago Bears,,,,
-16,Fri,2026-12-25,4:30PM,Buffalo Bills,@,Denver Broncos,,,,
-16,Fri,2026-12-25,8:15PM,Los Angeles Rams,@,Seattle Seahawks,,,,
-16,Sun,2026-12-27,1:00PM,Carolina Panthers,@,Pittsburgh Steelers,,,,
-16,Sun,2026-12-27,1:00PM,Cincinnati Bengals,@,Indianapolis Colts,,,,
-16,Sun,2026-12-27,1:00PM,Cleveland Browns,@,Baltimore Ravens,,,,
-16,Sun,2026-12-27,1:00PM,Arizona Cardinals,@,New Orleans Saints,,,,
-16,Sun,2026-12-27,1:00PM,New England Patriots,@,New York Jets,,,,
-16,Sun,2026-12-27,1:00PM,Los Angeles Chargers,@,Miami Dolphins,,,,
-16,Sun,2026-12-27,1:00PM,Tampa Bay Buccaneers,@,Atlanta Falcons,,,,
-16,Sun,2026-12-27,1:00PM,Washington Commanders,@,Minnesota Vikings,,,,
-16,Sun,2026-12-27,4:05PM,Tennessee Titans,@,Las Vegas Raiders,,,,
-16,Sun,2026-12-27,4:25PM,San Francisco 49ers,@,Kansas City Chiefs,,,,
-16,Sun,2026-12-27,8:20PM,Jacksonville Jaguars,@,Dallas Cowboys,,,,
-16,Mon,2026-12-28,8:15PM,New York Giants,@,Detroit Lions,,,,
+16,Thu,2026-12-24,8:15PM,Houston Texans,@,Philadelphia Eagles,17.0,13.0,0.0,1.0
+16,Fri,2026-12-25,1:00PM,Chicago Bears,,Green Bay Packers,21.0,19.0,1.0,2.0
+16,Fri,2026-12-25,4:30PM,Buffalo Bills,@,Denver Broncos,24.0,20.0,2.0,1.0
+16,Fri,2026-12-25,8:15PM,Seattle Seahawks,,Los Angeles Rams,20.0,13.0,0.0,2.0
+16,Sun,2026-12-27,1:00PM,Carolina Panthers,@,Pittsburgh Steelers,16.0,6.0,3.0,5.0
+16,Sat,2026-12-26,4:30PM,Cincinnati Bengals,@,Indianapolis Colts,41.0,23.0,0.0,5.0
+16,Sun,2026-12-27,1:00PM,Baltimore Ravens,,Cleveland Browns,23.0,20.0,2.0,0.0
+16,Sun,2026-12-27,1:00PM,New Orleans Saints,,Arizona Cardinals,41.0,16.0,0.0,4.0
+16,Sun,2026-12-27,1:00PM,New York Jets,,New England Patriots,34.0,0.0,1.0,1.0
+16,Sun,2026-12-27,1:00PM,Los Angeles Chargers,@,Miami Dolphins,22.0,20.0,0.0,2.0
+16,Sun,2026-12-27,1:00PM,Tampa Bay Buccaneers,@,Atlanta Falcons,26.0,9.0,0.0,1.0
+16,Sat,2026-12-26,8:00PM,Washington Commanders,@,Minnesota Vikings,17.0,10.0,0.0,2.0
+16,Sun,2026-12-27,4:05PM,Las Vegas Raiders,,Tennessee Titans,16.0,10.0,1.0,2.0
+16,Sun,2026-12-27,4:25PM,Kansas City Chiefs,,San Francisco 49ers,20.0,9.0,1.0,3.0
+16,Sun,2026-12-27,8:20PM,Jacksonville Jaguars,@,Dallas Cowboys,30.0,24.0,1.0,2.0
+16,Mon,2026-12-28,8:15PM,New York Giants,@,Detroit Lions,10.0,17.0,,
 17,Thu,2026-12-31,8:15PM,Baltimore Ravens,@,Cincinnati Bengals,,,,
 17,Sun,2027-01-03,1:00PM,Buffalo Bills,@,Miami Dolphins,,,,
 17,Sun,2027-01-03,1:00PM,Indianapolis Colts,@,Cleveland Browns,,,,
-17,Sun,2027-01-03,1:00PM,Denver Broncos,@,New England Patriots,,,,
-17,Sun,2027-01-03,1:00PM,Kansas City Chiefs,@,Los Angeles Chargers,,,,
+17,Sun,2027-01-03,8:20PM,Denver Broncos,@,New England Patriots,,,,
+17,Sat,2027-01-02,8:00PM,Kansas City Chiefs,@,Los Angeles Chargers,,,,
 17,Sun,2027-01-03,1:00PM,Minnesota Vikings,@,New York Jets,,,,
 17,Sun,2027-01-03,1:00PM,New Orleans Saints,@,Atlanta Falcons,,,,
 17,Sun,2027-01-03,1:00PM,New York Giants,@,Dallas Cowboys,,,,
 17,Sun,2027-01-03,1:00PM,Pittsburgh Steelers,@,Tennessee Titans,,,,
 17,Sun,2027-01-03,1:00PM,Los Angeles Rams,@,Tampa Bay Buccaneers,,,,
 17,Sun,2027-01-03,1:00PM,Seattle Seahawks,@,Carolina Panthers,,,,
-17,Sun,2027-01-03,1:00PM,Washington Commanders,@,Jacksonville Jaguars,,,,
+17,Sat,2027-01-02,4:30PM,Washington Commanders,@,Jacksonville Jaguars,,,,
 17,Sun,2027-01-03,4:05PM,Las Vegas Raiders,@,Arizona Cardinals,,,,
 17,Sun,2027-01-03,4:25PM,Detroit Lions,@,Chicago Bears,,,,
-17,Sun,2027-01-03,8:20PM,Philadelphia Eagles,@,San Francisco 49ers,,,,
+17,Sun,2027-01-03,4:25PM,Philadelphia Eagles,@,San Francisco 49ers,,,,
 17,Mon,2027-01-04,8:15PM,Houston Texans,@,Green Bay Packers,,,,
 18,Sun,2027-01-10,1:00PM,Atlanta Falcons,@,Carolina Panthers,,,,
 18,Sun,2027-01-10,1:00PM,Chicago Bears,@,Minnesota Vikings,,,,

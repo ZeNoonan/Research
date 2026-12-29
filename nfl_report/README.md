@@ -6,11 +6,14 @@
 
 ### ⚠️ Needed now
 
-1. **After Monday 28 Dec's Giants @ Lions, before Thursday 31 Dec's
-   Ravens @ Bengals (8:15pm ET):** week 16's pro-football-reference rows,
-   **all 16 games including Christmas Eve's and Christmas Day's**, with
-   `TOW`/`TOL`, plus a fresh nflverse export.
-2. **When convenient:** whether you bet week 15's Titans +1.5 (won 20–14); if
+1. **Before Sunday 3 Jan:** Monday 28 Dec's **Giants @ Lions**
+   pro-football-reference row, with `TOW`/`TOL`. Its score is in (Lions 17–10)
+   but not its turnovers, so week 17's Giants @ Cowboys and Lions @ Bears
+   cannot be picked yet. The Cowboys become a pick if the Giants gave the ball
+   away less often than the Lions did.
+2. **After Monday 4 Jan's Texans @ Packers, before week 18 (Sunday 10 Jan):**
+   week 17's rows, all 16 games, plus a fresh nflverse export.
+3. **When convenient:** whether you bet week 15's Titans +1.5 (won 20–14); if
    so, its slip. Every other bet is in (week 12's Wednesday Packers +2.5 and
    all of week 13 were not bet).
 
