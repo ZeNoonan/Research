@@ -109,7 +109,8 @@ def test_planner_page() -> None:
         print("  boards have moved past the saved advice: its places not rechecked")
         return
     ranks, who = P.club_ranks(), P.latest_rows(P.load_fpl())
-    tick = P.weighted_ticker(last, ranks)
+    tick = P.weighted_ticker(s["gameweek"] - 1, ranks)
+    check(("Provisional." in page.split("Earlier plans")[0]) == (s["gameweek"] > last + 1), "provisional label")
     latest = page.split("the transfer</h2>", 1)[1].split("Earlier plans")[0]
     rows = re.findall(r'<tr data-element="(\d+)">(.*?)</tr>', latest, re.S)
     team = json.loads((P.PLANNER / "my_team.json").read_text(encoding="utf-8"))
@@ -335,6 +336,16 @@ def test_replay() -> bool:
               and near(shown[0]["gain"], pk.loc[pk["status"] == "pass", "gain"].max(), 0.051), "GW18 saved options")
     lu = P.line_up(ctx, P.after_moves(ctx, top["pairs"]))
     check(near(lu["total"], 59.46), f"GW18 line-up total {lu['total']:.2f}")
+    late = P.build_context(files, json.loads(json.dumps(GW18_TEAM)), as_of=17, plan_gw=19)
+    check(late.provisional and late.next_gw == 19 and late.weeks[0] == "gw19", "provisional plan starts at GW19")
+    check(not late.players["banned"].any(), "provisional plan carries no ban over the missing gameweek")
+    check(late.ticker.at["Arsenal", "run"].split(", ")[:5] == ctx.ticker.at["Arsenal", "run"].split(", ")[1:],
+          "provisional ticker drops the missing gameweek")
+    try:
+        P.build_context(files, None, as_of=17, plan_gw=20)
+        check(False, "two missing gameweeks must stop")
+    except SystemExit:
+        check(True, "two missing gameweeks stop")
     ctx = P.build_context(P.projection_files(until="2026-12-18"), None, as_of=15)
     # The real run also had the day before's list, with cheaper bench players;
     # the extra budget stands in for them. The eleven is the one advised.
