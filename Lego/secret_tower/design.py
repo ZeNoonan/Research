@@ -200,8 +200,159 @@ def lantern():
     return b.steps
 
 
+def castle():
+    """The tower house on the left, a wing, and a second tower whose shaft has no floor."""
+    b = Build()
+    W = lambda x, y, z, c=None, g='main': b.add(c, x, y, z, 4, 2, 3, g)
+    D = lambda x, y, z, c=None, g='main': b.add(c, x, y, z, 2, 4, 3, g)
+
+    def keep_low(kind, y, out=(), small=None):
+        """Ground floor of the big tower: gaps at x 4-8 front and back, and at z 8-10 on the right."""
+        if kind == 'A':
+            for x in (0, 8): W(x, y, -1 if (0, x) in out else 0); W(x, y, 11 if (1, x) in out else 10)
+            D(0, y, 2); D(0, y, 6); D(10, y, 2); W(2, y, 6); W(6, y, 6); W(10, y, 6)
+        else:
+            for z in (0, 4, 8): D(0, y, z)
+            D(2, y, 0); D(8, y, 0); D(10, y, 0); D(2, y, 8); b.add(small, 8, y, 10, 2, 2)
+            D(2, y, 4); W(4, y, 6); D(8, y, 4); W(10, y, 4); W(10, y, 6); W(10, y, 10)
+
+    def wing_low(kind, y):
+        """Wing and small tower: a gate at x 16-20, and a gap at z 6-10 on the far right."""
+        if kind == 'A':
+            for x in (12, 20, 24): W(x, y, 4)
+            for x in (12, 16, 20, 24): W(x, y, 10)
+            D(20, y, 6)
+        else:
+            D(14, y, 4); D(20, y, 4); W(22, y, 4); W(26, y, 4)
+            for x in (14, 18, 22, 26): W(x, y, 10)
+
+    names = ('First', 'Second', 'Third', 'Fourth', 'Fifth')
+    keep = ('Straight on the table, with no base plate, because the secrets slide on it. Leave a gap 4 studs wide at the front and the back. On the right there is a gap 2 studs wide near the back: that is the secret passage.',
+            'Keep all three gaps. One small 2x2 brick goes beside the back gap.',
+            'The same as the first layer, but one brick at the front and one at the back stick out by 1 stud. They are decoys.',
+            'The same as the second layer.', 'The same as the first layer again. This is the last one with gaps.')
+    wing = ('This joins on to the right of the big tower. Leave a gate 4 studs wide at the front, and a gap 4 studs wide at the far right.',
+            'The joins move along, so the wing locks on to the tower. The two bricks sticking out on the far right are feet that steady it.',
+            'The same as the first.', 'The same as the second.', 'The same as the first again.')
+    for n in range(5):
+        k = 'AB'[n % 2]
+        b.step(f'{names[n]} layer: big tower', keep[n], 'high')
+        keep_low(k, 3 * n, {(0, 8), (1, 0)} if n == 2 else (), 'tan' if n == 1 else 'pink')
+        b.step(f'{names[n]} layer: wing', wing[n], 'high')
+        wing_low(k, 3 * n)
+    b.step('The sliding bookcase', 'Stack five bricks and stand them loose in the wing, against the back wall, right in front of the secret passage. Use bright colours, like books. Put it in now, before the ceiling goes on.', 'high')
+    for n, c in enumerate(('yellow', 'red', 'green', 'orange', 'white')): W(12, 3 * n, 8, c, 'books')
+    b.step('Close the gaps: big tower', 'Go across every gap. The two middle front bricks sit 1 stud further in, and the middle inside brick sits 1 stud further forward. Each leaves a row of studs for the trapdoor to rest on.', 'high')
+    W(2, 15, 1); W(6, 15, 1); W(2, 15, 10); W(6, 15, 10)
+    for z in (0, 4, 8): D(0, 15, z)
+    W(4, 15, 5); D(2, 15, 4); D(8, 15, 4)
+    D(10, 15, 0); W(10, 15, 4); D(10, 15, 6); W(10, 15, 10)
+    b.step('Close the gaps: wing', 'Go across the gate and the gap on the right.', 'high')
+    for x in (14, 18, 22): W(x, 15, 4); W(x, 15, 10)
+    D(20, 15, 6); D(26, 15, 4); D(26, 15, 8)
+    b.step('The hall floor', 'Cover the big tower, except for a hole 4 studs by 4 just behind the front wall.', 'high')
+    for x in (0, 4, 8): W(x, 18, 0); W(x, 18, 10)
+    for z in (2, 4, 6, 8): W(0, 18, z); W(8, 18, z)
+    D(4, 18, 6); D(6, 18, 6)
+    b.step('The terrace', 'Eight bricks make the wing roof, each resting on a wall and meeting in the middle. The small tower gets a ring but no floor. That is trap number two.', 'high')
+    for x in (12, 14, 16, 18): D(x, 18, 4); D(x, 18, 8)
+    for x in (20, 24): W(x, 18, 4); W(x, 18, 10)
+    D(20, 18, 6); D(26, 18, 6)
+    b.step('The trapdoor and throne', 'Two bricks fill the hole, level with the floor. A red brick joins them and another makes the back of the throne. The throne is the handle.', 'high')
+    D(4, 18, 2, 'dark grey', 'lid'); D(6, 18, 2, 'dark grey', 'lid')
+    W(4, 21, 4, 'red', 'lid'); W(4, 24, 5, 'red', 'lid')
+    b.step('The dungeon drawer', 'Make this on its own. A cream 4x6 plate is the tray. Stack four bricks on the front, with the second one sticking out 1 stud, then a 2x4 plate. Slide it into the front gap and test it now.', 'drawer')
+    b.add('cream', 4, 0, 0, 4, 6, 1, 'drawer')
+    for y, z in ((1, 0), (4, -1), (7, 0), (10, 0)): W(4, y, z, None, 'drawer')
+    b.add('green', 4, 13, 0, 4, 2, 1, 'drawer')
+    b.step('The secret back door', 'Four bricks, the second one sticking out 1 stud, and a 2x4 plate on top. It slides into the gap at the back.', 'back')
+    for y, z in ((0, 10), (3, 11), (6, 10), (9, 10)): W(4, y, z, None, 'door')
+    b.add('lime', 4, 12, 10, 4, 2, 1, 'door')
+    b.step('The way out of the shaft', 'The same again, for the gap on the far right.', 'side')
+    for y, x in ((0, 26), (3, 27), (6, 26), (9, 26)): D(x, y, 6, None, 'exit')
+    b.add('bright yellow', 26, 12, 6, 2, 4, 1, 'exit')
+
+    def hall(kind, y, front=False, back=False, side=False, out=()):
+        for z, opening, inward in ((0, front, 0), (10, back, 8)):
+            if kind == 'A':
+                for x in (0, 4, 8):
+                    if x == 4 and opening: continue
+                    W(x, y, z + ((-1 if z == 0 else 1) if (z, x) in out else 0))
+            elif opening: D(2, y, inward); D(8, y, inward)
+            else: W(2, y, z); W(6, y, z)
+        for z in ((2, 6) if kind == 'A' else (0, 4, 8)): D(0, y, z)
+        if not side:
+            for z in ((2, 6) if kind == 'A' else (0, 4, 8)): D(10, y, z)
+        elif kind == 'A': W(8, y, 2); W(8, y, 8)
+        else: D(10, y, 0); D(10, y, 8)
+
+    b.step('The hall walls', 'A doorway at the front, right in front of the trapdoor, and another on the right that leads to the terrace.', 'high')
+    hall('B', 21, True, False, True)
+    b.step('Up one', 'Keep both doorways. One decoy sticks out at the back.', 'high'); hall('A', 24, True, False, True, {(10, 8)})
+    b.step('Start the back window', 'Leave a gap at the back as well.', 'high'); hall('B', 27, True, True, True)
+    b.step('Finish the back window', 'The same three gaps.', 'high'); hall('A', 30, True, True, True)
+    b.step('Over the window', 'Go right across the back. Keep both doorways.', 'high'); hall('B', 33, True, False, True)
+    b.step('Over the side door', 'Go across the doorway on the right. Keep the front one.', 'high'); hall('A', 36, True)
+    b.step('Over the front door', 'A full ring, all the way round.', 'front'); hall('B', 39)
+    b.step('Lookout slits', 'Three bricks along the front and three along the back, but only one in the middle of each side. This keeps the roof easy to lift.', 'high')
+    for x in (0, 4, 8): W(x, 42, 0); W(x, 42, 10)
+    D(0, 42, 4); D(10, 42, 4)
+    b.step('Big tower battlements', 'One brick on each corner.', 'front')
+    for x in (0, 8): W(x, 45, 0); W(x, 45, 10)
+
+    b.step('Small tower and terrace wall', 'One brick at the front and one at the back guard the terrace. Leave a doorway into the small tower, facing the big one.', 'high')
+    W(14, 21, 4); W(12, 21, 10)
+    def small(kind, y):
+        if kind == 'A':
+            for x in (20, 24): W(x, y, 4); W(x, y, 10)
+            D(26, y, 6)
+        else:
+            for x in (18, 22): W(x, y, 4); W(x, y, 10)
+            D(26, y, 4); D(26, y, 8)
+    small('B', 21)
+    b.step('Small tower, up one', 'Keep the doorway.', 'high'); small('A', 24)
+    b.step('Small tower, up again', 'Two bricks reach out over the terrace on each side of the doorway.', 'high'); small('B', 27)
+    b.step('Small tower, up again', 'Keep the doorway.', 'high'); small('A', 30)
+    b.step('Last layer of the doorway', 'The same as two layers below.', 'high'); small('B', 33)
+    b.step('Over the small doorway', 'A full ring.', 'high')
+    D(20, 36, 4); D(20, 36, 8); W(22, 36, 4); W(22, 36, 10); D(26, 36, 4); D(26, 36, 8)
+    b.step('One more ring', 'Leave the top open, so you can drop things down the shaft.', 'high'); small('A', 39); D(20, 39, 6)
+    b.step('Small tower battlements', 'Four bricks, each turned the opposite way to the one beside it.', 'front')
+    W(20, 42, 4); W(24, 42, 10); D(26, 42, 5); D(20, 42, 7)
+
+    b.step('The lift-off roof', 'Two black 6x8 plates side by side, between the battlements of the big tower.', 'high')
+    b.add('black', 0, 45, 2, 6, 8, 1, 'roof'); b.add('black', 6, 45, 2, 6, 8, 1, 'roof')
+    R = lambda f, x, y, z: f(x, y, z, None, 'roof')
+    b.step('The hollow turret', 'Four bricks in a pinwheel, with a hole in the middle. It also joins the two roof plates.', 'high')
+    R(W, 3, 46, 3); R(D, 7, 46, 3); R(W, 5, 46, 7); R(D, 3, 46, 5)
+    b.step('Turn the pinwheel round', 'The other way round, so the joins do not line up. Hide something down the hole.', 'high')
+    R(D, 3, 49, 3); R(W, 5, 49, 3); R(D, 7, 49, 5); R(W, 3, 49, 7)
+    b.step('The loose cap', 'One brick over the hole.', 'front')
+    W(4, 52, 5, 'red', 'cap')
+    paint_castle(b)
+    return b.steps
+
+
+def paint_castle(b):
+    rnd = random.Random(11)
+    cap = 38
+    big = [('black', 0), ('dark grey', 13), ('orange', 27), ('yellow', 38), ('white', 47)]
+    side = [('black', -2), ('red', 9), ('dark grey', 19), ('clear blue', 30), ('white', 44)]
+    used = Counter(p[1] for s in b.steps for p in s['put'] if p[1] and p[6] == 3)
+    # the secret blocks choose first, so they match the wall round them
+    todo = sorted((p for s in b.steps for p in s['put'] if not p[1]), key=lambda p: p[0] not in ('drawer', 'door', 'exit'))
+    for p in todo:
+        y = p[3] + rnd.gauss(0, 2.4)
+        hidden = p[0] == 'main' and 2 <= p[2] and p[2] + p[5] <= 10 and 2 <= p[4] and p[4] + p[7] <= 10
+        moss = not hidden and p[3] < 15 and rnd.random() < .16
+        order = [c for c, _ in sorted(side if p[2] >= 12 else big, key=lambda c: abs(c[1] - y))]
+        names = (['green'] if moss or hidden else []) + order + ['green', 'clear blue', 'red']
+        p[1] = next(c for c in names if used[c] < cap)
+        used[p[1]] += 1
+
+
 def model():
-    return {'tower': tower(), 'lantern': lantern()}
+    return {'castle': castle(), 'tower': tower(), 'lantern': lantern()}
 
 
 if __name__ == '__main__':

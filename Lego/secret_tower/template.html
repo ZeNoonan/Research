@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Two Lego towers</title>
+<title>Lego castle and towers</title>
 <style>
 :root{--ink:#20262e;--mute:#5a6470;--hot:#b8400a;--paper:#f4f1ea;--line:#d8d2c4;--go:#e8641b}
 *{box-sizing:border-box}
@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #1f66d1;outline-offset:2px}
 header{padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
 .tabs{display:flex;gap:6px}
-.tabs button{flex:1;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:600}
+.tabs button{flex:1;font-size:15px;padding:0 4px;min-height:44px;border:1px solid var(--line);background:#fff;border-radius:10px;font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 #stage{flex:1;min-height:0;position:relative}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
@@ -38,7 +38,7 @@ nav button#next{flex:2;background:var(--go);border-color:var(--go);color:#190a02
 </style>
 </head>
 <body>
-<header><div class="tabs"><button data-b="tower">Tower house</button><button data-b="lantern">Glowing tower</button></div></header>
+<header><div class="tabs"><button data-b="castle">Big castle</button><button data-b="tower">Tower house</button><button data-b="lantern">Glowing tower</button></div></header>
 <div id="stage"><div id="plan"></div></div>
 <div id="info"><div class="row"><h1 id="title"></h1><span id="count"></span></div><p id="text"></p><div class="try" id="try"></div><div id="parts"></div></div>
 <nav><button id="back">Back</button><button id="next">Start building</button></nav>
@@ -46,9 +46,12 @@ nav button#next{flex:2;background:var(--go);border-color:var(--go);color:#190a02
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
 const M=JSON.parse(document.getElementById('model').textContent),$=i=>document.getElementById(i);
-const COL={black:0x24272b,'dark grey':0x646b73,orange:0xf07a1c,yellow:0xf8c21c,white:0xf4f3ee,green:0x2b8a4b,red:0xc9202a,lime:0x9bcb3c,cream:0xe9d8a6,'clear blue':0x3fb4e6};
+const COL={black:0x24272b,'dark grey':0x646b73,orange:0xf07a1c,yellow:0xf8c21c,white:0xf4f3ee,green:0x2b8a4b,red:0xc9202a,lime:0x9bcb3c,cream:0xe9d8a6,tan:0x8f8468,pink:0xd83a9a,'bright yellow':0xe3e829,'clear blue':0x3fb4e6};
 const P=.4,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SIZE={castle:[28,12],tower:[12,12],lantern:[8,8]},SHIFT={drawer:[0,0,-8],door:[0,0,5],lid:[0,4.5,0],roof:[0,7,0],cap:[0,3,0],books:[-4,0,0],exit:[-6,0,0]};
 const ABOUT={
+ castle:{title:'The big castle',text:'Eight secrets, and most of them link up. A trapdoor, a dungeon drawer and a hiding place are in the big tower. A bookcase in the wing slides to show a passage into the hiding place. The small tower has no floor: walk in from the terrace and you fall to the bottom, where a loose piece of wall is the way out.',
+  tries:[['drop','Trap one'],['drop2','Trap two'],['books','Bookcase'],['drawer','Drawer'],['door','Back door'],['exit','Shaft exit'],['lid','Trapdoor'],['roof','Roof'],['cap','Turret'],['cut','Cut it open']]},
  tower:{title:'The tower house',text:'Its front door opens onto a trapdoor. Under that is a dungeon with a drawer you can pull out through the wall. There is also a hiding place behind the dungeon, a roof that lifts off, and a hollow turret. Drag to look round it, then try the secrets.',
   tries:[['drop','Drop a prisoner'],['drawer','Drawer'],['door','Back door'],['lid','Trapdoor'],['roof','Roof'],['cap','Turret'],['cut','Cut it open']]},
  lantern:{title:'The glowing tower',text:'A staircase winds round the outside to a clear blue room at the top. It is hollow all the way down and has no base, so you can stand it over a light.',tries:[['dark','Lights off']]}};
@@ -68,51 +71,51 @@ function shape(w,h,d){const k=[w,h,d]+'';if(shapes[k])return shapes[k];
 const mat=c=>mats[c]||(mats[c]=new THREE.MeshPhongMaterial({color:COL[c],shininess:45,specular:0x2a2a2a,...(c=='clear blue'?{transparent:true,opacity:.72,emissive:0x0a4a6a}:{})}));
 const line=new THREE.LineBasicMaterial({color:0x11151a,transparent:true,opacity:.35}),pale=new THREE.LineBasicMaterial({color:0x9aa2aa,transparent:true,opacity:.5}),hot=new THREE.LineBasicMaterial({color:0xff2aa8});
 // x is flipped so that, seen from the front, x counts from the left
-function piece(p,off){const[g,c,x,y,z,w,h,d]=p,s=shape(w,h,d),m=new THREE.Mesh(s.g,mat(c)),e=new THREE.LineSegments(s.e,c=='black'?pale:line);
- m.add(e);m.position.set(off-(x+w/2),(y+h/2)*P,z+d/2-off);m.castShadow=m.receiveShadow=true;m.userData={p,e,y:m.position.y,z:m.position.z};return m}
+function piece(p,off,oz){const[g,c,x,y,z,w,h,d]=p,s=shape(w,h,d),m=new THREE.Mesh(s.g,mat(c)),e=new THREE.LineSegments(s.e,c=='black'?pale:line);
+ m.add(e);m.position.set(off-(x+w/2),(y+h/2)*P,z+d/2-oz);m.castShadow=m.receiveShadow=true;m.userData={p,e,x:m.position.x,y:m.position.y,z:m.position.z};return m}
 const W={};
-for(const b in M){const off=b=='tower'?6:4,root=new THREE.Group(),steps=M[b].map(s=>s.put.map(p=>{const m=piece(p,off);root.add(m);return m}));root.visible=false;S.add(root);W[b]={root,steps,off}}
+for(const b in M){const off=SIZE[b][0]/2,oz=SIZE[b][1]/2,root=new THREE.Group(),steps=M[b].map(s=>s.put.map(p=>{const m=piece(p,off,oz);root.add(m);return m}));root.visible=false;S.add(root);W[b]={root,steps,off}}
 // a plain little figure, about as tall as the real thing
 const man=new THREE.Group();{const box=(w,h,d,y,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshPhongMaterial({color:c}));m.position.y=y;m.castShadow=true;man.add(m)};
  box(1.8,1.6,.95,.8,0x2c4c8c);box(1.9,1.6,.95,2.4,0x3c9a5a);box(2.9,1.3,.7,2.45,0x3c9a5a);const h=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,1.1,20),new THREE.MeshPhongMaterial({color:0xf6cf3e}));h.position.y=3.8;h.castShadow=true;man.add(h);
  for(const x of[-.22,.22]){const q=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0}));q.position.set(x,3.9,-.6);man.add(q)}man.scale.setScalar(5/4.45);man.visible=false;S.add(man)}
-const DR=M.tower.findIndex(s=>s.put.some(p=>p[0]=='drawer')),FLOOR=21;
-let b='tower',n=-1,on={},az=.55,el=.32,zoom=1,aim=null,look=6,dist=60,t0=0,drop=0,raf=0;
-const POS={drawer:0,door:0,lid:0,roof:0,cap:0};
+const DRS={};for(const k in M)DRS[k]=M[k].findIndex(s=>s.put.some(p=>p[0]=='drawer'));const FLOOR=21;
+let DR=-1,b='tower',n=-1,on={},az=.55,el=.32,zoom=1,aim=null,look=6,dist=60,t0=0,drop=0,raf=0;
+const POS={drawer:0,door:0,lid:0,roof:0,cap:0,books:0,exit:0};
 const wake=()=>{if(!raf)raf=requestAnimationFrame(frame)};
 const topOf=k=>Math.max(...M[b].slice(0,k+1).flatMap(s=>s.put.filter(p=>p[0]!='drawer'||k==DR).map(p=>p[3]+p[6])))*P;
-function place(){const h=n<0?topOf(M[b].length):topOf(n)+(n<M[b].length-1?1:0);const lone=b=='tower'&&n==DR;
+function place(){const h=n<0?topOf(M[b].length):topOf(n)+(n<M[b].length-1?1:0);const lone=n>=0&&n==DR;
  const spread=(on.roof||on.cap||on.drop)&&n<0?7:0,full=h+spread;look=lone?2.6:full/2;
- const a=stage.clientWidth/stage.clientHeight,wide=lone?13:b=='tower'?(on.drawer||on.door||on.drop?26:19):n<0?16:19,tall=lone?11:full+(b=='tower'?9:7);
+ const a=stage.clientWidth/stage.clientHeight,wide=lone?13:b=='castle'?(on.exit||on.drop2?44:39):b=='tower'?(on.drawer||on.door||on.drop?26:19):n<0?16:19,tall=lone?11:full+(b=='castle'?14:b=='tower'?9:7);
  const f=Math.tan(15*Math.PI/180);dist=Math.max(tall/2/f,wide/2/f/a)+7}
 function frame(now){raf=0;let busy=false;
- const u=W[b],cut=n<0&&(on.cut||on.drop);
- for(const k in POS){const want=n<0&&(on[k]||(on.drop&&((k=='lid'&&drop<2)||(k=='drawer'&&drop>=2)||k=='roof')))?1:0,d=want-POS[k];if(Math.abs(d)>.002){POS[k]+=calm?d:d*.12;busy=true}else POS[k]=want}
- const age=(now-t0)/1000,lone=b=='tower'&&n==DR;
- u.steps.forEach((ms,i)=>ms.forEach((m,j)=>{const[g,,x,,,w]=m.userData.p;
-  const hide=cut&&g=='main'&&x+w>8&&!(x<4);
+ const u=W[b],cut=n<0&&(on.cut||on.drop||on.drop2||on.books);
+ for(const k in POS){const want=n<0&&(on[k]||(on.drop&&((k=='lid'&&drop<2)||(k=='drawer'&&drop>=2)||k=='roof'))||(on.drop2&&k=='exit'&&drop>=2))?1:0,d=want-POS[k];if(Math.abs(d)>.002){POS[k]+=calm?d:d*.12;busy=true}else POS[k]=want}
+ const age=(now-t0)/1000,lone=n>=0&&n==DR;
+ u.steps.forEach((ms,i)=>ms.forEach((m,j)=>{const[g,,x,,zz,w]=m.userData.p;
+  const hide=cut&&g=='main'&&(b=='castle'?zz<6&&(on.drop?x+w<=14&&x>=8||x>=12:on.books?x>=12:on.drop2?x>=12:x>=2):x+w>8&&!(x<4))||(b=='castle'&&on.drop&&g=='main'&&x>=8&&x<12);
   m.visible=n<0?!hide:i<=n&&(!lone||g=='drawer');
-  let y=m.userData.y,z=m.userData.z;
-  if(n<0){if(g=='drawer')z-=POS.drawer*8;if(g=='door')z+=POS.door*5;if(g=='lid')y+=POS.lid*(on.drop?4.5:4.5);if(g=='roof'||g=='cap')y+=POS.roof*7;if(g=='cap')y+=POS.cap*3}
+  let X=m.userData.x,y=m.userData.y,z=m.userData.z;
+  if(n<0&&SHIFT[g]){const k=POS[g],v=SHIFT[g];X+=v[0]*k;y+=v[1]*k;z+=v[2]*k;if(g=='cap')y+=POS.roof*7}
   if(i==n&&!calm){const k=Math.min(1,Math.max(0,(age-j*.07)/.35));y+=(1-k)*(1-k)*5;if(k<1)busy=true}
-  m.position.y=y;m.position.z=z;m.userData.e.material=i==n?hot:m.userData.p[1]=='black'?pale:line}));
- man.visible=!!(n<0&&on.drop);
- if(on.drop&&n<0){const t=(now-on.t)/1000;drop=t<1.6?0:t<2.6?1:2;if(t<4)busy=true;
-  const from=FLOOR*P,to=P+.2,k=calm?1:Math.min(1,Math.max(0,(t-1.5)/.45));man.position.set(0,from+(to-from)*k*k,3.9-6-POS.drawer*8)}
+  m.position.set(X,y,z);m.userData.e.material=i==n?hot:m.userData.p[1]=='black'?pale:line}));
+ man.visible=!!(n<0&&(on.drop||on.drop2));const ox=SIZE[b][0]/2;
+ if((on.drop||on.drop2)&&n<0){const t=(now-on.t)/1000;drop=t<1.6?0:t<2.6?1:2;if(t<4)busy=true;
+  const from=FLOOR*P,to=P+.2,k=calm?1:Math.min(1,Math.max(0,(t-1.5)/.45));if(on.drop2)man.position.set(ox-24-POS.exit*7.5,from+(.02-from)*k*k,2),man.rotation.y=Math.PI/2;else man.position.set(ox-6,from+(to-from)*k*k,3.9-6-POS.drawer*8),man.rotation.y=0}
  if(aim){const da=aim[0]-az,de=aim[1]-el;if(Math.abs(da)+Math.abs(de)>.004){az+=calm?da:da*.14;el+=calm?de:de*.14;busy=true}else aim=null}
  place();const r=dist*zoom;frame.r=frame.r?frame.r+(r-frame.r)*(calm?1:.2):r;frame.l=frame.l===undefined?look:frame.l+(look-frame.l)*(calm?1:.2);if(Math.abs(r-frame.r)>.05||Math.abs(look-frame.l)>.02)busy=true;
- const c=Math.cos(el);cam.position.set(-Math.sin(az)*c*frame.r,frame.l+Math.sin(el)*frame.r,-Math.cos(az)*c*frame.r);cam.lookAt(0,frame.l,lone?-3.5:on.drawer||on.drop?-2:0);
- if(n>=0){const w=stage.clientWidth,h=stage.clientHeight;cam.setViewOffset(w,h,w<700?58:0,w<700?-14:0,w,h)}else cam.clearViewOffset();
+ const c=Math.cos(el);cam.position.set(-Math.sin(az)*c*frame.r+(lone?SIZE[b][0]/2-6:0),frame.l+Math.sin(el)*frame.r,-Math.cos(az)*c*frame.r);cam.lookAt(lone?SIZE[b][0]/2-6:0,frame.l,lone?-3.5:on.drawer||on.drop?-2:0);
+ if(n>=0){const w=stage.clientWidth,h=stage.clientHeight;cam.setViewOffset(w,h,w<700&&b!='castle'?58:0,w<700?(b=='castle'&&!(n==DR)?-46:-14):0,w,h)}else cam.clearViewOffset();
  const dark=!!(on.dark&&n<0&&b=='lantern');hemi.intensity=dark?.13:.72;sun.intensity=dark?.05:.62;glow.forEach(l=>l.intensity=dark?1.5:0);
  const bg=dark?0x0b1018:0xe9eef0;S.background=new THREE.Color(bg);S.fog=new THREE.Fog(bg,110,260);table.material.color.setHex(0xf4f1ea);mat('clear blue').emissive.setHex(dark?0x2fb8f5:0x0a4a6a);mat('clear blue').opacity=dark?.95:.72;
  R.shadowMap.needsUpdate=true;R.render(S,cam);if(busy)wake()}
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();wake()}
 new ResizeObserver(size).observe(stage);
-function plan(){const s=M[b][n],N=b=='tower'?12:8,lo=-2.3,span=N+4.6,X=(x,w)=>x,ys=s.put.map(p=>p[3]),base=Math.min(...ys);
+function plan(){const s=M[b][n],[NX,N]=SIZE[b],lo=-2.3,span=N+4.6,spx=NX+4.6,X=(x,w)=>x,ys=s.put.map(p=>p[3]),base=Math.min(...ys);
  const under=n?M[b].slice(0,n).flatMap(q=>q.put).filter(p=>p[3]+p[6]==base&&(s.put[0][0]!='drawer')):[];
  const r=(p,f,k)=>`<rect x="${X(p[2],p[5])+.06}" y="${N-p[4]-p[7]+.06}" width="${p[5]-.12}" height="${p[7]-.12}" rx=".2" ${f} ${k||''}/>`;
  const hex=c=>'#'+COL[c].toString(16).padStart(6,'0');
- let o=`<svg viewBox="${lo} ${lo} ${span} ${span}" role="img" aria-label="Plan of this layer from above, front at the bottom"><rect x="0" y="0" width="${N}" height="${N}" fill="#fff" stroke="#c9c2b2" stroke-width=".08"/>`;
+ let o=`<svg viewBox="${lo} ${lo} ${spx} ${span}" role="img" aria-label="Plan of this layer from above, front at the bottom"><rect x="0" y="0" width="${NX}" height="${N}" fill="#fff" stroke="#c9c2b2" stroke-width=".08"/>`;
  for(const p of under)o+=r(p,'fill="#dcd8ce" stroke="#b9b3a4" stroke-width=".08"');
  for(const p of [...s.put].sort((a,c)=>a[3]-c[3])){o+=r(p,`fill="${hex(p[1])}" stroke="#ff2aa8" stroke-width=".12"`);for(let i=0;i<p[5];i++)for(let j=0;j<p[7];j++)o+=`<circle cx="${p[2]+i+.5}" cy="${N-p[4]-j-.5}" r=".27" fill="${p[1]=='black'?'#ffffff40':'#00000026'}"/>`}
  $('plan').innerHTML=o+`</svg>From above, front at the bottom`}
@@ -121,13 +124,13 @@ function draw(){const s=M[b][n],A=ABOUT[b],all=n<0?M[b].flatMap(q=>q.put):s.put,
  $('title').textContent=n<0?A.title:s.title;$('text').textContent=n<0?A.text:s.text;$('count').textContent=n<0?all.length+' pieces':`Step ${n+1} of ${M[b].length}`;
  $('parts').innerHTML=Object.entries(c).sort((p,q)=>q[1]-p[1]).map(([k,v])=>{const[a,z,pl]=k.split(',');return`<span class="part"><i style="background:#${COL[a].toString(16).padStart(6,'0')}"></i>${v} × ${a}${z=='2x4'&&!pl?'':' '+z+' '+pl}</span>`}).join('');
  $('try').hidden=n>=0;$('try').innerHTML=A.tries.map(([k,l])=>`<button data-k="${k}" aria-pressed="${!!on[k]}">${l}</button>`).join('');
- $('plan').hidden=n<0;if(n>=0)plan();$('back').hidden=n<0;$('next').textContent=n<0?'Start building':n==M[b].length-1?'Finished!':'Next';
+ $('plan').hidden=n<0;$('plan').style.width=b=='castle'?(innerWidth<700?'210px':'300px'):'';if(n>=0)plan();$('back').hidden=n<0;$('next').textContent=n<0?'Start building':n==M[b].length-1?'Finished!':'Next';
  document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.b==b));for(const k in W)W[k].root.visible=k==b;$('info').scrollTop=0}
-const VIEW={front:[.5,.34],high:[.5,.85],back:[Math.PI-.5,.5],drawer:[.6,.5]};
+const VIEW={front:[.5,.34],high:[.5,.85],back:[Math.PI-.5,.5],drawer:[.6,.5],side:[1.1,.4]};
 function go(k){n=k;on={};t0=performance.now();zoom=1;if(n<0)aim=[.55,.3];else{const s=M[b][n];if(s.view=='turn'){const p=s.put.find(q=>q[1]=='orange'&&(q[2]<0||q[4]<0||q[2]+q[5]>8||q[4]+q[7]>8))||s.put[0];let a=Math.atan2(p[2]+p[5]/2-4,-(p[4]+p[7]/2-4))+.25;while(a<az-Math.PI)a+=2*Math.PI;while(a>az+Math.PI)a-=2*Math.PI;aim=[a,.42]}else aim=[...(VIEW[s.view]||VIEW.front)]}draw();wake()}
-function pick(k){b=k;try{history.replaceState(null,'','#'+k)}catch(e){}go(-1)}
-$('try').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const v=!on[k];if(k=='drop'||on.drop)on=k=='drop'?{}:{};on[k]=v;if(k=='drop'&&v){on.t=performance.now();drop=0}
- if(v)aim={drop:[1.0,.34],drawer:[.6,.32],door:[Math.PI-.6,.32],lid:[.95,.4],roof:[.55,.4],cap:[.55,.5],cut:[1.0,.34],dark:null}[k];if(k=='lid'&&v){on.cut=true}
+function pick(k){b=k;DR=DRS[k];try{history.replaceState(null,'','#'+k)}catch(e){}go(-1)}
+$('try').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const v=!on[k];if(k.startsWith('drop')||on.drop||on.drop2)on={};on[k]=v;if(k.startsWith('drop')&&v){on.t=performance.now();drop=0}
+ if(v&&b=='castle'&&{drop:1,drop2:1,books:1,exit:1,cut:1,lid:1}[k])aim={drop:[.55,.42],drop2:[.35,.4],books:[.25,.5],exit:[.95,.3],cut:[.3,.4],lid:[.4,.5]}[k];else if(v)aim={drop:[1.0,.34],drawer:[.6,.32],door:[Math.PI-.6,.32],lid:[.95,.4],roof:[.55,.4],cap:[.55,.5],cut:[1.0,.34],dark:null}[k];if(k=='lid'&&v){on.cut=true}
  document.querySelectorAll('#try button').forEach(q=>q.setAttribute('aria-pressed',!!on[q.dataset.k]));wake()};
 $('next').onclick=()=>go(n==M[b].length-1?-1:n+1);$('back').onclick=()=>go(n-1);
 document.querySelectorAll('.tabs button').forEach(t=>t.onclick=()=>pick(t.dataset.b));
@@ -138,7 +141,7 @@ cv.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q)return;
  if(pts.size==2){const[a,c]=[...pts.values()],d=Math.hypot(a[0]-c[0],a[1]-c[1]);if(pinch)zm(pinch/d);pinch=d}wake()});
 for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{pts.delete(e.pointerId);pinch=0});
 cv.addEventListener('wheel',e=>{e.preventDefault();aim=null;zm(Math.exp(e.deltaY*.001));wake()},{passive:false});
-pick(location.hash=='#lantern'?'lantern':'tower');
+pick(M[location.hash.slice(1)]?location.hash.slice(1):'castle');
 </script>
 </body>
 </html>
