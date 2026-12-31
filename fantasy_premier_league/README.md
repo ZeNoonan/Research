@@ -1144,6 +1144,7 @@ teams.py            club attack / defence / net per gameweek, ranked
 build_teams.py      -> teams.html
 planner.py          weekly transfers, captain, line-up and Free Hit
 league.py           the monthly race: which choice gives the best top-3 chance
+planner_backtest.py  August to December replayed with the rules
 build_planner.py    -> planner.html, and the advice it is drawn from
 test_planner.py     its checks; must end "All checks passed"
 data/2025-26/       the full 2025/26 season, gw1.csv .. gw38.csv
@@ -1803,6 +1804,40 @@ as forecasts.
 It needs `league_*.csv` from `fpl_scraper_league.py`, run after each gameweek.
 They hold other people's names, so git ignores them and the page shows only
 counts. Without them the planner works as before. `python league.py` prints it.
+
+### Would it have worked? — `planner_backtest.py`
+
+Replays August to December 2026 with the rules, starting all 59 teams in the
+league from their real GW1 squads and playing their real chips in their real
+weeks. Every plan uses only what was known at that deadline: scrambling every
+later result changes nothing. There were no saved projections before December,
+so a stand-in fitted on 2025-26 takes their place. It is weaker than the tool.
+
+| Rule | Season points | Months in the top 3 |
+|---|---|---|
+| The real managers | 1090 | 5.1% (an even share) |
+| Your rule, most points first | 1081 | 3.7% |
+| Your rule, with the league layer choosing | 1053 | 3.7% |
+| No transfers at all | 995 | 1.4% |
+| *One move a week:* your rule | 1076 | 3.7% |
+| *One move a week:* 2 of 4 checks | 1069 | 4.1% |
+| *One move a week:* projections only | 1062 | 4.4% |
+| *One move a week:* 4 of 4 checks | 1058 | 4.4% |
+| *One move a week:* any passing move | 1041 | 4.1% |
+
+What it says, and how firmly:
+
+- **The rule adds points** (firm): 86 over the season against standing still, and
+  its order of preference beats picking any passing move by 34.
+- **3 of 4 did best** of the four strictness settings (suggestive only: most of
+  the gap comes from December, in one season).
+- **The league layer has not shown its worth**: 28 points fewer than taking the
+  most points (20 on other random draws), and no gain in top-3 finishes.
+- **Chips, not transfers, win months**: of 162 real team-months without a chip,
+  one made the top 3 (0.6%). With one chip 9%, two 8%, three or more 3 of 6. Good
+  managers may also use chips better, so this is not all the chips' doing.
+- The 59 paths share the same 18 weeks and many of the same moves, so they are
+  far fewer than 59 independent tests. Team news and hits are not modelled.
 
 ### Each week
 

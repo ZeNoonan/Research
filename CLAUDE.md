@@ -234,7 +234,8 @@ Research/
   rival anywhere public). The rule, set by the user: a
   transfer needs 3 of 4 checks; captain and line-up follow the projections. **Never use the repo's
   own pre-season projected points for this.** Projections are a third party's and the repo is
-  public: they are gitignored, so don't commit them. After any change run `python test_planner.py`,
+  public: they are gitignored, so don't commit them. `planner_backtest.py`
+  replays past months with the rules; re-run it before changing any of them. After any change run `python test_planner.py`,
   which must end "All checks passed". See `fantasy_premier_league/README.md`, *The weekly planner*.
 - _Other project folders: document here when they are next worked on._
 
@@ -572,6 +573,7 @@ _To be documented: How to get help, who to contact for specific areas_
 - Documented the boards, `planner.py`, its weekly routine and that projections are never committed
 - Added its page, `planner.html`, built by `build_planner.py`
 - Added `league.py`, the monthly race, and that rivals are never named
+- Added `planner_backtest.py`, the rules replayed from August to December
 
 ### 2026-12-28 - Add card_trick/
 - Documented the 21 card trick page
