@@ -224,7 +224,10 @@ Research/
   from the user's screenshots into transfer, captain and Free Hit advice. Each week: bring the
   boards up to date, update `data/2026-27/planner/my_team.json` from the user's transfers-page
   screenshot, save the projections as `planner/projections/YYYY-MM-DD.csv`, run
-  `python planner.py weekly`, then check team news before advising. The rule, set by the user: a
+  `python planner.py weekly`, then check team news before advising. Log the advice in
+  `planner/record.csv` and run `python build_planner.py`, which writes the GitHub Pages
+  `planner.html`; no player's projected points may appear there. The user is chasing the league's
+  monthly prizes, not the season. The rule, set by the user: a
   transfer needs 3 of 4 checks; captain and line-up follow the projections. **Never use the repo's
   own pre-season projected points for this.** Projections are a third party's and the repo is
   public: they are gitignored, so don't commit them. After any change run `python test_planner.py`,
@@ -563,6 +566,7 @@ _To be documented: How to get help, who to contact for specific areas_
 
 ### 2026-12-31 - fantasy_premier_league/ weekly planner
 - Documented the boards, `planner.py`, its weekly routine and that projections are never committed
+- Added its page, `planner.html`, built by `build_planner.py`
 
 ### 2026-12-28 - Add card_trick/
 - Documented the 21 card trick page

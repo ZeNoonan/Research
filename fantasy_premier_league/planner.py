@@ -559,6 +559,16 @@ def report_weekly(ctx: Context) -> None:
         show_line_up(ctx, line_up(ctx, after_moves(ctx, top["pairs"])))
 
 
+def apply_rests(team: dict, rests: list[str]) -> None:
+    """``Haaland=0.2`` sets a 20% chance that he is rested next gameweek."""
+    for r in rests:
+        name, _, ch = r.partition("=")
+        hit = [m for m in team["players"] if norm(m["name"]) == norm(name)]
+        if len(hit) != 1:
+            raise SystemExit(f"--rest: no single player called {name!r} in my_team.json")
+        hit[0]["start_chance"] = 1 - float(ch)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("mode", choices=["weekly", "free-hit", "ticker"])
@@ -584,12 +594,8 @@ def main() -> None:
     team = None if a.no_team else json.loads(a.team.read_text(encoding="utf-8"))
     if a.rest and team is None:
         raise SystemExit("--rest needs my_team.json")
-    for r in a.rest:
-        name, _, ch = r.partition("=")
-        hit = [m for m in team["players"] if norm(m["name"]) == norm(name)]
-        if len(hit) != 1:
-            raise SystemExit(f"--rest: no single player called {name!r} in my_team.json")
-        hit[0]["start_chance"] = 1 - float(ch)
+    if team:
+        apply_rests(team, a.rest)
     ctx = build_context(projection_files(a.projections, a.until), team, a.as_of, a.window)
     if a.mode == "weekly":
         if team.get("gameweek") != ctx.next_gw:

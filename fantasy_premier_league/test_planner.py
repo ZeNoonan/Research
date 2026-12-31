@@ -2,6 +2,8 @@
 
 * The published pages: board places read back off shots.html and defcon.html,
   and the ticker's Next 6 off teams.html, must agree with the planner.
+* The planner's own page: what it shows is read back and compared, and no
+  player's projected points may be in it or in the saved advice.
 * The arithmetic: weights, checks, line-ups and packages recomputed here in a
   different way (brute force where that is possible), on small invented data.
 * The replay: the real GW18 and GW16 advice, reproduced from the projection
@@ -75,6 +77,66 @@ def test_pages() -> None:
     for m in re.finditer(r'pin1" data-v="([^"]+)".*?class="num" data-v="([\d.]+)"', body, re.S):
         club = m.group(1).replace("&#x27;", "'")
         check(near(tick.at[club, "att_flat"], float(m.group(2)), 0.002), f"Next 6 for {club}")
+
+
+def decimals(node, path=()):
+    """(key, value) for every number with a decimal point in the saved advice."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield from decimals(v, path + (k,))
+    elif isinstance(node, list):
+        for v in node:
+            yield from decimals(v, path)
+    elif isinstance(node, float):
+        yield path[-1], node
+
+
+def test_planner_page() -> None:
+    page = (P.HERE / "planner.html").read_text(encoding="utf-8")
+    saved = {int(f.stem[2:]): json.loads(f.read_text(encoding="utf-8"))
+             for f in (P.PLANNER / "advice").glob("gw*.json")}
+    allowed = {"gain", "bank", "total", "total_unchanged", "rest_break_even"}
+    for gw, s in saved.items():
+        odd = {k for k, _ in decimals(s)} - allowed
+        check(not odd, f"GW{gw} advice holds figures that may be projections: {odd}")
+        check(f"Gameweek {gw}: the transfer" in page, f"GW{gw} is on the page")
+    record = pd.read_csv(P.PLANNER / "record.csv")
+    for r in record.itertuples():
+        check(f"<b>GW{r.gw}</b>" in page, f"GW{r.gw} is on the record")
+    s = saved[max(saved)]
+    everyone, defenders, last = P.player_boards()
+    if last != s["boards_to"]:
+        print("  boards have moved past the saved advice: its places not rechecked")
+        return
+    ranks, who = P.club_ranks(), P.latest_rows(P.load_fpl())
+    tick = P.weighted_ticker(last, ranks)
+    latest = page.split("the transfer</h2>", 1)[1].split("Earlier plans")[0]
+    rows = re.findall(r'<tr data-element="(\d+)">(.*?)</tr>', latest, re.S)
+    team = json.loads((P.PLANNER / "my_team.json").read_text(encoding="utf-8"))
+    if team["gameweek"] == s["gameweek"]:
+        check(sorted(int(e) for e, _ in rows) == sorted(m["element"] for m in team["players"]), "page squad")
+    for e, cells in rows:
+        e = int(e)
+        got = re.findall(r'<td class="num">([^<]*)</td>', cells)
+        pos, club = who.at[e, "pos"], who.at[e, "team"]
+        b = defenders if pos == "DEF" else everyone
+        want = ["&ndash;" if pos == "GK" or e not in b.index else str(b.at[e, c]) for c in ("drop", "agg")]
+        want.append(str(tick.at[club, "def_pos" if pos in ("GK", "DEF") else "att_pos"]))
+        check(got == want, f"page places for {who.at[e, 'full_name']}: {got} v {want}")
+    clubs = re.findall(r'<tr data-club="([^"]*)">.*?<td class="num">(\d+)</td><td class="num">(\d+)</td>', latest)
+    check(len(clubs) == 20, "page has 20 clubs")
+    for club, att, dfn in clubs:
+        club = club.replace("&#x27;", "'")
+        check((int(att), int(dfn)) == (tick.at[club, "att_pos"], tick.at[club, "def_pos"]), f"page ticker for {club}")
+    if s["best"]:
+        n = {m["in"]["name"]: sum(m["checks"].values()) for m in s["best"]["moves"]}
+        check(all(v >= 2 for v in n.values()), f"best transfer passes its checks: {n}")
+        check(latest.count("&#10003;") == sum(n.values()), "ticks on the page")
+        for m in s["best"]["moves"]:
+            for col in ("drop", "agg", "tick"):
+                a, b = m["out"][col], m["in"][col]
+                if col in m["checks"] and None not in (a, b):
+                    check(m["checks"][col] == (b < a), f"{col} check on {m['in']['name']}")
 
 
 # ---------------------------------------------------------------- arithmetic
@@ -263,6 +325,14 @@ def test_replay() -> bool:
     top = pk[(pk["k"] == 1) & (pk["status"] == "pass")].iloc[0]
     check(top["moves"] == "Maatsen > Bogle (3)" and near(top["gain"], 2.89) and top["bank"] == 0,
           f"GW18 transfer: {top['moves']} {top['gain']}")
+    advice = P.PLANNER / "advice" / "gw18.json"
+    if advice.exists():
+        s = json.loads(advice.read_text(encoding="utf-8"))
+        got = [(m["out"]["name"], m["in"]["name"]) for m in s["best"]["moves"]]
+        check(got == [("Maatsen", "Bogle")] and near(s["best"]["gain"], top["gain"], 0.051), "GW18 saved transfer")
+        shown = [o for o in s["options"] if o["status"] == "pass"]
+        check([o["gain"] for o in shown] == sorted((o["gain"] for o in shown), reverse=True)
+              and near(shown[0]["gain"], pk.loc[pk["status"] == "pass", "gain"].max(), 0.051), "GW18 saved options")
     lu = P.line_up(ctx, P.after_moves(ctx, top["pairs"]))
     check(near(lu["total"], 59.46), f"GW18 line-up total {lu['total']:.2f}")
     ctx = P.build_context(P.projection_files(until="2026-12-18"), None, as_of=15)
@@ -278,7 +348,8 @@ def test_replay() -> bool:
 
 
 if __name__ == "__main__":
-    for test in (test_reading, test_bans, test_captain, test_choices, test_ticker_weights, test_pages, test_replay):
+    for test in (test_reading, test_bans, test_captain, test_choices, test_ticker_weights, test_pages,
+                 test_planner_page, test_replay):
         print(test.__name__)
         test()
     if failures:
