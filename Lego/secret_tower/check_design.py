@@ -62,10 +62,16 @@ def check(name, steps):
     if name == 'tower':
         # the drop: with the lid off, 4 wide and 2 deep must be clear from the hall to the tray
         for p in ps:
-            if p[0] not in ('lid', 'roof', 'cap') and p[3] + p[6] > 1 and p[3] < 18 and feet(p) & {(x, z) for x in range(4, 8) for z in (3, 4)}:
+            if p[0] not in ('lid', 'roof', 'cap') and p[3] + p[6] > 1 and p[3] < 21 and feet(p) & {(x, z) for x in range(4, 8) for z in (3, 4)}:
                 bad.append(f'the drop is blocked by {p}')
         tray = [p for p in groups['drawer'] if p[3] == 0]
         if not all({(x, z) for x in range(4, 8) for z in (3, 4)} <= feet(p) for p in tray): bad.append('the drop misses the tray')
+        # a standing figure (4 studs with elbow room, 12.5 plates tall) must fit out through both gaps
+        solid = [p for p in ps if p[0] == 'main']
+        for what, y, z, dz in (('drawer', 1, 3.5, -1), ('back door', 0, 8.5, 1)):
+            for t in range(0, 24):
+                man = ['man', '', 4.4, y, z + dz * t / 2, 3.2, 12.5, 1]
+                if any(hit(man, q) for q in solid): bad.append(f'a standing figure cannot get out by the {what}'); break
     if name == 'lantern':
         for p in ps:
             if p[3] < 69 and feet(p) & {(x, z) for x in range(2, 6) for z in range(2, 6)}: bad.append(f'{p} blocks the light')
@@ -92,15 +98,15 @@ def page_matches(m):
 if __name__ == '__main__':
     m = json.load(open(os.path.join(HERE, 'model.json')))
     if '--self-test' in sys.argv:
-        def drawer(t, i, v, k=0): next(p for s in t for p in s['put'] if p[0] == k)[i] = v
         faults = [
-            ('a drawer too tall', 'tower', lambda t: t[7]['put'].append(['drawer', 'lime', 4, 8, -1, 4, 1, 2])),
-            ('a brick in the way of the back door', 'tower', lambda t: t[8]['put'].append(['main', 'black', 4, 0, 13, 4, 3, 2])),
+            ('a drawer too tall', 'tower', lambda t: t[8]['put'].append(['drawer', 'lime', 4, 14, 0, 4, 1, 2])),
+            ('a brick in the way of the back door', 'tower', lambda t: t[9]['put'].append(['main', 'black', 4, 0, 13, 4, 3, 2])),
             ('a brick across the drop', 'tower', lambda t: t[3]['put'].append(['main', 'black', 4, 9, 2, 4, 3, 2])),
-            ('a trapdoor with no ledge', 'tower', lambda t: [t[4]['put'].remove(p) for p in list(t[4]['put']) if p[2] == 4 and p[4] in (1, 5)]),
+            ('a trapdoor with no ledge', 'tower', lambda t: [t[5]['put'].remove(p) for p in list(t[5]['put']) if p[4] in (1, 5)]),
+            ('a gap too low for a figure', 'tower', lambda t: t[4]['put'].append(['main', 'black', 4, 12, 0, 4, 3, 2])),
             ('a brick inside another', 'tower', lambda t: t[0]['put'].append(['main', 'black', 1, 0, 0, 4, 3, 2])),
             ('a floating brick', 'tower', lambda t: t[3]['put'].append(['main', 'black', 20, 9, 2, 4, 3, 2])),
-            ('a roof held too tightly', 'tower', lambda t: t[16]['put'].append(['main', 'black', 0, 39, 8, 2, 3, 2])),
+            ('a roof held too tightly', 'tower', lambda t: t[17]['put'].append(['main', 'black', 0, 42, 8, 2, 3, 2])),
             ('a blocked light', 'lantern', lambda t: t[5]['put'].append(['main', 'black', 2, 15, 2, 4, 3, 2])),
             ('a missing stair', 'lantern', lambda t: t[6]['put'].pop(0)),
             ('too many of one colour', 'lantern', lambda t: [p.__setitem__(1, 'white') for s in t for p in s['put']]),

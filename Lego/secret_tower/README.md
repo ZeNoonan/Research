@@ -2,7 +2,7 @@
 
 Two builds for the box of 320 2x4 bricks (HOTUT, eight colours) plus a few plates from the leftovers.
 
-- **Tower house** (180 pieces, 23 steps): a front door that opens onto a trapdoor, a dungeon whose
+- **Tower house** (194 pieces, 24 steps): a front door that opens onto a trapdoor, a dungeon whose
   floor is a drawer in the wall, a hiding place with a loose back wall, a lift-off roof and a hollow turret.
 - **Glowing tower** (149 pieces, 27 steps): a stair winding round a hollow shaft up to a clear blue room.
   It has no base, so it stands over a light.
