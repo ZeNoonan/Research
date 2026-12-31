@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-28
+**Last Updated**: 2026-12-31
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -43,6 +43,7 @@ Research/
 ├── bets/                     # Shared log of the user's actual bets, every sport (see below)
 ├── card_trick/               # The 21 card trick, a step-by-step page for a child (see below)
 ├── expense/                  # Personal cash-flow Streamlit app on bank exports (see below)
+├── fantasy_premier_league/   # FPL boards, weekly transfer and captain planner (see below)
 ├── golf/                     # Project folder
 ├── hurling/                  # GAA hurling Team/Hurler of the Week app (see below)
 ├── kelly_sim/                # Project folder
@@ -217,6 +218,17 @@ Research/
   public: **don't commit the photos**. See `Lego/README.md`.
 - **`card_trick/`** — the 21 card trick as one self-contained GitHub Pages page, `index.html`, with
   no build step. After a change, step through it in a browser: any card picked must end 11th.
+- **`fantasy_premier_league/`** — FPL boards and the weekly planner. The boards (`shots.py`,
+  `teams.py`, their `build_*.py` pages) rank what players and clubs have done each gameweek.
+  `planner.py` turns them, a weighted fixture ticker (6,5,4,3,2,1) and projected points typed in
+  from the user's screenshots into transfer, captain and Free Hit advice. Each week: bring the
+  boards up to date, update `data/2026-27/planner/my_team.json` from the user's transfers-page
+  screenshot, save the projections as `planner/projections/YYYY-MM-DD.csv`, run
+  `python planner.py weekly`, then check team news before advising. The rule, set by the user: a
+  transfer needs 3 of 4 checks; captain and line-up follow the projections. **Never use the repo's
+  own pre-season projected points for this.** Projections are a third party's and the repo is
+  public: they are gitignored, so don't commit them. After any change run `python test_planner.py`,
+  which must end "All checks passed". See `fantasy_premier_league/README.md`, *The weekly planner*.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -548,6 +560,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2026-12-31 - fantasy_premier_league/ weekly planner
+- Documented the boards, `planner.py`, its weekly routine and that projections are never committed
 
 ### 2026-12-28 - Add card_trick/
 - Documented the 21 card trick page

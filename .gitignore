@@ -96,3 +96,6 @@ temp_data/
 
 # FPL mini-league downloads: they hold other managers' names, and this repo is public
 fantasy_premier_league/data/**/league_*.csv
+
+# Projected points typed in from a third-party tool
+fantasy_premier_league/data/*/planner/projections/

@@ -1,0 +1,286 @@
+"""Checks for planner.py. Run it: it must end "All checks passed".
+
+* The published pages: board places read back off shots.html and defcon.html,
+  and the ticker's Next 6 off teams.html, must agree with the planner.
+* The arithmetic: weights, checks, line-ups and packages recomputed here in a
+  different way (brute force where that is possible), on small invented data.
+* The replay: the real GW18 and GW16 advice, reproduced from the projection
+  lists. Those lists are not in the public repo, so this part is skipped where
+  they are missing.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+import tempfile
+from itertools import combinations
+from pathlib import Path
+
+import pandas as pd
+
+import planner as P
+
+failures = []
+count = 0
+
+
+def check(ok, what: str) -> None:
+    global count
+    count += 1
+    if not ok:
+        failures.append(what)
+        print(f"  FAIL {what}")
+
+
+def near(a, b, tol=0.006) -> bool:
+    return abs(a - b) <= tol
+
+
+# ----------------------------------------------------------- published pages
+
+def page_places(page: str, view: str, defenders: bool) -> dict:
+    """(name, club) -> place, read off a page's table, 5+ gameweeks only."""
+    html = (P.HERE / page).read_text(encoding="utf-8")
+    table = html.split(f'<table class="board" data-view="{view}"')[1].split("</table>")[0]
+    rows = []
+    for m in re.finditer(r'<tr data-name="([^"]*)" data-pos="(\w+)" data-team="([^"]*)" data-gws="(\d+)">(.*?)</tr>',
+                         table, re.S):
+        name, pos, team, gws, cells = m.groups()
+        if int(gws) >= P.FLOOR and (pos == "DF" or not defenders):
+            rows.append((P.norm(name), team.replace("&#x27;", "'"), float(re.findall(r'data-v="([^"]*)"', cells)[-1])))
+    vals = [r[2] for r in rows]
+    return {(n, t): 1 + sum(v < x for v in vals) for n, t, x in rows}
+
+
+def test_pages() -> None:
+    everyone, defenders, last = P.player_boards()
+    html = (P.HERE / "teams.html").read_text(encoding="utf-8")
+    if f"GW{last + 1} onwards" not in html:
+        print("  pages are not rebuilt to the latest gameweek: page checks skipped")
+        return
+    who = P.latest_rows(P.load_fpl())
+    for page, board, only_def in (("shots.html", everyone, False), ("defcon.html", defenders, True)):
+        for view, col in (("rank", "agg"), ("drop", "drop")):
+            seen = page_places(page, view, only_def)
+            check(len(seen) == len(board), f"{page} {view}: {len(seen)} players v {len(board)}")
+            # pages round to a few decimals, so near-ties may differ by a place or two
+            off = [n for (n, t), place in seen.items()
+                   for e in board.index[[P.norm(who.at[i, "full_name"]) == n for i in board.index]]
+                   if who.at[e, "team"] == t and abs(board.at[e, col] - place) > 2]
+            check(not off, f"{page} {view}: places differ for {off[:5]}")
+    tick = P.weighted_ticker(last, P.club_ranks())
+    body = html.split('id="ticker"')[1].split("<tbody>")[1].split("</tbody>")[0]
+    for m in re.finditer(r'pin1" data-v="([^"]+)".*?class="num" data-v="([\d.]+)"', body, re.S):
+        club = m.group(1).replace("&#x27;", "'")
+        check(near(tick.at[club, "att_flat"], float(m.group(2)), 0.002), f"Next 6 for {club}")
+
+
+# ---------------------------------------------------------------- arithmetic
+
+def invented(seed: int, n: int = 90):
+    """A made-up context: no real player or projection in it."""
+    rnd = random.Random(seed)
+    clubs = list(P.CLUBS.values())
+    rows = []
+    for i in range(n):
+        pos = ["GK", "DEF", "DEF", "DEF", "MID", "MID", "MID", "FWD", "FWD"][i % 9]
+        rows.append({"name": f"P{i}", "club": rnd.choice(clubs), "pos": pos,
+                     "price": round(rnd.uniform(4, 9), 1), "source": "x",
+                     "gw2": round(rnd.uniform(1, 7), 2), "gw3": round(rnd.uniform(1, 7), 2),
+                     "drop": float("nan") if pos == "GK" else rnd.randint(1, 60),
+                     "agg": float("nan") if pos == "GK" else rnd.randint(1, 60),
+                     "tick": rnd.randint(1, 20), "mins3": 270, "banned": False, "chance": 1.0})
+    p = pd.DataFrame(rows, index=range(100, 100 + n))
+    p["proj"] = p[["gw2", "gw3"]].mean(axis=1)
+    p["now"] = p["gw2"]
+    squad, held = {}, {}
+    for pos, k in P.SQUAD_SHAPE.items():
+        for e in p.index[p["pos"] == pos]:
+            c = p.at[e, "club"]
+            if sum(p.at[s, "pos"] == pos for s in squad) < k and held.get(c, 0) < 3:
+                squad[e] = p.at[e, "price"]
+                held[c] = held.get(c, 0) + 1
+    return P.Context(p, ["gw2", "gw3"], None, None, 1, squad, 0.6, 2)
+
+
+def brute_xi(ids, pts, pos) -> float:
+    best = -1
+    for xi in combinations(ids, 11):
+        n = {k: sum(pos[e] == k for e in xi) for k in P.SQUAD_SHAPE}
+        if n["GK"] == 1 and 3 <= n["DEF"] <= 5 and 2 <= n["MID"] <= 5 and 1 <= n["FWD"] <= 3:
+            best = max(best, sum(pts[e] for e in xi) + max(pts[e] for e in xi))
+    return best
+
+
+def test_choices() -> None:
+    ctx = invented(1)
+    p, pos = ctx.players, ctx.players["pos"].to_dict()
+    for w in ctx.weeks:
+        check(near(P.best_xi(ctx.squad, p[w].to_dict(), pos)[0], brute_xi(list(ctx.squad), p[w].to_dict(), pos)),
+              f"best eleven {w}")
+    for seed in range(2, 6):
+        ctx = invented(seed)
+        p, pos = ctx.players, ctx.players["pos"].to_dict()
+        pk = P.packages(ctx)
+        check(len(pk) > 0, f"seed {seed}: some package found")
+        base = [brute_xi(list(ctx.squad), p[w].to_dict(), pos) for w in ctx.weeks]
+        for r in pk.head(4).itertuples():
+            ids = P.after_moves(ctx, r.pairs)
+            check(p.loc[ids, "club"].value_counts().max() <= 3, f"seed {seed}: club limit")
+            check(p.loc[ids, "pos"].value_counts().to_dict() == P.SQUAD_SHAPE, f"seed {seed}: squad shape")
+            left = ctx.bank + sum(ctx.squad[o] - p.at[i, "price"] for o, i in r.pairs)
+            check(left > -1e-6 and near(left, r.bank, 0.051), f"seed {seed}: bank")
+            gain = sum(brute_xi(ids, p[w].to_dict(), pos) - b for w, b in zip(ctx.weeks, base))
+            check(near(gain, r.gain, 0.011), f"seed {seed}: gain {gain:.2f} v {r.gain}")
+        for r in pk.itertuples():
+            short = 0
+            for o, i in r.pairs:
+                a, b = p.loc[o], p.loc[i]
+                cols = ["tick"] if a["pos"] == "GK" else ["tick", "drop", "agg"]
+                n = sum(b[c] < a[c] for c in cols) + (b["proj"] > a["proj"])
+                short += max(0, (2 if a["pos"] == "GK" else 3) - n)
+            check((r.status == "pass") == (short == 0) and short <= 1, f"seed {seed}: status of {r.moves}")
+        plain = P.free_hit(ctx, 100, bench_weight=0, board_check=False)
+        ids = plain["xi"] + plain["bench"]
+        check(plain["spend"] <= 100 and len(set(ids)) == 15, f"seed {seed}: Free Hit squad")
+        check(p.loc[ids, "pos"].value_counts().to_dict() == P.SQUAD_SHAPE, f"seed {seed}: Free Hit shape")
+        check(p.loc[ids, "club"].value_counts().max() <= 3, f"seed {seed}: Free Hit clubs")
+        if sum(ctx.squad.values()) <= 100:
+            check(plain["total"] >= base[0] - 0.02, f"seed {seed}: Free Hit no worse than own team")
+        strict = P.free_hit(ctx, 100, bench_weight=0)
+        check(all(p.at[e, "pos"] == "GK" or min(p.at[e, "drop"], p.at[e, "agg"]) <= 30 for e in strict["xi"]),
+              f"seed {seed}: Free Hit board check")
+
+
+def test_captain() -> None:
+    ctx = invented(7)
+    p = ctx.players
+    order = sorted((e for e in ctx.squad if p.at[e, "pos"] != "GK"), key=lambda e: -p.at[e, "gw2"])
+    a, b, c = order[:3]
+    p.loc[[a, b, c], ["gw2", "now"]] = [[6.5, 6.5], [6.4, 6.4], [6.0, 6.0]]
+    lu = P.line_up(ctx, list(ctx.squad))
+    check((lu["captain"], lu["vice"]) == (a, b), "captain is the best projection")
+    p.at[a, "chance"] = 0.8
+    p.at[a, "now"] = P.value_now(6.5, 0.8)
+    check(near(p.at[a, "now"], 0.8 * 6.5 + 0.2 * 0.7 * 1.3), "value of a possible rest")
+    lu = P.line_up(ctx, list(ctx.squad))
+    check((lu["captain"], lu["vice"]) == (b, c), "a possible rest costs him the armband, and the vice's")
+    x = P.break_even_rest(6.47, 5.49)
+    check(near((1 - x) * 6.47 + x * (0.7 * 1.3 + 0.3 * 5.49), 5.49, 1e-9), "break-even rest chance")
+    check(P.value_now(5, 0) == 0 and P.value_now(5, 1) == 5, "certain to miss, certain to start")
+
+
+def test_ticker_weights() -> None:
+    last = P.player_boards()[2]
+    ranks = P.club_ranks()
+    tick = P.weighted_ticker(last, ranks)
+    f = pd.read_csv(P.T.FIXTURE_LIST).dropna(subset=["Home", "Away"])
+    f["Wk"] = f["Wk"].astype(int)
+    for club in ranks.index:
+        num = den = 0
+        for r in f[(f["Wk"] > last) & (f["Wk"] <= last + 6)].itertuples():
+            home, away = P.T._club(r.Home), P.T._club(r.Away)
+            if club in (home, away):
+                w = last + 7 - r.Wk
+                num += w * ranks.at[away if club == home else home, "defence"]
+                den += w
+        if den:
+            check(near(tick.at[club, "att"], num / den, 1e-9), f"weighted ticker for {club}")
+
+
+def test_reading() -> None:
+    latest = pd.DataFrame({
+        "full_name": ["bruno_borges fernandes", "pascal_groß", "martin_ødegaard", "jo_smith", "jordan_smith",
+                      "al_twin", "bo_twin"],
+        "team": ["Man Utd", "Brighton", "Arsenal", "Everton", "Everton", "Fulham", "Fulham"],
+        "pos": ["MID", "MID", "MID", "DEF", "DEF", "GK", "GK"],
+        "season_minutes": [90, 90, 90, 90, 90, 0, 900]}, index=range(1, 8))
+    for args, want in ((("B.Fernandes", "MUN", "MID"), 1), (("Bruno G.", "MUN", "MID"), 1),
+                       (("Groß", "BHA", "MID"), 2), (("Ødegaard", "ARS", "MID"), 3),
+                       (("Fernan...", "MUN", "MID"), 1), (("Twin", "FUL", "GK"), 7)):
+        check(P.find_player(*args, latest) == want, f"name {args[0]}")
+    try:
+        P.find_player("Smith", "EVE", "DEF", latest)
+        check(False, "an ambiguous name must stop")
+    except ValueError as err:
+        check("jo_smith" in str(err) and "jordan_smith" in str(err), "ambiguous name lists both")
+    head = "name,club,pos,price,avg,"
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "2026-01-01.csv"
+        f.write_text(head + "gw2,gw3,gw4\nGroß,BHA,MID,5,4,5,4,3\n", encoding="utf-8")
+        p = P.read_projections(f, latest)
+        check(near(p.at[2, "gw5"], 4.0) and near(p.at[2, "gw6"], 4.0), "weeks behind the average")
+        f.write_text(head + "gw2,gw3,gw4,gw5,gw6\nGroß,BHA,MID,5,4,5,4,3,4,9\n", encoding="utf-8")
+        try:
+            P.read_projections(f, latest)
+            check(False, "a typing slip must stop")
+        except ValueError as err:
+            check("Groß" in str(err), "typing slip named")
+    new = pd.DataFrame({"name": ["a"], "club": ["ARS"], "pos": ["MID"], "price": [5.0], "gw2": [3.5]}, index=[1])
+    new.attrs["floor"] = {"gw2": 3.5}
+    old = pd.DataFrame({"name": ["a", "b"], "club": ["ARS"] * 2, "pos": ["MID"] * 2, "price": [4.9, 6.0],
+                        "gw2": [9.0, 9.0], "gw3": [2.0, 4.0]}, index=[1, 2])
+    old.attrs["floor"] = {}
+    m = P.merge_projections([("new", new), ("old", old)], ["gw2", "gw3"])
+    check((m.at[1, "gw2"], m.at[1, "gw3"], m.at[1, "price"]) == (3.5, 2.0, 5.0), "newest figure and price win")
+    check((m.at[2, "gw2"], m.at[2, "gw3"]) == (3.49, 4.0), "off the bottom of a sorted list means below it")
+
+
+def test_bans() -> None:
+    rows = [(1, r, int(r <= 5), 0) for r in range(1, 6)] + [(2, r, int(r <= 4), 0) for r in range(1, 6)] \
+        + [(3, r, 0, int(r == 5)) for r in range(1, 6)] + [(4, r, int(r <= 3), 0) for r in range(1, 6)]
+    raw = pd.DataFrame(rows, columns=["element", "round", "yellow_cards", "red_cards"])
+    out, risk = P.bans(raw, 5)
+    check(list(out) == [True, False, True, False], "fifth booking and red card are bans")
+    check(list(risk) == [False, True, False, False], "four bookings is a risk")
+
+
+# -------------------------------------------------------------------- replay
+
+GW18_TEAM = {"gameweek": 18, "bank": 0.5, "free_transfers": 2, "players": [
+    {"name": n, "element": e, "sell": s} for n, e, s in (
+        ("Raya", 1, 6.1), ("Kinsky", 496, 4.4), ("Maatsen", 36, 4.4), ("Van Hecke", 112, 5.0),
+        ("De Cuyper", 115, 5.8), ("Thomas", 173, 3.9), ("Murillo", 472, 5.5), ("Rogers", 40, 8.0),
+        ("Gomez", 127, 5.1), ("B.Fernandes", 426, 11.6), ("Barnes", 453, 6.5), ("Enciso", 591, 5.5),
+        ("N.Jackson", 166, 6.8), ("Barry", 249, 5.6), ("Haaland", 411, 15.7))]}
+
+
+def test_replay() -> bool:
+    files = P.projection_files(until="2026-12-28")
+    if [f.stem for f in files[:3]] != ["2026-12-28", "2026-12-22", "2026-12-18"]:
+        print("  projection lists for December 2026 not here: replay skipped")
+        return False
+    ctx = P.build_context(files, json.loads(json.dumps(GW18_TEAM)), as_of=17)
+    p = ctx.players
+    named = p.reset_index().set_index("name")["index"]
+    for name, want in (("Bogle", (2, 6, 7)), ("Maatsen", (9, 5, 20)), ("Haaland", (8, 4, 17)),
+                       ("B.Fernandes", (1, 1, 15)), ("Rogers", (17, 5, 1)), ("Murillo", (1, 1, 6))):
+        got = tuple(int(x) for x in p.loc[named[name], ["drop", "agg", "tick"]])
+        check(got == want, f"GW18 {name}: {got} v {want}")
+    pk = P.packages(ctx)
+    top = pk[(pk["k"] == 1) & (pk["status"] == "pass")].iloc[0]
+    check(top["moves"] == "Maatsen > Bogle (3)" and near(top["gain"], 2.89) and top["bank"] == 0,
+          f"GW18 transfer: {top['moves']} {top['gain']}")
+    lu = P.line_up(ctx, P.after_moves(ctx, top["pairs"]))
+    check(near(lu["total"], 59.46), f"GW18 line-up total {lu['total']:.2f}")
+    ctx = P.build_context(P.projection_files(until="2026-12-18"), None, as_of=15)
+    # The real run also had the day before's list, with cheaper bench players;
+    # the extra budget stands in for them. The eleven is the one advised.
+    fh = P.free_hit(ctx, 101.7, bench_weight=0)
+    eleven = set(ctx.players.loc[fh["xi"], "name"])
+    check(eleven == {"Trafford", "De Cuyper", "Hill", "Vuskovic", "Tavernier", "Groß", "Ødegaard",
+                     "Gibbs-White", "Haaland", "Evanilson", "Thiago"}, f"GW16 Free Hit eleven {sorted(eleven)}")
+    check(near(fh["total"], 70.31, 0.011) and ctx.players.at[fh["captain"], "name"] == "Haaland",
+          f"GW16 Free Hit total {fh['total']:.2f}")
+    return True
+
+
+if __name__ == "__main__":
+    for test in (test_reading, test_bans, test_captain, test_choices, test_ticker_weights, test_pages, test_replay):
+        print(test.__name__)
+        test()
+    if failures:
+        raise SystemExit(f"{len(failures)} of {count} checks FAILED")
+    print(f"All checks passed ({count})")

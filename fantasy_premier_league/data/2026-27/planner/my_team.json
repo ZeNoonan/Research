@@ -1,0 +1,23 @@
+{
+  "gameweek": 18,
+  "read_off": "2026-12-28 transfers screen, before any GW18 transfer",
+  "bank": 0.5,
+  "free_transfers": 2,
+  "players": [
+    {"name": "Raya", "element": 1, "sell": 6.1},
+    {"name": "Kinsky", "element": 496, "sell": 4.4},
+    {"name": "Maatsen", "element": 36, "sell": 4.4},
+    {"name": "Van Hecke", "element": 112, "sell": 5.0},
+    {"name": "De Cuyper", "element": 115, "sell": 5.8},
+    {"name": "Thomas", "element": 173, "sell": 3.9},
+    {"name": "Murillo", "element": 472, "sell": 5.5},
+    {"name": "Rogers", "element": 40, "sell": 8.0},
+    {"name": "Gomez", "element": 127, "sell": 5.1},
+    {"name": "B.Fernandes", "element": 426, "sell": 11.6},
+    {"name": "Barnes", "element": 453, "sell": 6.5},
+    {"name": "Enciso", "element": 591, "sell": 5.5},
+    {"name": "N.Jackson", "element": 166, "sell": 6.8},
+    {"name": "Barry", "element": 249, "sell": 5.6},
+    {"name": "Haaland", "element": 411, "sell": 15.7}
+  ]
+}
