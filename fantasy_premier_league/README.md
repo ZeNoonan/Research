@@ -1143,6 +1143,7 @@ build_shots.py      -> shots.html and defcon.html
 teams.py            club attack / defence / net per gameweek, ranked
 build_teams.py      -> teams.html
 planner.py          weekly transfers, captain, line-up and Free Hit
+league.py           the monthly race: which choice gives the best top-3 chance
 build_planner.py    -> planner.html, and the advice it is drawn from
 test_planner.py     its checks; must end "All checks passed"
 data/2025-26/       the full 2025/26 season, gw1.csv .. gw38.csv
@@ -1768,6 +1769,40 @@ the same thing unweighted.
   every starter in the top 30 of a board sort. It is solved exactly with pulp.
 
 The repo's own pre-season projected points are deliberately not used.
+
+### The monthly race — `league.py`
+
+The aim since January 2027 is a monthly prize: the top 3 of the mini-league,
+January to May. Aaron Brown's *Quants go mad in March* explains why that is not
+the same as scoring the most points on average. Always taking the favourite
+beats the average entry but seldom wins; you give up a little expected score
+for picks that move you away from the pool, so long as the variance is cheap.
+Longshots are the wrong way to do it: they lose too much.
+
+He needs a formula, because a bracket is too big to work out. A month of FPL is
+not, so `league.py` plays the rest of the month 20,000 times against every
+team's real squad and counts how often you finish in the top 3.
+
+- **Transfers:** your 3-of-4 rule still decides what is allowed. Among those,
+  take the best top-3 chance; moves within two standard errors are level, and
+  then the one passing most checks wins. If none clearly helps, keep the team.
+- **Captain:** the projections' choice, unless another clearly gives a better
+  chance.
+- **Chips:** each extra ten points is worth more than the last, and more again
+  in a three-week month, so several chips in one month beat one in each.
+
+Asness, Moskowitz and Pedersen's *Value and Momentum Everywhere* was read for
+this too. Its lesson, that signals which disagree are worth combining, is what
+the four checks already do; nothing was added from it.
+
+Weaknesses: rivals are assumed to keep their squads and captain as they have
+lately. Their transfers and chips are only random noise. Gameweeks beyond the
+projections use each player's average. Use the chances to compare choices, not
+as forecasts.
+
+It needs `league_*.csv` from `fpl_scraper_league.py`, run after each gameweek.
+They hold other people's names, so git ignores them and the page shows only
+counts. Without them the planner works as before. `python league.py` prints it.
 
 ### Each week
 

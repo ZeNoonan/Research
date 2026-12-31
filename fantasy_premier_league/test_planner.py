@@ -6,6 +6,9 @@
   player's projected points may be in it or in the saved advice.
 * The arithmetic: weights, checks, line-ups and packages recomputed here in a
   different way (brute force where that is possible), on small invented data.
+* The league layer: squads, months and expected totals worked out again here,
+  the choice rule on invented options, and no rival's name in anything public.
+  The parts needing the league files are skipped where they are missing.
 * The replay: the real GW18 and GW16 advice, reproduced from the projection
   lists. Those lists are not in the public repo, so this part is skipped where
   they are missing.
@@ -22,6 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import league as L
 import planner as P
 
 failures = []
@@ -95,7 +99,7 @@ def test_planner_page() -> None:
     page = (P.HERE / "planner.html").read_text(encoding="utf-8")
     saved = {int(f.stem[2:]): json.loads(f.read_text(encoding="utf-8"))
              for f in (P.PLANNER / "advice").glob("gw*.json")}
-    allowed = {"gain", "bank", "total", "total_unchanged", "rest_break_even"}
+    allowed = {"gain", "bank", "total", "total_unchanged", "rest_break_even", "change"}
     for gw, s in saved.items():
         odd = {k for k, _ in decimals(s)} - allowed
         check(not odd, f"GW{gw} advice holds figures that may be projections: {odd}")
@@ -300,6 +304,78 @@ def test_bans() -> None:
     check(list(risk) == [False, True, False, False], "four bookings is a risk")
 
 
+# -------------------------------------------------------------------- league
+
+def test_league_rules() -> None:
+    def o(name, change, checks, k, edge):
+        return {"name": name, "change": change, "error": 0.002, "checks": checks, "k": k, "edge": edge}
+    check(L.choose([o("a", 0.003, 4, 1, 9)]) is None, "a gain inside the noise is no reason to move")
+    got = L.choose([o("a", 0.014, 6, 2, 1.9), o("b", 0.013, 7, 2, 1.6), o("c", 0.006, 8, 2, 5)])
+    check(got["name"] == "b", "level on chance: most checks wins, and a clearly worse chance does not")
+    got = L.choose([o("a", 0.014, 3, 1, 1.0), o("b", 0.013, 6, 2, 1.6)])
+    check(got["name"] == "b", "level on chance and checks: most points wins")
+    check(L.month_weeks(19) == ("January", [19, 20, 21, 22, 23]), "January's gameweeks")
+    check(L.month_weeks(29)[1] == [28, 29, 30] and L.month_weeks(38)[1] == [34, 35, 36, 37, 38], "March and May")
+    teams = pd.DataFrame({"entry": [1, 2]})
+    gws = pd.DataFrame({"entry": [1, 1, 2, 2], "round": [1, 2, 1, 2], "chip": [None, "freehit", None, "wildcard"],
+                        "net": [50, 60, 40, 30]})
+    picks = pd.DataFrame({"entry": [1, 1, 2, 2], "round": [1, 2, 1, 2], "element": [11, 12, 21, 22]})
+    league = {"teams": teams, "gameweeks": gws, "picks": picks}
+    check(L.squads(league, 2) == {1: [11], 2: [22]}, "a Free Hit squad goes back, a Wildcard stays")
+    check(list(L.month_so_far(league, [2, 3], 2)) == [60, 30], "month so far counts its own weeks")
+
+
+def test_league() -> bool:
+    if not L.available() or not P.projection_files():
+        print("  league files or projections not here: league checks skipped")
+        return False
+    league = L.load()
+    g = league["gameweeks"]
+    totals = g.groupby("entry")["net"].sum()
+    check((league["teams"].set_index("entry")["total"].sort_index() == totals.sort_index()).all(), "net scores add up to the league table")
+    public = [P.HERE / "planner.html", *(P.PLANNER / "advice").glob("gw*.json")]
+    text = "\n".join(f.read_text(encoding="utf-8") for f in public)
+    rivals = league["teams"][~league["teams"]["is_me"]]
+    named = [n for c in ("team_name", "manager") for n in rivals[c] if n in text]
+    check(not named, f"{len(named)} rival names are in the public files")
+    last = int(g["round"].max())
+    team = json.loads((P.PLANNER / "my_team.json").read_text(encoding="utf-8"))
+    if team["gameweek"] != last + 1 or P.player_boards()[2] != last:
+        print("  the league files are for another gameweek: simulation not rechecked")
+        return False
+    files = P.projection_files()
+    ctx = P.build_context(files, team)
+    m = L.Month(ctx, league, files)
+    ids = list(ctx.squad)
+    want = float(m.start[m.me])
+    for w in m.weeks:
+        pts = m.proj[f"gw{w}"].to_dict()
+        want += brute_xi(ids, pts, m.pos)
+    got = m.mine(ids).mean()
+    check(abs(got - want) < 1.5, f"my simulated month averages {got:.1f}, by hand {want:.1f}")
+    rival = m.rivals.mean()
+    check(abs(m.spread_model ** 2 + m.extra ** 2 - m.spread_real ** 2) < 0.01, "spread matches the league's")
+    by_hand = [P.best_xi(s, m.proj[f"gw{w}"].to_dict(), m.pos)[0] for e, s in m.squads.items() if e != m.me
+               for w in m.weeks]
+    # rivals captain by habit, not always the best projection, so they fall a little short
+    check(-12 < rival - sum(by_hand) / (len(m.squads) - 1) < 1, "rivals' simulated average")
+    check(near((m.rivals >= m.third).sum(axis=0).mean(), 3, 0.01), "third place is third")
+    f = P.PLANNER / "advice" / f"gw{last + 1}.json"
+    s = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    if "league" in s:
+        own = league["picks"][(league["picks"]["round"] == last) & league["picks"]["is_captain"]
+                              & ~league["picks"]["is_me"]]["element"].value_counts()
+        first = s["league"]["captains"][0]
+        who = next(m for m in s["squad"] + [x["in"] for x in s["best"]["moves"]] if m["name"] == first["name"])
+        check(first["captained"] == own.get(who["element"], 0), "captain count on the page")
+        # another seed must agree that the plan improves the chance
+        n = L.Month(ctx, league, files, seed=L.SEED + 1)
+        pairs = [(x["out"]["element"], x["in"]["element"]) for x in s["best"]["moves"]]
+        change, error = n.better(n.judge(P.after_moves(ctx, pairs)), n.judge(ids))
+        check(change > 2 * error, f"the plan still helps on another draw: {change:.2%} +/- {error:.2%}")
+    return True
+
+
 # -------------------------------------------------------------------- replay
 
 GW18_TEAM = {"gameweek": 18, "bank": 0.5, "free_transfers": 2, "players": [
@@ -360,7 +436,7 @@ def test_replay() -> bool:
 
 if __name__ == "__main__":
     for test in (test_reading, test_bans, test_captain, test_choices, test_ticker_weights, test_pages,
-                 test_planner_page, test_replay):
+                 test_planner_page, test_league_rules, test_league, test_replay):
         print(test.__name__)
         test()
     if failures:

@@ -454,11 +454,11 @@ def after_moves(ctx: Context, pairs) -> list[int]:
     return [e for e in ctx.squad if e not in outs] + [i for _, i in pairs]
 
 
-def line_up(ctx: Context, ids, xi=None) -> dict:
+def line_up(ctx: Context, ids, xi=None, captain: int | None = None) -> dict:
     """Eleven, bench order, captain and vice for the next gameweek.
 
     ``xi`` fixes the eleven, as a Free Hit must when the board check has
-    barred someone on the bench from starting.
+    barred someone on the bench from starting. ``captain`` overrides the choice.
 
     A captain who does not play passes the armband to the vice, but one who
     comes on late does not, so a possible rest costs a captain more than his
@@ -475,7 +475,7 @@ def line_up(ctx: Context, ids, xi=None) -> dict:
         return chance[e] * proj[e] + (1 - chance[e]) * rested
 
     order = sorted(xi, key=armband, reverse=True)
-    cap = order[0]
+    cap = captain or order[0]
     vice = max((e for e in xi if e != cap), key=lambda e: (chance[e] >= 1, now[e]))
     bench = [e for e in ids if e not in xi]
     bench.sort(key=lambda e: (pos[e] != "GK", -now[e]))
