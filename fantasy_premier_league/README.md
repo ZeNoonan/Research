@@ -1798,6 +1798,11 @@ The repo's own pre-season projected points are deliberately not used.
    page is public, so it shows which checks passed and team totals, never a
    player's projected points.
 
+If a gameweek has been played but its data has not arrived, `--plan-gw 19` on
+either script plans one gameweek further on, marked **provisional**. It assumes
+nobody is banned and makes no transfer call. Run again without it once the
+data is in, and the provisional plan is replaced.
+
 Other commands: `python planner.py free-hit --budget 100.7`,
 `python planner.py ticker`, and `--as-of 17` to replay an old week.
 

@@ -257,10 +257,15 @@ class Context:
     squad: dict[int, float] = field(default_factory=dict)   # element -> selling price
     bank: float = 0.0
     free_transfers: int = 1
+    plan_gw: int | None = None     # set when the boards are a gameweek behind
 
     @property
     def next_gw(self) -> int:
-        return self.last_gw + 1
+        return self.plan_gw or self.last_gw + 1
+
+    @property
+    def provisional(self) -> bool:
+        return self.next_gw > self.last_gw + 1
 
 
 def bans(raw: pd.DataFrame, last: int) -> tuple[pd.Series, pd.Series]:
@@ -283,7 +288,10 @@ def projection_files(folder: Path = PLANNER / "projections", until: str | None =
 
 
 def build_context(files: list[Path], team: dict | None = None, as_of: int | None = None,
-                  window: int = WINDOW) -> Context:
+                  window: int = WINDOW, plan_gw: int | None = None) -> Context:
+    """``plan_gw`` allows a provisional plan one gameweek past the usual one,
+    for when the last gameweek has been played but is not on the boards yet.
+    """
     if not files:
         raise SystemExit("No projections: save the tool's list as "
                          f"{PLANNER / 'projections'}/YYYY-MM-DD.csv (see README).")
@@ -298,8 +306,12 @@ def build_context(files: list[Path], team: dict | None = None, as_of: int | None
     if max(club_gws) != last:
         raise SystemExit(f"The team board stops at GW{max(club_gws)}, the players at GW{last}: "
                          "update premier_league_handicap's results.csv.")
-    tick = weighted_ticker(last, ranks)
-    weeks = [f"gw{last + i}" for i in range(1, window + 1)]
+    nxt = plan_gw or last + 1
+    if nxt not in (last + 1, last + 2):
+        raise SystemExit(f"The boards stop at GW{last}: they can plan GW{last + 1}, or GW{last + 2} "
+                         "provisionally.")
+    tick = weighted_ticker(nxt - 1, ranks)
+    weeks = [f"gw{nxt - 1 + i}" for i in range(1, window + 1)]
     latest = latest_rows(raw)
     lists = [(f.stem, read_projections(f, latest)) for f in files]
     p = merge_projections(lists, weeks)
@@ -328,12 +340,14 @@ def build_context(files: list[Path], team: dict | None = None, as_of: int | None
     p["proj"] = p[weeks].mean(axis=1)
     p["mins3"] = raw[raw["round"] > last - 3].groupby("element")["minutes"].sum().reindex(p.index).fillna(0)
     out, risk = bans(raw, last)
+    if nxt > last + 1:
+        out = out & False       # served in the missing gameweek; new bans are unknown
     p["banned"] = out.reindex(p.index).fillna(False).astype(bool)
     p["booking_risk"] = risk.reindex(p.index).fillna(False).astype(bool)
     p["chance"] = pd.Series(chance, dtype=float).reindex(p.index).fillna(1.0)
     p.loc[p["banned"], "chance"] = 0.0
     p["now"] = [value_now(v, c) for v, c in zip(p[weeks[0]].fillna(0), p["chance"])]
-    return Context(p, weeks, tick, ranks, last, squad, bank, ft)
+    return Context(p, weeks, tick, ranks, last, squad, bank, ft, nxt)
 
 
 def value_now(proj: float, chance: float) -> float:
@@ -536,6 +550,8 @@ def show_line_up(ctx: Context, lu: dict) -> None:
 
 def report_weekly(ctx: Context) -> None:
     p, weeks = ctx.players, ctx.weeks
+    if ctx.provisional:
+        print(f"!! PROVISIONAL: GW{ctx.last_gw + 1} is not on the boards, so new bans and form are missing\n")
     print(f"GW{ctx.next_gw} plan. Boards to GW{ctx.last_gw}; {ctx.free_transfers} free transfer(s), "
           f"£{ctx.bank:.1f}m in the bank\n")
     mine = p.loc[list(ctx.squad)].copy()
@@ -575,6 +591,7 @@ def main() -> None:
     ap.add_argument("--team", type=Path, default=PLANNER / "my_team.json")
     ap.add_argument("--projections", type=Path, default=PLANNER / "projections", help="folder of dated lists")
     ap.add_argument("--as-of", type=int, help="replay: boards up to this gameweek only")
+    ap.add_argument("--plan-gw", type=int, help="provisional plan, one gameweek past the usual one")
     ap.add_argument("--until", help="replay: ignore projection lists dated after YYYY-MM-DD")
     ap.add_argument("--window", type=int, default=WINDOW, help="gameweeks in the projection check")
     ap.add_argument("--rest", action="append", default=[], metavar="NAME=CHANCE",
@@ -596,7 +613,7 @@ def main() -> None:
         raise SystemExit("--rest needs my_team.json")
     if team:
         apply_rests(team, a.rest)
-    ctx = build_context(projection_files(a.projections, a.until), team, a.as_of, a.window)
+    ctx = build_context(projection_files(a.projections, a.until), team, a.as_of, a.window, a.plan_gw)
     if a.mode == "weekly":
         if team.get("gameweek") != ctx.next_gw:
             print(f"!! my_team.json is for GW{team.get('gameweek')}, this plan is for GW{ctx.next_gw}\n")

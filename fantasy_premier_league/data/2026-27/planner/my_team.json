@@ -1,12 +1,12 @@
 {
-  "gameweek": 18,
-  "read_off": "2026-12-28 transfers screen, before any GW18 transfer",
-  "bank": 0.5,
+  "gameweek": 19,
+  "read_off": "2026-12-31 team screen: the eleven only. Bench, bank, free transfers and Bogle's price worked out from the 28 December screen plus Maatsen > Bogle; to confirm on the transfers page",
+  "bank": 0.0,
   "free_transfers": 2,
   "players": [
     {"name": "Raya", "element": 1, "sell": 6.1},
     {"name": "Kinsky", "element": 496, "sell": 4.4},
-    {"name": "Maatsen", "element": 36, "sell": 4.4},
+    {"name": "Bogle", "element": 330, "sell": 4.9},
     {"name": "Van Hecke", "element": 112, "sell": 5.0},
     {"name": "De Cuyper", "element": 115, "sell": 5.8},
     {"name": "Thomas", "element": 173, "sell": 3.9},

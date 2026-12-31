@@ -12,6 +12,7 @@ projected points are saved or shown: only which checks passed, and totals.
     python build_planner.py                          # both steps
     python build_planner.py --rest "Haaland=0.2"
     python build_planner.py --page-only              # step 2 alone
+    python build_planner.py --plan-gw 19             # provisional: GW18 not on the boards yet
 """
 
 from __future__ import annotations
@@ -51,8 +52,8 @@ def deadline(gw: int) -> str:
 def snapshot(ctx: P.Context, listed: str) -> dict:
     """The advice as plain data. Never a player's projection: see the top."""
     p = ctx.players
-    fx = T.ticker(ctx.last_gw)
-    fx = fx[fx["gw"] <= ctx.last_gw + P.TICKER_WEEKS]
+    fx = T.ticker(ctx.next_gw - 1)
+    fx = fx[fx["gw"] < ctx.next_gw + P.TICKER_WEEKS]
 
     def run(club: str, side: str) -> list:
         return [[int(r.gw), r.opponent, r.venue, int(ctx.ranks.at[r.opponent, side])]
@@ -83,13 +84,14 @@ def snapshot(ctx: P.Context, listed: str) -> dict:
                 options.append(option(r))
                 n -= 1
     good = pk[(pk["status"] == "pass") & (pk["gain"] > 0) & (pk["k"] == 1)]
-    best = next(good.itertuples(), None)
+    # A provisional plan makes no call: it lists the options and keeps the team.
+    best = None if ctx.provisional else next(good.itertuples(), None)
     lu = P.line_up(ctx, P.after_moves(ctx, best.pairs) if best else list(ctx.squad))
     nxt = ctx.weeks[0]
     pair = [e for e, _ in lu["armband"][:2]]
     lead, rival = sorted(pair, key=lambda e: -p.at[e, nxt])
     return {
-        "gameweek": ctx.next_gw, "boards_to": ctx.last_gw, "deadline": deadline(ctx.next_gw),
+        "gameweek": ctx.next_gw, "boards_to": ctx.last_gw, "provisional": ctx.provisional, "deadline": deadline(ctx.next_gw),
         "projections_dated": listed, "free_transfers": ctx.free_transfers, "bank": ctx.bank,
         "best": option(best) if best else None, "options": options,
         "line_up": {
@@ -199,10 +201,16 @@ def advice_html(s: dict, advised: str) -> str:
     heads = "".join(f'<th>GW{g}</th>' for g in weeks)
     due = pd.Timestamp(s["deadline"])
 
+    provisional = (f'<p class="note"><span class="flag">Provisional.</span> Gameweek {gw - 1} is not on the '
+                   f'boards yet, so its form, new injuries and new bans are missing. This plan will be replaced.</p>'
+                   if s.get("provisional") else "")
     if best:
         call = (f'<p class="call">{move_text(best)}</p><p class="note">The best single transfer that passes '
                 f'your rule.</p>' + "".join(checks_table(m) for m in best["moves"]) +
                 '<p class="note">The first three rows are places, so lower is better.</p>')
+    elif s.get("provisional"):
+        call = (f'<p class="call">No transfer yet</p><p class="note">The call waits for the GW{gw - 1} data. '
+                'The options so far are listed below.</p>')
     else:
         call = '<p class="call">No transfer</p><p class="note">Nothing affordable passes your rule and gains points.</p>'
     facts = [("Captain, on projections", esc(who[lu["captain"]]["name"])), ("Vice-captain", esc(who[lu["vice"]]["name"])),
@@ -216,6 +224,7 @@ def advice_html(s: dict, advised: str) -> str:
     if advised:
         armband += f'<p class="note"><b>The advice given:</b> {esc(advised)}.</p>'
 
+    unchanged = f', against {lu["total_unchanged"]:.1f} with no transfer' if best else ""
     rows = "".join(
         f'<tr data-status="{o["status"]}"><td class="wrapcell">{move_text(o)}'
         f'{"" if o["status"] == "pass" else "<br><span class=sub2>judgement call</span>"}</td>'
@@ -240,15 +249,14 @@ def advice_html(s: dict, advised: str) -> str:
 <section><h2>Gameweek {gw}: the transfer</h2>
 <p class="note">Deadline {due:%A} {due.day} {due:%B, %H:%M} by the fixture list. Boards to GW{s["boards_to"]};
 projections dated {esc(s["projections_dated"])}.</p>
-{call}<div class="facts">{fact_html}</div></section>
+{provisional}{call}<div class="facts">{fact_html}</div></section>
 <section><h2>Gameweek {gw}: the team</h2>
 {pitch(s, who, new)}{'<p class="note">The green outline is the new player.</p>' if new else ''}{armband}
-<p class="note">Projected total {lu["total"]:.1f} with the captain doubled, against {lu["total_unchanged"]:.1f}
-with no transfer.</p></section>
+<p class="note">Projected total {lu["total"]:.1f} with the captain doubled{unchanged}.</p></section>
 <section><h2>Gameweek {gw}: the other options</h2>
 <p class="note">Gain is over the next three gameweeks. A <b>judgement call</b> has one move a check short, which
 helps pay for the others.</p>{options}</section>
-<section><h2>Gameweek {gw}: your squad before the transfer</h2>
+<section><h2>Gameweek {gw}: your squad{" before the transfer" if best else ""}</h2>
 <p class="note"><b>Drop</b> and <b>All</b> are places on the player boards, with the worst weeks dropped and with
 all weeks counted. Defenders are placed among defenders, the rest among everyone. <b>Fixtures</b> is the club's place on the
 weighted ticker, 1 for the kindest run. Green is an easier opponent, red a harder one.</p>
@@ -279,7 +287,7 @@ def build(out: Path) -> None:
 <style>{CSS}{EXTRA_CSS}{PAGE_CSS}</style></head><body><div class="wrap">
 <header><h1>The weekly planner</h1>
 <p class="sub">Which transfer to make, who to captain and who to start, and why.</p></header>
-<div class="banner">Latest full plan: <b>gameweek {latest["gameweek"]}</b>.
+<div class="banner">Latest plan: <b>gameweek {latest["gameweek"]}{" (provisional)" if latest.get("provisional") else ""}</b>.
 <a href="shots.html">Player board &rarr;</a> <a href="defcon.html">Defcon board &rarr;</a>
 <a href="teams.html">Team board &rarr;</a></div>
 <section id="record"><h2>The advice, week by week</h2>
@@ -307,13 +315,14 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--page-only", action="store_true", help="redraw the page from the saved advice")
     ap.add_argument("--rest", action="append", default=[], metavar="NAME=CHANCE", help="as in planner.py")
+    ap.add_argument("--plan-gw", type=int, help="as in planner.py")
     ap.add_argument("--out", type=Path, default=P.HERE / "planner.html")
     a = ap.parse_args()
     if not a.page_only:
         team = json.loads((P.PLANNER / "my_team.json").read_text(encoding="utf-8"))
         P.apply_rests(team, a.rest)
         files = P.projection_files()
-        ctx = P.build_context(files, team)
+        ctx = P.build_context(files, team, plan_gw=a.plan_gw)
         if team.get("gameweek") != ctx.next_gw:
             raise SystemExit(f"my_team.json is for GW{team.get('gameweek')}, the boards are ready for "
                              f"GW{ctx.next_gw}: update one of them first.")
