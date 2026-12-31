@@ -9,8 +9,8 @@ from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OTHER = {('tan', 2, 2): 1, ('pink', 2, 2): 1}
-PLATES = {('bright yellow', 2, 4): 1, ('dark green', 2, 16): 1, ('cream', 4, 6): 1, ('green', 2, 4): 3, ('lime', 2, 4): 1, ('black', 6, 8): 2}
-MOVES = {'drawer': (0, 0, -1), 'door': (0, 0, 1), 'lid': (0, 1, 0), 'roof': (0, 1, 0), 'cap': (0, 1, 0), 'books': (1, 0, 0), 'exit': (1, 0, 0)}
+PLATES = {('bright yellow', 2, 4): 1, ('dark green', 2, 16): 1, ('cream', 4, 6): 1, ('green', 2, 4): 3, ('lime', 2, 4): 1, ('black', 6, 8): 3}
+MOVES = {'drawer': (0, 0, -1), 'door': (0, 0, 1), 'lid': (0, 1, 0), 'roof': (0, 1, 0), 'cap': (0, 1, 0), 'house': (0, 1, 0), 'books': (1, 0, 0), 'exit': (1, 0, 0)}
 FAR = {'books': 4}     # the bookcase only has to clear the passage; everything else comes right out
 STUD = .6      # a stud stands just over half a plate high
 
@@ -91,6 +91,8 @@ def check(name, steps):
         for t in range(0, 2 * FAR.get(g, 30) + 1):
             t = t / 2
             moved = [[p[0], p[1], p[2] + dx * t, p[3] + dy * t, p[4] + dz * t, *p[5:]] for p in groups[g]]
+            if g == 'house' and t > 4:       # the dragon's head is above: up a little, then out to the front
+                moved = [[p[0], p[1], p[2], p[3] + 4, p[4] - (t - 4), *p[5:]] for p in groups[g]]
             hits = [(p, q) for p in moved for q in rest if hit(p, q, STUD if not dy else 0)]
             if hits: bad.append(f'{g} hits {hits[0][1]} after moving {t}'); break
         if dy:
@@ -123,15 +125,33 @@ def check(name, steps):
             if feet(p) & {(x, z) for x in range(22, 26) for z in range(6, 10)}: bad.append(f'the shaft is blocked by {p}')
         seen = {p[2] for p in ps if p[0] == 'books'}
         if seen != {12}: bad.append('the bookcase does not hide the passage')
-    if name == 'lantern':
-        for p in ps:
-            if p[3] < 69 and feet(p) & {(x, z) for x in range(2, 6) for z in range(2, 6)}: bad.append(f'{p} blocks the light')
-        stairs = [p for p in ps if p[1] == 'orange' and p[3] < 54]
-        for i, a in enumerate(stairs):
-            if a[3] != 3 * (i + 1): bad.append('a stair is missing')
-            above = sum(grip(a, q) for q in ps if q[3] > a[3])
-            below = sum(grip(a, q) for q in ps if q[3] < a[3])
-            if above < 2 or below < 2: bad.append(f'stair {i + 1} is loose: {below} studs under, {above} over')
+    if name == 'island':
+        # balance: at every joint of the waterfall, the weight above must sit well inside the 4x4 column,
+        # leaving the dragon's grip out of it; and the whole thing must sit well inside the base plates
+        def centre(part):
+            w = [(p[5] * p[7] * p[6] * (.35 if shape(p) else 1), p[2] + p[5] / 2, p[4] + p[7] / 2) for p in part]
+            m = sum(q[0] for q in w)
+            return sum(q[0] * q[1] for q in w) / m, sum(q[0] * q[2] for q in w) / m
+        fall = lambda p: p[1] == 'clear blue' and p[3] < 37
+        for y in range(1, 38, 3):
+            cx, cz = centre([p for p in ps if p[3] >= y and (p[3] >= 37 or fall(p))])
+            if abs(cx - 8) > 1 or abs(cz - 6) > 1: bad.append(f'lopsided at {y}: weight at {cx:.1f}, {cz:.1f}')
+        water = sorted((p for p in ps if fall(p)), key=lambda p: p[3])
+        if len(water) != 24: bad.append(f'{len(water)} bricks in the waterfall')
+        neck = [p for p in ps if p[1] in ('red', 'orange', 'yellow') and p[3] >= 55 and shape(p) != 'arch' and p[0] == 'main']
+        # at every layer of the neck, the weight above must sit over the studs that hold it
+        for y in sorted({p[3] for p in neck if p[3] <= 76 and p[4] >= 4 and p[4] + p[7] <= 8}):
+            # above the wing roots the wings are a branch of their own, not carried by the neck
+            over = [p for p in neck if p[3] >= y and (y <= 64 or 4 <= p[4] and p[4] + p[7] <= 8)]
+            core = {c for p in over if p[3] == y for q in ps if q[3] + q[6] == y and q[3] >= 52 for c in studs(q) & under(p) if 4 <= c[1] < 8 and c[0] >= 6}
+            cx, cz = centre(over)
+            if not core or not (min(x for x, _ in core) + .5 < cx < max(x for x, _ in core) + .5 and 5 < cz < 7): bad.append(f'the neck leans too far at {y}: {cx:.1f}, {cz:.1f}')
+        for p in neck:
+            if sum(grip(p, q) for q in ps) < 4 and not shape(p): bad.append(f'{p} is barely held')
+        body = sorted((p for p in ps if p[1] == 'red' and p[3] < 37 and not shape(p) and feet(p) & {(x, z) for x in range(4, 12) for z in range(2, 10)}), key=lambda p: p[3])
+        for lo, up in zip(body, body[1:]):
+            if grip(lo, up) < 4: bad.append(f'the dragon comes apart at {up}')
+        if len(body) != 12: bad.append('part of the dragon is missing')
     for c, n in Counter(p[1] for p in ps if p[6] == 3 and not shape(p)).items():
         if n > (37 if name == 'castle' else 36): bad.append(f'{n} {c} bricks')
     if name == 'castle' and sum(p[6] == 3 and not shape(p) and p[5] * p[7] == 8 for p in ps) > 305: bad.append('too many 2x4s for the box')
@@ -175,9 +195,10 @@ if __name__ == '__main__':
             ('an arch with nothing under one end', 'castle', lambda t: next(p for s in t for p in s['put'] if p[-1] == 'arch').__setitem__(2, 4)),
             ('a third red window', 'castle', lambda t: next(p for s in t for p in s['put'] if p[-1] == 'window' and p[1] == 'white').__setitem__(1, 'red')),
             ('an ice wall in the wrong place', 'castle', lambda t: next(p for s in t for p in s['put'] if p[-1] == 'ice').__setitem__(2, 10)),
-            ('a blocked light', 'lantern', lambda t: t[5]['put'].append(['main', 'black', 2, 15, 2, 4, 3, 2])),
-            ('a missing stair', 'lantern', lambda t: t[6]['put'].pop(0)),
-            ('too many of one colour', 'lantern', lambda t: [p.__setitem__(1, 'white') for s in t for p in s['put']]),
+            ('a heavy overhang', 'island', lambda t: t[-1]['put'].extend(['main', 'white', 12, 58 + 3 * k, 0, 4, 3, 2] for k in range(14))),
+            ('a missing bit of dragon', 'island', lambda t: t[3]['put'].pop(2)),
+            ('a head too far forward', 'island', lambda t: [p.__setitem__(2, p[2] - 5) for s in t[-7:-2] for p in s['put'] if p[1] in ('red', 'orange', 'yellow')]),
+            ('too many of one colour', 'island', lambda t: [p.__setitem__(1, 'white') for s in t for p in s['put']]),
         ]
         ok = True
         for what, k, f in faults:

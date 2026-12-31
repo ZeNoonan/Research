@@ -1,4 +1,4 @@
-"""Two builds from the box of 2x4 bricks. Writes model.json for the page.
+"""Three builds from the box of 2x4 bricks. Writes model.json for the page.
 
 Units: x and z in studs, y in plates (a brick is 3). The front is z=0.
 A piece is [group, colour, x, y, z, wide, tall, deep], with a shape added when it is not a plain
@@ -125,80 +125,104 @@ def paint(b):
             used[p[1]] += 1
 
 
-# ---- the glowing tower: an 8x8 wall is a loop of twelve 2x2 blocks, and a brick covers two
-LOOP = [(0, 0), (2, 0), (4, 0), (6, 0), (6, 2), (6, 4), (6, 6), (4, 6), (2, 6), (0, 6), (0, 4), (0, 2)]
-STAIR = [(i, d) for i, d in ((0, 'f'), (1, 'f'), (2, 'f'), (3, 'f'), (3, 'r'), (4, 'r'), (5, 'r'), (6, 'r'), (6, 'b'), (7, 'b'), (8, 'b'), (9, 'b'), (9, 'l'), (10, 'l'), (11, 'l'), (0, 'l'))]
+# ---- the floating island: a loop of twelve 2x2 blocks round the waterfall, for the dragon to climb
+LOOP = [(4, 2), (6, 2), (8, 2), (10, 2), (10, 4), (10, 6), (10, 8), (8, 8), (6, 8), (4, 8), (4, 6), (4, 4)]
 
 
-def block_pair(i, j):
-    (a, b), (c, d) = LOOP[i % 12], LOOP[j % 12]
-    x, z = min(a, c), min(b, d)
-    return (x, z, 4, 2) if b == d else (x, z, 2, 4)
-
-
-def path(start, gap):
-    """The 11 blocks after `start`, in pairs, with one 2x2 gap (gap is even)."""
-    out, k = [], 1
-    while k < 12:
-        if k - 1 == gap: k += 1; continue
-        out.append((start + k, start + k + 1)); k += 2
-    return out
-
-
-def lantern():
+def island():
+    """Rock, lake and cottage on top of a waterfall 4 studs square, with a dragon wound round it."""
     b = Build()
-    rnd = random.Random(3)
-    SH = 18
-    prev, prevgap = None, None
-    for n in range(SH + 5):
-        y = 3 * n
-        if n < SH:
-            i, side = STAIR[(n - 1) % 16] if n else (None, None)
-        else:
-            i, side = STAIR[(SH - 1) % 16][0], None      # the doorway at the top of the stairs
-        if n in (SH + 4,):
-            i = None
-        if n == 0: b.step('First ring', 'Six bricks in a square, straight on the table. Leave the middle open: the light goes in there.', 'high')
-        elif n == 1: b.step('The first stair', 'One orange brick points outwards: half in the wall, half out. That is a stair. The clear blue brick will glow. The small gap is a window.', 'high')
-        elif n < SH: b.step(f'Stair {n}', ('A corner: this stair sits right above the last one, but points out from the next side.' if (n - 1) % 16 in (4, 8, 12, 0) else 'The next stair moves along by 2 studs. Turn the tower as you climb.') if n > 2 else 'Each new stair goes 2 studs further round and one brick higher.', 'turn')
-        elif n == SH: b.step('The lantern room', 'Mostly clear blue from here. Keep a gap at the top of the stairs: that is the way in.', 'turn')
-        elif n < SH + 4: b.step(f'Lantern room, layer {n - SH + 1}', 'Keep the same gap for the doorway.', 'turn')
-        else: b.step('Close over the doorway', 'A full ring again.', 'turn')
-        if i is None:
-            opts = [[(k + s, k + s + 1) for k in range(0, 12, 2)] for s in (0, 1)]
-        else:
-            opts = [path(i, g) for g in (2, 4, 6, 8)]   # no window right beside a stair: the next one needs the support
-        def score(o):
-            if prev is None: return 0
-            same = len({frozenset((a % 12, c % 12)) for a, c in o} & prev)
-            gaps = set(range(12)) - {q % 12 for pr in o for q in pr} - {i}
-            return same * 10 + 6 * len(gaps & (prevgap or set())) + rnd.random()
-        o = min(opts, key=score)
-        prev = {frozenset((a % 12, c % 12)) for a, c in o}
-        prevgap = set(range(12)) - {q % 12 for pr in o for q in pr} - {i}
-        if n and n < SH:
-            x, z = LOOP[i]
-            b.add('orange', *{'f': (x, y, z - 2, 2, 4), 'b': (x, y, z, 2, 4), 'l': (x - 2, y, z, 4, 2), 'r': (x, y, z, 4, 2)}[side])
-        glow = set()
-        if 0 < n < SH:
-            glow = {min(range(len(o)), key=lambda k: abs(((o[k][0] - i - 6) + 6) % 12 - 6))}
-        elif SH <= n < SH + 4:
-            ks = sorted(range(len(o)), key=lambda k: (o[k][0] + n) % 12)
-            glow = set(ks[:4])
-        for k, (a, c) in enumerate(o):
-            x, z, w, d = block_pair(a, c)
-            shade = 'black' if n + rnd.gauss(0, 2) < 7 else 'dark grey' if n + rnd.gauss(0, 2) < 14 else 'white'
-            b.add('clear blue' if k in glow else shade, x, y, z, w, d)
-    y = 3 * (SH + 5)
-    b.step('The roof', 'Eight bricks cover the whole square.', 'turn')
-    for x in (0, 2, 4, 6):
-        for z in (0, 4): b.add('red', x, y, z, 2, 4)
-    b.step('Smaller', 'Four bricks in a pinwheel, 1 stud in from every edge.', 'turn')
-    for x, z, w, d in ((1, 1, 4, 2), (5, 1, 2, 4), (3, 5, 4, 2), (1, 3, 2, 4)): b.add('orange', x, y + 3, z, w, d)
-    b.step('Smaller again', 'Two bricks side by side.', 'turn')
-    b.add('yellow', 2, y + 6, 2, 4, 2); b.add('yellow', 2, y + 6, 4, 4, 2)
-    b.step('The tip', 'One last brick across the join. Now stand the tower over a light.', 'turn')
-    b.add('clear blue', 3, y + 9, 2, 2, 4)
+    g = 'main'
+    W = lambda x, y, z, c=None, g='main': b.add(c, x, y, z, 4, 2, 3, g)
+    D = lambda x, y, z, c=None, g='main': b.add(c, x, y, z, 2, 4, 3, g)
+    S = lambda what, colour, x, y, z, w, h, d, g='main': b.add(colour, x, y, z, w, d, h, g, what)
+    fall = 'clear blue'
+
+    b.step('The dark sea', 'Three black 6x8 plates in a row. The bricks that go on next will hold them together.', 'high')
+    for x in (-1, 5, 11): b.add('black', x, 0, 2, 6, 8, 1)
+    N = 12
+    for n in range(N):
+        y = 1 + 3 * n
+        if n == 0:
+            b.step('The waterfall lands', 'Two clear blue bricks in the middle. White bricks are the splash, and two of them join the plates on the right. The red bricks are the tail of something.', 'high')
+            W(9, y, 2, 'white'); W(9, y, 8, 'white'); W(4, y, 8, 'white'); W(0, y, 4, 'red')
+        elif n % 2 == 0:
+            b.step(f'Up the waterfall, {n // 2}', 'Two more layers of water. Turn the blue bricks the other way each time. Each red brick goes half on the last one and half round the corner or along.', 'turn')
+        if n % 2 == 0: W(6, y, 4, fall); W(6, y, 6, fall)
+        else: D(6, y, 4, fall); D(8, y, 4, fall)
+        (p, q), (r, t) = LOOP[(11 + n) % 12], LOOP[(12 + n) % 12]
+        x, z = min(p, r), min(q, t)
+        (W if q == t else D)(x, y, z, 'red')
+    b.step('Spines', 'Steep grey pieces stand on the dragon, one on every other step of its back.', 'front')
+    for n in (1, 3, 5, 7):
+        x, z = LOOP[(11 + n) % 12]
+        y = 4 + 3 * n
+        S('steep+x', 'light grey', x, y, z, 2, 9, 1)
+
+    y = 1 + 3 * N
+    b.step('The bottom of the rock', 'Four bricks, each half on the water and half sticking out. Press the dragon on to them as well.', 'front')
+    for x in (4, 8):
+        for z in (4, 6): W(x, y, z)
+    b.step('The rock spreads', 'Eight bricks the other way. From here on, keep one hand under the rock while you press down.', 'high')
+    for x in (4, 6, 8, 10):
+        for z in (2, 6): D(x, y + 3, z)
+    b.step('Wider', 'Twelve bricks, reaching out 2 studs on the left and right.', 'high')
+    for x in (2, 6, 10):
+        for z in (2, 4, 6, 8): W(x, y + 6, z)
+    b.step('Wider again, round a cave', 'Now reach out at the front and back. Leave the hole on the left empty: that is a secret cave. Two bricks fill the right half, to hold up the dragon.', 'high')
+    for x in (2, 4, 6, 8, 10, 12):
+        for z in (0, 8): D(x, y + 9, z)
+    D(2, y + 9, 4); D(12, y + 9, 4); W(8, y + 9, 4); W(8, y + 9, 6)
+    b.step('The top of the rock', 'Full width now. Two bricks lean 1 stud into the cave, one at the front and one at the back. The cottage will rest on those.', 'high')
+    for z in range(0, 12, 2): W(0, y + 12, z); W(12, y + 12, z)
+    for z in (0, 10): W(4, y + 12, z); W(8, y + 12, z)
+    W(4, y + 12, 3); W(4, y + 12, 7); W(8, y + 12, 2); W(8, y + 12, 8); D(8, y + 12, 4); D(10, y + 12, 4)
+    b.step('Grass and a lake', 'Green all over, with two clear blue bricks for the lake. Leave the hole over the cave.', 'high')
+    t = y + 15
+    for x in range(0, 16, 2):
+        for z in (0, 8): D(x, t, z, 'green')
+    for x in (0, 2, 12, 14): D(x, t, 4, 'green')
+    W(8, t, 4, fall); W(8, t, 6, fall)
+
+    t += 3
+    pair = lambda x, y, c: (W(x, y, 4, c), W(x, y, 6, c))        # two bricks lying left to right
+    post = lambda x, y, c: (D(x, y, 4, c), D(x + 2, y, 4, c))    # two bricks lying front to back
+    b.step('Trees and a bridge', 'Plants round the edge, and a yellow arch at the front. These go on now because the wings will be above them.', 'front')
+    for x, z, c in ((1, 1, 'green'), (1, 10, 'lime'), (14, 10, 'green'), (12, 1, 'green')): S('plant', c, x, t, z, 1, 2, 1)
+    S('arch', 'yellow', 8, t, 2, 6, 6, 1)
+    b.step('The dragon bursts out', 'Its neck comes up out of the lake, two bricks to a layer. Turn them the other way each time, with the middle layers 1 stud further right.', 'front')
+    post(8, t, 'red'); pair(9, t + 3, 'red'); post(9, t + 6, 'red')
+    b.step('Wing roots', 'Two bricks point forwards and two point backwards, each half on the neck. Then two red bricks on top clamp all four down. Press hard here.', 'front')
+    for z in (2, 6): D(9, t + 9, z, 'orange'); D(11, t + 9, z, 'yellow')
+    pair(9, t + 12, 'red')
+    b.step('Wings', 'Build out and up like stairs, 2 studs further each time. Do one brick at the front, then one at the back, so it stays balanced.', 'front')
+    for k in range(1, 5):
+        for z in (2 - 2 * k, 6 + 2 * k):
+            D(9, t + 9 + 3 * k, z, 'orange')
+            if k < 4: D(11, t + 9 + 3 * k, z, 'yellow')
+    h = t + 18
+    b.step('Neck and jaws', 'The neck leans forward again. The lower jaw sticks out to the left, over the cottage.', 'front')
+    post(9, h - 3, 'red'); pair(8, h, 'red')
+    W(6, h + 3, 5, 'red'); pair(10, h + 3, 'red')
+    b.step('Fire', 'Three bricks across make the back of the head. The fire starts on the lower jaw and climbs out to the left.', 'front')
+    post(8, h + 6, 'red'); D(12, h + 6, 4, 'red'); W(4, h + 6, 5, 'orange'); W(2, h + 9, 5, 'yellow')
+    b.step('Eyes and horns', 'Two red bricks make the top of the head. A yellow one across the back shows on both sides as eyes, with an orange crest behind it. The crest is there to balance the jaws. One more red brick ties the head together, and two steep red pieces are the horns.', 'front')
+    pair(6, h + 9, 'red'); D(10, h + 9, 4, 'yellow'); D(12, h + 9, 4, 'orange'); W(7, h + 12, 5, 'red')
+    for z in (4, 7): S('steep+x', 'red', 11, h + 12, z, 2, 9, 1)
+
+    b.step('The cottage', 'Make this on its own. Two green bricks side by side, then a window at the front and one at the back, then two dark pink slopes for the roof. It fits into the hole and covers the cave. The dragon is in the way above, so slide it in from the front. Now look at the whole thing from table height.', 'high')
+    D(4, t - 3, 4, 'green', 'house'); D(6, t - 3, 4, 'green', 'house')
+    S('window', 'white', 4, t, 4, 4, 9, 2, 'house'); S('window', 'red', 4, t, 6, 4, 9, 2, 'house')
+    S('slope-z', 'dark pink', 4, t + 9, 4, 4, 3, 2, 'house'); S('slope+z', 'dark pink', 4, t + 9, 6, 4, 3, 2, 'house')
+    # rock: dark, a little moss, and never more of one colour than the box holds
+    rnd = random.Random(5)
+    used = Counter(p[1] for s in b.steps for p in s['put'] if p[1] and p[6] == 3)
+    for s in b.steps:
+        for p in s['put']:
+            if p[1]: continue
+            order = rnd.sample(['black', 'dark grey'], 2)
+            p[1] = next(c for c in order if used[c] < CAP)
+            used[p[1]] += 1
     return b.steps
 
 
@@ -378,7 +402,7 @@ def paint_castle(b):
 
 
 def model():
-    return {'castle': castle(), 'tower': tower(), 'lantern': lantern()}
+    return {'castle': castle(), 'tower': tower(), 'island': island()}
 
 
 if __name__ == '__main__':
