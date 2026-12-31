@@ -1,0 +1,329 @@
+"""Build the planner's page: this gameweek's advice and why, plus past advice.
+
+Two steps, so the page can be rebuilt without the projection lists:
+
+1. ``planner.py``'s answer is saved to ``planner/advice/gw<N>.json``. This
+   needs the projections, which git ignores.
+2. ``planner.html`` is drawn from those files and ``planner/record.csv``.
+
+The site is public and the projections are a third party's, so no player's
+projected points are saved or shown: only which checks passed, and totals.
+
+    python build_planner.py                          # both steps
+    python build_planner.py --rest "Haaland=0.2"
+    python build_planner.py --page-only              # step 2 alone
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from datetime import date, timedelta
+from pathlib import Path
+
+import pandas as pd
+
+import planner as P
+import teams as T
+from build_shots import EXTRA_CSS
+from build_site import CSS, esc
+from build_teams import SHORT, _heat
+
+ADVICE = P.PLANNER / "advice"
+RECORD = P.PLANNER / "record.csv"
+CHECK_NAMES = {"drop": "Board, worst weeks dropped", "agg": "Board, all weeks",
+               "tick": "Fixtures, next six", "proj": "Projected points, next three"}
+POS_NAMES = {"GK": "Goalkeeper", "DEF": "Defenders", "MID": "Midfielders", "FWD": "Forwards"}
+SHOWN = {"pass": 6, "funded": 3}      # how many options of each kind the page lists
+
+
+# --------------------------------------------------------------- the snapshot
+
+def deadline(gw: int) -> str:
+    """90 minutes before the first kick-off on the fixture list."""
+    f = pd.read_csv(T.FIXTURE_LIST).dropna(subset=["Home", "Away"])
+    f = f[f["Wk"].astype(int) == gw]
+    first = pd.to_datetime(f["Date"] + " " + f["Time"]).min()
+    return (first - timedelta(minutes=90)).isoformat(timespec="minutes")
+
+
+def snapshot(ctx: P.Context, listed: str) -> dict:
+    """The advice as plain data. Never a player's projection: see the top."""
+    p = ctx.players
+    fx = T.ticker(ctx.last_gw)
+    fx = fx[fx["gw"] <= ctx.last_gw + P.TICKER_WEEKS]
+
+    def run(club: str, side: str) -> list:
+        return [[int(r.gw), r.opponent, r.venue, int(ctx.ranks.at[r.opponent, side])]
+                for r in fx[fx["team"] == club].itertuples()]
+
+    def place(e: int, col: str):
+        return None if pd.isna(p.at[e, col]) else int(p.at[e, col])
+
+    def person(e: int) -> dict:
+        behind = p.at[e, "pos"] in ("GK", "DEF")
+        return {"element": int(e), "name": p.at[e, "name"], "club": p.at[e, "club"], "pos": p.at[e, "pos"],
+                "drop": place(e, "drop"), "agg": place(e, "agg"), "tick": place(e, "tick"),
+                "banned": bool(p.at[e, "banned"]), "booking_risk": bool(p.at[e, "booking_risk"]),
+                "run": run(p.at[e, "club"], "attack" if behind else "defence")}
+
+    def option(r) -> dict:
+        return {"status": r.status, "gain": round(float(r.gain), 1), "bank": float(r.bank),
+                "moves": [{"out": person(o), "in": person(i), "checks": P.checks(ctx, o, i)}
+                          for o, i in r.pairs]}
+
+    pk = P.packages(ctx)
+    options, seen = [], set()
+    for status, n in SHOWN.items():
+        for r in pk[(pk["status"] == status) & (pk["gain"] > 0)].itertuples():
+            key = (frozenset(o for o, _ in r.pairs), frozenset(i for _, i in r.pairs))
+            if n and key not in seen:       # the same players paired the other way round
+                seen.add(key)
+                options.append(option(r))
+                n -= 1
+    good = pk[(pk["status"] == "pass") & (pk["gain"] > 0) & (pk["k"] == 1)]
+    best = next(good.itertuples(), None)
+    lu = P.line_up(ctx, P.after_moves(ctx, best.pairs) if best else list(ctx.squad))
+    nxt = ctx.weeks[0]
+    pair = [e for e, _ in lu["armband"][:2]]
+    lead, rival = sorted(pair, key=lambda e: -p.at[e, nxt])
+    return {
+        "gameweek": ctx.next_gw, "boards_to": ctx.last_gw, "deadline": deadline(ctx.next_gw),
+        "projections_dated": listed, "free_transfers": ctx.free_transfers, "bank": ctx.bank,
+        "best": option(best) if best else None, "options": options,
+        "line_up": {
+            "xi": [int(e) for e in lu["xi"]], "bench": [int(e) for e in lu["bench"]],
+            "captain": int(lu["captain"]), "vice": int(lu["vice"]), "total": round(float(lu["total"]), 1),
+            "total_unchanged": round(float(P.line_up(ctx, list(ctx.squad))["total"]), 1),
+            "lead": p.at[lead, "name"], "rival": p.at[rival, "name"],
+            "rest_break_even": round(float(P.break_even_rest(p.at[lead, nxt], p.at[rival, nxt])), 2)},
+        "squad": [person(e) for e in ctx.squad],
+        "ticker": [{"club": c, "att_pos": int(r["att_pos"]), "def_pos": int(r["def_pos"]),
+                    "run": run(c, "defence")} for c, r in ctx.ticker.sort_values("att_pos").iterrows()]}
+
+
+# ------------------------------------------------------------------- the page
+
+PAGE_CSS = """
+.call { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+.call .arrow { color: var(--muted); font-weight: 400; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px; margin: 14px 0 4px; }
+.facts div { border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+.facts span { display: block; color: var(--muted); font-size: 12px; }
+.facts b { font-size: 16px; }
+.pitch { background: #14733f; border-radius: 10px; padding: 14px 6px; margin: 10px 0; }
+.line { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.line:last-child { margin-bottom: 0; }
+.shirt { flex: 0 1 112px; min-width: 0; background: #fff; color: #1c2733;
+  border-radius: 7px; padding: 6px 3px; text-align: center; font-size: 12px; }
+.shirt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shirt small { color: #5f6b76; }
+.shirt.arm { background: #38003c; color: #fff; }
+.shirt.arm small { color: #00ff85; }
+.shirt.new { box-shadow: 0 0 0 3px #00ff85; }
+td.fx { text-align: center; font-size: 12px; font-weight: 600; }
+td.wrapcell { white-space: normal; }
+@media (max-width: 600px) { th, td { padding: 6px 5px; } table { font-size: 13px; }
+  th { font-size: 11px; letter-spacing: 0; } }
+.flag { color: #b3372f; font-size: 12px; font-weight: 600; }
+.banner a { color: var(--accent2); }
+@media (prefers-color-scheme: dark) { .flag { color: #ef7a72; } }
+"""
+
+
+def move_text(o: dict) -> str:
+    return " + ".join(f'{esc(m["out"]["name"])} <span class="arrow">&rarr;</span> {esc(m["in"]["name"])}'
+                      for m in o["moves"])
+
+
+def place_text(v) -> str:
+    return "&ndash;" if v is None else str(v)
+
+
+def checks_table(m: dict) -> str:
+    a, b = m["out"], m["in"]
+    rows = []
+    for k, label in CHECK_NAMES.items():
+        if k not in m["checks"]:
+            continue
+        ok = m["checks"][k]
+        if k == "proj":
+            vals = "<td>&ndash;</td><td>" + ("higher" if ok else "not higher") + "</td>"
+        else:
+            vals = f"<td>{place_text(a[k])}</td><td>{place_text(b[k])}</td>"
+        rows.append(f'<tr data-check="{k}"><td class="wrapcell">{label}</td>{vals}<td class="{"yes" if ok else "no"}">'
+                    f'{"&#10003;" if ok else "&#10007;"}</td></tr>')
+    return (f'<div class="tablewrap"><table><thead><tr><th>Check</th><th>{esc(a["name"])}</th>'
+            f'<th>{esc(b["name"])}</th><th>For?</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def fixture_cells(run: list, weeks: range) -> str:
+    out = []
+    for g in weeks:
+        games = [r for r in run if r[0] == g]
+        if not games:
+            out.append('<td class="fx">&mdash;</td>')
+            continue
+        text = "<br>".join(f"{SHORT[o]} {v}" for _, o, v, _ in games)
+        out.append(f'<td class="fx" style="{_heat(sum(r[3] for r in games) / len(games))}">{text}</td>')
+    return "".join(out)
+
+
+def pitch(s: dict, who: dict, new: set) -> str:
+    lu, gw = s["line_up"], s["gameweek"]
+
+    def shirt(e: int) -> str:
+        m = who[e]
+        tag = " (C)" if e == lu["captain"] else " (V)" if e == lu["vice"] else ""
+        opp = ", ".join(f"{SHORT[o]} {v}" for g, o, v, _ in m["run"] if g == gw) or "no match"
+        cls = "shirt" + (" arm" if tag else "") + (" new" if e in new else "")
+        return f'<div class="{cls}"><b title="{esc(m["name"])}">{esc(m["name"])}</b><small>{opp}{tag}</small></div>'
+
+    lines = "".join('<div class="line">' + "".join(shirt(e) for e in lu["xi"] if who[e]["pos"] == k) + "</div>"
+                    for k in POS_NAMES)
+    bench = ", ".join(esc(who[e]["name"]) for e in lu["bench"])
+    return f'<div class="pitch">{lines}</div><p class="note"><b>Bench, in order:</b> {bench}</p>'
+
+
+def advice_html(s: dict, advised: str) -> str:
+    best, lu, gw = s["best"], s["line_up"], s["gameweek"]
+    who = {m["element"]: m for m in s["squad"]}
+    new = set()
+    if best:
+        for m in best["moves"]:
+            who[m["in"]["element"]] = m["in"]
+            new.add(m["in"]["element"])
+    weeks = range(gw, gw + P.TICKER_WEEKS)
+    heads = "".join(f'<th>GW{g}</th>' for g in weeks)
+    due = pd.Timestamp(s["deadline"])
+
+    if best:
+        call = (f'<p class="call">{move_text(best)}</p><p class="note">The best single transfer that passes '
+                f'your rule.</p>' + "".join(checks_table(m) for m in best["moves"]) +
+                '<p class="note">The first three rows are places, so lower is better.</p>')
+    else:
+        call = '<p class="call">No transfer</p><p class="note">Nothing affordable passes your rule and gains points.</p>'
+    facts = [("Captain, on projections", esc(who[lu["captain"]]["name"])), ("Vice-captain", esc(who[lu["vice"]]["name"])),
+             ("Gain over three weeks", f'+{best["gain"]:.1f} pts' if best else "&ndash;"),
+             ("Team's projected total", f'{lu["total"]:.1f} pts'),
+             ("Free transfers", s["free_transfers"]), ("Bank before", f'£{s["bank"]:.1f}m')]
+    fact_html = "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in facts)
+    armband = (f'<p class="note"><b>The armband:</b> on projections alone {esc(lu["lead"])} leads '
+               f'{esc(lu["rival"])}. {esc(lu["rival"])} is the better captain if the chance of '
+               f'{esc(lu["lead"])} being rested is more than <b>{lu["rest_break_even"]:.0%}</b>.</p>')
+    if advised:
+        armband += f'<p class="note"><b>The advice given:</b> {esc(advised)}.</p>'
+
+    rows = "".join(
+        f'<tr data-status="{o["status"]}"><td class="wrapcell">{move_text(o)}'
+        f'{"" if o["status"] == "pass" else "<br><span class=sub2>judgement call</span>"}</td>'
+        f'<td>{" + ".join(str(sum(m["checks"].values())) + "/" + str(len(m["checks"])) for m in o["moves"])}</td>'
+        f'<td class="num">+{o["gain"]:.1f}</td><td class="num">£{o["bank"]:.1f}m</td>'
+        f'</tr>' for o in s["options"])
+    options = (f'<div class="tablewrap"><table><thead><tr><th>Transfers</th><th>Checks</th><th class="num">Gain</th>'
+               f'<th class="num">Bank</th></tr></thead><tbody>{rows}</tbody></table></div>'
+               if rows else '<p class="note">None affordable.</p>')
+
+    squad = []
+    for k in POS_NAMES:
+        for m in (x for x in s["squad"] if x["pos"] == k):
+            flag = "banned" if m["banned"] else "one booking from a ban" if m["booking_risk"] else ""
+            squad.append(f'<tr data-element="{m["element"]}"><td><b>{esc(m["name"])}</b> <span class="sub2">{k}</span>'
+                         f'{f"<br><span class=flag>{flag}</span>" if flag else ""}</td>'
+                         f'<td class="num">{place_text(m["drop"])}</td><td class="num">{place_text(m["agg"])}</td>'
+                         f'<td class="num">{m["tick"]}</td>{fixture_cells(m["run"], weeks)}</tr>')
+    clubs = "".join(f'<tr data-club="{esc(t["club"])}"><td><b>{esc(t["club"])}</b></td><td class="num">{t["att_pos"]}</td>'
+                    f'<td class="num">{t["def_pos"]}</td>{fixture_cells(t["run"], weeks)}</tr>' for t in s["ticker"])
+    return f"""
+<section><h2>Gameweek {gw}: the transfer</h2>
+<p class="note">Deadline {due:%A} {due.day} {due:%B, %H:%M} by the fixture list. Boards to GW{s["boards_to"]};
+projections dated {esc(s["projections_dated"])}.</p>
+{call}<div class="facts">{fact_html}</div></section>
+<section><h2>Gameweek {gw}: the team</h2>
+{pitch(s, who, new)}{'<p class="note">The green outline is the new player.</p>' if new else ''}{armband}
+<p class="note">Projected total {lu["total"]:.1f} with the captain doubled, against {lu["total_unchanged"]:.1f}
+with no transfer.</p></section>
+<section><h2>Gameweek {gw}: the other options</h2>
+<p class="note">Gain is over the next three gameweeks. A <b>judgement call</b> has one move a check short, which
+helps pay for the others.</p>{options}</section>
+<section><h2>Gameweek {gw}: your squad before the transfer</h2>
+<p class="note"><b>Drop</b> and <b>All</b> are places on the player boards, with the worst weeks dropped and with
+all weeks counted. Defenders are placed among defenders, the rest among everyone. <b>Fixtures</b> is the club's place on the
+weighted ticker, 1 for the kindest run. Green is an easier opponent, red a harder one.</p>
+<div class="tablewrap"><table><thead><tr><th>Player</th><th class="num">Drop</th><th class="num">All</th>
+<th class="num">Fixtures</th>{heads}</tr></thead><tbody>{"".join(squad)}</tbody></table></div>
+<details><summary>All 20 clubs' fixtures</summary><p class="note">Places for attackers and for defenders;
+the colours are for attackers.</p><div class="tablewrap"><table><thead><tr><th>Club</th><th class="num">Att</th>
+<th class="num">Def</th>{heads}</tr></thead><tbody>{clubs}</tbody></table></div></details></section>"""
+
+
+def build(out: Path) -> None:
+    shots = sorted((json.loads(f.read_text(encoding="utf-8")) for f in ADVICE.glob("gw*.json")),
+                   key=lambda s: -s["gameweek"])
+    if not shots:
+        raise SystemExit(f"No advice saved in {ADVICE}: run without --page-only first.")
+    with open(RECORD, encoding="utf-8", newline="") as f:
+        record = sorted(csv.DictReader(f), key=lambda r: -int(r["gw"]))
+    latest, older = shots[0], shots[1:]
+    rec = "".join(f'<tr><td><b>GW{r["gw"]}</b></td><td class="wrapcell">{esc(r["advice"])}</td>'
+                  f'<td class="wrapcell">{esc(r["result"])}</td></tr>' for r in record)
+    advised = {int(r["gw"]): r["advice"] for r in record}
+    past = "".join(f'<details><summary>Gameweek {s["gameweek"]} in full</summary>{advice_html(s, advised.get(s["gameweek"], ""))}</details>'
+                   for s in older)
+    page = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPL — the weekly planner</title>
+<style>{CSS}{EXTRA_CSS}{PAGE_CSS}</style></head><body><div class="wrap">
+<header><h1>The weekly planner</h1>
+<p class="sub">Which transfer to make, who to captain and who to start, and why.</p></header>
+<div class="banner">Latest full plan: <b>gameweek {latest["gameweek"]}</b>.
+<a href="shots.html">Player board &rarr;</a> <a href="defcon.html">Defcon board &rarr;</a>
+<a href="teams.html">Team board &rarr;</a></div>
+<section id="record"><h2>The advice, week by week</h2>
+<div class="tablewrap"><table><thead><tr><th>Week</th><th>Advice</th><th>Result</th></tr></thead>
+<tbody>{rec}</tbody></table></div></section>
+{advice_html(latest, advised.get(latest["gameweek"], ""))}
+{f'<section><h2>Earlier plans</h2>{past}</section>' if past else ''}
+<section><h2>How it decides</h2><ul>
+<li>A transfer needs <b>3 of 4 checks</b>: the player board two ways, the fixtures and the projected points.
+A goalkeeper needs both the fixtures and the projection. A tie does not count.</li>
+<li>A new player must be in the top {P.BOARD_TOP} of a board (goalkeepers aside), have played {P.MIN_RECENT_MINUTES}+ of the last 270 minutes
+and not be banned.</li>
+<li>Fixtures cover the next six gameweeks, the nearest counting most (6, 5, 4, 3, 2, 1).</li>
+<li>Captain and line-up are for one week, so there the projections lead.</li>
+<li>Injuries and likely rests are not in here: check the news before the deadline.</li></ul>
+<p class="note">Projected points come from an outside tool, so its player figures are not shown.</p></section>
+<footer>Built {date.today().isoformat()}</footer>
+</div></body></html>
+"""
+    out.write_text(page, encoding="utf-8")
+    print(f"wrote {out}: GW{latest['gameweek']} in full, {len(record)} weeks on the record")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--page-only", action="store_true", help="redraw the page from the saved advice")
+    ap.add_argument("--rest", action="append", default=[], metavar="NAME=CHANCE", help="as in planner.py")
+    ap.add_argument("--out", type=Path, default=P.HERE / "planner.html")
+    a = ap.parse_args()
+    if not a.page_only:
+        team = json.loads((P.PLANNER / "my_team.json").read_text(encoding="utf-8"))
+        P.apply_rests(team, a.rest)
+        files = P.projection_files()
+        ctx = P.build_context(files, team)
+        if team.get("gameweek") != ctx.next_gw:
+            raise SystemExit(f"my_team.json is for GW{team.get('gameweek')}, the boards are ready for "
+                             f"GW{ctx.next_gw}: update one of them first.")
+        ADVICE.mkdir(exist_ok=True)
+        path = ADVICE / f"gw{ctx.next_gw}.json"
+        path.write_text(json.dumps(snapshot(ctx, files[0].stem), ensure_ascii=False) + "\n",
+                        encoding="utf-8")
+        print(f"wrote {path}")
+    build(a.out)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPL — the weekly planner</title>
+<style>
+:root {
+  --bg: #f4f6f8; --card: #ffffff; --ink: #1c2733; --muted: #5f6b76;
+  --accent: #38003c; --accent2: #00ff85; --border: #dce3ea; --star: #b58900;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+header h1 { font-size: 24px; margin: 8px 0 4px; }
+header p.sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+.banner { background: var(--accent); color: #fff; border-radius: 10px;
+  padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+.banner b { color: var(--accent2); }
+section { background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+section h2 { font-size: 18px; margin: 0 0 10px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border);
+  white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: .04em; }
+td.num, th.num { text-align: right; }
+.stars { color: var(--star); letter-spacing: 1px; }
+.letters { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #eef4fb; border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+p.note, li { color: var(--muted); font-size: 14px; }
+code { background: #eef1f4; border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+footer { color: var(--muted); font-size: 12px; margin: 20px 0; text-align: center; }
+.ex { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 14px; }
+.ex h3 { font-size: 16px; margin: 0 0 6px; }
+.ex p { font-size: 14px; margin: 8px 0; }
+.ex table { margin: 8px 0; }
+.yes { color: #1e7d46; font-weight: 700; }
+.no { color: var(--muted); }
+tr.starred td { background: rgba(181, 137, 0, .10); }
+.calc { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px; }
+details { border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 10px; margin: 8px 0; }
+summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 9px 0;
+  color: var(--accent); }
+details[open] summary { border-bottom: 1px solid var(--border); }
+tr.divider td { background: var(--accent); color: #fff; text-align: center;
+  font-size: 12px; padding: 3px 8px; white-space: normal; }
+.sub2 { color: var(--muted); font-size: 12px; }
+.stale { color: #b3372f; font-size: 12px; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14181c; --card: #1d232a; --ink: #e6ebf0; --muted: #98a4af;
+    --border: #313a44; --star: #e0b64a; }
+  .letters { background: #26303a; }
+  code { background: #26303a; }
+  .yes { color: #4cc38a; }
+  tr.starred td { background: rgba(224, 182, 74, .12); }
+  summary { color: #c9a0d8; }
+  .stale { color: #ef7a72; }
+}
+
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin: 0 0 12px; }
+.controls input, .controls select { font: inherit; font-size: 14px;
+  padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--card); color: var(--ink); }
+.controls input { flex: 1 1 200px; min-width: 160px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tabs button { font: inherit; font-size: 13px; font-weight: 600;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--card); color: var(--muted); }
+.tabs button[aria-selected="true"] { background: var(--accent); color: #fff;
+  border-color: var(--accent); }
+table.board th { cursor: pointer; user-select: none; white-space: nowrap; }
+table.board th.nosort { cursor: default; }
+table.board th[data-dir]::after { content: " \2193"; }
+table.board th[data-dir="asc"]::after { content: " \2191"; }
+table.board tbody tr:hover td { background: rgba(56, 0, 60, .06); }
+/* Player and Team stay pinned while the gameweeks scroll under them. Both
+   have fixed widths, so Team can sit flush against Player; a long name is cut
+   short with an ellipsis and given in full on hover. Narrower on a phone, so
+   the weeks still get most of the screen. */
+table.board .stick { position: sticky; background: var(--card); z-index: 1;
+  padding-left: 6px; padding-right: 6px; }
+table.board .stick .cut { display: block; overflow: hidden;
+  text-overflow: ellipsis; }
+table.board .stick-p { left: 0; }
+table.board .stick-p .cut { width: 170px; }
+table.board .stick-t { left: 182px; box-shadow: 1px 0 0 var(--border); }
+table.board .stick-t .cut { width: 100px; }
+/* The sort arrow goes inside the fixed width rather than widening it. */
+table.board th.stick[data-dir]::after { content: none; }
+table.board th.stick[data-dir] .cut::after { content: " \2193"; }
+table.board th.stick[data-dir="asc"] .cut::after { content: " \2191"; }
+/* The row highlight is translucent: on a pinned cell, lay it over the card
+   colour so the numbers scrolling underneath cannot show through. */
+table.board tbody tr:hover td.stick { background: linear-gradient(
+  rgba(56, 0, 60, .06), rgba(56, 0, 60, .06)), var(--card); }
+@media (max-width: 600px) {
+  table.board .stick-p .cut { width: 104px; }
+  table.board .stick-t { left: 116px; }
+  table.board .stick-t .cut { width: 76px; }
+}
+td.gw { text-align: right; font-variant-numeric: tabular-nums; }
+.rk { color: var(--muted); font-size: 11px; font-weight: 400; }
+td.gw.r1 { background: rgba(0, 160, 90, .18); font-weight: 700; }
+td.gw.r2 { background: rgba(0, 160, 90, .08); }
+td.dnp { color: var(--border); text-align: right; }
+/* Left out of the worst-weeks-dropped average. Amber, so it cannot be
+   mistaken for the green top-10/top-30 shading, and struck through. */
+td.gw.drop { background: rgba(230, 145, 0, .30); color: var(--muted);
+  text-decoration: line-through; }
+td.pen::after { content: "p"; font-size: 9px; vertical-align: super;
+  color: #b3372f; margin-left: 2px; font-weight: 700; }
+/* The week's defensive count cleared FPL's 2-point bar. */
+td.hit::after { content: "\2713"; font-size: 10px; vertical-align: super;
+  color: #1e7d46; margin-left: 2px; font-weight: 700; }
+td.hitcount { color: #1e7d46; font-weight: 700; }
+td.rowno { color: var(--muted); font-size: 12px; text-align: right; }
+th.tot, td.tot { border-left: 1px solid var(--border); }
+pre.audit { overflow: auto; max-height: 340px; font-size: 13px;
+  color: var(--muted); background: rgba(128, 128, 128, .07);
+  border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
+.count { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+.legend { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.legend span.key { display: inline-block; width: 14px; height: 14px;
+  border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+@media (prefers-color-scheme: dark) {
+  table.board tbody tr:hover td { background: rgba(255, 255, 255, .05); }
+  table.board tbody tr:hover td.stick { background: linear-gradient(
+    rgba(255, 255, 255, .05), rgba(255, 255, 255, .05)), var(--card); }
+  td.gw.r1 { background: rgba(76, 195, 138, .22); }
+  td.gw.r2 { background: rgba(76, 195, 138, .10); }
+  td.gw.drop { background: rgba(240, 170, 60, .28); }
+  td.pen::after { color: #ef7a72; }
+  td.hit::after, td.hitcount { color: #4cc38a; }
+}
+
+.call { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+.call .arrow { color: var(--muted); font-weight: 400; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px; margin: 14px 0 4px; }
+.facts div { border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+.facts span { display: block; color: var(--muted); font-size: 12px; }
+.facts b { font-size: 16px; }
+.pitch { background: #14733f; border-radius: 10px; padding: 14px 6px; margin: 10px 0; }
+.line { display: flex; justify-content: center; gap: 6px; margin: 0 0 10px; }
+.line:last-child { margin-bottom: 0; }
+.shirt { flex: 0 1 112px; min-width: 0; background: #fff; color: #1c2733;
+  border-radius: 7px; padding: 6px 3px; text-align: center; font-size: 12px; }
+.shirt b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shirt small { color: #5f6b76; }
+.shirt.arm { background: #38003c; color: #fff; }
+.shirt.arm small { color: #00ff85; }
+.shirt.new { box-shadow: 0 0 0 3px #00ff85; }
+td.fx { text-align: center; font-size: 12px; font-weight: 600; }
+td.wrapcell { white-space: normal; }
+@media (max-width: 600px) { th, td { padding: 6px 5px; } table { font-size: 13px; }
+  th { font-size: 11px; letter-spacing: 0; } }
+.flag { color: #b3372f; font-size: 12px; font-weight: 600; }
+.banner a { color: var(--accent2); }
+@media (prefers-color-scheme: dark) { .flag { color: #ef7a72; } }
+</style></head><body><div class="wrap">
+<header><h1>The weekly planner</h1>
+<p class="sub">Which transfer to make, who to captain and who to start, and why.</p></header>
+<div class="banner">Latest full plan: <b>gameweek 18</b>.
+<a href="shots.html">Player board &rarr;</a> <a href="defcon.html">Defcon board &rarr;</a>
+<a href="teams.html">Team board &rarr;</a></div>
+<section id="record"><h2>The advice, week by week</h2>
+<div class="tablewrap"><table><thead><tr><th>Week</th><th>Advice</th><th>Result</th></tr></thead>
+<tbody><tr><td><b>GW19</b></td><td class="wrapcell">Provisional: captain Haaland, line-up as picked. Transfers wait for the GW18 data</td><td class="wrapcell">To play</td></tr><tr><td><b>GW18</b></td><td class="wrapcell">Maatsen to Bogle; captain Bruno, not Haaland</td><td class="wrapcell">To fill in</td></tr><tr><td><b>GW17</b></td><td class="wrapcell">Davis to De Cuyper, Mbeumo to Gómez</td><td class="wrapcell">Team scored 77. The two moves gained 4 points (12 v 8)</td></tr><tr><td><b>GW16</b></td><td class="wrapcell">Free Hit, projected 70</td><td class="wrapcell">Scored 79. The usual team would have got about 84, so the chip lost about 5</td></tr></tbody></table></div></section>
+
+<section><h2>Gameweek 18: the transfer</h2>
+<p class="note">Deadline Tuesday 29 December, 18:00 by the fixture list. Boards to GW17;
+projections dated 2026-12-28.</p>
+<p class="call">Maatsen <span class="arrow">&rarr;</span> Bogle</p><p class="note">The best single transfer that passes your rule.</p><div class="tablewrap"><table><thead><tr><th>Check</th><th>Maatsen</th><th>Bogle</th><th>For?</th></tr></thead><tbody><tr data-check="drop"><td class="wrapcell">Board, worst weeks dropped</td><td>9</td><td>2</td><td class="yes">&#10003;</td></tr><tr data-check="agg"><td class="wrapcell">Board, all weeks</td><td>5</td><td>6</td><td class="no">&#10007;</td></tr><tr data-check="tick"><td class="wrapcell">Fixtures, next six</td><td>20</td><td>7</td><td class="yes">&#10003;</td></tr><tr data-check="proj"><td class="wrapcell">Projected points, next three</td><td>&ndash;</td><td>higher</td><td class="yes">&#10003;</td></tr></tbody></table></div><p class="note">The first three rows are places, so lower is better.</p><div class="facts"><div><span>Captain, on projections</span><b>Haaland</b></div><div><span>Vice-captain</span><b>B.Fernandes</b></div><div><span>Gain over three weeks</span><b>+2.9 pts</b></div><div><span>Team's projected total</span><b>59.5 pts</b></div><div><span>Free transfers</span><b>2</b></div><div><span>Bank before</span><b>£0.5m</b></div></div></section>
+<section><h2>Gameweek 18: the team</h2>
+<div class="pitch"><div class="line"><div class="shirt"><b title="Raya">Raya</b><small>FUL A</small></div></div><div class="line"><div class="shirt new"><b title="Bogle">Bogle</b><small>HUL A</small></div><div class="shirt"><b title="De Cuyper">De Cuyper</b><small>TOT A</small></div><div class="shirt"><b title="Van Hecke">Van Hecke</b><small>BHA H</small></div></div><div class="line"><div class="shirt arm"><b title="B.Fernandes">B.Fernandes</b><small>SUN H (V)</small></div><div class="shirt"><b title="Rogers">Rogers</b><small>IPS A</small></div><div class="shirt"><b title="Barnes">Barnes</b><small>NFO H</small></div><div class="shirt"><b title="Gomez">Gomez</b><small>TOT A</small></div></div><div class="line"><div class="shirt arm"><b title="Haaland">Haaland</b><small>EVE A (C)</small></div><div class="shirt"><b title="N.Jackson">N.Jackson</b><small>LIV H</small></div><div class="shirt"><b title="Barry">Barry</b><small>MCI H</small></div></div></div><p class="note"><b>Bench, in order:</b> Kinsky, Thomas, Murillo, Enciso</p><p class="note">The green outline is the new player.</p><p class="note"><b>The armband:</b> on projections alone Haaland leads B.Fernandes. B.Fernandes is the better captain if the chance of Haaland being rested is more than <b>2%</b>.</p><p class="note"><b>The advice given:</b> Maatsen to Bogle; captain Bruno, not Haaland.</p>
+<p class="note">Projected total 59.5 with the captain doubled, against 58.3
+with no transfer.</p></section>
+<section><h2>Gameweek 18: the other options</h2>
+<p class="note">Gain is over the next three gameweeks. A <b>judgement call</b> has one move a check short, which
+helps pay for the others.</p><div class="tablewrap"><table><thead><tr><th>Transfers</th><th>Checks</th><th class="num">Gain</th><th class="num">Bank</th></tr></thead><tbody><tr data-status="pass"><td class="wrapcell">Maatsen <span class="arrow">&rarr;</span> Bogle + Barry <span class="arrow">&rarr;</span> Delap</td><td>3/4 + 4/4</td><td class="num">+3.0</td><td class="num">£0.3m</td></tr><tr data-status="pass"><td class="wrapcell">Maatsen <span class="arrow">&rarr;</span> Bogle</td><td>3/4</td><td class="num">+2.9</td><td class="num">£0.0m</td></tr><tr data-status="pass"><td class="wrapcell">Van Hecke <span class="arrow">&rarr;</span> Bogle + Barry <span class="arrow">&rarr;</span> Delap</td><td>3/4 + 4/4</td><td class="num">+2.5</td><td class="num">£0.9m</td></tr><tr data-status="pass"><td class="wrapcell">Van Hecke <span class="arrow">&rarr;</span> Bogle + Rogers <span class="arrow">&rarr;</span> Wirtz</td><td>3/4 + 3/4</td><td class="num">+2.4</td><td class="num">£0.5m</td></tr><tr data-status="pass"><td class="wrapcell">Van Hecke <span class="arrow">&rarr;</span> Bogle</td><td>3/4</td><td class="num">+2.4</td><td class="num">£0.6m</td></tr><tr data-status="pass"><td class="wrapcell">Van Hecke <span class="arrow">&rarr;</span> Mukiele + Barry <span class="arrow">&rarr;</span> Delap</td><td>4/4 + 4/4</td><td class="num">+2.1</td><td class="num">£0.5m</td></tr><tr data-status="funded"><td class="wrapcell">Maatsen <span class="arrow">&rarr;</span> Justin + Van Hecke <span class="arrow">&rarr;</span> Bogle<br><span class=sub2>judgement call</span></td><td>2/4 + 3/4</td><td class="num">+4.5</td><td class="num">£0.4m</td></tr><tr data-status="funded"><td class="wrapcell">Maatsen <span class="arrow">&rarr;</span> Bogle + Rogers <span class="arrow">&rarr;</span> Gibbs-White<br><span class=sub2>judgement call</span></td><td>3/4 + 2/4</td><td class="num">+4.3</td><td class="num">£0.1m</td></tr><tr data-status="funded"><td class="wrapcell">Maatsen <span class="arrow">&rarr;</span> Bogle + Van Hecke <span class="arrow">&rarr;</span> Ajer<br><span class=sub2>judgement call</span></td><td>3/4 + 2/4</td><td class="num">+4.1</td><td class="num">£0.2m</td></tr></tbody></table></div></section>
+<section><h2>Gameweek 18: your squad before the transfer</h2>
+<p class="note"><b>Drop</b> and <b>All</b> are places on the player boards, with the worst weeks dropped and with
+all weeks counted. Defenders are placed among defenders, the rest among everyone. <b>Fixtures</b> is the club's place on the
+weighted ticker, 1 for the kindest run. Green is an easier opponent, red a harder one.</p>
+<div class="tablewrap"><table><thead><tr><th>Player</th><th class="num">Drop</th><th class="num">All</th>
+<th class="num">Fixtures</th><th>GW18</th><th>GW19</th><th>GW20</th><th>GW21</th><th>GW22</th><th>GW23</th></tr></thead><tbody><tr data-element="1"><td><b>Raya</b> <span class="sub2">GK</span></td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">2</td><td class="fx" style="background:rgba(0,150,85,0.199)">FUL A</td><td class="fx" style="background:rgba(0,150,85,0.376)">IPS H</td><td class="fx" style="background:rgba(179,55,47,0.111)">BRE H</td><td class="fx" style="background:rgba(0,150,85,0.332)">HUL A</td><td class="fx" style="background:rgba(0,150,85,0.155)">NEW H</td><td class="fx" style="background:rgba(179,55,47,0.420)">MCI A</td></tr><tr data-element="496"><td><b>Kinsky</b> <span class="sub2">GK</span></td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">17</td><td class="fx" style="background:rgba(179,55,47,0.376)">BHA H</td><td class="fx" style="background:rgba(179,55,47,0.420)">MCI A</td><td class="fx" style="background:rgba(0,150,85,0.199)">FUL A</td><td class="fx" style="background:rgba(0,150,85,0.111)">LEE H</td><td class="fx" style="background:rgba(0,150,85,0.243)">CRY A</td><td class="fx" style="background:rgba(0,150,85,0.287)">SUN H</td></tr><tr data-element="36"><td><b>Maatsen</b> <span class="sub2">DEF</span></td><td class="num">9</td><td class="num">5</td><td class="num">20</td><td class="fx" style="background:rgba(179,55,47,0.332)">LIV H</td><td class="fx" style="background:rgba(179,55,47,0.243)">BOU A</td><td class="fx" style="background:rgba(179,55,47,0.022)">EVE A</td><td class="fx" style="background:rgba(179,55,47,0.287)">MUN H</td><td class="fx" style="background:rgba(0,150,85,0.199)">FUL A</td><td class="fx" style="background:rgba(0,150,85,0.376)">IPS H</td></tr><tr data-element="112"><td><b>Van Hecke</b> <span class="sub2">DEF</span></td><td class="num">5</td><td class="num">3</td><td class="num">17</td><td class="fx" style="background:rgba(179,55,47,0.376)">BHA H</td><td class="fx" style="background:rgba(179,55,47,0.420)">MCI A</td><td class="fx" style="background:rgba(0,150,85,0.199)">FUL A</td><td class="fx" style="background:rgba(0,150,85,0.111)">LEE H</td><td class="fx" style="background:rgba(0,150,85,0.243)">CRY A</td><td class="fx" style="background:rgba(0,150,85,0.287)">SUN H</td></tr><tr data-element="115"><td><b>De Cuyper</b> <span class="sub2">DEF</span><br><span class=flag>one booking from a ban</span></td><td class="num">8</td><td class="num">4</td><td class="num">19</td><td class="fx" style="background:rgba(0,150,85,0.066)">TOT A</td><td class="fx" style="background:rgba(179,55,47,0.287)">MUN H</td><td class="fx" style="background:rgba(179,55,47,0.243)">BOU H</td><td class="fx" style="background:rgba(179,55,47,0.111)">BRE A</td><td class="fx" style="background:rgba(179,55,47,0.420)">MCI H</td><td class="fx" style="background:rgba(0,150,85,0.155)">NEW A</td></tr><tr data-element="173"><td><b>Thomas</b> <span class="sub2">DEF</span></td><td class="num">14</td><td class="num">13</td><td class="num">10</td><td class="fx" style="background:rgba(179,55,47,0.111)">BRE H</td><td class="fx" style="background:rgba(179,55,47,0.332)">LIV A</td><td class="fx" style="background:rgba(0,150,85,0.376)">IPS A</td><td class="fx" style="background:rgba(179,55,47,0.022)">EVE H</td><td class="fx" style="background:rgba(0,150,85,0.287)">SUN A</td><td class="fx" style="background:rgba(0,150,85,0.111)">LEE H</td></tr><tr data-element="472"><td><b>Murillo</b> <span class="sub2">DEF</span></td><td class="num">1</td><td class="num">1</td><td class="num">6</td><td class="fx" style="background:rgba(0,150,85,0.155)">NEW A</td><td class="fx" style="background:rgba(0,150,85,0.199)">FUL H</td><td class="fx" style="background:rgba(0,150,85,0.332)">HUL H</td><td class="fx" style="background:rgba(179,55,47,0.420)">MCI A</td><td class="fx" style="background:rgba(179,55,47,0.243)">BOU H</td><td class="fx" style="background:rgba(179,55,47,0.066)">CHE A</td></tr><tr data-element="40"><td><b>Rogers</b> <span class="sub2">MID</span></td><td class="num">17</td><td class="num">5</td><td class="num">1</td><td class="fx" style="background:rgba(0,150,85,0.332)">IPS A</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW H</td><td class="fx" style="background:rgba(0,150,85,0.420)">CRY A</td><td class="fx" style="background:rgba(179,55,47,0.022)">SUN H</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE A</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO H</td></tr><tr data-element="127"><td><b>Gomez</b> <span class="sub2">MID</span></td><td class="num">9</td><td class="num">8</td><td class="num">18</td><td class="fx" style="background:rgba(179,55,47,0.420)">TOT A</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN H</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU H</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE A</td><td class="fx" style="background:rgba(179,55,47,0.287)">MCI H</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW A</td></tr><tr data-element="426"><td><b>B.Fernandes</b> <span class="sub2">MID</span><br><span class=flag>one booking from a ban</span></td><td class="num">1</td><td class="num">1</td><td class="num">15</td><td class="fx" style="background:rgba(179,55,47,0.022)">SUN H</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA A</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW H</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL A</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV H</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE A</td></tr><tr data-element="453"><td><b>Barnes</b> <span class="sub2">MID</span></td><td class="num">20</td><td class="num">9</td><td class="num">11</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO H</td><td class="fx" style="background:rgba(0,150,85,0.022)">CHE A</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN A</td><td class="fx" style="background:rgba(0,150,85,0.155)">FUL H</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS A</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA H</td></tr><tr data-element="591"><td><b>Enciso</b> <span class="sub2">MID</span><br><span class=flag>one booking from a ban</span></td><td class="num">5</td><td class="num">14</td><td class="num">12</td><td class="fx" style="background:rgba(0,150,85,0.022)">CHE H</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS A</td><td class="fx" style="background:rgba(0,150,85,0.376)">COV H</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU A</td><td class="fx" style="background:rgba(0,150,85,0.199)">HUL H</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL A</td></tr><tr data-element="166"><td><b>N.Jackson</b> <span class="sub2">FWD</span></td><td class="num">18</td><td class="num">18</td><td class="num">10</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV H</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU A</td><td class="fx" style="background:rgba(0,150,85,0.287)">EVE A</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN H</td><td class="fx" style="background:rgba(0,150,85,0.155)">FUL A</td><td class="fx" style="background:rgba(0,150,85,0.332)">IPS H</td></tr><tr data-element="249"><td><b>Barry</b> <span class="sub2">FWD</span></td><td class="num">38</td><td class="num">29</td><td class="num">14</td><td class="fx" style="background:rgba(179,55,47,0.287)">MCI H</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE A</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL H</td><td class="fx" style="background:rgba(0,150,85,0.376)">COV A</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE H</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV A</td></tr><tr data-element="411"><td><b>Haaland</b> <span class="sub2">FWD</span></td><td class="num">8</td><td class="num">4</td><td class="num">17</td><td class="fx" style="background:rgba(0,150,85,0.287)">EVE A</td><td class="fx" style="background:rgba(179,55,47,0.420)">TOT H</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE A</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO H</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA A</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS H</td></tr></tbody></table></div>
+<details><summary>All 20 clubs' fixtures</summary><p class="note">Places for attackers and for defenders;
+the colours are for attackers.</p><div class="tablewrap"><table><thead><tr><th>Club</th><th class="num">Att</th>
+<th class="num">Def</th><th>GW18</th><th>GW19</th><th>GW20</th><th>GW21</th><th>GW22</th><th>GW23</th></tr></thead><tbody><tr data-club="Chelsea"><td><b>Chelsea</b></td><td class="num">1</td><td class="num">1</td><td class="fx" style="background:rgba(0,150,85,0.332)">IPS A</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW H</td><td class="fx" style="background:rgba(0,150,85,0.420)">CRY A</td><td class="fx" style="background:rgba(179,55,47,0.022)">SUN H</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE A</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO H</td></tr><tr data-club="Liverpool"><td><b>Liverpool</b></td><td class="num">2</td><td class="num">4</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL A</td><td class="fx" style="background:rgba(0,150,85,0.376)">COV H</td><td class="fx" style="background:rgba(179,55,47,0.022)">SUN A</td><td class="fx" style="background:rgba(0,150,85,0.420)">CRY H</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN A</td><td class="fx" style="background:rgba(0,150,85,0.287)">EVE H</td></tr><tr data-club="Arsenal"><td><b>Arsenal</b></td><td class="num">3</td><td class="num">2</td><td class="fx" style="background:rgba(0,150,85,0.155)">FUL A</td><td class="fx" style="background:rgba(0,150,85,0.332)">IPS H</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE H</td><td class="fx" style="background:rgba(0,150,85,0.199)">HUL A</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW H</td><td class="fx" style="background:rgba(179,55,47,0.287)">MCI A</td></tr><tr data-club="Brentford"><td><b>Brentford</b></td><td class="num">4</td><td class="num">5</td><td class="fx" style="background:rgba(0,150,85,0.376)">COV A</td><td class="fx" style="background:rgba(0,150,85,0.420)">CRY H</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS A</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA H</td><td class="fx" style="background:rgba(0,150,85,0.287)">EVE A</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN H</td></tr><tr data-club="Sunderland"><td><b>Sunderland</b></td><td class="num">5</td><td class="num">12</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN A</td><td class="fx" style="background:rgba(0,150,85,0.199)">HUL H</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV H</td><td class="fx" style="background:rgba(0,150,85,0.022)">CHE A</td><td class="fx" style="background:rgba(0,150,85,0.376)">COV H</td><td class="fx" style="background:rgba(179,55,47,0.420)">TOT A</td></tr><tr data-club="Bournemouth"><td><b>Bournemouth</b></td><td class="num">6</td><td class="num">8</td><td class="fx" style="background:rgba(0,150,85,0.420)">CRY A</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL H</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA A</td><td class="fx" style="background:rgba(0,150,85,0.332)">IPS H</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO A</td><td class="fx" style="background:rgba(0,150,85,0.155)">FUL H</td></tr><tr data-club="Coventry City"><td><b>Coventry City</b></td><td class="num">7</td><td class="num">10</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE H</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV A</td><td class="fx" style="background:rgba(0,150,85,0.332)">IPS A</td><td class="fx" style="background:rgba(0,150,85,0.287)">EVE H</td><td class="fx" style="background:rgba(179,55,47,0.022)">SUN A</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE H</td></tr><tr data-club="Nott&#x27;m Forest"><td><b>Nott&#x27;m Forest</b></td><td class="num">8</td><td class="num">6</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW A</td><td class="fx" style="background:rgba(0,150,85,0.155)">FUL H</td><td class="fx" style="background:rgba(0,150,85,0.199)">HUL H</td><td class="fx" style="background:rgba(179,55,47,0.287)">MCI A</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU H</td><td class="fx" style="background:rgba(0,150,85,0.022)">CHE A</td></tr><tr data-club="Leeds"><td><b>Leeds</b></td><td class="num">9</td><td class="num">7</td><td class="fx" style="background:rgba(0,150,85,0.199)">HUL A</td><td class="fx" style="background:rgba(0,150,85,0.287)">EVE H</td><td class="fx" style="background:rgba(179,55,47,0.287)">MCI H</td><td class="fx" style="background:rgba(179,55,47,0.420)">TOT A</td><td class="fx" style="background:rgba(0,150,85,0.022)">CHE H</td><td class="fx" style="background:rgba(0,150,85,0.376)">COV A</td></tr><tr data-club="Aston Villa"><td><b>Aston Villa</b></td><td class="num">10</td><td class="num">20</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV H</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU A</td><td class="fx" style="background:rgba(0,150,85,0.287)">EVE A</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN H</td><td class="fx" style="background:rgba(0,150,85,0.155)">FUL A</td><td class="fx" style="background:rgba(0,150,85,0.332)">IPS H</td></tr><tr data-club="Newcastle"><td><b>Newcastle</b></td><td class="num">11</td><td class="num">15</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO H</td><td class="fx" style="background:rgba(0,150,85,0.022)">CHE A</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN A</td><td class="fx" style="background:rgba(0,150,85,0.155)">FUL H</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS A</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA H</td></tr><tr data-club="Ipswich Town"><td><b>Ipswich Town</b></td><td class="num">12</td><td class="num">9</td><td class="fx" style="background:rgba(0,150,85,0.022)">CHE H</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS A</td><td class="fx" style="background:rgba(0,150,85,0.376)">COV H</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU A</td><td class="fx" style="background:rgba(0,150,85,0.199)">HUL H</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL A</td></tr><tr data-club="Hull City"><td><b>Hull City</b></td><td class="num">13</td><td class="num">3</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE H</td><td class="fx" style="background:rgba(179,55,47,0.022)">SUN A</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO A</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS H</td><td class="fx" style="background:rgba(0,150,85,0.332)">IPS A</td><td class="fx" style="background:rgba(0,150,85,0.420)">CRY H</td></tr><tr data-club="Everton"><td><b>Everton</b></td><td class="num">14</td><td class="num">16</td><td class="fx" style="background:rgba(179,55,47,0.287)">MCI H</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE A</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL H</td><td class="fx" style="background:rgba(0,150,85,0.376)">COV A</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE H</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV A</td></tr><tr data-club="Man Utd"><td><b>Man Utd</b></td><td class="num">15</td><td class="num">13</td><td class="fx" style="background:rgba(179,55,47,0.022)">SUN H</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA A</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW H</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL A</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV H</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE A</td></tr><tr data-club="Crystal Palace"><td><b>Crystal Palace</b></td><td class="num">15</td><td class="num">18</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU H</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE A</td><td class="fx" style="background:rgba(0,150,85,0.022)">CHE H</td><td class="fx" style="background:rgba(179,55,47,0.243)">LIV A</td><td class="fx" style="background:rgba(179,55,47,0.420)">TOT H</td><td class="fx" style="background:rgba(0,150,85,0.199)">HUL A</td></tr><tr data-club="Man City"><td><b>Man City</b></td><td class="num">17</td><td class="num">11</td><td class="fx" style="background:rgba(0,150,85,0.287)">EVE A</td><td class="fx" style="background:rgba(179,55,47,0.420)">TOT H</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE A</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO H</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA A</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS H</td></tr><tr data-club="Brighton"><td><b>Brighton</b></td><td class="num">18</td><td class="num">19</td><td class="fx" style="background:rgba(179,55,47,0.420)">TOT A</td><td class="fx" style="background:rgba(0,150,85,0.243)">MUN H</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU H</td><td class="fx" style="background:rgba(0,150,85,0.066)">BRE A</td><td class="fx" style="background:rgba(179,55,47,0.287)">MCI H</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW A</td></tr><tr data-club="Spurs"><td><b>Spurs</b></td><td class="num">19</td><td class="num">17</td><td class="fx" style="background:rgba(179,55,47,0.332)">BHA H</td><td class="fx" style="background:rgba(179,55,47,0.287)">MCI A</td><td class="fx" style="background:rgba(0,150,85,0.155)">FUL A</td><td class="fx" style="background:rgba(179,55,47,0.155)">LEE H</td><td class="fx" style="background:rgba(0,150,85,0.420)">CRY A</td><td class="fx" style="background:rgba(179,55,47,0.022)">SUN H</td></tr><tr data-club="Fulham"><td><b>Fulham</b></td><td class="num">20</td><td class="num">14</td><td class="fx" style="background:rgba(179,55,47,0.376)">ARS H</td><td class="fx" style="background:rgba(179,55,47,0.111)">NFO A</td><td class="fx" style="background:rgba(179,55,47,0.420)">TOT H</td><td class="fx" style="background:rgba(0,150,85,0.066)">NEW A</td><td class="fx" style="background:rgba(179,55,47,0.066)">AVL H</td><td class="fx" style="background:rgba(179,55,47,0.199)">BOU A</td></tr></tbody></table></div></details></section>
+
+<section><h2>How it decides</h2><ul>
+<li>A transfer needs <b>3 of 4 checks</b>: the player board two ways, the fixtures and the projected points.
+A goalkeeper needs both the fixtures and the projection. A tie does not count.</li>
+<li>A new player must be in the top 30 of a board (goalkeepers aside), have played 170+ of the last 270 minutes
+and not be banned.</li>
+<li>Fixtures cover the next six gameweeks, the nearest counting most (6, 5, 4, 3, 2, 1).</li>
+<li>Captain and line-up are for one week, so there the projections lead.</li>
+<li>Injuries and likely rests are not in here: check the news before the deadline.</li></ul>
+<p class="note">Projected points come from an outside tool, so its player figures are not shown.</p></section>
+<footer>Built 2026-12-31</footer>
+</div></body></html>
