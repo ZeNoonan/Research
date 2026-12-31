@@ -9,18 +9,52 @@ from collections import Counter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OTHER = {('tan', 2, 2): 1, ('pink', 2, 2): 1}
-PLATES = {('bright yellow', 2, 4): 1, ('cream', 4, 6): 1, ('green', 2, 4): 3, ('lime', 2, 4): 1, ('black', 6, 8): 2}
+PLATES = {('bright yellow', 2, 4): 1, ('dark green', 2, 16): 1, ('cream', 4, 6): 1, ('green', 2, 4): 3, ('lime', 2, 4): 1, ('black', 6, 8): 2}
 MOVES = {'drawer': (0, 0, -1), 'door': (0, 0, 1), 'lid': (0, 1, 0), 'roof': (0, 1, 0), 'cap': (0, 1, 0), 'books': (1, 0, 0), 'exit': (1, 0, 0)}
 FAR = {'books': 4}     # the bookcase only has to clear the passage; everything else comes right out
 STUD = .6      # a stud stands just over half a plate high
 
 
+SHAPES = {('frame', 'black', 4): 2, ('door', 'yellow', 4): 1, ('bars', 'light grey', 4): 1, ('window', 'red', 4): 2,
+          ('window', 'white', 4): 1, ('arch', 'yellow', 6): 2, ('arch', 'white', 8): 2, ('slope', 'yellow', 4): 4,
+          ('slope', 'dark pink', 4): 3, ('steep', 'red', 2): 8, ('steep', 'light grey', 2): 7, ('ice', 'ice blue', 16): 1,
+          ('plant', 'green', 1): 4, ('plant', 'lime', 1): 1, ('dish', 'yellow', 4): 1, ('ladder', 'black', 7): 1}
+
+
+def shape(p): return p[8] if len(p) > 8 else ''
+
+
+def boxes(p):
+    """The solid parts of a piece: arches and the ice wall have a way through."""
+    if shape(p) == 'arch': return [[*p[:5], 1, *p[6:8]], [*p[:2], p[2] + p[5] - 1, *p[3:5], 1, *p[6:8]], [*p[:3], p[3] + p[6] - 2, p[4], p[5], 2, p[7]]]
+    if shape(p) == 'ice': return [[*p[:5], 4, *p[6:8]], [*p[:2], p[2] + 12, *p[3:5], 4, *p[6:8]], [*p[:3], p[3] + 24, p[4], 16, 6, p[7]]]
+    if shape(p) in ('door', 'bars', 'ladder'): return []       # these swing or lean, inside a frame or clear of the wall
+    return [p]
+
+
+def under(p):
+    if shape(p) == 'arch': return {c for c in feet(p) if c[0] in (p[2], p[2] + p[5] - 1)}
+    if shape(p) == 'dish': return {(p[2] + i, p[4] + j) for i in (1, 2) for j in (1, 2)}
+    return feet(p)
+
+
+def studs(p):
+    s = shape(p)
+    if s.startswith(('slope', 'steep')):
+        ax, low = (0 if s[-1] == 'x' else 1), s[-2] == '-'
+        v = [c[ax] for c in feet(p)]
+        return {c for c in feet(p) if c[ax] == (max(v) if low else min(v))}
+    return set() if s in ('dish', 'plant', 'ice', 'ladder', 'door', 'bars') else feet(p)
+
+
 def feet(p): return {(p[2] + i, p[4] + j) for i in range(p[5]) for j in range(p[7])}
-def hit(a, b, up=0):
+def hit(a, b, up=0): return any(touch(p, q, up) for p in boxes(a) for q in boxes(b))
+def touch(a, b, up=0):
     return (a[2] < b[2] + b[5] and b[2] < a[2] + a[5] and a[4] < b[4] + b[7] and b[4] < a[4] + a[7]
             and a[3] < b[3] + b[6] + up and b[3] < a[3] + a[6] + up)
 def grip(a, b):
-    return len(feet(a) & feet(b)) if a[3] + a[6] == b[3] or b[3] + b[6] == a[3] else 0
+    if a[3] + a[6] == b[3]: return len(studs(a) & under(b))
+    return len(studs(b) & under(a)) if b[3] + b[6] == a[3] else 0
 
 
 def joined(ps):
@@ -41,15 +75,16 @@ def check(name, steps):
             for q in ps + new[:k]:
                 if hit(p, q): bad.append(f'step {n}: {p} is inside {q}')
         for p in new:
+            if shape(p) in ('door', 'bars'): continue
             if p[3] and not any(grip(p, q) and q[3] < p[3] for q in ps + new):
                 bad.append(f'step {n}: {p} has nothing under it')
-            if any(q[3] >= p[3] + p[6] and feet(p) & feet(q) and q[0] == p[0] for q in ps):
+            if any(boxes(q) and q[3] >= p[3] + p[6] and feet(p) & feet(q) and q[0] == p[0] for q in ps):
                 bad.append(f'step {n}: {p} is blocked from above')
         ps += new
     groups = {}
     for p in ps: groups.setdefault(p[0], []).append(p)
     for g, part in groups.items():
-        if not joined(part): bad.append(f'{g} is not all joined together')
+        if g != 'garden' and not joined(part): bad.append(f'{g} is not all joined together')
     for g, (dx, dy, dz) in MOVES.items():
         if g not in groups: continue
         rest = [p for h, part in groups.items() if h != g and not (g == 'lid' and h in ('roof', 'cap')) and not (g == 'roof' and h == 'cap') for p in part]
@@ -75,13 +110,13 @@ def check(name, steps):
                 man = ['man', '', 4.4, y, z + dz * t / 2, 3.2, 12.5, 1]
                 if any(hit(man, q) for q in solid): bad.append(f'a standing figure cannot get out by the {what}'); break
     if name == 'castle':
-        solid = [p for p in ps if p[0] == 'main']
+        solid = [p for p in ps if p[0] in ('main', 'ice') and shape(p) != 'frame']
         # a figure sidles from the hiding place, through the passage, to where the bookcase stood
         def walk(what, boxes):
             for m in boxes:
                 if any(hit(['main', '', *m], q) for q in solid): bad.append(f'a figure cannot get through {what} at {m}'); return
         walk('the passage', [(4.4 + t / 2, 0, 8.5, 3.2, 12.5, 1) for t in range(17)])
-        walk('the wing gate', [(16.4, 0, z / 2, 3.2, 12.5, 1) for z in range(0, 15)])
+        walk('the wing gate', [(16.4, 0, z / 2, 3.2, 12.5, 1) for z in range(-4, 15)])
         walk('the way out of the shaft', [(23 + t / 2, 0, 6.4, 1, 12.5, 3.2) for t in range(16)])
         walk('the terrace', [(7.5 + t / 2, 21, 4.4, 1, 12.5, 3.2) for t in range(11)] + [(12.5, 21, 4.4 + t / 2, 1, 12.5, 3.2) for t in range(5)] + [(12.5 + t / 2, 21, 6.4, 1, 12.5, 3.2) for t in range(23)])
         for p in solid:
@@ -94,17 +129,24 @@ def check(name, steps):
         stairs = [p for p in ps if p[1] == 'orange' and p[3] < 54]
         for i, a in enumerate(stairs):
             if a[3] != 3 * (i + 1): bad.append('a stair is missing')
-            over = sum(grip(a, q) for q in ps if q[3] > a[3])
-            under = sum(grip(a, q) for q in ps if q[3] < a[3])
-            if over < 2 or under < 2: bad.append(f'stair {i + 1} is loose: {under} studs under, {over} over')
-    for c, n in Counter(p[1] for p in ps if p[6] == 3).items():
-        if n > (38 if name == 'castle' else 36): bad.append(f'{n} {c} bricks')
-    if name == 'castle' and sum(p[6] == 3 and p[5] * p[7] == 8 for p in ps) > 305: bad.append('too many 2x4s for the box')
-    odd = Counter((p[1], *sorted((p[5], p[7]))) for p in ps if p[6] == 3 and p[5] * p[7] != 8)
+            above = sum(grip(a, q) for q in ps if q[3] > a[3])
+            below = sum(grip(a, q) for q in ps if q[3] < a[3])
+            if above < 2 or below < 2: bad.append(f'stair {i + 1} is loose: {below} studs under, {above} over')
+    for c, n in Counter(p[1] for p in ps if p[6] == 3 and not shape(p)).items():
+        if n > (37 if name == 'castle' else 36): bad.append(f'{n} {c} bricks')
+    if name == 'castle' and sum(p[6] == 3 and not shape(p) and p[5] * p[7] == 8 for p in ps) > 305: bad.append('too many 2x4s for the box')
+    odd = Counter((p[1], *sorted((p[5], p[7]))) for p in ps if p[6] == 3 and not shape(p) and p[5] * p[7] != 8)
     for k, n in odd.items():
         if n > OTHER.get(k, 0): bad.append(f'{n} bricks {k}')
-    for k, n in Counter((p[1], *sorted((p[5], p[7]))) for p in ps if p[6] == 1).items():
+    for k, n in Counter((p[1], *sorted((p[5], p[7]))) for p in ps if p[6] == 1 and not shape(p)).items():
         if n > PLATES.get(k, 0): bad.append(f'{n} plates {k}')
+    for k, n in Counter((shape(p).rstrip('xz+-'), p[1], max(p[5], p[7])) for p in ps if shape(p)).items():
+        if n > SHAPES.get(k, 0): bad.append(f'{n} of {k}')
+    for p in ps:
+        if shape(p) == 'arch' and not all(any(q[3] + q[6] == p[3] and c in studs(q) for q in ps) for c in under(p)): bad.append(f'one end of {p} stands on nothing')
+    for f in (p for p in ps if shape(p) == 'frame'):
+        n = [sum(grip(f, q) for q in ps if (q[3] > f[3]) == up) for up in (True, False)]
+        if min(n) < 2 or not any(shape(q) in ('door', 'bars') and q[2:8] == f[2:8] for q in ps): bad.append(f'a door frame is loose: {n}')
     return bad
 
 
@@ -130,6 +172,9 @@ if __name__ == '__main__':
             ('a blocked gate', 'castle', lambda t: t[9]['put'].append(['main', 'red', 16, 12, 4, 4, 3, 2])),
             ('a stuck bookcase', 'castle', lambda t: t[1]['put'].append(['main', 'red', 18, 0, 8, 2, 3, 4])),
             ('a blocked terrace door', 'castle', lambda t: t[20]['put'].append(['main', 'red', 10, 24, 4, 2, 3, 4])),
+            ('an arch with nothing under one end', 'castle', lambda t: next(p for s in t for p in s['put'] if p[-1] == 'arch').__setitem__(2, 4)),
+            ('a third red window', 'castle', lambda t: next(p for s in t for p in s['put'] if p[-1] == 'window' and p[1] == 'white').__setitem__(1, 'red')),
+            ('an ice wall in the wrong place', 'castle', lambda t: next(p for s in t for p in s['put'] if p[-1] == 'ice').__setitem__(2, 10)),
             ('a blocked light', 'lantern', lambda t: t[5]['put'].append(['main', 'black', 2, 15, 2, 4, 3, 2])),
             ('a missing stair', 'lantern', lambda t: t[6]['put'].pop(0)),
             ('too many of one colour', 'lantern', lambda t: [p.__setitem__(1, 'white') for s in t for p in s['put']]),
