@@ -46,12 +46,12 @@ nav button#next{flex:2;background:var(--go);border-color:var(--go);color:#190a02
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script>
 const M=JSON.parse(document.getElementById('model').textContent),$=i=>document.getElementById(i);
-const COL={black:0x24272b,'dark grey':0x646b73,orange:0xf07a1c,yellow:0xf8c21c,white:0xf4f3ee,green:0x2b8a4b,red:0xc9202a,lime:0x9bcb3c,cream:0xe9d8a6,tan:0x8f8468,pink:0xd83a9a,'bright yellow':0xe3e829,'clear blue':0x3fb4e6};
+const COL={black:0x24272b,'dark grey':0x646b73,orange:0xf07a1c,yellow:0xf8c21c,white:0xf4f3ee,green:0x2b8a4b,red:0xc9202a,lime:0x9bcb3c,cream:0xe9d8a6,tan:0x8f8468,pink:0xd83a9a,'bright yellow':0xe3e829,'clear blue':0x3fb4e6,'ice blue':0xb9e6ea,'ice dark':0x4a93cf,'light grey':0x9fa8b0,'dark pink':0xc2247f,'dark green':0x1e6b52,gold:0xb0883c};
 const P=.4,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SIZE={castle:[28,12],tower:[12,12],lantern:[8,8]},SHIFT={drawer:[0,0,-8],door:[0,0,5],lid:[0,4.5,0],roof:[0,7,0],cap:[0,3,0],books:[-4,0,0],exit:[-6,0,0]};
 const ABOUT={
- castle:{title:'The big castle',text:'Eight secrets, and most of them link up. A trapdoor, a dungeon drawer and a hiding place are in the big tower. A bookcase in the wing slides to show a passage into the hiding place. The small tower has no floor: walk in from the terrace and you fall to the bottom, where a loose piece of wall is the way out.',
-  tries:[['drop','Trap one'],['drop2','Trap two'],['books','Bookcase'],['drawer','Drawer'],['door','Back door'],['exit','Shaft exit'],['lid','Trapdoor'],['roof','Roof'],['cap','Turret'],['cut','Cut it open']]},
+ castle:{title:'The big castle',text:'Now with your other Lego: the ice wall, a yellow door and a barred gate that swing, three shutter windows, yellow and white arches, slopes, spikes and plants. All eight secrets are still there. Drag to look round, then try the buttons.',
+  tries:[['doors','Open the doors'],['ice','Take away the ice wall'],['drop','Trap one'],['drop2','Trap two'],['books','Bookcase'],['drawer','Drawer'],['door','Back door'],['exit','Shaft exit'],['lid','Trapdoor'],['roof','Roof'],['cap','Turret'],['cut','Cut it open']]},
  tower:{title:'The tower house',text:'Its front door opens onto a trapdoor. Under that is a dungeon with a drawer you can pull out through the wall. There is also a hiding place behind the dungeon, a roof that lifts off, and a hollow turret. Drag to look round it, then try the secrets.',
   tries:[['drop','Drop a prisoner'],['drawer','Drawer'],['door','Back door'],['lid','Trapdoor'],['roof','Roof'],['cap','Turret'],['cut','Cut it open']]},
  lantern:{title:'The glowing tower',text:'A staircase winds round the outside to a clear blue room at the top. It is hollow all the way down and has no base, so you can stand it over a light.',tries:[['dark','Lights off']]}};
@@ -70,9 +70,9 @@ function shape(w,h,d){const k=[w,h,d]+'';if(shapes[k])return shapes[k];
  return shapes[k]={g,e:new THREE.EdgesGeometry(parts[0])}}
 const mat=c=>mats[c]||(mats[c]=new THREE.MeshPhongMaterial({color:COL[c],shininess:45,specular:0x2a2a2a,...(c=='clear blue'?{transparent:true,opacity:.72,emissive:0x0a4a6a}:{})}));
 const line=new THREE.LineBasicMaterial({color:0x11151a,transparent:true,opacity:.35}),pale=new THREE.LineBasicMaterial({color:0x9aa2aa,transparent:true,opacity:.5}),hot=new THREE.LineBasicMaterial({color:0xff2aa8});
-// x is flipped so that, seen from the front, x counts from the left
-function piece(p,off,oz){const[g,c,x,y,z,w,h,d]=p,s=shape(w,h,d),m=new THREE.Mesh(s.g,mat(c)),e=new THREE.LineSegments(s.e,c=='black'?pale:line);
- m.add(e);m.position.set(off-(x+w/2),(y+h/2)*P,z+d/2-oz);m.castShadow=m.receiveShadow=true;m.userData={p,e,x:m.position.x,y:m.position.y,z:m.position.z};return m}
+/*SHAPES*/// x is flipped so that, seen from the front, x counts from the left
+function piece(p,off,oz){const[g,c,x,y,z,w,h,d]=p,s=shape(w,h,d),m=p[8]?special(p,P,c,mat):new THREE.Mesh(s.g,mat(c)),e=new THREE.LineSegments(s.e,c=='black'?pale:line);if(p[8])e.visible=false;
+ m.add(e);m.position.set(off-(x+w/2),(y+h/2)*P,z+d/2-oz);m.castShadow=m.receiveShadow=true;m.userData={...m.userData,p,e,x:m.position.x,y:m.position.y,z:m.position.z};return m}
 const W={};
 for(const b in M){const off=SIZE[b][0]/2,oz=SIZE[b][1]/2,root=new THREE.Group(),steps=M[b].map(s=>s.put.map(p=>{const m=piece(p,off,oz);root.add(m);return m}));root.visible=false;S.add(root);W[b]={root,steps,off}}
 // a plain little figure, about as tall as the real thing
@@ -81,7 +81,7 @@ const man=new THREE.Group();{const box=(w,h,d,y,c)=>{const m=new THREE.Mesh(new 
  for(const x of[-.22,.22]){const q=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0}));q.position.set(x,3.9,-.6);man.add(q)}man.scale.setScalar(5/4.45);man.visible=false;S.add(man)}
 const DRS={};for(const k in M)DRS[k]=M[k].findIndex(s=>s.put.some(p=>p[0]=='drawer'));const FLOOR=21;
 let DR=-1,b='tower',n=-1,on={},az=.55,el=.32,zoom=1,aim=null,look=6,dist=60,t0=0,drop=0,raf=0;
-const POS={drawer:0,door:0,lid:0,roof:0,cap:0,books:0,exit:0};
+const POS={frontdoor:0,gate:0,drawer:0,door:0,lid:0,roof:0,cap:0,books:0,exit:0};
 const wake=()=>{if(!raf)raf=requestAnimationFrame(frame)};
 const topOf=k=>Math.max(...M[b].slice(0,k+1).flatMap(s=>s.put.filter(p=>p[0]!='drawer'||k==DR).map(p=>p[3]+p[6])))*P;
 function place(){const h=n<0?topOf(M[b].length):topOf(n)+(n<M[b].length-1?1:0);const lone=n>=0&&n==DR;
@@ -90,15 +90,15 @@ function place(){const h=n<0?topOf(M[b].length):topOf(n)+(n<M[b].length-1?1:0);c
  const f=Math.tan(15*Math.PI/180);dist=Math.max(tall/2/f,wide/2/f/a)+7}
 function frame(now){raf=0;let busy=false;
  const u=W[b],cut=n<0&&(on.cut||on.drop||on.drop2||on.books);
- for(const k in POS){const want=n<0&&(on[k]||(on.drop&&((k=='lid'&&drop<2)||(k=='drawer'&&drop>=2)||k=='roof'))||(on.drop2&&k=='exit'&&drop>=2))?1:0,d=want-POS[k];if(Math.abs(d)>.002){POS[k]+=calm?d:d*.12;busy=true}else POS[k]=want}
+ for(const k in POS){const want=n<0&&(on[k]||(on.doors&&(k=='frontdoor'||k=='gate'))||(on.drop2&&k=='gate')||(on.drop&&k=='frontdoor')||(on.drop&&((k=='lid'&&drop<2)||(k=='drawer'&&drop>=2)||k=='roof'))||(on.drop2&&k=='exit'&&drop>=2))?1:0,d=want-POS[k];if(Math.abs(d)>.002){POS[k]+=calm?d:d*.12;busy=true}else POS[k]=want}
  const age=(now-t0)/1000,lone=n>=0&&n==DR;
  u.steps.forEach((ms,i)=>ms.forEach((m,j)=>{const[g,,x,,zz,w]=m.userData.p;
-  const hide=cut&&g=='main'&&(b=='castle'?zz<6&&(on.drop?x+w<=14&&x>=8||x>=12:on.books?x>=12:on.drop2?x>=12:x>=2):x+w>8&&!(x<4))||(b=='castle'&&on.drop&&g=='main'&&x>=8&&x<12);
+  const hide=(n<0&&((g=='ice'||g=='garden')&&(on.ice||cut&&!on.drop))||(g=='ladder'&&n<0&&(on.drop||on.drawer)))||cut&&g=='main'&&(b=='castle'?zz<6&&(on.drop?x+w<=14&&x>=8||x>=12:on.books?x>=12:on.drop2?x>=12:x>=2):x+w>8&&!(x<4))||(b=='castle'&&on.drop&&g=='main'&&x>=8&&x<12);
   m.visible=n<0?!hide:i<=n&&(!lone||g=='drawer');
   let X=m.userData.x,y=m.userData.y,z=m.userData.z;
   if(n<0&&SHIFT[g]){const k=POS[g],v=SHIFT[g];X+=v[0]*k;y+=v[1]*k;z+=v[2]*k;if(g=='cap')y+=POS.roof*7}
   if(i==n&&!calm){const k=Math.min(1,Math.max(0,(age-j*.07)/.35));y+=(1-k)*(1-k)*5;if(k<1)busy=true}
-  m.position.set(X,y,z);m.userData.e.material=i==n?hot:m.userData.p[1]=='black'?pale:line}));
+  m.position.set(X,y,z);if(m.userData.p[8])m.userData.e.visible=i==n;if(m.userData.hinge)m.userData.hinge.rotation.y=m.userData.turn+(n<0?POS[g]:0)*1.7;m.userData.e.material=i==n?hot:m.userData.p[1]=='black'?pale:line}));
  man.visible=!!(n<0&&(on.drop||on.drop2));const ox=SIZE[b][0]/2;
  if((on.drop||on.drop2)&&n<0){const t=(now-on.t)/1000;drop=t<1.6?0:t<2.6?1:2;if(t<4)busy=true;
   const from=FLOOR*P,to=P+.2,k=calm?1:Math.min(1,Math.max(0,(t-1.5)/.45));if(on.drop2)man.position.set(ox-24-POS.exit*7.5,from+(.02-from)*k*k,2),man.rotation.y=Math.PI/2;else man.position.set(ox-6,from+(to-from)*k*k,3.9-6-POS.drawer*8),man.rotation.y=0}
@@ -117,20 +117,20 @@ function plan(){const s=M[b][n],[NX,N]=SIZE[b],lo=-2.3,span=N+4.6,spx=NX+4.6,X=(
  const hex=c=>'#'+COL[c].toString(16).padStart(6,'0');
  let o=`<svg viewBox="${lo} ${lo} ${spx} ${span}" role="img" aria-label="Plan of this layer from above, front at the bottom"><rect x="0" y="0" width="${NX}" height="${N}" fill="#fff" stroke="#c9c2b2" stroke-width=".08"/>`;
  for(const p of under)o+=r(p,'fill="#dcd8ce" stroke="#b9b3a4" stroke-width=".08"');
- for(const p of [...s.put].sort((a,c)=>a[3]-c[3])){o+=r(p,`fill="${hex(p[1])}" stroke="#ff2aa8" stroke-width=".12"`);for(let i=0;i<p[5];i++)for(let j=0;j<p[7];j++)o+=`<circle cx="${p[2]+i+.5}" cy="${N-p[4]-j-.5}" r=".27" fill="${p[1]=='black'?'#ffffff40':'#00000026'}"/>`}
+ for(const p of [...s.put].sort((a,c)=>a[3]-c[3])){o+=r(p,`fill="${hex(p[1])}" stroke="#ff2aa8" stroke-width=".12"`);if(!p[8])for(let i=0;i<p[5];i++)for(let j=0;j<p[7];j++)o+=`<circle cx="${p[2]+i+.5}" cy="${N-p[4]-j-.5}" r=".27" fill="${p[1]=='black'?'#ffffff40':'#00000026'}"/>`}
  $('plan').innerHTML=o+`</svg>From above, front at the bottom`}
 function draw(){const s=M[b][n],A=ABOUT[b],all=n<0?M[b].flatMap(q=>q.put):s.put,c={};
- for(const p of all){const k=[p[1],Math.min(p[5],p[7])+'x'+Math.max(p[5],p[7]),p[6]==1?'plate':'']+'';c[k]=(c[k]||0)+1}
+ for(const p of all){const k=[p[1],Math.min(p[5],p[7])+'x'+Math.max(p[5],p[7]),p[8]?({slope:'slope',steep:'steep spike',window:'shutter window',frame:'door frame',door:'door',bars:'barred gate',arch:'arch',ice:'ice wall',plant:'plant',dish:'dish',ladder:'ladder'})[p[8].replace(/[+-][xz]$/,'')]:p[6]==1?'plate':'']+'';c[k]=(c[k]||0)+1}
  $('title').textContent=n<0?A.title:s.title;$('text').textContent=n<0?A.text:s.text;$('count').textContent=n<0?all.length+' pieces':`Step ${n+1} of ${M[b].length}`;
- $('parts').innerHTML=Object.entries(c).sort((p,q)=>q[1]-p[1]).map(([k,v])=>{const[a,z,pl]=k.split(',');return`<span class="part"><i style="background:#${COL[a].toString(16).padStart(6,'0')}"></i>${v} × ${a}${z=='2x4'&&!pl?'':' '+z+' '+pl}</span>`}).join('');
+ $('parts').innerHTML=Object.entries(c).sort((p,q)=>q[1]-p[1]).map(([k,v])=>{const[a,z,pl]=k.split(',');return`<span class="part"><i style="background:#${COL[a].toString(16).padStart(6,'0')}"></i>${v} × ${a}${z=='2x4'&&!pl||pl&&pl!='plate'?(pl?' '+pl:''):' '+z+' '+pl}</span>`}).join('');
  $('try').hidden=n>=0;$('try').innerHTML=A.tries.map(([k,l])=>`<button data-k="${k}" aria-pressed="${!!on[k]}">${l}</button>`).join('');
  $('plan').hidden=n<0;$('plan').style.width=b=='castle'?(innerWidth<700?'210px':'300px'):'';if(n>=0)plan();$('back').hidden=n<0;$('next').textContent=n<0?'Start building':n==M[b].length-1?'Finished!':'Next';
  document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-pressed',t.dataset.b==b));for(const k in W)W[k].root.visible=k==b;$('info').scrollTop=0}
-const VIEW={front:[.5,.34],high:[.5,.85],back:[Math.PI-.5,.5],drawer:[.6,.5],side:[1.1,.4]};
+const VIEW={front:[.5,.34],high:[.5,.85],back:[Math.PI-.5,.5],drawer:[.6,.5],side:[1.1,.4],left:[-1.1,.45]};
 function go(k){n=k;on={};t0=performance.now();zoom=1;if(n<0)aim=[.55,.3];else{const s=M[b][n];if(s.view=='turn'){const p=s.put.find(q=>q[1]=='orange'&&(q[2]<0||q[4]<0||q[2]+q[5]>8||q[4]+q[7]>8))||s.put[0];let a=Math.atan2(p[2]+p[5]/2-4,-(p[4]+p[7]/2-4))+.25;while(a<az-Math.PI)a+=2*Math.PI;while(a>az+Math.PI)a-=2*Math.PI;aim=[a,.42]}else aim=[...(VIEW[s.view]||VIEW.front)]}draw();wake()}
 function pick(k){b=k;DR=DRS[k];try{history.replaceState(null,'','#'+k)}catch(e){}go(-1)}
 $('try').onclick=e=>{const k=e.target.dataset.k;if(!k)return;const v=!on[k];if(k.startsWith('drop')||on.drop||on.drop2)on={};on[k]=v;if(k.startsWith('drop')&&v){on.t=performance.now();drop=0}
- if(v&&b=='castle'&&{drop:1,drop2:1,books:1,exit:1,cut:1,lid:1}[k])aim={drop:[.55,.42],drop2:[.35,.4],books:[.25,.5],exit:[.95,.3],cut:[.3,.4],lid:[.4,.5]}[k];else if(v)aim={drop:[1.0,.34],drawer:[.6,.32],door:[Math.PI-.6,.32],lid:[.95,.4],roof:[.55,.4],cap:[.55,.5],cut:[1.0,.34],dark:null}[k];if(k=='lid'&&v){on.cut=true}
+ if(v&&b=='castle'&&{doors:1,ice:1,drop:1,drop2:1,books:1,exit:1,cut:1,lid:1}[k])aim={doors:[.1,.35],ice:[.25,.35],drop:[.55,.42],drop2:[.35,.4],books:[.25,.5],exit:[.95,.3],cut:[.3,.4],lid:[.4,.5]}[k];else if(v)aim={drop:[1.0,.34],drawer:[.6,.32],door:[Math.PI-.6,.32],lid:[.95,.4],roof:[.55,.4],cap:[.55,.5],cut:[1.0,.34],dark:null}[k];if(k=='lid'&&v){on.cut=true}
  document.querySelectorAll('#try button').forEach(q=>q.setAttribute('aria-pressed',!!on[q.dataset.k]));wake()};
 $('next').onclick=()=>go(n==M[b].length-1?-1:n+1);$('back').onclick=()=>go(n-1);
 document.querySelectorAll('.tabs button').forEach(t=>t.onclick=()=>pick(t.dataset.b));

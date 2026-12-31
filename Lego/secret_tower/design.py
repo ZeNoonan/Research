@@ -1,7 +1,9 @@
 """Two builds from the box of 2x4 bricks. Writes model.json for the page.
 
 Units: x and z in studs, y in plates (a brick is 3). The front is z=0.
-A piece is [group, colour, x, y, z, wide, tall, deep].
+A piece is [group, colour, x, y, z, wide, tall, deep], with a shape added when it is not a plain
+brick or plate: arch, slope and steep (with the side they slope down to), window, frame, door, bars, ice,
+plant, dish, ladder.
 """
 import json, os, random
 from collections import Counter
@@ -17,8 +19,8 @@ class Build:
     def step(self, title, text, view='front'):
         self.steps.append(dict(title=title, text=text, view=view, put=[]))
 
-    def add(self, colour, x, y, z, w, d, h=3, group='main'):
-        self.steps[-1]['put'].append([group, colour, x, y, z, w, h, d])
+    def add(self, colour, x, y, z, w, d, h=3, group='main', shape=None):
+        self.steps[-1]['put'].append([group, colour, x, y, z, w, h, d] + ([shape] if shape else []))
 
 
 def tower():
@@ -201,7 +203,7 @@ def lantern():
 
 
 def castle():
-    """The tower house on the left, a wing, and a second tower whose shaft has no floor."""
+    """The tower house on the left, a wing behind an ice gatehouse, and a second tower with no floor."""
     b = Build()
     W = lambda x, y, z, c=None, g='main': b.add(c, x, y, z, 4, 2, 3, g)
     D = lambda x, y, z, c=None, g='main': b.add(c, x, y, z, 2, 4, 3, g)
@@ -272,7 +274,9 @@ def castle():
     for y, x in ((0, 26), (3, 27), (6, 26), (9, 26)): D(x, y, 6, None, 'exit')
     b.add('bright yellow', 26, 12, 6, 2, 4, 1, 'exit')
 
-    def hall(kind, y, front=False, back=False, side=False, out=()):
+    S = lambda what, colour, x, y, z, w, h, d, g='main': b.add(colour, x, y, z, w, d, h, g, what)
+
+    def hall(kind, y, front=False, back=False, side=False, left=False, out=()):
         for z, opening, inward in ((0, front, 0), (10, back, 8)):
             if kind == 'A':
                 for x in (0, 4, 8):
@@ -280,67 +284,89 @@ def castle():
                     W(x, y, z + ((-1 if z == 0 else 1) if (z, x) in out else 0))
             elif opening: D(2, y, inward); D(8, y, inward)
             else: W(2, y, z); W(6, y, z)
-        for z in ((2, 6) if kind == 'A' else (0, 4, 8)): D(0, y, z)
-        if not side:
-            for z in ((2, 6) if kind == 'A' else (0, 4, 8)): D(10, y, z)
-        elif kind == 'A': W(8, y, 2); W(8, y, 8)
-        else: D(10, y, 0); D(10, y, 8)
+        for x, gap in ((0, left), (10, side)):
+            if not gap:
+                for z in ((2, 6) if kind == 'A' else (0, 4, 8)): D(x, y, z)
+            elif kind == 'A': W(min(x, 8), y, 2); W(min(x, 8), y, 8)
+            else: D(x, y, 0); D(x, y, 8)
 
-    b.step('The hall walls', 'A doorway at the front, right in front of the trapdoor, and another on the right that leads to the terrace.', 'high')
+    b.step('Hang the front door', 'Clip the yellow door into one of the empty black frames, so it swings. If the frame has glass in it, push the glass out first. Stand it at the front edge of the floor, right in front of the trapdoor.', 'front')
+    S('frame', 'black', 4, 21, 0, 4, 18, 1); S('door', 'yellow', 4, 21, 0, 4, 18, 1, 'frontdoor')
+    b.step('The hall walls', 'Build up round the door frame. Leave a doorway on the right, which leads to the terrace.', 'high')
     hall('B', 21, True, False, True)
-    b.step('Up one', 'Keep both doorways. One decoy sticks out at the back.', 'high'); hall('A', 24, True, False, True, {(10, 8)})
-    b.step('Start the back window', 'Leave a gap at the back as well.', 'high'); hall('B', 27, True, True, True)
-    b.step('Finish the back window', 'The same three gaps.', 'high'); hall('A', 30, True, True, True)
-    b.step('Over the window', 'Go right across the back. Keep both doorways.', 'high'); hall('B', 33, True, False, True)
-    b.step('Over the side door', 'Go across the doorway on the right. Keep the front one.', 'high'); hall('A', 36, True)
-    b.step('Over the front door', 'A full ring, all the way round.', 'front'); hall('B', 39)
+    b.step('The back window', 'Leave a gap at the back and stand a red shutter window in it. One decoy brick sticks out beside it.', 'back')
+    hall('A', 24, True, True, True, False, {(10, 8)}); S('window', 'red', 4, 24, 10, 4, 9, 2)
+    b.step('The side window', 'Leave a gap on the left for the white window with yellow shutters.', 'left')
+    hall('B', 27, True, True, True, True); S('window', 'white', 0, 27, 4, 2, 9, 4)
+    b.step('Round both windows', 'Keep all four gaps.', 'high'); hall('A', 30, True, True, True, True)
+    b.step('Over the back window', 'Go right across the back.', 'high'); hall('B', 33, True, False, True, True)
+    b.step('Over the side window and terrace door', 'Go across the left and the right. Only the front door is still open at the top.', 'high'); hall('A', 36, True)
+    b.step('Over the front door', 'A full ring. It clicks on to the top of the door frame.', 'front'); hall('B', 39)
     b.step('Lookout slits', 'Three bricks along the front and three along the back, but only one in the middle of each side. This keeps the roof easy to lift.', 'high')
     for x in (0, 4, 8): W(x, 42, 0); W(x, 42, 10)
     D(0, 42, 4); D(10, 42, 4)
-    b.step('Big tower battlements', 'One brick on each corner.', 'front')
-    for x in (0, 8): W(x, 45, 0); W(x, 45, 10)
+    b.step('Yellow slopes', 'Four yellow slopes on the corners, sloping outwards.', 'front')
+    for x in (0, 8): S('slope-z', 'yellow', x, 45, 0, 4, 3, 2); S('slope+z', 'yellow', x, 45, 10, 4, 3, 2)
+    b.step('Yellow arches and red spikes', 'An arch bridges the gap at the front and another at the back. A steep red piece goes on each corner.', 'front')
+    for z in (1, 10):
+        S('arch', 'yellow', 3, 48, z, 6, 6, 1)
+        S('steep-x', 'red', 0, 48, z, 2, 9, 1); S('steep+x', 'red', 10, 48, z, 2, 9, 1)
 
-    b.step('Small tower and terrace wall', 'One brick at the front and one at the back guard the terrace. Leave a doorway into the small tower, facing the big one.', 'high')
-    W(14, 21, 4); W(12, 21, 10)
-    def small(kind, y):
+    b.step('The barred gate', 'Clip the grey barred gate into the other empty black frame. Stand it on the left edge of the small tower, facing the big one.', 'high')
+    S('frame', 'black', 20, 21, 6, 1, 18, 4); S('bars', 'light grey', 20, 21, 6, 1, 18, 4, 'gate')
+    b.step('Terrace wall, and small tower', 'A dark pink slope at the front and one at the back guard the terrace. Start the small tower round the barred gate.', 'high')
+    S('slope-z', 'dark pink', 14, 21, 4, 4, 3, 2); S('slope+z', 'dark pink', 12, 21, 10, 4, 3, 2)
+
+    def small(kind, y, window=False):
         if kind == 'A':
-            for x in (20, 24): W(x, y, 4); W(x, y, 10)
-            D(26, y, 6)
+            for x in (20, 24): W(x, y, 4)
+            if window: W(18, y, 10); D(26, y, 8)
+            else: W(20, y, 10); W(24, y, 10); D(26, y, 6)
         else:
-            for x in (18, 22): W(x, y, 4); W(x, y, 10)
+            for x in (18, 22):
+                W(x, y, 4)
+                if x == 18 or not window: W(x, y, 10)
             D(26, y, 4); D(26, y, 8)
     small('B', 21)
-    b.step('Small tower, up one', 'Keep the doorway.', 'high'); small('A', 24)
-    b.step('Small tower, up again', 'Two bricks reach out over the terrace on each side of the doorway.', 'high'); small('B', 27)
-    b.step('Small tower, up again', 'Keep the doorway.', 'high'); small('A', 30)
-    b.step('Last layer of the doorway', 'The same as two layers below.', 'high'); small('B', 33)
-    b.step('Over the small doorway', 'A full ring.', 'high')
-    D(20, 36, 4); D(20, 36, 8); W(22, 36, 4); W(22, 36, 10); D(26, 36, 4); D(26, 36, 8)
-    b.step('One more ring', 'Leave the top open, so you can drop things down the shaft.', 'high'); small('A', 39); D(20, 39, 6)
-    b.step('Small tower battlements', 'Four bricks, each turned the opposite way to the one beside it.', 'front')
-    W(20, 42, 4); W(24, 42, 10); D(26, 42, 5); D(20, 42, 7)
+    b.step('Small tower, up one', 'Build round the gate.', 'high'); small('A', 24)
+    b.step('Small tower window', 'Leave a gap at the back for the other red window.', 'back')
+    small('B', 27, True); S('window', 'red', 22, 27, 10, 4, 9, 2)
+    b.step('Round the window', 'A small slit is left on the far right.', 'back'); small('A', 30, True)
+    b.step('Round the window again', 'The same as two layers below.', 'back'); small('B', 33, True)
+    b.step('Over the window', 'Go right across the back.', 'high'); small('A', 36)
+    b.step('Over the barred gate', 'A full ring. It clicks on to the top of the frame. Leave the top open, so you can drop things down the shaft.', 'high')
+    D(20, 39, 4); D(20, 39, 8); W(22, 39, 4); W(22, 39, 10); D(26, 39, 4); D(26, 39, 8)
+    b.step('White arches and grey spikes', 'A white arch goes across the front and another across the back. Two steep grey pieces go on each side.', 'front')
+    for z in (4, 11): S('arch', 'white', 20, 42, z, 8, 6, 1)
+    for z in (6, 9): S('steep-x', 'light grey', 20, 42, z, 2, 9, 1); S('steep+x', 'light grey', 26, 42, z, 2, 9, 1)
 
-    b.step('The lift-off roof', 'Two black 6x8 plates side by side, between the battlements of the big tower.', 'high')
+    b.step('The lift-off roof', 'Two black 6x8 plates side by side, between the slopes of the big tower.', 'high')
     b.add('black', 0, 45, 2, 6, 8, 1, 'roof'); b.add('black', 6, 45, 2, 6, 8, 1, 'roof')
     R = lambda f, x, y, z: f(x, y, z, None, 'roof')
     b.step('The hollow turret', 'Four bricks in a pinwheel, with a hole in the middle. It also joins the two roof plates.', 'high')
     R(W, 3, 46, 3); R(D, 7, 46, 3); R(W, 5, 46, 7); R(D, 3, 46, 5)
     b.step('Turn the pinwheel round', 'The other way round, so the joins do not line up. Hide something down the hole.', 'high')
     R(D, 3, 49, 3); R(W, 5, 49, 3); R(D, 7, 49, 5); R(W, 3, 49, 7)
-    b.step('The loose cap', 'One brick over the hole.', 'front')
-    W(4, 52, 5, 'red', 'cap')
+    b.step('The loose cap', 'One brick over the hole, with the yellow dish on top.', 'front')
+    W(4, 52, 5, 'red', 'cap'); S('dish', 'yellow', 4, 55, 4, 4, 3, 4, 'cap')
+    b.step('The ice gatehouse', 'Stand the big ice wall in the space in front of the wing. It is not clipped on: just push it up close. It hides the wing gate and the bookcase behind it.', 'front')
+    S('ice', 'ice blue', 12, 0, 0, 16, 30, 4, 'ice')
+    b.step('The garden and the ladder', 'Lay the long green 2x16 plate in front of the ice wall and press the plants on to it. Lean the long black ladder up to the front door. Move the ladder when you want to pull the drawer.', 'front')
+    b.add('dark green', 12, 0, -2, 16, 2, 1, 'garden')
+    for x, c in ((13, 'green'), (15, 'lime'), (24, 'green'), (26, 'green')): S('plant', c, x, 1, -1, 1, 2, 1, 'garden')
+    S('ladder', 'black', 5, 0, -7, 2, 21, 7, 'ladder')
     paint_castle(b)
     return b.steps
 
 
 def paint_castle(b):
     rnd = random.Random(11)
-    cap = 38
+    cap = 37
     big = [('black', 0), ('dark grey', 13), ('orange', 27), ('yellow', 38), ('white', 47)]
-    side = [('black', -2), ('red', 9), ('dark grey', 19), ('clear blue', 30), ('white', 44)]
+    side = [('black', -2), ('dark grey', 7), ('red', 17), ('clear blue', 29), ('white', 42)]
     used = Counter(p[1] for s in b.steps for p in s['put'] if p[1] and p[6] == 3)
     # the secret blocks choose first, so they match the wall round them
-    todo = sorted((p for s in b.steps for p in s['put'] if not p[1]), key=lambda p: p[0] not in ('drawer', 'door', 'exit'))
+    todo = sorted((p for s in b.steps for p in s['put'] if not p[1]), key=lambda p: p[0] not in ('drawer', 'door', 'exit', 'roof'))
     for p in todo:
         y = p[3] + rnd.gauss(0, 2.4)
         hidden = p[0] == 'main' and 2 <= p[2] and p[2] + p[5] <= 10 and 2 <= p[4] and p[4] + p[7] <= 10
