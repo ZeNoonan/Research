@@ -24,10 +24,14 @@ body { margin: 0; background: var(--page); color: var(--ink);
 main { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
 h1 { font-size: 26px; line-height: 1.2; margin: 0 0 14px; }
 h2 { font-size: 20px; line-height: 1.3; margin: 0; }
-#words { min-height: 162px; }
+#words { min-height: 136px; }
+#replay[hidden] { display: none !important; }
+#note { min-height: 78px; margin: 0 0 14px; }
+#replay { display: block; margin: 0 auto 10px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface); color: var(--ink); font: 600 15px system-ui, sans-serif; cursor: pointer; }
 #count, .label { font-size: 14px; color: var(--muted); margin: 0; }
 #caption { margin: 4px 0 0; }
-#stage { min-height: 350px; margin: 10px 0; }
+#stage { min-height: 350px; margin: 10px 0 6px; }
 .row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
 .piles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .pile { border: 3px solid transparent; border-radius: 12px; padding: 5px; }
@@ -37,17 +41,25 @@ h2 { font-size: 20px; line-height: 1.3; margin: 0; }
 .card { display: flex; align-items: center; justify-content: center; min-width: 0; height: 58px;
   padding: 0; border: 1px solid #b3b3b3; border-radius: 6px; background: #ffffff; color: #1f1f1f;
   font: 600 17px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.card { position: relative; }
+.num { position: absolute; top: 4px; left: 5px; font-size: 12px; font-weight: 500; color: #5e5e5e; }
+.secret .num { color: #26215c; font-weight: 700; }
+.row .card { padding-top: 14px; }
 .card.red { color: #a32d2d; }
 .card.secret { background: #cecbf6; border: 2px solid #534ab7; color: #26215c; }
 .card.back { background: #185fa5; border-color: #0c447c; color: #ffffff; }
 button.card { cursor: pointer; }
 .piles .card { height: 46px; margin-top: -9px; align-items: flex-start; padding-top: 7px; }
 .piles .label + .card { margin-top: 0; }
+.land { animation: land .3s ease-out both; }
+@keyframes land { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: none; } }
+.dealt.hot { animation: ring .3s both; }
+@keyframes ring { from { border-color: transparent; } to { border-color: var(--hot); } }
 .pop { animation: pop .5s ease-out; }
 @keyframes pop { from { transform: scale(.4) rotate(-12deg); } to { transform: none; } }
 .slide { animation: slide 1s .5s ease-in-out both; }
 @keyframes slide { from { transform: translateX(var(--from)); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .pop, .slide { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pop, .slide, .land, .dealt.hot { animation: none !important; } #replay { display: none; } }
 nav { display: flex; gap: 8px; }
 nav button { min-height: 50px; border-radius: 10px; font: 600 17px system-ui, sans-serif; cursor: pointer; }
 #back { flex: 1; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
@@ -66,6 +78,8 @@ li { margin: 6px 0; }
   <p id="caption"></p>
 </div>
 <div id="stage"></div>
+<button id="replay" type="button" hidden>Deal them again</button>
+<p id="note" aria-live="polite"></p>
 <nav aria-label="Steps">
   <button id="back" type="button">Back</button>
   <button id="next" type="button">Next</button>
@@ -101,6 +115,7 @@ const RANKS = { A: 'ace', K: 'king', Q: 'queen', J: 'jack' };
 const PILES = ['left', 'middle', 'right'];
 const NAMES = ['Left', 'Middle', 'Right'];
 const LAST = 7;
+const DEAL_GAP = 0.35; // seconds between cards landing
 const $ = id => document.getElementById(id);
 let secret = START[4];
 let step = 0;
@@ -109,12 +124,14 @@ const rank = c => c.slice(0, -1);
 const suit = c => SUITS[c.slice(-1)];
 const spoken = c => `${RANKS[rank(c)] || rank(c)} of ${suit(c)[1]}`;
 
-function card(c, { button = false, extra = '' } = {}) {
-  const cls = `card ${/[HD]$/.test(c) ? 'red' : ''} ${c === secret ? 'secret' : ''} ${extra}`;
-  const face = rank(c) + suit(c)[0];
+// `num` is the card's place in the deck, counted from the top.
+function card(c, num, { button = false, extra = '', delay = null } = {}) {
+  const cls = `card ${/[HD]$/.test(c) ? 'red' : ''} ${c === secret ? 'secret' : ''} ${extra} ${delay === null ? '' : 'land'}`;
+  const face = `<span class="num">${num}</span>${rank(c)}${suit(c)[0]}`;
+  const style = delay === null ? '' : ` style="animation-delay:${delay.toFixed(2)}s"`;
   return button
-    ? `<button type="button" class="${cls}" data-card="${c}" aria-label="${spoken(c)}" aria-pressed="${c === secret}">${face}</button>`
-    : `<div class="${cls}">${face}</div>`;
+    ? `<button type="button" class="${cls}" data-card="${c}" aria-label="${spoken(c)}, number ${num}" aria-pressed="${c === secret}">${face}</button>`
+    : `<div class="${cls}"${style}>${face}</div>`;
 }
 
 const deal = deck => PILES.map((_, p) => deck.filter((_, i) => i % 3 === p));
@@ -137,23 +154,25 @@ function deckAfter(rounds) {
 
 // Every step after the first is drawn as the same three columns. `from` is how many
 // columns away a pile was in the step before, so that it can be seen to slide across.
-const columns = piles => `<div class="piles">${piles.map(({ label, cards, hot, from = 0 }) =>
-  `<div class="pile ${hot ? 'hot' : ''} ${from ? 'slide' : ''}" style="--from: calc(${from} * (100% + 6px))">
+const columns = piles => `<div class="piles">${piles.map(({ label, cards, hot, from = 0, dealt = false }) =>
+  `<div class="pile ${hot ? 'hot' : ''} ${from ? 'slide' : ''} ${dealt ? 'dealt' : ''}" style="--from: calc(${from} * (100% + 6px));${dealt ? ` animation-delay:${21 * DEAL_GAP}s` : ''}">
     <p class="label">${label}</p>${cards}</div>`).join('')}</div>`;
 
 function view() {
   if (step === 0) return {
     title: 'Pick a secret card',
     caption: 'Tap any card, then press Next. In the real trick, your friend keeps it secret!',
-    html: `<div class="row">${START.map(c => card(c, { button: true })).join('')}</div>`,
+    note: 'The small number is the card’s place in the deck. Number 1 is on top.',
+    html: `<div class="row">${START.map((c, i) => card(c, i + 1, { button: true })).join('')}</div>`,
   };
   if (step === LAST) {
     const backs = deckAfter(3).map((c, i) => i === 10
-      ? card(c, { extra: 'pop' })
+      ? card(c, 11, { extra: 'pop' })
       : `<div class="card back">${i + 1}</div>`);
     return {
       title: 'Count to 11. Ta-da!',
-      caption: `Turn the whole deck face down and count from the top. Number 11 is the ${spoken(secret)}! It’s the very middle card, with 10 before it and 10 after it.`,
+      caption: `Turn the whole deck face down and count from the top. Number 11 is the ${spoken(secret)}!`,
+      note: 'It’s the very middle card, with 10 before it and 10 after it.',
       html: columns([0, 1, 2].map(p => ({
         label: `<b>${['Top', 'Middle', 'Bottom'][p]}</b>${p * 7 + 1} to ${p * 7 + 7}`,
         cards: backs.slice(p * 7, p * 7 + 7).join(''), hot: p === 1,
@@ -161,25 +180,37 @@ function view() {
     };
   }
   const round = Math.ceil(step / 2);
-  const piles = deal(deckAfter(round - 1));
+  const deck = deckAfter(round - 1);
+  const piles = deal(deck);
   const order = stackOrder(piles);
   const hot = order[1];
-  if (step % 2) return {
-    title: `Deal number ${round}`,
-    caption: `${round === 1 ? 'Deal the cards' : 'Take the deck and deal it out again'} into 3 ${round === 1 ? '' : 'new '}piles, one card at a time: left, middle, right. Ask “Which pile is it in?” It’s in the ${PILES[hot]} pile.`,
-    html: columns(piles.map((pile, p) => ({
-      label: `<b>${NAMES[p]}</b>pile`, cards: pile.map(c => card(c)).join(''), hot: p === hot,
-    }))),
-  };
+  if (step % 2) {
+    const place = deck.indexOf(secret) + 1;
+    const fullRows = Math.floor((place - 1) / 3);
+    const why = fullRows === 0 ? 'That’s one of the first 3 cards'
+      : fullRows === 1 ? 'The first row uses up 3 cards'
+      : `The first ${fullRows} rows use up ${fullRows * 3} cards`;
+    return {
+      title: `Deal number ${round}`,
+      caption: `Deal the deck into 3 ${round === 1 ? '' : 'new '}piles. Go across, not down: left, middle, right, then the next row. Ask “Which pile is it in?”`,
+      note: `The secret card is number ${place} in the deck. ${why}, so it lands in row ${fullRows + 1} of the ${PILES[hot]} pile.`,
+      dealing: true,
+      html: columns(piles.map((pile, p) => ({
+        label: `<b>${NAMES[p]}</b>pile`, hot: p === hot, dealt: true,
+        cards: pile.map((c, row) => card(c, row * 3 + p + 1, { delay: (row * 3 + p) * DEAL_GAP })).join(''),
+      }))),
+    };
+  }
   const place = deckAfter(round).indexOf(secret) + 1;
   return {
     title: `Pick up number ${round}`,
     caption: `${hot === 1
       ? 'These are the same 3 piles. The secret pile is already in the middle, so nothing moves.'
-      : `These are the same 3 piles. The secret pile swaps places, from the ${PILES[hot]} to the middle.`} Now stack them into one deck. The secret card is number ${place} from the top.`,
+      : `These are the same 3 piles. The secret pile swaps places, from the ${PILES[hot]} to the middle.`} Now stack them into one deck.`,
+    note: `The cards get new numbers, counting down each pile in turn. The secret card is now number ${place} in the deck.`,
     html: columns(order.map((p, i) => ({
-      label: `<b>${['Top', 'Middle', 'Bottom'][i]}</b>of the deck`,
-      cards: piles[p].map(c => card(c)).join(''), hot: i === 1, from: p - i,
+      label: `<b>${['Top', 'Middle', 'Bottom'][i]}</b>${i * 7 + 1} to ${i * 7 + 7}`,
+      cards: piles[p].map((c, row) => card(c, i * 7 + row + 1)).join(''), hot: i === 1, from: p - i,
     }))),
   };
 }
@@ -190,6 +221,8 @@ function draw() {
   $('title').textContent = v.title;
   $('caption').textContent = v.caption;
   $('stage').innerHTML = v.html;
+  $('note').textContent = v.note;
+  $('replay').hidden = !v.dealing;
   $('back').style.visibility = step ? 'visible' : 'hidden';
   $('next').textContent = step === LAST ? 'Try another card' : 'Next';
 }
@@ -203,6 +236,7 @@ $('stage').addEventListener('click', e => {
   $('caption').textContent = `You picked the ${spoken(secret)}. Now press Next.`;
 });
 $('next').addEventListener('click', () => { step = step === LAST ? 0 : step + 1; draw(); });
+$('replay').addEventListener('click', draw);
 $('back').addEventListener('click', () => { step -= 1; draw(); });
 draw();
 </script>
