@@ -1139,6 +1139,8 @@ shots.py            fbref shots x FPL xG/xA/defcon, weekly, ranked
 build_shots.py      -> shots.html and defcon.html
 teams.py            club attack / defence / net per gameweek, ranked
 build_teams.py      -> teams.html
+planner.py          weekly transfers, captain, line-up and Free Hit
+test_planner.py     its checks; must end "All checks passed"
 data/2025-26/       the full 2025/26 season, gw1.csv .. gw38.csv
 data/2026-27/       player_listing.csv — 2026/27 prices + ownership
                     unavailable.csv    — injured/suspended, barred from squads
@@ -1146,6 +1148,7 @@ data/2026-27/       player_listing.csv — 2026/27 prices + ownership
                     all_gws.csv        — fpl_scraper_gw.py dump, every GW
                     gw<N>.csv          — the same, split by gameweek
                     fixture_list.csv   — every fixture, fbref layout (ticker)
+                    planner/           — my_team.json, and projections/ (git ignores it)
 index.html          generated web view of the current picks
 preseason.html      generated pre-season draft board
 shots.html          generated shots / xG / xA board (all players)
@@ -1717,6 +1720,99 @@ penalty counted *for* one club is counted *against* its opponent, to the
 last hundredth, and the three differences sum to zero across the league
 every week. Club xG sums exactly to FPL's per-round total, and club
 penalties to the thirty-four the player boards charge.
+
+## The weekly planner — `planner.py`
+
+Which transfers to make, who to captain and who to start, for the gameweek
+after the last one on the boards. It brings four inputs together:
+
+| Check | From | Better is |
+|---|---|---|
+| **drop** | the player board's *Aggregate, worst weeks dropped* order | lower |
+| **agg** | the player board's *Aggregate ranking* order | lower |
+| **tick** | the club's place on the weighted fixture ticker | lower |
+| **proj** | projected points from an outside tool, averaged over the next three gameweeks | higher |
+
+Attackers are ranked across all positions on `shots.py`'s board; defenders
+among defenders on the defcon board. Only players with 5+ gameweeks count.
+
+**The weighted ticker** takes the next six gameweeks with weights 6, 5, 4, 3,
+2, 1, so the nearest match counts most. Attackers are judged on the opponent's
+defence rank, defenders and keepers on its attack rank. The page's *Next 6* is
+the same thing unweighted.
+
+**The rules**
+
+- A transfer goes ahead when at least **3 of the 4** checks favour the new
+  player. A tie is not a win. Goalkeepers have no useful board place, so they
+  need both the ticker and the projection.
+- An incoming player must be in the **top 30** on at least one board sort,
+  have played 170+ of the last 270 minutes, and not be banned.
+- When the bank is empty, one move may be a check short if it pays for the
+  others. The report lists those apart as **a judgement call**.
+- **Captain and line-up are one-week decisions, so the projections lead** and
+  the board is a check on them.
+- A captain who comes on for ten minutes keeps the armband, so a star who may
+  be rested is worth less than he looks. `--rest "Haaland=0.2"` allows for
+  that, and the report always prints the chance at which the rival is the
+  better pick. The vice-captain should be a sure starter.
+- **Free Hit** is one week only, so it maximises that week's projection, with
+  every starter in the top 30 of a board sort. It is solved exactly with pulp.
+
+The repo's own pre-season projected points are deliberately not used.
+
+### Each week
+
+1. Bring the boards up to date first ([Keeping it current](#keeping-it-current)).
+   The planner stops if the players, the clubs and `all_gws.csv` do not end at
+   the same gameweek.
+2. Update `data/2026-27/planner/my_team.json` from a screenshot of the FPL
+   **transfers** page: `gameweek`, `bank`, `free_transfers`, and each player's
+   `element` id and `sell` price. The price shown there is the selling price.
+   A Free Hit week does not add a free transfer.
+3. Save the projections as `data/2026-27/planner/projections/YYYY-MM-DD.csv`:
+
+   ```
+   name,club,pos,price,avg,gw18,gw19,gw20
+   Haaland,MCI,FWD,15.9,6.19,6.47,6.61,5.59
+   ```
+
+   Names as the tool shows them; club codes are in `planner.CLUBS`. Keep the
+   tool's order and its `avg` column: both are used. Older lists stay in the
+   folder and fill in anyone missing from the newest. If a name is ambiguous
+   the planner says so; add an `element` column and put his id in it.
+4. `python planner.py weekly`
+5. Check the news before the deadline, because the planner cannot: injuries,
+   press conferences, likely rests, longer bans, price changes. The deadline
+   is 90 minutes before the first kick-off, and TV moves can change it.
+
+Other commands: `python planner.py free-hit --budget 100.7`,
+`python planner.py ticker`, and `--as-of 17` to replay an old week.
+
+`python test_planner.py` must end "All checks passed". It reads the board
+places and *Next 6* back off the published pages, recomputes line-ups and
+packages by brute force on invented players, and replays the GW16 and GW18
+advice where the projection lists are present.
+
+### What it does not know
+
+- The projections are typed in from screenshots. The planner catches a slip
+  only when all five weeks behind `avg` are typed.
+- They come from a third-party tool and this repo is public, so
+  `planner/projections/` is in `.gitignore`.
+- The rest figures (a 70% chance of coming on, worth 1.3 points) are guesses.
+- Blank and double gameweeks: a blank adds nothing to the ticker and a double
+  is averaged in, so look at any such week by eye.
+
+### How the advice has done
+
+| GW | Advice | Result |
+|---|---|---|
+| 16 | Free Hit, projected 70 | Scored 79. The usual team would have got about 84, so the chip lost about 5 |
+| 17 | Davis to De Cuyper, Mbeumo to Gómez | Team scored 77. The two moves gained 4 points (12 v 8) |
+| 18 | Maatsen to Bogle; captain Bruno, not Haaland | To fill in |
+
+Scores are for the team as advised.
 
 ## Roadmap
 
