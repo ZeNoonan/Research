@@ -81,3 +81,8 @@ Models are designed from the `sure` and `likely` rows only.
 
 Ice palace, treehouse with a slide, dragon with a chain tail, castle with a drawbridge, marble
 maze, a toilet with a lid that lifts, a working crane, and a treasure box with a secret drawer.
+
+## Castle and towers
+
+A big castle and a smaller tower house, both full of secrets, and a glowing stair tower, in
+[`secret_tower/`](secret_tower/README.md) ([page](https://zenoonan.github.io/Research/Lego/secret_tower/)).
