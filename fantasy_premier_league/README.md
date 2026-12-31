@@ -1131,6 +1131,10 @@ preseason.py        new-season price list x last season's record
 build_preseason.py  -> preseason.html, the draft board
 scraper_fpl.py      old FPL API scraper, no longer used: the FPL files now
                     come from fpl_scraper_gw.py, kept outside this repo
+fpl_scraper_league.py  every team in one FPL mini-league, plus your own: fill in
+                    the two IDs at the top, then `streamlit run` it. Writes
+                    data/2026-27/league_*.csv, which git ignores because they
+                    hold other managers' names
 shots.py            fbref shots x FPL xG/xA/defcon, weekly, ranked
 build_shots.py      -> shots.html and defcon.html
 teams.py            club attack / defence / net per gameweek, ranked
