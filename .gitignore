@@ -93,3 +93,6 @@ ENV/
 experiments/results/*.tmp
 scratch/
 temp_data/
+
+# FPL mini-league downloads: they hold other managers' names, and this repo is public
+fantasy_premier_league/data/**/league_*.csv
