@@ -7,7 +7,8 @@ Two steps, so the page can be rebuilt without the projection lists:
 2. ``planner.html`` is drawn from those files and ``planner/record.csv``.
 
 The site is public and the projections are a third party's, so no player's
-projected points are saved or shown: only which checks passed, and totals.
+projected points are saved or shown: only which checks passed, and totals. Nor
+is any rival named: the league section holds counts and chances.
 
     python build_planner.py                          # both steps
     python build_planner.py --rest "Haaland=0.2"
@@ -25,6 +26,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import league as L
 import planner as P
 import teams as T
 from build_shots import EXTRA_CSS
@@ -49,8 +51,12 @@ def deadline(gw: int) -> str:
     return (first - timedelta(minutes=90)).isoformat(timespec="minutes")
 
 
-def snapshot(ctx: P.Context, listed: str) -> dict:
-    """The advice as plain data. Never a player's projection: see the top."""
+def snapshot(ctx: P.Context, listed: str, race: dict | None = None) -> dict:
+    """The advice as plain data. Never a player's projection: see the top.
+
+    With ``race`` (``league.advise``) the transfer and captain are the ones that
+    give the best chance of a monthly prize, among those passing the rule.
+    """
     p = ctx.players
     fx = T.ticker(ctx.next_gw - 1)
     fx = fx[fx["gw"] < ctx.next_gw + P.TICKER_WEEKS]
@@ -69,15 +75,19 @@ def snapshot(ctx: P.Context, listed: str) -> dict:
                 "banned": bool(p.at[e, "banned"]), "booking_risk": bool(p.at[e, "booking_risk"]),
                 "run": run(p.at[e, "club"], "attack" if behind else "defence")}
 
+    chance = {o["pairs"]: o for o in race["options"]} if race else {}
+
     def option(r) -> dict:
-        return {"status": r.status, "gain": round(float(r.gain), 1), "bank": float(r.bank),
+        return {**({"change": round(100 * chance[r.pairs]["change"], 1)} if race else {}), "status": r.status, "gain": round(float(r.gain), 1), "bank": float(r.bank),
                 "moves": [{"out": person(o), "in": person(i), "checks": P.checks(ctx, o, i)}
                           for o, i in r.pairs]}
 
     pk = P.packages(ctx)
+    if race:
+        pk = pk.assign(order=[chance[x]["change"] for x in pk["pairs"]]).sort_values("order", ascending=False)
     options, seen = [], set()
     for status, n in SHOWN.items():
-        for r in pk[(pk["status"] == status) & (pk["gain"] > 0)].itertuples():
+        for r in pk[(pk["status"] == status) & ((pk["gain"] > 0) | (race is not None))].itertuples():
             key = (frozenset(o for o, _ in r.pairs), frozenset(i for _, i in r.pairs))
             if n and key not in seen:       # the same players paired the other way round
                 seen.add(key)
@@ -86,13 +96,17 @@ def snapshot(ctx: P.Context, listed: str) -> dict:
     good = pk[(pk["status"] == "pass") & (pk["gain"] > 0) & (pk["k"] == 1)]
     # A provisional plan makes no call: it lists the options and keeps the team.
     best = None if ctx.provisional else next(good.itertuples(), None)
-    lu = P.line_up(ctx, P.after_moves(ctx, best.pairs) if best else list(ctx.squad))
+    if race and not ctx.provisional:
+        best = next((r for r in pk.itertuples() if race["pick"] and r.pairs == race["pick"]["pairs"]), None)
+    captain = race["captain"] if race and not ctx.provisional else None
+    lu = P.line_up(ctx, P.after_moves(ctx, best.pairs) if best else list(ctx.squad), captain=captain)
     nxt = ctx.weeks[0]
     pair = [e for e, _ in lu["armband"][:2]]
     lead, rival = sorted(pair, key=lambda e: -p.at[e, nxt])
     return {
         "gameweek": ctx.next_gw, "boards_to": ctx.last_gw, "provisional": ctx.provisional, "deadline": deadline(ctx.next_gw),
         "projections_dated": listed, "free_transfers": ctx.free_transfers, "bank": ctx.bank,
+        **({"league": league_part(ctx, race, lu)} if race and not ctx.provisional else {}),
         "best": option(best) if best else None, "options": options,
         "line_up": {
             "xi": [int(e) for e in lu["xi"]], "bench": [int(e) for e in lu["bench"]],
@@ -103,6 +117,29 @@ def snapshot(ctx: P.Context, listed: str) -> dict:
         "squad": [person(e) for e in ctx.squad],
         "ticker": [{"club": c, "att_pos": int(r["att_pos"]), "def_pos": int(r["def_pos"]),
                     "run": run(c, "defence")} for c, r in ctx.ticker.sort_values("att_pos").iterrows()]}
+
+
+def league_part(ctx: P.Context, race: dict, lu: dict) -> dict:
+    """The race for the month in counts and rounded chances: no team or manager is named."""
+    names, owned = ctx.players["name"], race["owned"]
+    raw = P.latest_rows(P.load_fpl(ctx.last_gw))
+
+    def pct(x: float) -> int:
+        return round(100 * x)
+
+    mine = set(lu["xi"]) | set(lu["bench"])
+    missing = [(e, n) for e, n in owned.most_common() if e not in mine][:6]
+    return {
+        "month": race["month"], "weeks": race["weeks"], "left": len(race["left"]), "teams": race["teams"],
+        "points": race["points"], "place": race["place"], "gap_to_third": race["gap_to_third"],
+        "even": pct(race["even"]), "chance": pct(race["base"]["top"]),
+        "chance_after": pct(race["extra"][0]), "extra": {str(x): pct(v) for x, v in race["extra"].items() if x},
+        "captains": [{"name": names[c["element"]], "change": round(100 * c["change"], 1),
+                      "captained": int(race["captained"].get(c["element"], 0))} for c in race["captains"]],
+        "yours": sorted(({"name": names[e], "owned": int(owned.get(e, 0))} for e in lu["xi"]),
+                        key=lambda x: x["owned"]),
+        "theirs": [{"name": names[e] if e in names.index else raw.at[e, "full_name"].replace("_", " ").title(),
+                    "owned": int(n)} for e, n in missing]}
 
 
 # ------------------------------------------------------------------- the page
@@ -189,6 +226,42 @@ def pitch(s: dict, who: dict, new: set) -> str:
     return f'<div class="pitch">{lines}</div><p class="note"><b>Bench, in order:</b> {bench}</p>'
 
 
+def league_html(g: dict) -> str:
+    """The monthly race: where you stand, what moves the chance, who the others own."""
+    rivals = g["teams"] - 1
+    if g["left"] == len(g["weeks"]):
+        now = f'{g["month"]} is gameweeks {g["weeks"][0]} to {g["weeks"][-1]}, and all {g["teams"]} teams start level.'
+    else:
+        gap = f'{g["gap_to_third"]} points behind 3rd' if g["gap_to_third"] > 0 else "in the top 3"
+        now = (f'{g["month"]}: you have {g["points"]} points and are {g["place"]} of {g["teams"]}, {gap}, '
+               f'with {g["left"]} to play.')
+    facts = [("Even share of a top 3", f'{g["even"]}%'), ("If you change nothing", f'about {g["chance"]}%'),
+             ("After this plan", f'about {g["chance_after"]}%')]
+    extra = "".join(f'<tr><td>+{x} points</td><td class="num">about {v}%</td></tr>' for x, v in g["extra"].items())
+    caps = "".join(f'<tr><td>{esc(c["name"])}</td><td class="num">{c["captained"]}</td><td class="num">'
+                   f'{"&ndash;" if i == 0 else format(c["change"], "+.1f")}</td></tr>' for i, c in enumerate(g["captains"]))
+
+    def who(items):
+        return ", ".join(f'{esc(x["name"])} ({x["owned"]})' for x in items)
+
+    return f"""
+<section id="race"><h2>The race for {g["month"]}'s prizes</h2>
+<p class="note">{now} The aim is the <b>top 3</b>. These chances come from playing the month out 20,000 times against
+the {rivals} other squads as they stand. Use them to compare choices, not as a forecast.</p>
+<div class="facts">{"".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in facts)}</div>
+<p class="note"><b>Captain.</b> How many of the {rivals} rivals captained him last week, and what giving him the
+armband would do to your top-3 chance, in percentage points.</p>
+<div class="tablewrap"><table><thead><tr><th>Captain</th><th class="num">Rivals</th><th class="num">Chance</th></tr></thead>
+<tbody>{caps}</tbody></table></div>
+<p class="note"><b>Where you differ.</b> Rivals owning each of your eleven, fewest first: {who(g["yours"])}.</p>
+<p class="note"><b>What can hurt you.</b> The most-owned players you don't have: {who(g["theirs"])}.</p>
+<details><summary>What a chip month could do</summary>
+<p class="note">Your top-3 chance if you found this many extra points in the month, for instance from chips.
+Each extra ten is worth more than the last, which is the case for playing several chips in one month.</p>
+<div class="tablewrap"><table><thead><tr><th>Extra points</th><th class="num">Top 3</th></tr></thead><tbody>{extra}</tbody>
+</table></div></details></section>"""
+
+
 def advice_html(s: dict, advised: str) -> str:
     best, lu, gw = s["best"], s["line_up"], s["gameweek"]
     who = {m["element"]: m for m in s["squad"]}
@@ -205,8 +278,9 @@ def advice_html(s: dict, advised: str) -> str:
                    f'boards yet, so its form, new injuries and new bans are missing. This plan will be replaced.</p>'
                    if s.get("provisional") else "")
     if best:
-        call = (f'<p class="call">{move_text(best)}</p><p class="note">The best single transfer that passes '
-                f'your rule.</p>' + "".join(checks_table(m) for m in best["moves"]) +
+        why = ("Of the moves passing your rule, level with the best chance of a top 3 and passing the most checks."
+               if s.get("league") else "The best single transfer that passes your rule.")
+        call = (f'<p class="call">{move_text(best)}</p><p class="note">{why}</p>' + "".join(checks_table(m) for m in best["moves"]) +
                 '<p class="note">The first three rows are places, so lower is better.</p>')
     elif s.get("provisional"):
         call = (f'<p class="call">No transfer yet</p><p class="note">The call waits for the GW{gw - 1} data. '
@@ -214,7 +288,7 @@ def advice_html(s: dict, advised: str) -> str:
     else:
         call = '<p class="call">No transfer</p><p class="note">Nothing affordable passes your rule and gains points.</p>'
     facts = [("Captain, on projections", esc(who[lu["captain"]]["name"])), ("Vice-captain", esc(who[lu["vice"]]["name"])),
-             ("Gain over three weeks", f'+{best["gain"]:.1f} pts' if best else "&ndash;"),
+             ("Gain over three weeks", f'{best["gain"]:+.1f} pts' if best else "&ndash;"),
              ("Team's projected total", f'{lu["total"]:.1f} pts'),
              ("Free transfers", s["free_transfers"]), ("Bank before", f'£{s["bank"]:.1f}m')]
     fact_html = "".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in facts)
@@ -225,13 +299,18 @@ def advice_html(s: dict, advised: str) -> str:
         armband += f'<p class="note"><b>The advice given:</b> {esc(advised)}.</p>'
 
     unchanged = f', against {lu["total_unchanged"]:.1f} with no transfer' if best else ""
+
+    def chance_cell(o: dict) -> str:
+        return f'<td class="num">{o["change"]:+.1f}</td>' if s.get("league") else ""
+
     rows = "".join(
         f'<tr data-status="{o["status"]}"><td class="wrapcell">{move_text(o)}'
         f'{"" if o["status"] == "pass" else "<br><span class=sub2>judgement call</span>"}</td>'
         f'<td>{" + ".join(str(sum(m["checks"].values())) + "/" + str(len(m["checks"])) for m in o["moves"])}</td>'
-        f'<td class="num">+{o["gain"]:.1f}</td><td class="num">£{o["bank"]:.1f}m</td>'
+        f'{chance_cell(o)}<td class="num">{o["gain"]:+.1f}</td><td class="num">£{o["bank"]:.1f}m</td>'
         f'</tr>' for o in s["options"])
-    options = (f'<div class="tablewrap"><table><thead><tr><th>Transfers</th><th>Checks</th><th class="num">Gain</th>'
+    options = (f'<div class="tablewrap"><table><thead><tr><th>Transfers</th><th>Checks</th>'
+               f'{"<th class=num>Top 3</th>" if s.get("league") else ""}<th class="num">Gain</th>'
                f'<th class="num">Bank</th></tr></thead><tbody>{rows}</tbody></table></div>'
                if rows else '<p class="note">None affordable.</p>')
 
@@ -253,8 +332,10 @@ projections dated {esc(s["projections_dated"])}.</p>
 <section><h2>Gameweek {gw}: the team</h2>
 {pitch(s, who, new)}{'<p class="note">The green outline is the new player.</p>' if new else ''}{armband}
 <p class="note">Projected total {lu["total"]:.1f} with the captain doubled{unchanged}.</p></section>
+{league_html(s["league"]) if s.get("league") else ""}
 <section><h2>Gameweek {gw}: the other options</h2>
-<p class="note">Gain is over the next three gameweeks. A <b>judgement call</b> has one move a check short, which
+<p class="note">{"<b>Top 3</b> is the change in your chance, in percentage points, best first. " if s.get("league") else ""}Gain is
+in points over the next three gameweeks. A <b>judgement call</b> has one move a check short, which
 helps pay for the others.</p>{options}</section>
 <section><h2>Gameweek {gw}: your squad{" before the transfer" if best else ""}</h2>
 <p class="note"><b>Drop</b> and <b>All</b> are places on the player boards, with the worst weeks dropped and with
@@ -301,7 +382,10 @@ A goalkeeper needs both the fixtures and the projection. A tie does not count.</
 <li>A new player must be in the top {P.BOARD_TOP} of a board (goalkeepers aside), have played {P.MIN_RECENT_MINUTES}+ of the last 270 minutes
 and not be banned.</li>
 <li>Fixtures cover the next six gameweeks, the nearest counting most (6, 5, 4, 3, 2, 1).</li>
-<li>Captain and line-up are for one week, so there the projections lead.</li>
+<li>The league decides between moves that pass: the one with the best chance of a <b>top 3 this month</b>. If several
+are level, the one passing most checks.</li>
+<li>Captain and line-up are for one week, so there the projections lead, unless another captain clearly gives a better
+top-3 chance.</li>
 <li>Injuries and likely rests are not in here: check the news before the deadline.</li></ul>
 <p class="note">Projected points come from an outside tool, so its player figures are not shown.</p></section>
 <footer>Built {date.today().isoformat()}</footer>
@@ -326,9 +410,12 @@ def main() -> None:
         if team.get("gameweek") != ctx.next_gw:
             raise SystemExit(f"my_team.json is for GW{team.get('gameweek')}, the boards are ready for "
                              f"GW{ctx.next_gw}: update one of them first.")
+        race = L.advise(ctx, L.load(), files, P.packages(ctx)) if L.available() and not ctx.provisional else None
+        if race is None:
+            print("no league files: the advice leaves the monthly race out")
         ADVICE.mkdir(exist_ok=True)
         path = ADVICE / f"gw{ctx.next_gw}.json"
-        path.write_text(json.dumps(snapshot(ctx, files[0].stem), ensure_ascii=False) + "\n",
+        path.write_text(json.dumps(snapshot(ctx, files[0].stem, race), ensure_ascii=False) + "\n",
                         encoding="utf-8")
         print(f"wrote {path}")
     build(a.out)
