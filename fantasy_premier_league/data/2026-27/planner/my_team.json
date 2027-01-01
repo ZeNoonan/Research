@@ -1,6 +1,6 @@
 {
   "gameweek": 19,
-  "read_off": "2026-12-31: squad from the league download after GW18; bank from the same; free transfers counted from its transfer list. Selling prices from the 28 December screen, Bogle's at what he cost; to confirm on the transfers page",
+  "read_off": "2027-01-01: squad, bank and free transfers from the league download after GW18. Selling prices worked out from what each player cost in the transfer list and the 1 January list prices; the same sum gives every price on the 28 December screen",
   "bank": 0.0,
   "free_transfers": 2,
   "players": [
@@ -11,10 +11,10 @@
     {"name": "De Cuyper", "element": 115, "sell": 5.8},
     {"name": "Thomas", "element": 173, "sell": 3.9},
     {"name": "Murillo", "element": 472, "sell": 5.5},
-    {"name": "Rogers", "element": 40, "sell": 8.0},
+    {"name": "Rogers", "element": 40, "sell": 8.1},
     {"name": "Gomez", "element": 127, "sell": 5.1},
-    {"name": "B.Fernandes", "element": 426, "sell": 11.6},
-    {"name": "Barnes", "element": 453, "sell": 6.5},
+    {"name": "B.Fernandes", "element": 426, "sell": 11.7},
+    {"name": "Barnes", "element": 453, "sell": 6.6},
     {"name": "Enciso", "element": 591, "sell": 5.5},
     {"name": "N.Jackson", "element": 166, "sell": 6.8},
     {"name": "Barry", "element": 249, "sell": 5.6},
