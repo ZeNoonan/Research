@@ -7,6 +7,7 @@ function special(p,P,colour,mat){const[g,c,x,y,z,w,h,d,s]=p,H=h*P,G=new THREE.Gr
   // profile's low side is local -x; turn it to face the way the piece slopes
   m.rotation.y={'-x':Math.PI,'+x':0,'-z':-Math.PI/2,'+z':Math.PI/2}[dir];
   const lo=dir[0]=='-'?-1:1;for(let i=0;i<(dir[1]=='x'?d:w);i++)dir[1]=='x'?stud(lo*.5,H/2,i+.5-d/2):stud(i+.5-w/2,H/2,-lo*.5)}
+ else if(kind=='side'){box(w-.03,H-.04,d-.04,0,0,0);for(let i=0;i<d;i++)for(let j=0;j<Math.round(h/2.5);j++){const k=stud(0,0,0);k.rotation.z=Math.PI/2;k.position.set(-w/2-.1,j+.5-H/2,i+.5-d/2)}}
  else if(kind=='arch'){add(ext([[-w/2+.02,-H/2],[-w/2+1,-H/2]],d-.04,q=>{q.absellipse(0,-H/2,w/2-1,H-.8*.55,Math.PI,0,true);q.lineTo(w/2-.02,-H/2);q.lineTo(w/2-.02,H/2-.02);q.lineTo(-w/2+.02,H/2-.02)}));for(let i=0;i<w;i++)stud(i+.5-w/2,H/2,0)}
  else if(kind=='window'){const t=w<d,L=t?d:w,D=2,In=new THREE.Group(),b=(a,q,e,X,Y,Z,m)=>{const k=box(a,q,e,X,Y,Z,m);G.remove(k);In.add(k)};
   b(L-.04,.4,D-.04,0,-H/2+.2,0);b(L-.04,.4,D-.04,0,H/2-.22,0);b(.35,H-.05,D-.04,-L/2+.2,0,0);b(.35,H-.05,D-.04,L/2-.2,0,0);
