@@ -1900,8 +1900,10 @@ What it says, and how firmly:
   its order of preference beats picking any passing move by 34.
 - **3 of 4 did best** of the four strictness settings (suggestive only: most of
   the gap comes from December, in one season).
-- **The league layer has not shown its worth**: 28 points fewer than taking the
-  most points (20 on other random draws), and no gain in top-3 finishes.
+- **The league layer now costs nothing, and has still to show a gain**: with the
+  half-point limit it scored 5 points more than taking the most points (6 on other
+  random draws) and made 12 top 3s in 295 team-months against 11. That is level.
+  Before the limit it scored 28 fewer, for 11 top 3s.
 - **Chips, not transfers, win months**: of 162 real team-months without a chip,
   one made the top 3 (0.6%). With one chip 9%, two 8%, three or more 3 of 6. Good
   managers may also use chips better, so this is not all the chips' doing.
