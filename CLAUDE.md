@@ -49,6 +49,7 @@ Research/
 ├── kelly_sim/                # Project folder
 ├── marbles/                  # "Long way down" marble-run build: design, build page, 3D page, independent check (see below)
 ├── march_madness/            # Project folder
+├── monopoly/                 # Brown's "Monopoly 101": playing guide and maths pages, game engine, independent check (see below)
 ├── nfl_report/               # NFL five-factor system: site, bet ledger, weekly routine (see below)
 ├── premier_league_handicap/  # Handicap-adjusted Premier League: site and weekly routine (see below)
 └── rugby_urc/                # URC five-factor handicap system: site, app, weekly routine (see below)
@@ -209,6 +210,25 @@ Research/
   - recalculate `value_walkthrough.xlsx` (open and save it in Excel, or LibreOffice):
     openpyxl writes no values, and phone previews show only stored values.
   See `march_madness/README.md`.
+- **`monopoly/`** — Aaron Brown's "Monopoly 101" (*Wilmott* 2003) as a playing guide
+  (`index.html`) and a maths page (`theory.html`), both on GitHub Pages. The guide is for people
+  who just want to play better: plain words, a picture for each point, and something to do at the
+  table. `analysis/` recomputes the articles (`papers.py`), works out the playing numbers
+  (`playing.py`) and plays the games (`experiments.py`, on `engine.py`), all into `results/`;
+  `build_site.py` puts `style.css`, the fonts and the numbers into `template.html` and
+  `template_theory.html`. A number in the text is `{{name}}`, worked out in `facts()`; the advice
+  around it is prose, so read it again if a result changes. After any change:
+  - run the `analysis/` scripts whose inputs changed (`experiments.py choices` takes 5 minutes);
+  - run `python3 build_site.py`;
+  - run `python3 test_pipeline.py`, which must end "All checks passed", and
+    `python3 test_pipeline.py --self-test`, which must catch every planted fault.
+
+  The test recomputes every published figure with the standard library and replays a sample of
+  the games with a second engine, **without importing the pipeline**; keep it that way. Before
+  saying the articles are wrong, look at the PDF page itself: text extraction drops the
+  equations, and the July 2026 version "corrected" a rule that was printed exactly right. Brown's
+  fitted betas and "maximum" values can't be checked, so don't count them as verified. See
+  `monopoly/README.md`.
 - **`Lego/`** — Lego builds for the user's daughter, from pieces they already own, listed in
   `pieces.csv` (read off the user's photos). First build: `honey_shop/index.html`, 3D steps on
   GitHub Pages (three.js 0.128.0 from jsDelivr); the design is the page's own `model` JSON,
@@ -574,6 +594,10 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2027-01-01 - monopoly: a playing guide
+- Documented `monopoly/`: its two pages, rebuild routine and independent check
+- Noted that the articles' equations must be read off the PDF pages, not the extracted text
 
 ### 2027-01-01 - card_trick: a picture of why it works
 - Noted that its path must match the numbers in the steps

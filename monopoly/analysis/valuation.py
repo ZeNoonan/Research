@@ -79,27 +79,6 @@ def part2_table(freq, p_rr_double_card, betas=None, n_players=4,
     return rows
 
 
-def part1_table(naive_betas_by_group, phi, beta=0.04, n_players=4):
-    """Reconstruct Part I's first-cut value table: uniform frequencies,
-    beta = 4%, Phi = $30.40. Non-developable property is worth
-    rent/40/0.04 = 0.625 * rent; color groups add the option term."""
-    rows = []
-    for g in GROUPS:
-        r = group_base_rent(g, doubled=True) / 40.0
-        b = naive_betas_by_group[g]
-        rows.append({
-            "group": g, "label": GROUP_LABELS[g], "beta_i": b, "rent": r,
-            "value": value(r, b, beta, phi, n_players),
-        })
-    rr = RAILROAD_RENT[4] * len(RAILROADS) / 40.0
-    ut = UTILITY_MULT[2] * EXPECTED_ROLL * len(UTILITIES) / 40.0
-    rows.append({"group": "railroads", "label": GROUP_LABELS["railroads"],
-                 "beta_i": 0.0, "rent": rr, "value": rr / beta})
-    rows.append({"group": "utilities", "label": GROUP_LABELS["utilities"],
-                 "beta_i": 0.0, "rent": ut, "value": ut / beta})
-    return rows
-
-
 # Published table values for validation (Wilmott March 2003, p.14).
 PAPER_TABLE = {
     "brown":     {"rent_start": 0.24, "value_start": 435, "rent_end": 14.20, "value_end": 235},

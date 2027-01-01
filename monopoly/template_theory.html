@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The maths of Monopoly</title>
+<meta name="claude:search" content="The companion to a Monopoly playing guide: Aaron Brown's 2003 argument about the economics of the game in plain words with its equations, a calculator that prices each colour set, and a table showing which of the published figures could be reproduced and which could not.">
+<meta name="description" content="Aaron Brown's “Monopoly 101” explained step by step, with a calculator and every published figure recomputed.">
+<style>
+/*__STYLE__*/
+.top{background:var(--deep);color:var(--deepink);padding:44px 0 52px}.top .lead{color:var(--deepsoft);margin:18px 0 0}
+.step{display:grid;gap:14px 56px;padding:30px 0;border-top:2px solid var(--line)}@media(min-width:900px){.step{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.step h3{font-size:26px;margin-bottom:10px}
+.eq{background:var(--card);border:2px solid var(--line);border-radius:6px;padding:18px;font:italic 20px/1.9 Cambria,"Times New Roman",serif;overflow-x:auto;align-self:start}
+.eq p{margin:0;max-width:none}.eq .r{font:400 15px/1.5 "Libre Franklin",sans-serif;color:var(--soft);display:block;margin-top:8px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 4px}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.eq sub,.eq sup{line-height:0;font-size:.7em}
+.calc{display:grid;gap:18px;margin-bottom:22px}@media(min-width:700px){.calc{grid-template-columns:1fr 1fr 1fr}}
+.stack i+i{border-radius:0 4px 4px 0;margin-left:-6px}.bar .t.two{gap:2px}.bar .t.two i{max-width:none;flex:none;width:calc((100% - 80px)*var(--w));min-width:0;border-radius:0}.bar .t.two b{padding-left:6px}
+.tally{display:flex;flex-wrap:wrap;gap:14px 44px;margin:0 0 26px;padding:0;list-style:none}.tally b{display:block;font:600 46px/1 var(--h)}
+.diff{display:grid;gap:0 48px;margin:0}@media(min-width:800px){.diff{grid-template-columns:1fr 1fr}}.diff div{border-top:1px solid color-mix(in oklab,currentColor 35%,transparent);padding:14px 0}.diff dt{font:600 20px/1.25 var(--h);margin-bottom:4px}.diff dd{margin:0}
+#t-rows td:nth-child(6){text-align:left;min-width:240px}#t-rows td:nth-child(2){min-width:200px;text-align:left}#t-rows td:nth-child(5){text-align:left}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><div class="wrap"><a href="index.html">Playing guide</a><a href="#top" aria-current="page">The maths</a><a href="#argument">The argument</a><a href="#calculator">Price a set</a><a href="#table">Brown's table</a><a href="#checked">What matched</a></div></nav>
+<header class="top" id="top"><div class="wrap"><h1>The maths of Monopoly</h1>
+<p class="lead">Aaron Brown's “Monopoly 101” ran in <cite>Wilmott</cite> magazine in January and March 2003. It prices colour sets the way a bank would price a company. Here is the argument, a calculator to try it with, and how every figure we could check turned out.</p></div></header>
+
+<section id="argument"><div class="wrap">
+<h2>The argument in five steps</h2>
+<div class="step"><div><h3>1. Work out what the Bank pays</h3><p>Call it Φ (phi): the average cash the Bank gives a player per roll. Passing Go brings in $200. Two tax squares take some away, and the cards add a little.</p><p>Brown starts with a simplified board where every square is equally likely. The popular house rules raise Φ from {{phi_uniform}} to {{phi_house}}.</p></div>
+<div class="eq"><p>Φ = <span class="fr"><span>1</span><span>40</span></span>[ −200 − 75 + 7 × 200 + 6 × <span class="fr"><span>485</span><span>32</span></span> ] = $30.40</p><span class="r">Income tax, luxury tax, an average roll of 7 squares' worth of Go money, and six card squares sharing 32 cards worth $485 in all.</span></div></div>
+<div class="step"><div><h3>2. Find the safe zone</h3><p>Your rent roll, ℜ, is what each opponent pays you per roll on average. In one round of <i>n</i> players, you gain Φ, collect rent from everyone else and pay rent to them.</p><p>Work it through and you lose money only if your rent roll is more than Φ/<i>n</i> below the average. With four players that's {{zone}}. Without sets or houses the whole average is only $3.42, so nobody can fall that far behind.</p></div>
+<div class="eq"><p>gain per round = Φ + <i>n</i>ℜ<sub>i</sub> − Σℜ</p><p>safe while ℜ<sub>i</sub> &gt; average − Φ/<i>n</i></p></div></div>
+<div class="step"><div><h3>3. Let rent buy houses</h3><p>Now each dollar put into houses adds β (beta) dollars of rent per roll. Beta works like an interest rate. Brown puts the average at about 4% a roll.</p><p>Because rent buys houses and houses raise rent, wealth has a part that grows like compound interest. If your <i>C</i> is positive, you run away with the game. If it's negative, you go broke.</p></div>
+<div class="eq"><p>ℜ<sub>i</sub> = α<sub>i</sub> + β<sub>i</sub>W<sub>i</sub></p><p>W<sub>1</sub>(t) = C e<sup>[(n−1)β₁+β]t</sup> + …</p><span class="r">W is a player's wealth, β₁ is player 1's own return on houses, and β is the return for the opponents combined.</span></div></div>
+<div class="step"><div><h3>4. See who survives</h3><p>Player 1 wins in the long run if this holds. Each side counts rent coming in today plus a share of the Bank's money, and the share is bigger for whoever can put it to better use in houses.</p><p>We tested the rule against the growth equation in 500 random cases and it picked the winner every time.</p></div>
+<div class="eq"><p>ℜ<sub>1</sub> + <span class="fr"><span>β₁Φ</span><span>(n−1)β₁ + β</span></span> &gt; <span class="fr"><span>ℜ</span><span>n−1</span></span> + <span class="fr"><span>βΦ</span><span>(n−1)β₁ + β</span></span></p></div></div>
+<div class="step"><div><h3>5. Put a price on a set</h3><p>Divide by the interest rate to turn a stream of rent into a price today. That gives two parts: the rent you already collect, and the chance to build.</p><p><b>Example: orange at the start, four players.</b> Rent is $2.44 per opposing roll, and the interest rate is 1.61%. The rent part is 2.44 ÷ 0.0161, or about $151. The chance to build is worth another $467. The total is $618, for a set that costs $560.</p></div>
+<div class="eq"><p>V = <span class="fr"><span>1</span><span>β</span></span>[ ℜ<sub>1</sub> + <span class="fr"><span>β₁Φ</span><span>(n−1)β₁ + β</span></span> ]</p><span class="r">Early on, cash is plentiful and the interest rate is low. Late in the game it's nearer 6%, so money soon matters much more than money later.</span></div></div>
+</div></section>
+
+<section class="white" id="calculator"><div class="wrap"><h2>Price a set</h2>
+<p>Change the stage of the game and see which sets come out on top. Early on the stations lead. On a fully built board they drop to second last.</p>
+<div class="fig"><div class="chips" role="group" aria-label="Stage of the game"><button type="button" id="early" aria-pressed="true">Early: no houses yet</button><button type="button" id="late" aria-pressed="false">Late: hotels everywhere</button></div>
+<div class="calc"><label for="rate">Interest rate: <b id="rate-out"></b> a roll<input type="range" id="rate" min="0.5" max="8" step="any" value="1.612316"></label><label for="players">Players: <b id="players-out"></b><input type="range" id="players" min="2" max="8" value="4"></label><label for="phi">Bank money: <b id="phi-out"></b> a roll<input type="range" id="phi" min="0" max="60" step="any" value="23.62"></label></div>
+<div class="legend"><span><i class="dot" style="--c:var(--mute)"></i>Rent today</span><span><i class="dot" style="--c:var(--key)"></i>Chance to build</span></div>
+<div class="bars" id="f-calc" style="--lab:110px"></div>
+<p class="note" style="margin-top:16px">Returns on houses are Brown's own estimates. Once hotels are up there's nothing left to build, so only rent counts.</p></div>
+</div></section>
+
+<section id="table"><div class="wrap"><h2>Brown's table, recomputed</h2>
+<p>Part II replaces the equal-odds board with the true chance of landing on each square, allowing for jail, doubles and cards. We rebuilt that from scratch and all 40 square chances agree with the printed ones. The board on the <a href="index.html">playing guide</a> shows them.</p>
+<p>These are the values that follow for each set. “Return on houses” and “Highest value” are Brown's own, from simulations that weren't published, so we couldn't check them.</p>
+<div class="scroll" style="--bgc:var(--ground)"><table id="t-values"></table></div></div></section>
+
+<section class="deep" id="checked"><div class="wrap"><h2>What matched and what didn't</h2>
+<ul class="tally"><li><b>{{n_match}}</b>match the printed figure</li><li><b>{{n_close}}</b>within 1.5%</li><li><b>{{n_differ}}</b>differ</li><li><b>{{n_given}}</b>used as inputs</li></ul>
+<p>That's {{n_rows}} rows, one of which covers all 40 square chances. “Match” means agreeing to the last printed digit, or one away from it. These are the ones that differ:</p>
+<dl class="diff">
+<div><dt>Bank money with the true odds: two figures</dt><dd>Brown prints $23.62. Counting every trip past Go gives {{phi_full}}. If you leave out trips made by drawing a card, except one case Part II describes, you get {{phi_narrow}}. So that's probably what Brown counted. The second figure, for a fully built two-player board, is off for the same reason.</dd></div>
+<div><dt>Players in trouble without trading: two figures</dt><dd>Brown says rent rolls would spread by $28.63, leaving about 40% of players below the safe zone. Dealing the cards at random gives {{sd_random}} and {{below_random}}. Having players walk round and buy gives {{sd_walked}} and {{below_walked}}. The article doesn't say how it was done.</dd></div>
+<div><dt>The solution in step 3</dt><dd>Two signs in the full printed solution are the wrong way round, so it doesn't satisfy Brown's own equation. With both flipped it does. The survival rule and the prices aren't affected.</dd></div>
+<div><dt>Going to jail for a third double</dt><dd>The text says 1/16. The chance of a double is 1/6, and the printed square chances only come out with 1/6, so this looks like a misprint.</dd></div>
+</dl>
+<details><summary><span>Show all {{n_rows}} rows</span></summary><div class="fig" style="margin-top:12px"><div class="scroll"><table id="t-rows"></table></div></div></details>
+</div></section>
+
+<section><div class="wrap"><h2>Corrections</h2>
+<p>An earlier version of this site, from July 2026, got some things wrong about the articles. It said Brown's survival rule was only approximate. The printed rule is exact. It gave Bank money under house rules as about $69 when the article's {{phi_house}} is right. It also claimed that 68 of 70 figures had been verified, which counted some of our own checks as Brown's and included inputs taken from the articles.</p>
+</div></section>
+<footer><div class="wrap"><p style="margin:0">A study of Aaron Brown's “Monopoly 101” (<cite>Wilmott</cite>, 2003). Code and data are <a href="https://github.com/ZeNoonan/Research/tree/HEAD/monopoly">on GitHub</a>. Not connected with Hasbro, which owns the Monopoly name.</p></div></footer>
+<script>
+{
+const D=/*__DATA__*/null/*__END_DATA__*/;
+const $=i=>document.getElementById(i),usd=x=>'$'+Math.round(x).toLocaleString('en-US');
+const LAB={brown:'Brown',lightblue:'Light blue',pink:'Pink',orange:'Orange',red:'Red',yellow:'Yellow',green:'Green',darkblue:'Dark blue',railroads:'Stations',utilities:'Utilities'};
+const col=g=>`var(--${g==='red'?'redset':g})`;
+let late=false;
+function calc(){const b=$('rate').value/100,n=+$('players').value,phi=+$('phi').value;
+ $('rate-out').textContent=(100*b).toFixed(2)+'%';$('players-out').textContent=n;$('phi-out').textContent='$'+phi.toFixed(2);
+ const v=D.table.map(([g,,bi,r0,,,r5])=>{const rent=(late?r5:r0)/b,opt=late||!bi?0:bi*phi/((n-1)*bi+b)/b;return[g,rent,opt]}).sort((x,y)=>y[1]+y[2]-x[1]-x[2]),m=v[0][1]+v[0][2];
+ $('f-calc').innerHTML=v.map(([g,r,o])=>`<div class="bar"><span><i class="dot" style="--c:${col(g)}"></i>${LAB[g]}</span><div class="t two"><i style="--w:${r/m};--c:var(--mute)"></i><i style="--w:${o/m};--c:var(--key);border-radius:0 4px 4px 0"></i><b>${usd(r+o)}</b></div></div>`).join('')}
+for(const i of['rate','players','phi'])$(i).oninput=calc;
+const stage=(l,r)=>{late=l;$('early').setAttribute('aria-pressed',!l);$('late').setAttribute('aria-pressed',l);$('rate').value=r;calc()};
+$('early').onclick=()=>stage(false,1.612316);$('late').onclick=()=>stage(true,6.031414);
+$('t-values').innerHTML='<thead><tr><th class="l">Set</th><th>Return on houses</th><th>Rent, no houses</th><th>Value early: printed</th><th>Ours</th><th>Rent, hotels</th><th>Value late: printed</th><th>Ours</th><th>Highest value</th></tr></thead><tbody>'+D.table.map(([g,,bi,r0,p0,v0,r5,p5,v5,m])=>`<tr><td class="name"><i class="dot" style="--c:${col(g)}"></i>${LAB[g]}</td><td>${(100*bi).toFixed(1)}%</td><td>$${r0.toFixed(2)}</td><td>${usd(p0)}</td><td>${usd(v0)}</td><td>$${r5.toFixed(2)}</td><td>${usd(p5)}</td><td>${usd(v5)}</td><td>${usd(m)}</td></tr>`).join('')+'</tbody>';
+const W={match:'Match',close:'Close',differs:'Differs',given:'Input'};
+$('t-rows').innerHTML='<thead><tr><th class="l">Part</th><th class="l">Figure</th><th>Printed</th><th>Ours</th><th class="l">Result</th><th class="l">Note</th></tr></thead><tbody>'+D.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${W[r[4]]}</td><td>${r[5]}</td></tr>`).join('')+'</tbody>';
+calc();
+}
+</script>
+</body>
+</html>

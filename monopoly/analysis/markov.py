@@ -62,9 +62,10 @@ def _square_effects(sq, passes, base_prob, next_block, opts, depth=0):
     the caller; jail always overrides to state 30."""
     outs = []
     cash = GO_SALARY * passes
-    # Brown's Phi ($30.40 uniform, $23.62 exact) credits Go money only for
-    # dice movement, not for passes/landings caused by card moves. Set this
-    # option False to replicate the paper; True (default) for full accounting.
+    # Full accounting pays $200 every time a token passes or lands on Go,
+    # whether dice or a card moved it. Set this False to count dice moves only,
+    # which is how Brown's printed $23.62 seems to have been reached: see
+    # Chain.phi_as_printed.
     credit_cards = opts.get("credit_card_go_passes", True)
 
     if sq == INCOME_TAX:
@@ -215,6 +216,24 @@ class Chain:
         self.p_rr_double_card = rrd        # P(draw "nearest RR, double rent")
         self.p_util_card = utc
         self.go_passes_per_roll = passes
+
+    def phi_as_printed(self, houses_on_board=0, hotels_on_board=0,
+                       n_players=4):
+        """Go money for dice moves, plus the one card case Part II describes:
+        rolling past Go from squares 35-39 onto Chance and drawing "Take a
+        Ride on the Reading". Gives $23.60 against the printed $23.62. That
+        this is what Brown did is an inference from the number, not something
+        the paper says."""
+        dice_only = Chain({"credit_card_go_passes": False})
+        twice = 0.0
+        for s in range(N_STATES):
+            if s in JAIL_STATES or s % 40 < 35:
+                continue
+            for total, is_dbl, p in DICE:
+                if s % 40 + total == 47 and not (is_dbl and s >= 80):
+                    twice += self.pi[s] * p / 16.0
+        return (dice_only.phi(houses_on_board, hotels_on_board, n_players)
+                + GO_SALARY * twice)
 
     def phi(self, houses_on_board=0, hotels_on_board=0, n_players=4):
         """Expected net Bank payment per roll. Repairs cards are paid by the
