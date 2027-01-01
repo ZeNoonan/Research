@@ -9,6 +9,7 @@
 * The league layer: squads, months and expected totals worked out again here,
   the choice rule on invented options, and no rival's name in anything public.
   The parts needing the league files are skipped where they are missing.
+* The backtest's scoring: substitutions, vice-captain and chips on a made-up team.
 * The replay: the real GW18 and GW16 advice, reproduced from the projection
   lists. Those lists are not in the public repo, so this part is skipped where
   they are missing.
@@ -27,6 +28,7 @@ import pandas as pd
 
 import league as L
 import planner as P
+import planner_backtest as B
 
 failures = []
 count = 0
@@ -376,6 +378,23 @@ def test_league() -> bool:
     return True
 
 
+# ------------------------------------------------------------------ backtest
+
+def test_backtest_scoring() -> None:
+    pos = {**dict.fromkeys((1, 2), "GK"), **dict.fromkeys(range(3, 8), "DEF"),
+           **dict.fromkeys(range(8, 13), "MID"), **dict.fromkeys(range(13, 16), "FWD")}
+    line = {"xi": [1, 3, 4, 5, 8, 9, 10, 11, 13, 14, 15], "bench": [2, 12, 6, 7], "captain": 15, "vice": 14}
+
+    def got(absent=(), chip=None):          # everyone who plays scores his own number
+        on = {(e, 1): 0 if e in absent else 90 for e in pos}
+        return B.score(line, 1, {(e, 1): e if m else 0 for (e, _), m in on.items()}, on, pos, chip)
+    check(got() == 93 + 15, "captain doubled")
+    check(got({15}) == 93 - 15 + 12 + 14, "captain absent: vice doubled, first substitute on")
+    check(got({5}) == 93 - 5 + 6 + 15, "a third defender can only be replaced by a defender")
+    check(got({1, 2}) == 93 - 1 + 15, "no keeper left: nobody replaces him")
+    check(got(chip="3xc") == 93 + 30 and got(chip="bboost") == 93 + 27 + 15, "Triple Captain and Bench Boost")
+
+
 # -------------------------------------------------------------------- replay
 
 GW18_TEAM = {"gameweek": 18, "bank": 0.5, "free_transfers": 2, "players": [
@@ -436,7 +455,7 @@ def test_replay() -> bool:
 
 if __name__ == "__main__":
     for test in (test_reading, test_bans, test_captain, test_choices, test_ticker_weights, test_pages,
-                 test_planner_page, test_league_rules, test_league, test_replay):
+                 test_planner_page, test_league_rules, test_league, test_backtest_scoring, test_replay):
         print(test.__name__)
         test()
     if failures:

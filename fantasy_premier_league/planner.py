@@ -402,7 +402,7 @@ def packages(ctx: Context, max_moves: int | None = None) -> pd.DataFrame:
     pays for the others, a judgement call).
     """
     p, weeks = ctx.players, ctx.weeks
-    pos, club = p["pos"].to_dict(), p["club"].to_dict()
+    pos, club, name = p["pos"].to_dict(), p["club"].to_dict(), p["name"].to_dict()
     pts = {w: p[w].fillna(0).to_dict() for w in weeks}
     pts[weeks[0]] = p["now"].to_dict()
     base = [best_xi(ctx.squad, pts[w], pos)[0] for w in weeks]
@@ -435,7 +435,7 @@ def packages(ctx: Context, max_moves: int | None = None) -> pd.DataFrame:
             ids = [e for e in ctx.squad if e not in outs] + list(ins)
             diff = [best_xi(ids, pts[w], pos)[0] - b for w, b in zip(weeks, base)]
             rows.append({
-                "moves": " + ".join(f"{p.at[m[0], 'name']} > {p.at[m[1], 'name']} ({m[3]})" for m in c),
+                "moves": " + ".join(f"{name[m[0]]} > {name[m[1]]} ({m[3]})" for m in c),
                 "k": k, "status": "funded" if any(m[4] for m in c) else "pass",
                 "gain": round(sum(diff), 2), **{w: round(d, 2) for w, d in zip(weeks, diff)},
                 "bank": round(ctx.bank - sum(m[2] for m in c), 1),
