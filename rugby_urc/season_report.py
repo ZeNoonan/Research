@@ -231,6 +231,16 @@ def _week_key(day: pd.Timestamp) -> int:
     return int(iso[0]) * 100 + int(iso[1])
 
 
+def _tenth(rating: float) -> float:
+    """A rating to one decimal, the same on every machine.
+
+    A rating can land exactly halfway (4.75), and the fit's last-digit noise
+    then rounds it up under one numpy version and down under another. Clearing
+    the noise first settles it. ``+ 0.0`` turns -0.0 into 0.0.
+    """
+    return round(round(float(rating), 9), 1) + 0.0
+
+
 def add_powers(combined: pd.DataFrame) -> pd.DataFrame:
     """Weighted least-squares power ratings, refit before every match-week.
 
@@ -294,8 +304,8 @@ def add_powers(combined: pd.DataFrame) -> pd.DataFrame:
             away_power.append(np.nan)
         else:  # one decimal, as the published NFL reports display and use;
             # ``+ 0.0`` folds the -0.0 a rating just below zero rounds to
-            home_power.append(round(ratings[r.home], 1) + 0.0)
-            away_power.append(round(ratings[r.away], 1) + 0.0)
+            home_power.append(_tenth(ratings[r.home]))
+            away_power.append(_tenth(ratings[r.away]))
     g["home_power"] = home_power
     g["away_power"] = away_power
     return g.drop(columns=["week_key"])

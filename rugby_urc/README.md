@@ -485,6 +485,8 @@ Connacht +3 v Leinster, both sides at 1.90 and the tie at 17.00, is a line of
 +3. The whole number is used as it is. Round 5 was first read this way, on the
 Monday. When the two-way market opened, seven of its eight lines were within
 half a point of those readings, with the favourite giving the extra half.
+Round 9 was looser: four of the eight were within half a point, and the other
+four opened a point and a half further towards the favourite. No pick changed.
 
 Round 1 shows how much that matters. Four of the eight lines moved on team news:
 
