@@ -1,0 +1,897 @@
+{
+ "rows": [
+  {
+   "part": "I",
+   "item": "Bank money per roll, equal-odds board ($)",
+   "printed": "30.40",
+   "ours": "30.40",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "The same under popular house rules ($)",
+   "printed": "53.75",
+   "ours": "53.75",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Cards, net from the Bank ($)",
+   "printed": "485",
+   "ours": "485",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Rent on all 28 properties, no sets ($)",
+   "printed": "547",
+   "ours": "547",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "… per roll ($)",
+   "printed": "13.68",
+   "ours": "13.68",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "… per player, four players ($)",
+   "printed": "3.42",
+   "ours": "3.42",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Safe zone, four players ($)",
+   "printed": "7.60",
+   "ours": "7.60",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Rent on a fully built board ($)",
+   "printed": "22,790",
+   "ours": "22,790",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "… per roll ($)",
+   "printed": "570",
+   "ours": "570",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "… per player, four players ($)",
+   "printed": "144",
+   "ours": "142",
+   "status": "close",
+   "note": "570 / 4 is 142.5, so the printed 144 looks like a slip"
+  },
+  {
+   "part": "I",
+   "item": "Spread of rent rolls with no trading, std. dev. ($)",
+   "printed": "28.63",
+   "ours": "27.98",
+   "status": "differs",
+   "note": "Random owners. If players walk the board and the first to land buys, 22.7. Brown's method isn't described"
+  },
+  {
+   "part": "I",
+   "item": "Players left below the safe zone with no trading (%)",
+   "printed": "40",
+   "ours": "33",
+   "status": "differs",
+   "note": "“About 40%”. Random owners. Walking the board gives 25%"
+  },
+  {
+   "part": "I",
+   "item": "Return on houses, green (%)",
+   "printed": "3.2",
+   "ours": "3.2",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Return on houses, light blue (%)",
+   "printed": "5.5",
+   "ours": "5.5",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Return on houses, average (%)",
+   "printed": "4",
+   "ours": "4",
+   "status": "match",
+   "note": "“About 4%”"
+  },
+  {
+   "part": "I",
+   "item": "Hotel rents, green ($)",
+   "printed": "3,950",
+   "ours": "3,950",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Hotel rents, light blue ($)",
+   "printed": "1,700",
+   "ours": "1,700",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Value of a deed that can't be built on (× rent)",
+   "printed": "0.625",
+   "ours": "0.625",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Rolls until every property is sold",
+   "printed": "161",
+   "ours": "162",
+   "status": "match",
+   "note": "The exact average is 157; Brown uses a close approximation"
+  },
+  {
+   "part": "I",
+   "item": "$10,000 that many rolls away, at 4% a roll ($)",
+   "printed": "18",
+   "ours": "18",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "I",
+   "item": "Survival rule, page 23",
+   "printed": "exact",
+   "ours": "right in 500 of 500",
+   "status": "match",
+   "note": "Random cases with two to six players"
+  },
+  {
+   "part": "I",
+   "item": "Solution of the growth equation, page 22",
+   "printed": "two signs",
+   "ours": "both flipped",
+   "status": "differs",
+   "note": "As printed it doesn't satisfy equation (1); with “t + 1/k” and “+ βW₁(0)” it does. The survival rule is unaffected"
+  },
+  {
+   "part": "II",
+   "item": "How often each of the 40 squares is hit",
+   "printed": "40 figures",
+   "ours": "40 of 40",
+   "status": "match",
+   "note": "40 agree to the printed digit; largest gap 0.005 of a percentage point"
+  },
+  {
+   "part": "II",
+   "item": "Oranges hit, per roll (%)",
+   "printed": "8.31",
+   "ours": "8.31",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Oranges hit from the worst square to be on (%)",
+   "printed": "42",
+   "ours": "42",
+   "status": "match",
+   "note": "From St. Charles Place"
+  },
+  {
+   "part": "II",
+   "item": "Bank money per roll, true odds ($)",
+   "printed": "23.62",
+   "ours": "27.89",
+   "status": "differs",
+   "note": "Counting every trip past Go. Counting dice moves and the one card case Part II describes gives 23.60"
+  },
+  {
+   "part": "II",
+   "item": "… fully built, two players ($)",
+   "printed": "13.17",
+   "ours": "17.44",
+   "status": "differs",
+   "note": "On the narrower count, 13.15"
+  },
+  {
+   "part": "II",
+   "item": "Cost of repair cards, per house ($)",
+   "printed": "0.29",
+   "ours": "0.29",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Cost of repair cards, per hotel ($)",
+   "printed": "0.96",
+   "ours": "0.96",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Chance of jail for a third double",
+   "printed": "0.0625",
+   "ours": "0.1667",
+   "status": "differs",
+   "note": "Printed as 1/16. Six doubles in 36 make 1/6, and the printed frequencies only come out with 1/6"
+  },
+  {
+   "part": "II",
+   "item": "Mediterranean + Baltic: rent per roll, no houses ($)",
+   "printed": "0.24",
+   "ours": "0.24",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Mediterranean + Baltic: value at the start ($)",
+   "printed": "435",
+   "ours": "436",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Mediterranean + Baltic: rent per roll, hotels ($)",
+   "printed": "14.20",
+   "ours": "14.20",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Mediterranean + Baltic: value at the end ($)",
+   "printed": "235",
+   "ours": "236",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Oriental + Vermont + Connecticut: rent per roll, no houses ($)",
+   "printed": "0.87",
+   "ours": "0.87",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Oriental + Vermont + Connecticut: value at the start ($)",
+   "printed": "510",
+   "ours": "510",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Oriental + Vermont + Connecticut: rent per roll, hotels ($)",
+   "printed": "36.81",
+   "ours": "36.81",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Oriental + Vermont + Connecticut: value at the end ($)",
+   "printed": "610",
+   "ours": "610",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "St. Charles + States + Virginia: rent per roll, no houses ($)",
+   "printed": "1.53",
+   "ours": "1.53",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "St. Charles + States + Virginia: value at the start ($)",
+   "printed": "529",
+   "ours": "530",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "St. Charles + States + Virginia: rent per roll, hotels ($)",
+   "printed": "57.34",
+   "ours": "57.34",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "St. Charles + States + Virginia: value at the end ($)",
+   "printed": "950",
+   "ours": "951",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "St. James + Tennessee + New York: rent per roll, no houses ($)",
+   "printed": "2.44",
+   "ours": "2.44",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "St. James + Tennessee + New York: value at the start ($)",
+   "printed": "618",
+   "ours": "618",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "St. James + Tennessee + New York: rent per roll, hotels ($)",
+   "printed": "80.35",
+   "ours": "80.35",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "St. James + Tennessee + New York: value at the end ($)",
+   "printed": "1,332",
+   "ours": "1,332",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Kentucky + Indiana + Illinois: rent per roll, no houses ($)",
+   "printed": "3.06",
+   "ours": "3.06",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Kentucky + Indiana + Illinois: value at the start ($)",
+   "printed": "601",
+   "ours": "602",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Kentucky + Indiana + Illinois: rent per roll, hotels ($)",
+   "printed": "87.36",
+   "ours": "87.36",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Kentucky + Indiana + Illinois: value at the end ($)",
+   "printed": "1,448",
+   "ours": "1,448",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Atlantic + Ventnor + Marvin Gardens: rent per roll, no houses ($)",
+   "printed": "3.40",
+   "ours": "3.40",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Atlantic + Ventnor + Marvin Gardens: value at the start ($)",
+   "printed": "632",
+   "ours": "633",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Atlantic + Ventnor + Marvin Gardens: rent per roll, hotels ($)",
+   "printed": "87.45",
+   "ours": "87.45",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Atlantic + Ventnor + Marvin Gardens: value at the end ($)",
+   "printed": "1,450",
+   "ours": "1,450",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Pacific + North Carolina + Pennsylvania: rent per roll, no houses ($)",
+   "printed": "3.92",
+   "ours": "3.92",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Pacific + North Carolina + Pennsylvania: value at the start ($)",
+   "printed": "530",
+   "ours": "531",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Pacific + North Carolina + Pennsylvania: rent per roll, hotels ($)",
+   "printed": "96.78",
+   "ours": "96.78",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Pacific + North Carolina + Pennsylvania: value at the end ($)",
+   "printed": "1,604",
+   "ours": "1,605",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Park Place + Boardwalk: rent per roll, no houses ($)",
+   "printed": "3.93",
+   "ours": "3.93",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Park Place + Boardwalk: value at the start ($)",
+   "printed": "694",
+   "ours": "694",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Park Place + Boardwalk: rent per roll, hotels ($)",
+   "printed": "80.65",
+   "ours": "80.65",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Park Place + Boardwalk: value at the end ($)",
+   "printed": "1,337",
+   "ours": "1,337",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "All four Railroads: rent per roll, no houses ($)",
+   "printed": "23.04",
+   "ours": "23.04",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "All four Railroads: value at the start ($)",
+   "printed": "1,429",
+   "ours": "1,429",
+   "status": "given",
+   "note": "Used to pin down the interest rate, so it must agree"
+  },
+  {
+   "part": "II",
+   "item": "All four Railroads: rent per roll, hotels ($)",
+   "printed": "23.04",
+   "ours": "23.04",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "All four Railroads: value at the end ($)",
+   "printed": "382",
+   "ours": "382",
+   "status": "given",
+   "note": "Used to pin down the interest rate, so it must agree"
+  },
+  {
+   "part": "II",
+   "item": "Both Utilities: rent per roll, no houses ($)",
+   "printed": "3.69",
+   "ours": "3.69",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Both Utilities: value at the start ($)",
+   "printed": "229",
+   "ours": "229",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Both Utilities: rent per roll, hotels ($)",
+   "printed": "3.69",
+   "ours": "3.69",
+   "status": "match",
+   "note": ""
+  },
+  {
+   "part": "II",
+   "item": "Both Utilities: value at the end ($)",
+   "printed": "61",
+   "ours": "61",
+   "status": "match",
+   "note": ""
+  }
+ ],
+ "counts": {
+  "match": 61,
+  "close": 1,
+  "differs": 6,
+  "given": 2
+ },
+ "spread": {
+  "random": {
+   "sd": 27.977496325067055,
+   "below": 0.3343625
+  },
+  "walked": {
+   "sd": 22.65642894513384,
+   "below": 0.247875
+  }
+ },
+ "growth": {
+  "trials": 500,
+  "fixed_solution_fails": 0,
+  "printed_solution_fails": 500,
+  "rule_tested": 500,
+  "rule_right": 500
+ },
+ "phi": {
+  "uniform": 30.3984375,
+  "house_rules": 53.75,
+  "full": 27.89156554323897,
+  "as_printed": 23.60089680086558,
+  "full_end": 17.440226377985518,
+  "as_printed_end": 13.149557635612128
+ },
+ "frequencies": [
+  0.029182624945616995,
+  0.020100287633104237,
+  0.017775076630084576,
+  0.020397644352497628,
+  0.021965935085612037,
+  0.028049600355684653,
+  0.021345742658481444,
+  0.008163625941510527,
+  0.02190343039290327,
+  0.021711771211681406,
+  0.02142228093478588,
+  0.02559552124354268,
+  0.02615482510609845,
+  0.02176000258758355,
+  0.024252704185332808,
+  0.02636572803882986,
+  0.026789186650518666,
+  0.022951308644968447,
+  0.028196840768859536,
+  0.028115622192467216,
+  0.0282479733971898,
+  0.026142143168789975,
+  0.01044953480839157,
+  0.02567279322009851,
+  0.029954920405785086,
+  0.028928474098040505,
+  0.025400841080194643,
+  0.025192013758626768,
+  0.026547522020953156,
+  0.024387224063330177,
+  0.0938551721894671,
+  0.025249150999762795,
+  0.024769213909880204,
+  0.02229189516110553,
+  0.023576359052905185,
+  0.02292474618104529,
+  0.00817445439300666,
+  0.020616191594832543,
+  0.020558414364581654,
+  0.02486120257184896
+ ],
+ "paper_frequencies": [
+  2.92,
+  2.01,
+  1.78,
+  2.04,
+  2.2,
+  2.8,
+  2.13,
+  0.82,
+  2.19,
+  2.17,
+  2.14,
+  2.56,
+  2.62,
+  2.18,
+  2.43,
+  2.64,
+  2.68,
+  2.3,
+  2.82,
+  2.81,
+  2.82,
+  2.61,
+  1.04,
+  2.57,
+  3.0,
+  2.89,
+  2.54,
+  2.52,
+  2.65,
+  2.44,
+  9.39,
+  2.52,
+  2.48,
+  2.23,
+  2.36,
+  2.29,
+  0.82,
+  2.06,
+  2.06,
+  2.49
+ ],
+ "square_names": [
+  "Go",
+  "Mediterranean Avenue",
+  "Community Chest",
+  "Baltic Avenue",
+  "Income Tax",
+  "Reading Railroad",
+  "Oriental Avenue",
+  "Chance",
+  "Vermont Avenue",
+  "Connecticut Avenue",
+  "Visiting Jail",
+  "St. Charles Place",
+  "Electric Company",
+  "States Avenue",
+  "Virginia Avenue",
+  "Pennsylvania Railroad",
+  "St. James Place",
+  "Community Chest",
+  "Tennessee Avenue",
+  "New York Avenue",
+  "Free Parking",
+  "Kentucky Avenue",
+  "Chance",
+  "Indiana Avenue",
+  "Illinois Avenue",
+  "B&O Railroad",
+  "Atlantic Avenue",
+  "Ventnor Avenue",
+  "Water Works",
+  "Marvin Gardens",
+  "In Jail",
+  "Pacific Avenue",
+  "North Carolina Avenue",
+  "Community Chest",
+  "Pennsylvania Avenue",
+  "Short Line Railroad",
+  "Chance",
+  "Park Place",
+  "Luxury Tax",
+  "Boardwalk"
+ ],
+ "rates": {
+  "start": 0.016123163051084674,
+  "end": 0.06031413612565445
+ },
+ "simple_betas": {
+  "brown": 0.0344,
+  "lightblue": 0.05533333333333333,
+  "pink": 0.038933333333333334,
+  "orange": 0.04686666666666667,
+  "red": 0.03431111111111111,
+  "yellow": 0.037377777777777774,
+  "green": 0.03158333333333334,
+  "darkblue": 0.041625
+ },
+ "table": [
+  {
+   "group": "brown",
+   "label": "Mediterranean + Baltic",
+   "beta_i": 0.0333,
+   "rent_start": 0.24358230535239797,
+   "value_start": 435.5719510441387,
+   "rent_end": 14.204011866899991,
+   "value_end": 235.5005439737759,
+   "paper": {
+    "rent_start": 0.24,
+    "value_start": 435,
+    "rent_end": 14.2,
+    "value_end": 235
+   },
+   "paper_max": 1002
+  },
+  {
+   "group": "lightblue",
+   "label": "Oriental + Vermont + Connecticut",
+   "beta_i": 0.0765,
+   "rent_start": 0.8663784160035192,
+   "value_start": 510.00485588147,
+   "rent_end": 36.81410790527043,
+   "value_end": 610.3727959988414,
+   "paper": {
+    "rent_start": 0.87,
+    "value_start": 510,
+    "rent_end": 36.81,
+    "value_end": 610
+   },
+   "paper_max": 1263
+  },
+  {
+   "group": "pink",
+   "label": "St. Charles + States + Virginia",
+   "beta_i": 0.0436,
+   "rent_start": 1.529175377070512,
+   "value_start": 529.5796482217283,
+   "rent_end": 57.344076640144195,
+   "value_end": 950.7568262385018,
+   "paper": {
+    "rent_start": 1.53,
+    "value_start": 529,
+    "rent_end": 57.34,
+    "value_end": 950
+   },
+   "paper_max": 1164
+  },
+  {
+   "group": "orange",
+   "label": "St. James + Tennessee + New York",
+   "beta_i": 0.1189,
+   "rent_start": 2.4393086779015407,
+   "value_start": 618.4984110574901,
+   "rent_end": 80.35234824087651,
+   "value_end": 1332.2307737853657,
+   "paper": {
+    "rent_start": 2.44,
+    "value_start": 618,
+    "rent_end": 80.35,
+    "value_end": 1332
+   },
+   "paper_max": 1592
+  },
+  {
+   "group": "red",
+   "label": "Kentucky + Indiana + Illinois",
+   "beta_i": 0.0289,
+   "rent_start": 3.063534526231389,
+   "value_start": 601.7610538962942,
+   "rent_end": 87.3560956546965,
+   "value_end": 1448.351933163805,
+   "paper": {
+    "rent_start": 3.06,
+    "value_start": 601,
+    "rent_end": 87.36,
+    "value_end": 1448
+   },
+   "paper_max": 1575
+  },
+  {
+   "group": "yellow",
+   "label": "Atlantic + Ventnor + Marvin Gardens",
+   "beta_i": 0.0341,
+   "rent_start": 3.396672367947991,
+   "value_start": 632.5099701669437,
+   "rent_end": 87.44645194064083,
+   "value_end": 1449.8500278352776,
+   "paper": {
+    "rent_start": 3.4,
+    "value_start": 632,
+    "rent_end": 87.45,
+    "value_end": 1450
+   },
+   "paper_max": 1619
+  },
+  {
+   "group": "green",
+   "label": "Pacific + North Carolina + Pennsylvania",
+   "beta_i": 0.0077,
+   "rent_start": 3.9212310822641263,
+   "value_start": 530.7974616037285,
+   "rent_end": 96.78031793386208,
+   "value_end": 1604.604229632609,
+   "paper": {
+    "rent_start": 3.92,
+    "value_start": 530,
+    "rent_end": 96.78,
+    "value_end": 1604
+   },
+   "paper_max": 1662
+  },
+  {
+   "group": "darkblue",
+   "label": "Park Place + Boardwalk",
+   "beta_i": 0.0644,
+   "rent_start": 3.9292536688231743,
+   "value_start": 694.413479587325,
+   "rent_end": 80.64669253594673,
+   "value_end": 1337.1109613164779,
+   "paper": {
+    "rent_start": 3.93,
+    "value_start": 694,
+    "rent_end": 80.65,
+    "value_end": 1337
+   },
+   "paper_max": 2606
+  },
+  {
+   "group": "railroads",
+   "label": "All four Railroads",
+   "beta_i": 0.0,
+   "rent_start": 23.03955074424734,
+   "value_start": 1428.9721360038823,
+   "rent_end": 23.03955074424734,
+   "value_end": 381.9925514020175,
+   "paper": {
+    "rent_start": 23.04,
+    "value_start": 1429,
+    "rent_end": 23.04,
+    "value_end": 382
+   },
+   "paper_max": 1429
+  },
+  {
+   "group": "utilities",
+   "label": "Both Utilities",
+   "beta_i": 0.0,
+   "rent_start": 3.689164298893612,
+   "value_start": 228.81144892009425,
+   "rent_end": 3.689164298893612,
+   "value_end": 61.165831691725685,
+   "paper": {
+    "rent_start": 3.69,
+    "value_start": 229,
+    "rent_end": 3.69,
+    "value_end": 61
+   },
+   "paper_max": 229
+  }
+ ]
+}

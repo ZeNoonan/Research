@@ -1,0 +1,833 @@
+{
+ "rate": 0.016123163051084674,
+ "squares": [
+  {
+   "name": "Go",
+   "london": null,
+   "group": null,
+   "chance": 0.029182624945616995,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Mediterranean Avenue",
+   "london": "Old Kent Road",
+   "group": "brown",
+   "chance": 0.020100287633104237,
+   "price": 60,
+   "rents": [
+    2,
+    10,
+    30,
+    90,
+    160,
+    250
+   ],
+   "house": 50
+  },
+  {
+   "name": "Community Chest",
+   "london": null,
+   "group": null,
+   "chance": 0.017775076630084576,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Baltic Avenue",
+   "london": "Whitechapel Road",
+   "group": "brown",
+   "chance": 0.020397644352497628,
+   "price": 60,
+   "rents": [
+    4,
+    20,
+    60,
+    180,
+    320,
+    450
+   ],
+   "house": 50
+  },
+  {
+   "name": "Income Tax",
+   "london": null,
+   "group": null,
+   "chance": 0.021965935085612037,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Reading Railroad",
+   "london": "King's Cross Station",
+   "group": "railroads",
+   "chance": 0.028049600355684653,
+   "price": 200,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Oriental Avenue",
+   "london": "The Angel, Islington",
+   "group": "lightblue",
+   "chance": 0.021345742658481444,
+   "price": 100,
+   "rents": [
+    6,
+    30,
+    90,
+    270,
+    400,
+    550
+   ],
+   "house": 50
+  },
+  {
+   "name": "Chance",
+   "london": null,
+   "group": null,
+   "chance": 0.008163625941510527,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Vermont Avenue",
+   "london": "Euston Road",
+   "group": "lightblue",
+   "chance": 0.02190343039290327,
+   "price": 100,
+   "rents": [
+    6,
+    30,
+    90,
+    270,
+    400,
+    550
+   ],
+   "house": 50
+  },
+  {
+   "name": "Connecticut Avenue",
+   "london": "Pentonville Road",
+   "group": "lightblue",
+   "chance": 0.021711771211681406,
+   "price": 120,
+   "rents": [
+    8,
+    40,
+    100,
+    300,
+    450,
+    600
+   ],
+   "house": 50
+  },
+  {
+   "name": "Visiting Jail",
+   "london": null,
+   "group": null,
+   "chance": 0.02142228093478588,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "St. Charles Place",
+   "london": "Pall Mall",
+   "group": "pink",
+   "chance": 0.02559552124354268,
+   "price": 140,
+   "rents": [
+    10,
+    50,
+    150,
+    450,
+    625,
+    750
+   ],
+   "house": 100
+  },
+  {
+   "name": "Electric Company",
+   "london": "Electric Company",
+   "group": "utilities",
+   "chance": 0.02615482510609845,
+   "price": 150,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "States Avenue",
+   "london": "Whitehall",
+   "group": "pink",
+   "chance": 0.02176000258758355,
+   "price": 140,
+   "rents": [
+    10,
+    50,
+    150,
+    450,
+    625,
+    750
+   ],
+   "house": 100
+  },
+  {
+   "name": "Virginia Avenue",
+   "london": "Northumberland Avenue",
+   "group": "pink",
+   "chance": 0.024252704185332808,
+   "price": 160,
+   "rents": [
+    12,
+    60,
+    180,
+    500,
+    700,
+    900
+   ],
+   "house": 100
+  },
+  {
+   "name": "Pennsylvania Railroad",
+   "london": "Marylebone Station",
+   "group": "railroads",
+   "chance": 0.02636572803882986,
+   "price": 200,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "St. James Place",
+   "london": "Bow Street",
+   "group": "orange",
+   "chance": 0.026789186650518666,
+   "price": 180,
+   "rents": [
+    14,
+    70,
+    200,
+    550,
+    750,
+    950
+   ],
+   "house": 100
+  },
+  {
+   "name": "Community Chest",
+   "london": null,
+   "group": null,
+   "chance": 0.022951308644968447,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Tennessee Avenue",
+   "london": "Marlborough Street",
+   "group": "orange",
+   "chance": 0.028196840768859536,
+   "price": 180,
+   "rents": [
+    14,
+    70,
+    200,
+    550,
+    750,
+    950
+   ],
+   "house": 100
+  },
+  {
+   "name": "New York Avenue",
+   "london": "Vine Street",
+   "group": "orange",
+   "chance": 0.028115622192467216,
+   "price": 200,
+   "rents": [
+    16,
+    80,
+    220,
+    600,
+    800,
+    1000
+   ],
+   "house": 100
+  },
+  {
+   "name": "Free Parking",
+   "london": null,
+   "group": null,
+   "chance": 0.0282479733971898,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Kentucky Avenue",
+   "london": "Strand",
+   "group": "red",
+   "chance": 0.026142143168789975,
+   "price": 220,
+   "rents": [
+    18,
+    90,
+    250,
+    700,
+    875,
+    1050
+   ],
+   "house": 150
+  },
+  {
+   "name": "Chance",
+   "london": null,
+   "group": null,
+   "chance": 0.01044953480839157,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Indiana Avenue",
+   "london": "Fleet Street",
+   "group": "red",
+   "chance": 0.02567279322009851,
+   "price": 220,
+   "rents": [
+    18,
+    90,
+    250,
+    700,
+    875,
+    1050
+   ],
+   "house": 150
+  },
+  {
+   "name": "Illinois Avenue",
+   "london": "Trafalgar Square",
+   "group": "red",
+   "chance": 0.029954920405785086,
+   "price": 240,
+   "rents": [
+    20,
+    100,
+    300,
+    750,
+    925,
+    1100
+   ],
+   "house": 150
+  },
+  {
+   "name": "B&O Railroad",
+   "london": "Fenchurch St Station",
+   "group": "railroads",
+   "chance": 0.028928474098040505,
+   "price": 200,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Atlantic Avenue",
+   "london": "Leicester Square",
+   "group": "yellow",
+   "chance": 0.025400841080194643,
+   "price": 260,
+   "rents": [
+    22,
+    110,
+    330,
+    800,
+    975,
+    1150
+   ],
+   "house": 150
+  },
+  {
+   "name": "Ventnor Avenue",
+   "london": "Coventry Street",
+   "group": "yellow",
+   "chance": 0.025192013758626768,
+   "price": 260,
+   "rents": [
+    22,
+    110,
+    330,
+    800,
+    975,
+    1150
+   ],
+   "house": 150
+  },
+  {
+   "name": "Water Works",
+   "london": "Water Works",
+   "group": "utilities",
+   "chance": 0.026547522020953156,
+   "price": 150,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Marvin Gardens",
+   "london": "Piccadilly",
+   "group": "yellow",
+   "chance": 0.024387224063330177,
+   "price": 280,
+   "rents": [
+    24,
+    120,
+    360,
+    850,
+    1025,
+    1200
+   ],
+   "house": 150
+  },
+  {
+   "name": "In Jail",
+   "london": null,
+   "group": null,
+   "chance": 0.0938551721894671,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Pacific Avenue",
+   "london": "Regent Street",
+   "group": "green",
+   "chance": 0.025249150999762795,
+   "price": 300,
+   "rents": [
+    26,
+    130,
+    390,
+    900,
+    1100,
+    1275
+   ],
+   "house": 200
+  },
+  {
+   "name": "North Carolina Avenue",
+   "london": "Oxford Street",
+   "group": "green",
+   "chance": 0.024769213909880204,
+   "price": 300,
+   "rents": [
+    26,
+    130,
+    390,
+    900,
+    1100,
+    1275
+   ],
+   "house": 200
+  },
+  {
+   "name": "Community Chest",
+   "london": null,
+   "group": null,
+   "chance": 0.02229189516110553,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Pennsylvania Avenue",
+   "london": "Bond Street",
+   "group": "green",
+   "chance": 0.023576359052905185,
+   "price": 320,
+   "rents": [
+    28,
+    150,
+    450,
+    1000,
+    1200,
+    1400
+   ],
+   "house": 200
+  },
+  {
+   "name": "Short Line Railroad",
+   "london": "Liverpool Street Station",
+   "group": "railroads",
+   "chance": 0.02292474618104529,
+   "price": 200,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Chance",
+   "london": null,
+   "group": null,
+   "chance": 0.00817445439300666,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Park Place",
+   "london": "Park Lane",
+   "group": "darkblue",
+   "chance": 0.020616191594832543,
+   "price": 350,
+   "rents": [
+    35,
+    175,
+    500,
+    1100,
+    1300,
+    1500
+   ],
+   "house": 200
+  },
+  {
+   "name": "Luxury Tax",
+   "london": null,
+   "group": null,
+   "chance": 0.020558414364581654,
+   "price": null,
+   "rents": null,
+   "house": null
+  },
+  {
+   "name": "Boardwalk",
+   "london": "Mayfair",
+   "group": "darkblue",
+   "chance": 0.02486120257184896,
+   "price": 400,
+   "rents": [
+    50,
+    200,
+    600,
+    1400,
+    1700,
+    2000
+   ],
+   "house": 200
+  }
+ ],
+ "groups": {
+  "brown": {
+   "price": 120,
+   "streets": 2,
+   "round_cost": 100,
+   "chance": 0.040497931985601865,
+   "per_roll": [
+    0.24358230535239797,
+    0.608955763380995,
+    1.8268672901429848,
+    5.480601870428955,
+    9.74329221409592,
+    14.204011866899991
+   ],
+   "gain_per_100": [
+    0.365373458028597,
+    1.2179115267619898,
+    3.65373458028597,
+    4.262690343666965,
+    4.460719652804071
+   ],
+   "top_rent": [
+    4,
+    20,
+    60,
+    180,
+    320,
+    450
+   ],
+   "rolls_to_pay_back_three": 57.28449097279904,
+   "rolls_to_pay_back_hotels": 35.81551683604298,
+   "worth_at_start": 435.5719510441387,
+   "worth_without_last": 5.060457253423457,
+   "loose_deeds": 7.553800224578488
+  },
+  "lightblue": {
+   "price": 320,
+   "streets": 3,
+   "round_cost": 150,
+   "chance": 0.06496094426306612,
+   "per_roll": [
+    0.8663784160035191,
+    2.165946040008798,
+    6.063602695792765,
+    18.190808087378294,
+    27.06996626581052,
+    36.81410790527043
+   ],
+   "gain_per_100": [
+    0.8663784160035192,
+    2.5984377705226445,
+    8.084803594390353,
+    5.919438785621485,
+    6.496094426306608
+   ],
+   "top_rent": [
+    8,
+    40,
+    100,
+    300,
+    450,
+    600
+   ],
+   "rolls_to_pay_back_three": 25.974881051555588,
+   "rolls_to_pay_back_hotels": 20.86362645584977,
+   "worth_at_start": 510.00485588147,
+   "worth_without_last": 18.924000897599587,
+   "loose_deeds": 26.86750773587302
+  },
+  "pink": {
+   "price": 440,
+   "streets": 3,
+   "round_cost": 300,
+   "chance": 0.07160822801645904,
+   "per_roll": [
+    1.529175377070512,
+    3.82293844267628,
+    11.468815328028839,
+    33.4363378166732,
+    46.57409532418686,
+    57.344076640144195
+   ],
+   "gain_per_100": [
+    0.7645876885352559,
+    2.548625628450853,
+    7.322507496214787,
+    4.379252502504551,
+    3.5899937719857795
+   ],
+   "top_rent": [
+    12,
+    60,
+    180,
+    500,
+    700,
+    900
+   ],
+   "rolls_to_pay_back_three": 28.206832923598796,
+   "rolls_to_pay_back_hotels": 26.874543644357892,
+   "worth_at_start": 529.5796482217283,
+   "worth_without_last": 33.92558029254826,
+   "loose_deeds": 47.421693008545176
+  },
+  "orange": {
+   "price": 560,
+   "streets": 3,
+   "round_cost": 300,
+   "chance": 0.08310164961184542,
+   "per_roll": [
+    2.4393086779015407,
+    6.098271694753851,
+    17.182642366218428,
+    47.11168839613834,
+    63.73201831850743,
+    80.35234824087651
+   ],
+   "gain_per_100": [
+    1.2196543389507701,
+    3.694790223821525,
+    9.97634867663997,
+    5.5401099741230295,
+    5.540109974123027
+   ],
+   "top_rent": [
+    16,
+    80,
+    220,
+    600,
+    800,
+    1000
+   ],
+   "rolls_to_pay_back_three": 20.14667688796953,
+   "rolls_to_pay_back_hotels": 19.252233110320272,
+   "worth_at_start": 618.4984110574901,
+   "worth_without_last": 52.38461728430445,
+   "loose_deeds": 75.64609593579213
+  },
+  "red": {
+   "price": 680,
+   "streets": 3,
+   "round_cost": 450,
+   "chance": 0.08176985679467358,
+   "per_roll": [
+    3.063534526231389,
+    7.658836315578473,
+    21.94021021895765,
+    58.73664577656075,
+    73.04637071562863,
+    87.3560956546965
+   ],
+   "gain_per_100": [
+    1.021178175410463,
+    3.1736386451953726,
+    8.176985679467357,
+    3.1799388753484172,
+    3.1799388753484172
+   ],
+   "top_rent": [
+    20,
+    100,
+    300,
+    750,
+    925,
+    1100
+   ],
+   "rolls_to_pay_back_three": 24.24868971180434,
+   "rolls_to_pay_back_hotels": 26.692746902907757,
+   "worth_at_start": 601.7610538962942,
+   "worth_without_last": 66.34287464344416,
+   "loose_deeds": 95.00414144931976
+  },
+  "yellow": {
+   "price": 800,
+   "streets": 3,
+   "round_cost": 450,
+   "chance": 0.07498007890215158,
+   "per_roll": [
+    3.396672367947991,
+    8.491680919869976,
+    25.475042759609927,
+    61.20342432488778,
+    74.3249381327643,
+    87.44645194064083
+   ],
+   "gain_per_100": [
+    1.13222412264933,
+    3.7740804088310997,
+    7.939640347839522,
+    2.9158919573058943,
+    2.9158919573058943
+   ],
+   "top_rent": [
+    24,
+    120,
+    360,
+    850,
+    1025,
+    1200
+   ],
+   "rolls_to_pay_back_three": 23.353673304558164,
+   "rolls_to_pay_back_hotels": 26.769850098821777,
+   "worth_at_start": 632.5099701669437,
+   "worth_without_last": 70.96075860916369,
+   "loose_deeds": 105.33517391053991
+  },
+  "green": {
+   "price": 920,
+   "streets": 3,
+   "round_cost": 600,
+   "chance": 0.07359472396254818,
+   "per_roll": [
+    3.9212310822641268,
+    10.038841296189368,
+    30.116523888568103,
+    68.59288747158388,
+    83.31183226409352,
+    96.78031793386208
+   ],
+   "gain_per_100": [
+    1.0196017023208734,
+    3.3462804320631223,
+    6.412727263835963,
+    2.4531574654182746,
+    2.2447476116280924
+   ],
+   "top_rent": [
+    28,
+    150,
+    450,
+    1000,
+    1200,
+    1400
+   ],
+   "rolls_to_pay_back_three": 27.832903941165522,
+   "rolls_to_pay_back_hotels": 32.307015949816815,
+   "worth_at_start": 530.7974616037285,
+   "worth_without_last": 81.65990601866447,
+   "loose_deeds": 121.60241355372042
+  },
+  "darkblue": {
+   "price": 750,
+   "streets": 2,
+   "round_cost": 400,
+   "chance": 0.045477394166681506,
+   "per_roll": [
+    3.9292536688231743,
+    8.580074043465487,
+    25.224817340525647,
+    57.48349435490434,
+    69.06509344542553,
+    80.64669253594673
+   ],
+   "gain_per_100": [
+    1.1627050936605783,
+    4.16118582426504,
+    8.064669253594673,
+    2.8953997726302987,
+    2.8953997726302987
+   ],
+   "top_rent": [
+    50,
+    200,
+    600,
+    1400,
+    1700,
+    2000
+   ],
+   "rolls_to_pay_back_three": 22.407189134358916,
+   "rolls_to_pay_back_hotels": 26.06969197008842,
+   "worth_at_start": 694.413479587325,
+   "worth_without_last": 77.09778314924516,
+   "loose_deeds": 121.85120426971173
+  }
+ },
+ "others": {
+  "railroads": {
+   "price": 800,
+   "chance": 0.1062685486736003,
+   "per_roll": 23.03955074424734,
+   "worth_at_start": 1428.9721360038823,
+   "by_count": [
+    25,
+    50,
+    100,
+    200
+   ]
+  },
+  "utilities": {
+   "price": 300,
+   "chance": 0.0527023471270516,
+   "per_roll": 3.689164298893612,
+   "worth_at_start": 228.81144892009425
+  }
+ },
+ "fastest_payback": [
+  "orange",
+  "darkblue",
+  "yellow",
+  "red",
+  "lightblue",
+  "green",
+  "pink",
+  "brown"
+ ],
+ "economy": {
+  "bank": 27.89156554323897,
+  "cushion": 6.972891385809742,
+  "rent_unbuilt": 13.826947647194778,
+  "rent_three": 376.9646031416965,
+  "rent_hotels": 567.6728177614782
+ },
+ "houses_in_box": 32,
+ "hotels_in_box": 12,
+ "streets": 22
+}

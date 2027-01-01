@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to win at Monopoly</title>
+<meta name="claude:search" content="A playing guide to the board game Monopoly, based on Aaron Brown's 2003 articles on its economics and about a million games played by computer. Tap squares on a board to see how often players land there, try a trade between two colour sets, and see what each extra house earns. Green board colours, with a cheat sheet to print.">
+<meta name="description" content="What wins at Monopoly and why: trading, the third house, jail and the orange set, with the numbers behind each. From Aaron Brown's 2003 articles, checked by computer.">
+<style>
+/*__STYLE__*/
+.hero{background:var(--deep);color:var(--deepink);padding:44px 0 60px}
+.hero .wrap{display:grid;gap:36px}
+@media(min-width:940px){.hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center}}
+.hero h1{margin-bottom:20px}.hero .lead{color:var(--deepsoft)}
+.hero ol{list-style:none;margin:26px 0 0;padding:0;font-size:18px;line-height:1.45}
+.hero li{padding:12px 0;border-top:1px solid #2f6148}.hero li b{font-family:var(--h);font-weight:600;font-size:21px;display:block;color:#fff}
+.hero li a{text-decoration:none}.hero li a:hover b{text-decoration:underline}
+.boardbox{max-width:620px;width:100%;margin:0 auto}
+.board{color-scheme:light;color:var(--ink);--ink:#15211a;--soft:#4b5c51;display:grid;grid-template-columns:1.55fr repeat(9,1fr) 1.55fr;grid-template-rows:1.55fr repeat(9,1fr) 1.55fr;gap:2px;background:#15211a;border:3px solid #15211a;border-radius:4px;aspect-ratio:1}
+.board button{border:0;padding:0;margin:0;cursor:pointer;position:relative;font:600 11px/1.1 var(--h);background:color-mix(in oklab,#0f6b3c var(--h1),#eef7ee);color:var(--t);display:flex;align-items:center;justify-content:center;text-align:center;border-radius:0}
+.board button.b{border-top:clamp(5px,1.1vw,11px) solid var(--c)}.board button.l{border-right:clamp(5px,1.1vw,11px) solid var(--c)}.board button.t{border-bottom:clamp(5px,1.1vw,11px) solid var(--c)}.board button.r{border-left:clamp(5px,1.1vw,11px) solid var(--c)}
+.board button[aria-pressed=true]{outline:4px solid #c4122f;outline-offset:-2px;z-index:2}
+.board button span,.wide{display:none}@media(min-width:560px){.board button span,.wide{display:inline}}
+.board button.corner{font-size:clamp(10px,2.4vw,14px)}.board button.corner span{display:inline}
+.mid{grid-area:2/2/11/11;background:#d3e8d6;display:flex;align-items:center;justify-content:center;padding:4%}
+.deed{width:min(100%,290px);background:#fffefa;border:2px solid #15211a;padding:7px;font-size:clamp(13px,2.3vw,15.5px);line-height:1.35}
+.deed h3{background:var(--c);color:#fff;padding:10px 8px;text-align:center;font-size:clamp(16px,3.4vw,21px)}
+.deed p{margin:0;padding:8px 6px 4px;text-align:center}.deed p b{font-size:1.15em}
+.deed dl{margin:0;padding:4px 8px 6px;display:grid;grid-template-columns:1fr auto;gap:2px 10px}.deed dd{margin:0;text-align:right;font-weight:600}
+.scale{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;font-size:15px;margin-top:12px;color:var(--deepsoft)}
+.scale .grad{display:flex;align-items:center;gap:8px}.scale .grad i{width:90px;height:12px;background:linear-gradient(90deg,#eef7ee,#0f6b3c);border:1px solid #b5d3bf}
+.hero .chips{margin:0}.hero .chips button{border-color:#b5d3bf;color:inherit}.hero .chips button[aria-pressed=true]{background:#eef8ef;color:#0f3d2a}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;margin-top:18px}
+.cols>div{text-align:center;font-size:15px}.cols .h{display:flex;flex-direction:column;justify-content:flex-end;height:210px}
+.cols .h b{font-weight:600;padding-bottom:4px}.cols .h i{display:block;width:min(100%,44px);margin:0 auto;border-radius:4px 4px 0 0;background:var(--c,var(--mute));min-height:2px}
+.cols .pips{min-height:30px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center;align-content:flex-start;padding-top:6px;border-top:1px solid var(--soft)}
+.ic{width:18px;height:18px;fill:#1c8a4d}.ic.hot{fill:#c4122f;width:27px;height:21px}.ic.off{fill:none;stroke:var(--soft);stroke-width:1.5}
+.gain{border-top:1px solid var(--hair);margin-top:14px;padding-top:12px}
+.gain .cols{margin:6px 0 0;align-items:start}.gain .on{font-weight:700;color:var(--ink);background:color-mix(in oklab,var(--key) 20%,transparent);border-radius:4px}
+.stock{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;max-width:360px;margin:8px 0 16px}.stock .ic{width:100%;height:auto;max-width:34px}
+.stages{display:grid;gap:36px 48px;margin-top:30px}@media(min-width:800px){.stages{grid-template-columns:1fr 1fr}}
+.stages h3{font-size:26px;border-top:2px solid currentColor;padding-top:12px;margin-bottom:10px}
+.stages ul,.plain{margin:0;padding-left:20px}.stages li,.plain li{margin-bottom:10px;max-width:62ch}
+.rules{display:grid;gap:0 48px;margin:10px 0 0}@media(min-width:800px){.rules{grid-template-columns:1fr 1fr}}
+.rules div{border-top:1px solid color-mix(in oklab,currentColor 35%,transparent);padding:14px 0 16px}.rules dt{font:600 20px/1.25 var(--h);margin-bottom:4px}.rules dd{margin:0}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:18px}.duel fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;align-content:start}.duel legend{font:600 20px/1.2 var(--h);padding:0 0 8px}
+.score{display:flex;gap:2px;height:52px;margin:22px 0 10px}.score i{display:block;background:var(--c)}
+.verdict{font:600 24px/1.25 var(--h);margin:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="h" viewBox="0 0 20 20"><path d="M10 2 18 9V18H2V9Z"/></symbol><symbol id="ho" viewBox="0 0 30 22"><path d="M15 2 28 9V21H2V9Z"/></symbol></svg>
+<nav aria-label="Sections"><div class="wrap"><a href="#top" aria-current="page">Playing guide</a><a href="theory.html">The maths</a><a href="#money">Why trade</a><a href="#third-house">Houses</a><a href="#jail">Where people land</a><a href="#worth">What sets are worth</a><a href="#try-a-trade">Try a trade</a><a href="#stages">Stage by stage</a><a href="#rules">Rules</a><a href="#cheat-sheet">Cheat sheet</a></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<div>
+<h1>How to win at Monopoly</h1>
+<p class="lead">In 2003 Aaron Brown worked out the economics of Monopoly for a finance magazine. This guide checks that work, adds about {{games_played}} games played by computer, and turns it all into advice for your next game.</p>
+<ol>
+<li><a href="#money"><b>Trade early for a full colour set</b></a>If nobody trades, nobody wins.</li>
+<li><a href="#third-house"><b>Get to three houses, fast</b></a>The third house earns far more than the first two.</li>
+<li><a href="#jail"><b>Go for the orange set</b></a>Players leaving jail keep landing on it. Light blue is the one to have when cash is short.</li>
+<li><a href="#stages"><b>Spend your cash on houses</b></a>Holding back a few hundred dollars loses games.</li>
+<li><a href="#stages"><b>Leave jail early on, stay there later</b></a>Early you need to buy. Later you need to dodge rent.</li>
+</ol>
+</div>
+<div class="boardbox">
+<div class="board" id="board"><div class="mid"><div class="deed" id="deed" aria-live="polite"></div></div></div>
+<div class="scale"><span class="grad">Rarely landed on <i></i> Often</span>
+<div class="chips" role="group" aria-label="Street names"><button type="button" id="names-us" aria-pressed="true">US names</button><button type="button" id="names-uk" aria-pressed="false">London names</button></div></div>
+<p class="note" style="color:var(--deepsoft);margin:8px 0 0">Tap any square to see its card. Darker squares are landed on more often.<span class="wide"> The numbers are the percentage of rolls that end there.</span></p>
+</div>
+</div></header>
+
+<section class="white" id="money"><div class="wrap split">
+<div>
+<h2>Until someone builds, nobody can go broke</h2>
+<p>All the new money in Monopoly comes from the Bank. After taxes and cards, it pays you about {{bank}} every time you roll, mostly the $200 for passing Go. Rent adds nothing: it only moves cash from one player to another.</p>
+<p>Now picture every property sold, but nobody with a full set. An average roll costs {{flat}} in rent. So a player who owns <em>nothing at all</em> still gains about {{spare}} a roll. Everyone gets richer and the game goes nowhere.</p>
+<p>Houses change that. With three on every street, the same roll costs {{three}}. With hotels it costs {{hotels}}. The Bank's {{bank}} can't save anyone now.</p>
+<p class="do"><b>At the table.</b> Before anyone builds, you're in no danger. Buy everything you land on and don't worry about running low on cash.</p>
+</div>
+<div class="fig"><h3>What one average roll brings in, and what it costs</h3><p class="note">Every property sold, and all of it owned by other players</p><div class="bars" id="f-money" style="--lab:170px"></div></div>
+</div></section>
+
+<section><div class="wrap split flip">
+<div>
+<h2>No trades, no winner</h2>
+<p>You rarely land on a whole set by luck. Someone has to trade.</p>
+<p>In the computer games where trading had given all four players one set each, half were over within {{traded_half}} rolls. That's {{traded_goes}} goes each. Where nobody traded, only {{untraded_1000}} were over after 1,000 rolls, and waiting until 5,000 rolls got that to {{untraded_5000}}.</p>
+<p>Trading also picks the winner. We had two of the four players swap their way to a set each while the other two went without. One of the two swappers won {{swap_win}} of the games.</p>
+<p class="do"><b>At the table.</b> Look for a swap that gives you <em>and</em> one other player a full set. It feels generous. It leaves the other two far behind, and it's much better than waiting.</p>
+</div>
+<div class="fig"><h3>Share of games finished</h3><p class="note">Four players. 2,000 games of each kind</p><div id="f-length"></div><details><summary>Show the numbers</summary><div class="scroll"><table id="t-length"></table></div></details></div>
+</div></section>
+
+<section class="deep" id="snowball"><div class="wrap split">
+<div>
+<h2>Houses turn a small lead into a win</h2>
+<p>Ann and Ben both get {{bank}} a roll from the Bank. Ann's rent is ahead by just $5 a roll. Both put all they earn into houses, and each $100 of houses brings in another $4 a roll, which is Brown's average for the board.</p>
+<p>For {{peak}} rolls Ben keeps getting richer, and the game feels close. By roll {{out}} Ben is out. Rent buys houses, houses bring in rent, and the gap feeds itself.</p>
+<p>Switch building off and the same $5 lead never matters. Both players just get richer.</p>
+<p class="do"><b>At the table.</b> Build as soon as you have a set, and go on adding houses every turn. By the time you feel poor, it's usually too late.</p>
+</div>
+<div class="fig"><h3>Cash and houses, roll by roll</h3>
+<div class="chips" role="group" aria-label="Building" style="margin-top:12px"><button type="button" id="build-on" aria-pressed="true">Building allowed</button><button type="button" id="build-off" aria-pressed="false">No building</button></div>
+<label for="lead">Ann's rent is ahead by <b id="lead-out">$5</b> a roll</label><input type="range" id="lead" min="2" max="15" value="5">
+<div id="f-snow"></div><p class="note" id="snow-say" style="margin:12px 0 0" aria-live="polite"></p></div>
+</div></section>
+
+<section class="white" id="third-house"><div class="wrap split">
+<div>
+<h2>The third house is the one that counts</h2>
+<p>Rents don't rise evenly as you build. On the oranges, $100 spent on first houses adds {{gain1}} of rent every time another player rolls. On second houses it adds {{gain2}}. On third houses it adds {{gain3}}.</p>
+<p>After that the gain drops again. Seven of the eight sets follow this pattern. Only the browns, the cheapest set, do slightly better on the way to a hotel.</p>
+<p>Three houses on each orange street cost $900 and earn it back in about {{orange_rolls}} rolls by other players.</p>
+<p class="do"><b>At the table.</b> One or two houses each is the worst place to stop. If you can't yet afford three on every street, mortgage your odd properties to get there.</p>
+</div>
+<div class="fig"><h3 id="stair-title"></h3><p class="note">Pick a set to see its best street</p><div class="chips" id="stair-chips" role="group" aria-label="Colour set"></div><div class="cols" id="f-stair"></div><div class="gain"><span class="note">Extra rent per roll for each $100 spent on that step, across the set</span><div class="cols" id="f-gain"></div></div></div>
+</div></section>
+
+<section id="jail"><div class="wrap split flip">
+<div>
+<h2>Jail sends people to the oranges</h2>
+<p>More rolls end in jail than anywhere else: {{jail_share}} of them, three times as many as on any street. And every player who gets out starts from the same corner.</p>
+<p>The most likely roll is a 7, and 6 and 8 come next. From jail, the oranges are 6, 8 and 9 squares away. So {{orange_first}} of first rolls out of jail land on one of them. Within three rolls, it's {{orange_third}}.</p>
+<p>That traffic, with houses at a middling $100 each, makes orange the best set on the board. The reds sit just after it and come next for traffic.</p>
+<p class="do"><b>At the table.</b> Add houses while an opponent is in jail or 6 to 9 squares short of your set. You can build on your own turn or between other players' turns.</p>
+</div>
+<div class="fig"><h3>First roll out of jail</h3><p class="note">Chance of ending on each square. Coloured bars are streets, grey ones aren't</p><div id="f-jail"></div></div>
+</div></section>
+
+<section class="white" id="worth"><div class="wrap split">
+<div>
+<h2>The price on the card isn't what it's worth</h2>
+<p>Brown's formula values a set by the rent it earns now plus what it could earn once built on. At the start of a four-player game, the cheap sets come out worth more than they cost. The reds, yellows, greens and dark blues come out worth less, because their houses cost so much.</p>
+<p>The four stations (railroads) are the surprise. They cost $800 and come out worth {{rail_worth}} early on, because they earn well from the first day with nothing more to pay. Later, when everyone else has houses, they fade.</p>
+<p><b>A worked trade.</b> You hold two oranges and a spare light blue. Ben holds two light blues and the third orange. A straight swap gives you {{orange_worth}} of value and Ben {{lightblue_worth}}. That {{gap}} gap is what Ben can fairly ask for on top. Pay it if you must: both of you come out far ahead of the other two.</p>
+<p class="do"><b>At the table.</b> In a trade, think about what the finished set is worth to each side. The printed prices of the cards changing hands tell you very little.</p>
+</div>
+<div class="fig"><h3>List price against value</h3><p class="note">Whole sets, no houses, early in a four-player game</p><div class="legend"><span><i class="dot" style="--c:var(--mute)"></i>List price</span><span><i class="dot" style="--c:var(--key)"></i>What it's worth</span></div><div class="bars" id="f-worth" style="--lab:110px"></div></div>
+</div></section>
+
+<section class="deep" id="try-a-trade"><div class="wrap split">
+<div>
+<h2>Cash matters as much as colour</h2>
+<p>A set is only as good as the houses you can put on it. We gave two players a set and some cash each, then played the game out 1,000 times for every combination.</p>
+<p>Light blue against green shows it best. With $1,000 each, light blue wins {{lb_green_1000}} of the time: its houses cost $50, so it's ready first. With $2,500 each, both can build hotels at once and light blue wins only {{lb_green_2500}}.</p>
+<p>Orange beats every other set except light blue at all five cash levels, as long as the cash is equal. At $1,000 each it beats green {{even_orange}} of the time. Cut the orange player to $300 and that falls to {{poor_orange}}.</p>
+<p class="do"><b>At the table.</b> When you trade for a set, keep enough cash to build on it, or ask for cash as part of the deal.</p>
+</div>
+<div class="fig"><h3 style="margin-bottom:16px">Try a trade</h3><div class="duel">
+<fieldset><legend>You</legend><div><label for="set-a">Set</label><select id="set-a"></select></div><div><label for="cash-a">Cash after the trade</label><select id="cash-a"></select></div></fieldset>
+<fieldset><legend>Your opponent</legend><div><label for="set-b">Set</label><select id="set-b"></select></div><div><label for="cash-b">Cash after the trade</label><select id="cash-b"></select></div></fieldset></div>
+<div class="score" id="score" aria-hidden="true"></div><p class="verdict" id="verdict" aria-live="polite"></p><p class="note" style="margin:8px 0 0">Two players, one set each, nothing else owned. A real table has more going on, so read it as a guide.</p></div>
+</div></section>
+
+<section id="stages"><div class="wrap">
+<h2>What to do, stage by stage</h2>
+<p class="lead">In the four-player figures below, an average player would win 25% of the games. One player does something different from the other three, and the figure shows how often that player wins.</p>
+<div class="stages">
+<div><h3>1. Buying</h3><ul>
+<li><b>Buy whatever you land on.</b> Rent is too low to hurt you, and every card is something to trade later.</li>
+<li><b>Use the auction.</b> A property you turn down goes to the highest bidder, and you can bid too. If others are short of cash, you may get it for less.</li>
+<li><b>Pay the $50 to leave jail.</b> Players who paid ended up with {{deeds_leave}} properties on average. Those who sat it out got {{deeds_stay}}.</li>
+<li><b>Take stations over utilities.</b> Stations pay from the start. The two utilities are worth less than they cost.</li></ul></div>
+<div><h3>2. Trading</h3><ul>
+<li><b>Start when most of the board is sold,</b> and before anyone has houses. That's when other players still say yes.</li>
+<li><b>Offer swaps that complete two sets,</b> yours and theirs. Then you're racing one player, not three.</li>
+<li><b>Aim for orange, or light blue if you're low on cash.</b> Turn down brown as your only set: even hotels there don't bring in enough.</li>
+<li><b>Pay with cards, keep the cash.</b> Odd properties earn pennies. Cash buys houses.</li></ul></div>
+<div><h3>3. Building</h3><ul>
+<li><b>Spend nearly all of it.</b> Players who kept $100 or less back won {{reserve_low}} of games. Keeping $300 cut that to {{reserve_300}}, and $600 to {{reserve_600}}. If a big rent comes, you can sell houses back at half price.</li>
+<li><b>Mortgage odd properties to build.</b> <b data-sq="16">St. James Place</b> on its own earns about {{loose_rent}} a roll. Mortgaged, it raises {{loose_mortgage}}, and that much spent on third houses on a full orange set earns {{loose_houses}} a roll.</li>
+<li><b>Don't stop at three for good.</b> Players who never built past three houses won {{stop_three}}. Those who went on to hotels won {{to_hotels}}.</li>
+<li><b>With two sets, don't even them out.</b> Finishing one first won {{finish_first}}, against {{spread_out}} for keeping both level. On light blue and orange, go all the way to hotels. From red up, move to your second set once you have three houses each.</li></ul></div>
+<div><h3>4. The endgame</h3><ul>
+<li><b>Stay in jail.</b> With two sets each, players who stayed in won {{jail_stay}} and those who paid to leave won {{jail_leave}}. You still collect rent while you sit there.</li>
+<li><b>Short of cash? Mortgage odd cards first,</b> then stations and utilities. Sell houses last, and from your weakest set.</li>
+<li><b>Watch the other side's cash.</b> Build just before they reach you, so your money is on the board when they land.</li>
+<li><b>Finish it.</b> When someone goes broke to you, you get all their property. That usually settles the game.</li></ul></div>
+</div></div></section>
+
+<section class="white" id="shortage"><div class="wrap split">
+<div>
+<h2>There are only 32 houses in the box</h2>
+<p>When the houses run out, nobody can build until someone sells or moves up to a hotel. That's in the rules, and you can use it.</p>
+<p>Hold orange and light blue with four houses on all six streets, and you have 24 of the 32. The 8 left aren't enough for three houses on each street of another three-street set.</p>
+<p class="do"><b>At the table.</b> If a rival has just completed a set and houses are scarce, stay at four houses for a while. Buying hotels would hand four houses back for each one. If nobody else can build anyway, take the hotels: they earn more.</p>
+</div>
+<div class="fig"><h3>Four houses on each of six streets</h3><p class="note">24 in use, 8 left in the box</p><div class="stock" id="f-stock" role="img" aria-label="32 houses, 24 in use and 8 left"></div></div>
+</div></section>
+
+<section id="rules"><div class="wrap">
+<h2>Rules that people get wrong</h2>
+<dl class="rules">
+<div><dt>Free Parking pays nothing</dt><dd>It's a rest square. Taxes and fines go to the Bank, not into a pot.</dd></div>
+<div><dt>Go pays $200, once</dt><dd>Landing exactly on it doesn't pay double.</dd></div>
+<div><dt>Unwanted property is auctioned</dt><dd>If you land on it and don't buy, the Bank sells it to the highest bidder straight away. Everyone can bid, including you.</dd></div>
+<div><dt>A full set doubles the rent</dt><dd>That's for streets with no houses on them, and it starts as soon as you hold the last card.</dd></div>
+<div><dt>You must build evenly</dt><dd>No second house on one street until every street in the set has its first. You sell evenly too. Nothing in the set can be mortgaged.</dd></div>
+<div><dt>You can collect rent in jail</dt><dd>You can also buy houses, trade and bid. You have three turns to roll a double, then you pay $50 and move.</dd></div>
+<div><dt>Mortgaged property earns nothing</dt><dd>You get half the printed price. Lifting the mortgage costs that plus 10%.</dd></div>
+<div><dt>Players can't lend each other money</dt><dd>You can trade property and cash, but only the Bank lends, and only through mortgages.</dd></div>
+</dl>
+<div class="split" style="margin-top:44px"><div><h3 style="font-size:26px;margin-bottom:12px">House rules are why games drag on</h3><p>Every extra dollar makes it harder for anyone to go broke. We played the two most popular house rules: $300 for landing on Go, and a Free Parking pot that starts at $500 and takes in every tax and fine.</p><p>With two sets each, the usual game went from {{printed_half}} rolls to {{house_half}}. After 500 rolls, {{printed_500}} of games were still going under the printed rules, and {{house_500}} under the house rules.</p><p class="do"><b>At the table.</b> Want a shorter game? Play the printed rules, hold the auctions, and trade.</p></div>
+<div class="fig"><h3>Games still going after 500 rolls</h3><p class="note">Four players with two sets each</p><div class="bars" id="f-house" style="--lab:130px"></div></div></div>
+</div></section>
+
+<section class="white" id="cheat-sheet"><div class="wrap">
+<h2>Cheat sheet</h2>
+<p>Print this page and only this table comes out.</p>
+<div class="scroll"><table id="t-sheet"><thead><tr><th class="l">Set</th><th>List price</th><th>Worth early</th><th>One house</th><th>Three on every street</th><th>Rolls to earn it back</th><th>Rent, 3 houses</th><th>Rent, hotel</th><th>Chance per roll</th></tr></thead><tbody></tbody></table></div>
+<p class="note" style="margin-top:14px">Rents are for the dearest street in the set. “Rolls to earn it back” counts rolls by other players. “Chance per roll” is the chance that one roll ends somewhere on the set.</p>
+</div></section>
+
+<section><div class="wrap split">
+<div><h2>How far to trust this</h2>
+<p>The rents, the chances of landing on each square and the value of each house are exact sums from the board and the dice. The square chances match the ones Brown published.</p>
+<p>The percentages for winning come from computer players following simple, fixed rules. They don't bluff, bargain or make mistakes the way people do. Differences of a point or two mean little, and the stage-by-stage advice assumes opponents who also build sensibly.</p></div>
+<div><h2>Where it comes from</h2>
+<p>Aaron Brown's two-part “Monopoly 101” appeared in <cite>Wilmott</cite> magazine in January and March 2003. It treats each set like a company: rent is its income, and houses are its chance to grow.</p>
+<p><a href="theory.html">The maths page</a> goes through the argument, lets you try the formula, and lists what matched the articles and what didn't.</p></div>
+</div></section>
+<footer><div class="wrap"><p style="margin:0">A study of Aaron Brown's “Monopoly 101” (<cite>Wilmott</cite>, 2003). Code and data are <a href="https://github.com/ZeNoonan/Research/tree/HEAD/monopoly">on GitHub</a>. Not connected with Hasbro, which owns the Monopoly name.</p></div></footer>
+
+<script>
+{
+const D=/*__DATA__*/null/*__END_DATA__*/;
+const $=i=>document.getElementById(i),usd=x=>'$'+Math.round(x).toLocaleString('en-US'),pc=(x,d=0)=>(100*x).toFixed(d)+'%';
+const LAB={brown:'Brown',lightblue:'Light blue',pink:'Pink',orange:'Orange',red:'Red',yellow:'Yellow',green:'Green',darkblue:'Dark blue',railroads:'Stations',utilities:'Utilities'};
+const col=g=>`var(--${g==='red'?'redset':g||'mute'})`,SETS=Object.keys(D.groups);
+let uk=false;const nm=q=>uk&&D.squares[q][1]||D.squares[q][0];
+const press=(a,b)=>{a.setAttribute('aria-pressed','true');b.setAttribute('aria-pressed','false')};
+const draws=[];const redraw=()=>draws.forEach(f=>f());
+
+// the board
+const place=q=>q<=10?[11,11-q]:q<=20?[21-q,1]:q<=30?[1,q-19]:[q-29,11];
+const side=q=>q%10===0?'corner':'bltr'[Math.floor(q/10)];
+const corner={0:'Go',10:'Jail',20:'Free Parking',30:'Go to Jail'};
+let sel=24;
+const chance=q=>q===30?0:q===10?D.squares[30][3]:D.squares[q][3];
+for(let q=0;q<40;q++){const b=document.createElement('button'),[r,c]=place(q),x=Math.max(0,Math.min(1,(chance(q)-.008)/.0225));
+ b.type='button';b.id='sq-'+q;b.className=side(q);b.style.cssText=`grid-area:${r}/${c};--h1:${Math.round(100*x)}%;--t:${x>.86?'#fff':'#15211a'};--c:${D.squares[q][2]?col(D.squares[q][2]):'transparent'}`;
+ b.innerHTML=`<span>${corner[q]||(100*chance(q)).toFixed(1)}</span>`;b.onclick=()=>{sel=q;deed()};$('board').append(b)}
+function deed(){const [,,g,f,price,rents,house]=D.squares[sel],row=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;let h='',p=`<b>1 roll in ${Math.round(1/f)}</b> ends here`;
+ if(rents)h=row('Price',usd(price))+row('Each house',usd(house))+row('Rent',usd(rents[0]))+row('With the set',usd(2*rents[0]))+row('Three houses',usd(rents[3]))+row('Hotel',usd(rents[5]));
+ else if(g==='railroads')h=row('Price',usd(price))+[1,2,3,4].map(k=>row(`Rent if you own ${k}`,usd(12.5*2**k))).join('');
+ else if(g==='utilities')h=row('Price',usd(price))+row('Rent with one','4 × dice')+row('Rent with both','10 × dice');
+ if(sel===10)p=`<b>1 roll in ${Math.round(1/D.squares[30][3])}</b> ends in jail.<br>Another 1 in ${Math.round(1/f)} ends here just visiting.`;
+ if(sel===30)p='<b>Nobody stays here.</b><br>Land on it and you go straight to jail.';
+ if(sel===20)p+='<br>Nothing happens, under the real rules.';if(sel===0)p+='<br>You collect $200, the same as for passing.';
+ if(!price&&sel%10)p+={2:'<br>Draw a card.',7:'<br>Draw a card.',17:'<br>Draw a card.',22:'<br>Draw a card.',33:'<br>Draw a card.',36:'<br>Draw a card.',4:'<br>Pay $200.',38:'<br>Pay $75.'}[sel];
+ $('deed').style.setProperty('--c',g?col(g):'#15211a');
+ $('deed').innerHTML=`<h3>${corner[sel]||nm(sel)}</h3><p>${p}</p>${h?`<dl>${h}</dl>`:''}`;
+ for(let q=0;q<40;q++){const b=$('sq-'+q);b.setAttribute('aria-pressed',q===sel);b.setAttribute('aria-label',`${corner[q]||nm(q)}${q===30?'':', '+pc(chance(q),1)+' of rolls'}`)}}
+function names(){document.querySelectorAll('[data-sq]').forEach(e=>e.textContent=nm(+e.dataset.sq));deed();stair()}
+$('names-us').onclick=()=>{uk=false;press($('names-us'),$('names-uk'));names()};
+$('names-uk').onclick=()=>{uk=true;press($('names-uk'),$('names-us'));names()};
+
+// bars
+const bar=(l,v,w,c,show)=>`<div class="bar"><span>${l}</span><div class="t"><i style="--w:${w};--c:${c}"></i><b>${show}</b></div></div>`;
+const E=D.economy,mx=E.rent_hotels;
+$('f-money').innerHTML=[['The Bank pays you',E.bank,'var(--key)'],['Rent, nobody has a set',E.rent_unbuilt],['Rent, three houses everywhere',E.rent_three],['Rent, hotels everywhere',E.rent_hotels]].map(([l,v,c])=>bar(l,v,v/mx,c||'var(--redfill)',usd(v))).join('');
+{const all=[...Object.entries(D.groups),...Object.entries(D.others)].sort((a,b)=>b[1].worth/b[1].price-a[1].worth/a[1].price),m=1429;
+$('f-worth').innerHTML=all.map(([g,v])=>`<div class="bar"><span><i class="dot" style="--c:${col(g)}"></i>${LAB[g]}</span><div class="t"><i style="--w:${v.price/m};--c:var(--mute);height:12px"></i><b>${usd(v.price)}</b></div><div class="t"><i style="--w:${v.worth/m};height:12px"></i><b>${usd(v.worth)}</b></div></div>`).join('')}
+{const v=n=>parseFloat(document.querySelector(`[data-f=${n}]`).textContent)/100;
+$('f-house').innerHTML=[['Printed rules','printed_500','var(--key)'],['House rules','house_500','var(--redfill)']].map(([l,n,c])=>bar(l,0,v(n)/.4,c,pc(v(n)))).join('')}
+
+// charts
+const NS=(W,H,s,t)=>`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${t}">${s}</svg>`;
+const wide=e=>Math.max(260,e.clientWidth);
+draws.push(()=>{const e=$('f-length'),W=wide(e),H=290,l=44,r=14,t=28,b=44,L=D.length,X=x=>l+(W-l-r)*x/1000,Y=y=>H-b-(H-b-t)*y;let s='';
+ for(const y of[0,.25,.5,.75,1])s+=`<line class="${y?'g':'ax'}" x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${l-8}" y="${Y(y)+5}" text-anchor="end">${pc(y)}</text>`;
+ for(const x of[0,250,500,750,1000])s+=`<text x="${X(x)}" y="${H-b+20}" text-anchor="${x===1000?'end':'middle'}">${x.toLocaleString('en-US')}</text>`;
+ s+=`<text x="${(l+W-r)/2}" y="${H-4}" text-anchor="middle">Rolls played</text>`;
+ const line=(a,c)=>{const P=[[0,0],...L.rolls.map((x,i)=>[x,a[i]])].filter(p=>p[0]<=1000);s+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${P.map(p=>X(p[0])+','+Y(p[1]))}"/>`+P.slice(1).map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="${c}" stroke="var(--card)" stroke-width="2"><title>${pc(p[1])} finished by roll ${p[0]}</title></circle>`).join('')};
+ line(L.untraded,'var(--redfill)');line(L.traded,'var(--key)');
+ s+=`<text class="s" x="${X(990)}" y="${Y(1)-10}" text-anchor="end">One set each, after trading</text><text class="s" x="${X(990)}" y="${Y(L.untraded[4])-14}" text-anchor="end">Nobody trades</text>`;
+ e.innerHTML=NS(W,H,s,'With trades nearly every game is over by 500 rolls. Without trades about two thirds never finish.')});
+{const L=D.length;$('t-length').innerHTML=`<thead><tr><th class="l">Rolls</th><th>One set each</th><th>Nobody trades</th></tr></thead><tbody>${L.rolls.map((x,i)=>`<tr><td>${x.toLocaleString('en-US')}</td><td>${pc(L.traded[i])}</td><td>${pc(L.untraded[i])}</td></tr>`).join('')}</tbody>`}
+
+let build=true;
+function snow(){const e=$('f-snow'),d=+$('lead').value,B=E.bank,g=.04,W=wide(e),H=300,l=58,r=14,t=26,b=44;
+ const gap=x=>build?d/(2*g)*(Math.exp(2*g*x)-1):d*x,ann=x=>B*x+gap(x),ben=x=>B*x-gap(x);let end=60;
+ if(build){let lo=Math.log(B/d)/(2*g),hi=200;while(hi-lo>1e-6){const m=(lo+hi)/2;ben(m)>0?lo=m:hi=m}end=lo}
+ const xm=60,top=build?Math.max(1000,Math.ceil(ann(end)/500)*500):3000,X=x=>l+(W-l-r)*x/xm,Y=y=>H-b-(H-b-t)*y/top;let s='';
+ const st=top>4000?2000:top>2000?1000:500;for(let y=0;y<=top;y+=st)s+=`<line class="${y?'g':'ax'}" x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${l-8}" y="${Y(y)+5}" text-anchor="end">${usd(y)}</text>`;
+ for(const x of[0,20,40,60])s+=`<text x="${X(x)}" y="${H-b+20}" text-anchor="${x===60?'end':'middle'}">${x}</text>`;s+=`<text x="${(l+W-r)/2}" y="${H-4}" text-anchor="middle">Rolls each</text>`;
+ const path=f=>Array.from({length:81},(_,i)=>X(end*i/80)+','+Y(Math.max(0,f(end*i/80)))).join(' ');
+ for(const[f,c,n]of[[ann,'var(--key)','Ann'],[ben,'var(--redfill)','Ben']]){const y=Math.max(0,f(end));s+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${path(f)}"/><circle cx="${X(end)}" cy="${Y(y)}" r="5" fill="${c}" stroke="var(--card)" stroke-width="2"/><text class="s" x="${X(end)+(end>50?-4:10)}" y="${Y(y)+(end>50?(n==='Ann'?-12:24):(n==='Ann'?5:-10))}" text-anchor="${end>50?'end':'start'}">${n}${build&&n==='Ben'?' is out':''}</text>`}
+ e.innerHTML=NS(W,H,s,"Two lines, Ann's and Ben's wealth over time");$('lead-out').textContent='$'+d;
+ $('snow-say').textContent=build?`Ben is richest at roll ${Math.round(Math.log(B/d)/(2*g))} and out at roll ${Math.round(end)}.`:`After 60 rolls Ann has ${usd(ann(60))} and Ben has ${usd(ben(60))}. Nobody is in trouble.`}
+draws.push(snow);$('lead').oninput=snow;
+$('build-on').onclick=()=>{build=true;press($('build-on'),$('build-off'));snow()};$('build-off').onclick=()=>{build=false;press($('build-off'),$('build-on'));snow()};
+
+let set='orange';
+const dear=g=>{let b=0;D.squares.forEach((s,q)=>{if(s[2]===g)b=q});return b};
+const pips=h=>h===0?'<span class="note">None</span>':h===5?'<svg class="ic hot"><use href="#ho"/></svg>':'<svg class="ic"><use href="#h"/></svg>'.repeat(h);
+function stair(){const g=D.groups[set],top=g.top[5],best=g.gain.indexOf(Math.max(...g.gain))+1;
+ $('stair-title').textContent=`Rent on ${nm(dear(set))}`;
+ $('f-stair').innerHTML=g.top.map((v,h)=>{const x=h?v:2*v;return`<div><div class="h"><b>${usd(x)}</b><i style="height:${Math.round(175*x/top)}px;--c:${h===best?'var(--key)':'var(--mute)'}"></i></div><div class="pips">${pips(h)}</div></div>`}).join('');
+ $('f-gain').innerHTML='<div></div>'+g.gain.map((v,i)=>`<div class="${i+1===best?'on':''}">$${v.toFixed(2)}</div>`).join('');
+ document.querySelectorAll('#stair-chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===set))}
+$('stair-chips').innerHTML=SETS.map(g=>`<button type="button" data-g="${g}"><i class="dot" style="--c:${col(g)}"></i>${LAB[g]}</button>`).join('');
+$('stair-chips').onclick=e=>{const b=e.target.closest('button');if(b){set=b.dataset.g;stair()}};
+
+draws.push(()=>{const e=$('f-jail'),W=wide(e),H=300,l=42,r=6,t=24,b=66,X=i=>l+(W-l-r)*(i+.5)/11,bw=Math.min(24,(W-l-r)/11-4),Y=y=>H-b-(H-b-t)*y/.16;let s='';
+ for(const y of[0,.05,.1,.15])s+=`<line class="${y?'g':'ax'}" x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${l-8}" y="${Y(y)+5}" text-anchor="end">${pc(y)}</text>`;
+ for(let i=0;i<11;i++){const q=12+i,v=D.first_roll[q],g=D.squares[q][2],st=D.groups[g],y=Y(v),h=H-b-y,k=Math.min(4,h);
+ s+=`<path d="M${X(i)-bw/2} ${H-b}V${y+k}q0 -${k} ${k} -${k}h${bw-2*k}q${k} 0 ${k} ${k}V${H-b}z" fill="${st?col(g):'var(--mute)'}"><title>${D.squares[q][0]}: ${pc(v,1)}</title></path><text x="${X(i)}" y="${H-b+20}" text-anchor="middle">${i+2}</text>`}
+ const br=(a,z,g)=>{const y=H-b+32;s+=`<path d="M${X(a)-bw/2} ${y}H${X(z)+bw/2}" stroke="${col(g)}" stroke-width="4"/><text class="s" x="${(X(a)+X(z))/2}" y="${y+22}" text-anchor="middle">${LAB[g]}</text>`};br(1,2,'pink');br(4,7,'orange');br(9,9,'red');
+ s+=`<text x="${l-8}" y="${H-b+20}" text-anchor="end">Roll</text>`;e.innerHTML=NS(W,H,s,'Chance of ending on each square with the first roll out of jail. The orange streets have three of the four tallest bars')});
+
+// the trade tool
+const F=['set-a','cash-a','set-b','cash-b'];
+for(const k of['a','b']){$('set-'+k).innerHTML=SETS.map(g=>`<option value="${g}">${LAB[g]}</option>`).join('');$('cash-'+k).innerHTML=D.duel_cash.map(c=>`<option value="${c}">${usd(c)}</option>`).join('')}
+$('set-a').value='orange';$('set-b').value='green';$('cash-a').value='1000';$('cash-b').value='1000';
+function trade(){const[a,ca,b,cb]=F.map(i=>$(i).value);if(a===b){$('score').innerHTML='';$('verdict').textContent='Pick two different sets.';return}
+ const d=D.duels[[a,b,ca,cb].join('|')],[x,y]=d||[...D.duels[[b,a,cb,ca].join('|')]].reverse();
+ $('score').innerHTML=`<i style="flex:${x||.5};--c:${col(a)}"></i><i style="flex:${y||.5};--c:${col(b)}"></i>`;
+ $('verdict').textContent=x===y?`An even fight: ${x}% each.`:`You win ${x}% of the time, your opponent ${y}%.`}
+F.forEach(i=>$(i).onchange=trade);
+
+$('f-stock').innerHTML=Array.from({length:32},(_,i)=>`<svg class="ic${i<24?'':' off'}" viewBox="0 0 20 20"><use href="#h"/></svg>`).join('');
+$('t-sheet').tBodies[0].innerHTML=[...Object.entries(D.groups),...Object.entries(D.others)].map(([g,v])=>`<tr><td class="name"><i class="dot" style="--c:${col(g)}"></i>${LAB[g]}</td><td>${usd(v.price)}</td><td>${usd(v.worth)}</td>${v.top?`<td>${usd(v.house)}</td><td>${usd(v.cost3)}</td><td>${Math.round(v.payback)}</td><td>${usd(v.top[3])}</td><td>${usd(v.top[5])}</td>`:`<td colspan="5" style="text-align:center">${g==='railroads'?'$200 rent with all four':'10 × the dice with both'}</td>`}<td>${pc(v.chance,1)}</td></tr>`).join('');
+
+names();trade();redraw();
+let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;redraw()}});document.fonts?.ready.then(redraw);
+}
+</script>
+</body>
+</html>
