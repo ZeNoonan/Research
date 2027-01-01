@@ -84,5 +84,5 @@ maze, a toilet with a lid that lifts, a working crane, and a treasure box with a
 
 ## Castle and towers
 
-A big castle, a smaller tower house with a rug that pulls out from under people, and a floating island with a dragon, in
+A big castle with a slide and a gate that slams, a smaller tower house with a rug that pulls out from under people, and a floating island with a dragon, in
 [`secret_tower/`](secret_tower/README.md) ([page](https://zenoonan.github.io/Research/Lego/secret_tower/)).
