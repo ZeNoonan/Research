@@ -1,7 +1,7 @@
 # CLAUDE.md - AI Assistant Guide for Research Repository
 
 **Repository**: Research
-**Last Updated**: 2026-12-31
+**Last Updated**: 2027-01-01
 **Status**: Active — several independent research projects
 
 ## Table of Contents
@@ -231,12 +231,17 @@ Research/
   `planner.html`; no player's projected points may appear there. The user is chasing the
   mini-league's monthly prizes (top 3), not the season: `league.py` picks between moves that pass the
   rule by their top-3 chance, from the `league_*.csv` files the user sends (gitignored; never name a
-  rival anywhere public). The rule, set by the user: a
-  transfer needs 3 of 4 checks; captain and line-up follow the projections. **Never use the repo's
-  own pre-season projected points for this.** Projections are a third party's and the repo is
-  public: they are gitignored, so don't commit them. `planner_backtest.py`
-  replays past months with the rules; re-run it before changing any of them. After any change run `python test_planner.py`,
-  which must end "All checks passed". See `fantasy_premier_league/README.md`, *The weekly planner*.
+  rival anywhere public). It may give up at most half a projected point over three weeks for a better
+  chance, a limit that comes from `brown_review.py`, the planner tested against Aaron Brown's ideas on
+  the league's first half (its write-up, `brown_review.html`, was made once and is not rebuilt). Chips
+  follow `chips.py`: one a week in the last three weeks of a month while within 20 points of 3rd,
+  otherwise save them. Put the move that points alone would have picked in `record.csv`'s `on_points`,
+  so the two ways can be compared. The rule, set by the user: a transfer needs 3 of 4 checks; captain
+  and line-up follow the projections. **Never use the repo's own pre-season projected points for
+  this.** Projections are a third party's and the repo is public: they are gitignored, so don't commit
+  them. `planner_backtest.py` replays past months with the rules; re-run it, `brown_review.py` and
+  `chips.py` before changing any of them. After any change run `python test_planner.py`, which must end
+  "All checks passed". See `fantasy_premier_league/README.md`, *The weekly planner*.
 - _Other project folders: document here when they are next worked on._
 
 ---
@@ -568,6 +573,10 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2027-01-01 - fantasy_premier_league/ the Aaron Brown review
+- Noted the half-point limit on being different, from `brown_review.py`, and the chip rule, from `chips.py`
+- Noted that `record.csv` keeps the move that points alone would have picked
 
 ### 2026-12-31 - fantasy_premier_league/ weekly planner
 - Documented the boards, `planner.py`, its weekly routine and that projections are never committed

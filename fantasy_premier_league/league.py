@@ -8,13 +8,20 @@ you away from the pool, as long as the variance is cheap. He needs a formula
 because a bracket is too big to work out. A month of FPL is not, so this plays
 the rest of the month many times and counts how often you finish in the top 3.
 
-* Every rival keeps his present squad, starts his best eleven and captains as
-  he has lately. A Free Hit squad is ignored for the one behind it.
+* Every rival keeps their present squad, starts their best eleven and captains as
+  they have lately. A Free Hit squad is ignored for the one behind it.
 * A player's score is his projection plus the miss of a past week: his own, drawn
   club by club so team-mates rise and fall together, or his position's. The more
   he has played the more his own counts, but half a season is never all of it.
-* What this leaves out (transfers, chips, hits) goes in as extra noise for every
-  team, sized so the spread of weekly scores matches the league's own.
+* Rivals play the chips they have left, spread over the weeks they have left to play
+  them in; you play none, so the chance is before any chip of your own.
+* What this leaves out (transfers, hits) goes in as extra noise for every team, sized
+  so the spread of weekly scores matches the league's own.
+
+Being different is only worth having when it is nearly free, which is Brown's own
+condition and what ``brown_review.py`` found here. So a move may give up no more than
+``GIVE`` projected points, and a captain ``CAPTAIN_GIVE``, for a better chance. The one
+exception is a captain in the last week of a month you are well behind in.
 
 The chances are for comparing choices, not for betting on. The league files hold
 other managers' names, so git ignores them and nothing here prints one.
@@ -29,16 +36,24 @@ from collections import Counter
 import numpy as np
 import pandas as pd
 
+import chips as C
 import planner as P
 import teams as T
 
 TOP = 3                   # the prize places being chased
+GIVE = 0.5                # projected points over three weeks a move may give up for a better chance
+CAPTAIN_GIVE = 0.25       # the same for a captain, in his one week
+BEHIND = 10               # further than this behind 3rd in a month's last week, with no chip to play, no limit
 SIMS = 20_000
 SEED = 19
 HABIT_WEEKS = 6           # captain choices looked back over
 SPREAD_FROM = 7           # first gameweek of the league's scores used for the spread
 PRIOR_GAMES = 18          # matches at which a player's own record counts for half
 CLOSE = 2                 # standard errors within which two choices are level
+HALVES = (19, 38)         # the gameweeks by which each set of four chips must be played
+# What a rival's chip adds: how far teams scored above the week's average when they played it.
+CHIP_GAIN = {"3xc": 8, "bboost": 10, "freehit": 6, "wildcard": 0}
+STILL_PLAYING = 0.75      # of the chips that are about to expire, the share that get played: a guess
 
 
 def available() -> bool:
@@ -72,6 +87,14 @@ def squads(league: dict, last: int) -> dict[int, list[int]]:
         if (e, g) in picks:
             out[int(e)] = picks[(e, g)]
     return out
+
+
+def chips_left(league: dict, gw: int) -> dict[int, set]:
+    """The chips each team can still play from ``gw`` on, in that half of the season."""
+    start = 1 if gw <= HALVES[0] else HALVES[0] + 1
+    g = league["gameweeks"].dropna(subset=["chip"])
+    used = g[(g["round"] >= start) & (g["round"] < gw)].groupby("entry")["chip"].apply(set)
+    return {int(e): set(CHIP_GAIN) - used.get(e, set()) for e in league["teams"]["entry"]}
 
 
 def month_so_far(league: dict, weeks: list[int], last: int) -> pd.Series:
@@ -182,7 +205,7 @@ class Month:
                 cap = self.rng.choice([self.row[c] for c in chosen], self.sims, p=share)
                 week[r] += x[cap, np.arange(self.sims)]
             spread.append(week.std(axis=0).mean())
-            totals += week
+            totals += week + self._rival_chips(league, entries, w)
         g = league["gameweeks"]
         real = g[g["round"] >= SPREAD_FROM].groupby("round")["net"].std().mean()
         self.spread_real, self.spread_model = float(real), float(np.mean(spread))
@@ -194,6 +217,19 @@ class Month:
         self.field = self.rivals.mean(axis=0)
         ranked = -np.partition(-self.rivals, TOP - 1, axis=0)
         self.third, self.first = ranked[TOP - 1], self.rivals.max(axis=0)
+
+    def _rival_chips(self, league: dict, entries: list[int], week: int) -> np.ndarray:
+        """Points from a chip this week: each rival's left-overs, spread over the weeks left for them."""
+        out = np.zeros((len(entries), self.sims), dtype=np.float32)
+        end = next(h for h in HALVES if week <= h)
+        from_gw = self.last + 1 if week <= HALVES[0] or self.last >= HALVES[0] else HALVES[0] + 1
+        left = chips_left(league, from_gw)
+        for r, e in enumerate(entries):
+            worth = [CHIP_GAIN[c] for c in sorted(left[e])]
+            if worth:
+                chance = min(STILL_PLAYING, len(worth) / (end - from_gw + 1))
+                out[r] = (self.rng.random(self.sims) < chance) * self.rng.choice(worth, self.sims)
+        return out
 
     def mine(self, ids, captain: int | None = None) -> np.ndarray:
         """My month's total per sim. ``captain`` is for the first week only."""
@@ -220,16 +256,29 @@ class Month:
 # -------------------------------------------------------------------- advice
 
 def choose(options: list[dict]) -> dict | None:
-    """The move to make: the best top-3 chance, and among those as good as level
-    with it the one passing most checks, then the one with most expected points.
-    ``None`` when nothing clearly beats keeping the team.
+    """The move to make, among those passing the rule.
+
+    Keep the moves within ``GIVE`` projected points of the best of them; of those take
+    the best top-3 chance; if several are level on that, the one passing most checks,
+    then the one with most points. ``None`` when no move gains points, or when the
+    best of them clearly lowers the chance.
     """
-    real = [o for o in options if o["change"] > CLOSE * o["error"]]
-    if not real:
+    good = [o for o in options if o["gain"] > 0]
+    if not good:
         return None
-    top = max(real, key=lambda o: o["change"])
-    level = [o for o in real if top["change"] - o["change"] <= CLOSE * max(top["error"], o["error"])]
-    return max(level, key=lambda o: (o["checks"] / o["k"], o["edge"]))
+    most = max(o["gain"] for o in good)
+    near = [o for o in good if o["gain"] >= most - GIVE - 1e-9]
+    top = max(near, key=lambda o: o["change"])
+    if top["change"] < -CLOSE * top["error"]:
+        return None
+    level = [o for o in near if top["change"] - o["change"] <= CLOSE * max(top["error"], o["error"])]
+    return max(level, key=lambda o: (o["checks"] / o["k"], o["gain"]))
+
+
+def captain_limit(gap: float, left: int, chip: bool) -> float:
+    """How far below the best projection a captain may be. Late and well behind there is
+    nothing to lose by finishing lower, so the chance alone decides (*Pulling the Goalie*)."""
+    return np.inf if left == 1 and gap > BEHIND and not chip else CAPTAIN_GIVE
 
 
 def advise(ctx: P.Context, league: dict, files, pk: pd.DataFrame, sims: int = SIMS) -> dict:
@@ -241,35 +290,53 @@ def advise(ctx: P.Context, league: dict, files, pk: pd.DataFrame, sims: int = SI
         j = m.judge(P.after_moves(ctx, r.pairs))
         change, error = m.better(j, base)
         n = sum(sum(P.checks(ctx, o, i).values()) for o, i in r.pairs)
-        options.append({"pairs": r.pairs, "k": r.k, "status": r.status, "change": change, "error": error,
+        options.append({"pairs": r.pairs, "k": r.k, "status": r.status, "change": change, "error": error, "gain": r.gain,
                         "checks": n, "edge": j["edge"] - base["edge"], "chance": j["top"], "win": j["win"]})
-    pick = choose([o for o in options if o["status"] == "pass"])
+    passing = [o for o in options if o["status"] == "pass"]
+    pick = choose(passing)
+    on_points = max((o for o in passing if o["gain"] > 0), key=lambda o: o["gain"], default=None)
     ids = P.after_moves(ctx, pick["pairs"]) if pick else list(ctx.squad)
 
-    # The projections' captain, unless someone clearly gives a better chance.
-    now = ctx.players["now"]
+    left = chips_left(league, ctx.next_gw)
+    third = float(m.start.drop(m.me).sort_values(ascending=False).iloc[TOP - 1])
+    gap = int(third - m.start[m.me])
+    play = bool(left[m.me]) and C.play(gap, len(m.weeks), m.all_weeks[-1] == HALVES[1])
+
+    # The projections' captain, unless someone within the limit clearly gives a better chance.
+    now, limit = ctx.players["now"], captain_limit(gap, len(m.weeks), play)
     xi = sorted(P.line_up(ctx, ids)["xi"], key=lambda e: -now[e])
     first = P.line_up(ctx, ids)["captain"]
     held = m.judge(ids, first)
-    captains = [{"element": int(first), "change": 0.0, "error": 0.0}]
+    captains = [{"element": int(first), "change": 0.0, "error": 0.0, "near": True}]
     for e in [e for e in xi if e != first][:4]:
         change, error = m.better(m.judge(ids, e), held)
-        captains.append({"element": int(e), "change": change, "error": error})
-    best = max(captains, key=lambda c: c["change"])
+        captains.append({"element": int(e), "change": change, "error": error, "near": bool(now[first] - now[e] <= limit)})
+    best = max((c for c in captains if c["near"]), key=lambda c: c["change"])
     captain = best["element"] if best["change"] > CLOSE * best["error"] else int(first)
 
     owned = Counter(e for t, s in m.squads.items() if t != m.me for e in s)
-    race = m.start.sort_values(ascending=False)
-    third = float(race.drop(m.me).iloc[TOP - 1])
+    share = {e: n / (len(m.squads) - 1) for e, n in owned.items()}
     picks = league["picks"]
     lately = picks[(picks["round"] == ctx.last_gw) & picks["is_captain"] & ~picks["is_me"]]["element"].value_counts()
     return {"month": m.name, "weeks": m.all_weeks, "left": m.weeks, "teams": len(m.squads),
             "points": int(m.start[m.me]), "place": int((m.start > m.start[m.me]).sum() + 1),
-            "gap_to_third": int(third - m.start[m.me]),
-            "even": TOP / len(m.squads), "base": base, "options": options, "pick": pick,
+            "gap_to_third": gap,
+            "even": TOP / len(m.squads), "base": base, "options": options, "pick": pick, "on_points": on_points,
+            "chips": {"mine": sorted(left[m.me]), "play": play,
+                      "expiring": sum(any(CHIP_GAIN[c] for c in s) for e, s in left.items() if e != m.me) if ctx.next_gw in HALVES else 0},
+            "differs": sum(1 - share.get(e, 0) for e in P.line_up(ctx, ids)["xi"]),
             "captain": captain, "captains": captains, "captained": lately.to_dict(), "owned": owned, "ids": ids,
             "extra": {x: float((held["total"] + x > m.third).mean()) for x in (0, 10, 20, 30, 40)},
             "model": m}
+
+
+def chip_worth(ctx: P.Context, ids) -> dict[str, float]:
+    """Projected points each scoring chip would add this week. For the printed report only:
+    the Triple Captain's figure is one player's projection."""
+    lu, now = P.line_up(ctx, ids), ctx.players["now"]
+    free_hit = P.free_hit(ctx, round(sum(ctx.squad.values()) + ctx.bank, 1))
+    return {"3xc": float(now[lu["captain"]]), "bboost": float(sum(now[e] for e in lu["bench"])),
+            "freehit": float(free_hit["total"] - lu["total"])}
 
 
 def main() -> None:
@@ -293,6 +360,14 @@ def main() -> None:
             print(f"  {100 * o['change']:+.1f} (+/- {100 * o['error']:.1f})  points {o['edge']:+.1f}  {text}"
                   + ("   <- pick" if o is a["pick"] else ""))
     print("captain: " + ", ".join(f"{names[c['element']]} {100 * c['change']:+.1f}" for c in a["captains"]))
+    print("on points alone: " + ("the same move" if a["on_points"] is a["pick"] or not a["on_points"] else
+          " + ".join(f"{names[x]} > {names[y]}" for x, y in a["on_points"]["pairs"])))
+    print(f"your eleven differs from the average rival's by {a['differs']:.1f} players")
+    print("chips: " + (", ".join(C.NAMES[c] for c in a["chips"]["mine"]) or "none left") +
+          (f"; the rule says {'play one' if a['chips']['play'] else 'save them'}" if a["chips"]["mine"] else ""))
+    if a["chips"]["mine"]:
+        print("  projected points this week: " + ", ".join(
+            f"{C.NAMES[c]} {v:+.1f}" for c, v in chip_worth(ctx, a["ids"]).items() if c in a["chips"]["mine"]))
     print("extra points, as from chips: " + ", ".join(f"+{x} {v:.0%}" for x, v in a["extra"].items()))
     print("the same in a three-week month: ", end="")
     m = Month(ctx, load(), files, weeks=a["left"][:3])
