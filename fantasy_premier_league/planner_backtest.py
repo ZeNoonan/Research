@@ -93,10 +93,25 @@ def features(f: pd.DataFrame, attack, defence, home) -> pd.DataFrame:
     return x
 
 
-class StandIn:
-    """Projections from last season's pattern; never sees a later gameweek."""
+def crowd(r: pd.DataFrame, gw: int, who) -> pd.DataFrame:
+    """What all FPL managers had done by ``gw``'s deadline: the share owning each player,
+    and the week's net transfers in as a share of his owners."""
+    x = r[r["round"] == gw].groupby("element")[["selected", "transfers_in", "transfers_out"]].first().astype(float)
+    return pd.DataFrame({
+        "own": (15 * x["selected"] / x["selected"].sum()).clip(upper=1),
+        "flow": ((x["transfers_in"] - x["transfers_out"]) / x["selected"].clip(lower=1000)).clip(-1, 1),
+    }).reindex(who).fillna(0)
 
-    def __init__(self):
+
+class StandIn:
+    """Projections from last season's pattern; never sees a later gameweek.
+
+    ``news`` adds what the crowd did that week, the nearest thing here to the team
+    news the real tool has. ``brown_review.py`` tries everything both ways.
+    """
+
+    def __init__(self, news: bool = False):
+        self.news = news
         files = (P.HERE / "data" / "2025-26").glob("gw*.csv")
         r = tidy(pd.concat([pd.read_csv(f) for f in files]), "position")
         clubs, rows = side_clubs(r), []
@@ -109,6 +124,7 @@ class StandIn:
             opp = [clubs[fx, "a" if s == "h" else "h"] for fx, s in zip(now["fixture"], now["side"])]
             x = features(f, [attack.get(o, 1.0) for o in opp], [defence.get(o, 1.0) for o in opp],
                          now["home"].astype(float).to_numpy())
+            x = self.with_news(x, crowd(r, g, now.index)) if news else x
             rows.append(x.assign(pos=now["pos"].to_numpy(), y=now["total_points"].to_numpy()))
         every = pd.concat(rows)
         self.fit, self.opening = {}, {}
@@ -121,8 +137,13 @@ class StandIn:
             self.fit[pos] = pd.Series(np.linalg.solve(m.T @ m + ridge, m.T @ z["y"].to_numpy()), x.columns) / scale
             self.opening[pos] = np.polyfit(*z.loc[z["m3"] > 0.9, ["price", "y"]].to_numpy().T, 1)
 
+    @staticmethod
+    def with_news(x: pd.DataFrame, c: pd.DataFrame) -> pd.DataFrame:
+        return x.assign(**{k: c[k].to_numpy() for k in c}, **{f"{k}_on": c[k].to_numpy() * x["m3"].to_numpy() for k in c})
+
     def predict(self, r, last, weeks, ticker, price, pos, club) -> pd.DataFrame:
         f = form(r, last, price)
+        news = crowd(r, last + 1, f.index) if self.news and last else None
         attack, defence = club_form(r, last) if last else ({}, {})
         out = pd.DataFrame(0.0, index=f.index, columns=[f"gw{w}" for w in weeks])
         for m in ticker[ticker["gw"].isin(weeks)].itertuples():
@@ -132,6 +153,7 @@ class StandIn:
                 if last:
                     x = features(f.loc[e], attack.get(m.opponent, 1.0), defence.get(m.opponent, 1.0),
                                  float(m.venue == "H"))
+                    x = self.with_news(x, news.loc[e]) if self.news else x
                     out.loc[e, f"gw{m.gw}"] += (x * self.fit[k]).sum(axis=1)
                 else:                                            # GW1: price is all there is
                     out.loc[e, f"gw{m.gw}"] += np.polyval(self.opening[k], price[e] / 10)
@@ -244,7 +266,7 @@ def league_choice(s: Season, c: P.Context, pk: pd.DataFrame, entry: int, so_far:
     for r in pk.head(150).itertuples():
         j = m.judge(P.after_moves(c, r.pairs))
         change, error = m.better(j, base)
-        options.append({"pairs": r.pairs, "k": r.k, "change": change, "error": error, "edge": j["edge"],
+        options.append({"pairs": r.pairs, "k": r.k, "change": change, "error": error, "gain": r.gain,
                         "checks": sum(sum(P.checks(c, o, i).values()) for o, i in r.pairs)})
     best = L.choose(options)
     return best["pairs"] if best else ()
@@ -313,18 +335,22 @@ def _job(job):
     return name, entry, play(SEASON, entry, **RULES[name])
 
 
-def main() -> None:
+def _share(season) -> None:                     # Windows starts each worker empty
     global SEASON
+    SEASON = season
+
+
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--quick", action="store_true", help="leave out the slow rules")
     a = ap.parse_args()
     if not L.available():
         raise SystemExit("The league_*.csv files are not here: run fpl_scraper_league.py first.")
-    SEASON = s = Season()
+    s = Season()
     for gw in range(1, LAST + 1):
         s.plan(gw)
     names = [n for n in RULES if not (a.quick and n in SLOW)]
-    with Pool(4) as pool:                       # forked, so the season is shared
+    with Pool(4, _share, (s,)) as pool:
         logs = {(n, e): log for n, e, log in
                 pool.imap_unordered(_job, [(n, e) for n in names for e in s.real.index], chunksize=2)}
     month = {n: pd.DataFrame({e: {m: sum(x["points"] for x in logs[n, e] if x["gw"] in w)

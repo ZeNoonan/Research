@@ -26,6 +26,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import chips as C
 import league as L
 import planner as P
 import teams as T
@@ -55,7 +56,8 @@ def snapshot(ctx: P.Context, listed: str, race: dict | None = None) -> dict:
     """The advice as plain data. Never a player's projection: see the top.
 
     With ``race`` (``league.advise``) the transfer and captain are the ones that
-    give the best chance of a monthly prize, among those passing the rule.
+    give the best chance of a monthly prize, among those passing the rule that
+    cost next to nothing in projected points.
     """
     p = ctx.players
     fx = T.ticker(ctx.next_gw - 1)
@@ -78,13 +80,17 @@ def snapshot(ctx: P.Context, listed: str, race: dict | None = None) -> dict:
     chance = {o["pairs"]: o for o in race["options"]} if race else {}
 
     def option(r) -> dict:
-        return {**({"change": round(100 * chance[r.pairs]["change"], 1)} if race else {}), "status": r.status, "gain": round(float(r.gain), 1), "bank": float(r.bank),
+        return {**({"change": round(100 * chance[r.pairs]["change"], 1), "too_costly": not r.near} if race else {}),
+                "status": r.status, "gain": round(float(r.gain), 1), "bank": float(r.bank),
                 "moves": [{"out": person(o), "in": person(i), "checks": P.checks(ctx, o, i)}
                           for o, i in r.pairs]}
 
     pk = P.packages(ctx)
     if race:
-        pk = pk.assign(order=[chance[x]["change"] for x in pk["pairs"]]).sort_values("order", ascending=False)
+        most = race["on_points"]["gain"] if race["on_points"] else 0
+        pk = pk.assign(order=[chance[x]["change"] for x in pk["pairs"]],
+                       near=(pk["status"] != "pass") | ((pk["gain"] > 0) & (pk["gain"] >= most - L.GIVE - 1e-9)))
+        pk = pk.sort_values(["near", "order"], ascending=False)
     options, seen = [], set()
     for status, n in SHOWN.items():
         for r in pk[(pk["status"] == status) & ((pk["gain"] > 0) | (race is not None))].itertuples():
@@ -129,11 +135,15 @@ def league_part(ctx: P.Context, race: dict, lu: dict) -> dict:
 
     mine = set(lu["xi"]) | set(lu["bench"])
     missing = [(e, n) for e, n in owned.most_common() if e not in mine][:6]
+    alone = race["on_points"]
     return {
         "month": race["month"], "weeks": race["weeks"], "left": len(race["left"]), "teams": race["teams"],
         "points": race["points"], "place": race["place"], "gap_to_third": race["gap_to_third"],
         "even": pct(race["even"]), "chance": pct(race["base"]["top"]),
         "chance_after": pct(race["extra"][0]), "extra": {str(x): pct(v) for x, v in race["extra"].items() if x},
+        "chips": race["chips"]["mine"], "play_chip": race["chips"]["play"], "expiring": race["chips"]["expiring"],
+        "differs": round(race["differs"], 1),
+        "points_pick": None if alone is race["pick"] or alone is None else [[names[o], names[i]] for o, i in alone["pairs"]],
         "captains": [{"name": names[c["element"]], "change": round(100 * c["change"], 1),
                       "captained": int(race["captained"].get(c["element"], 0))} for c in race["captains"]],
         "yours": sorted(({"name": names[e], "owned": int(owned.get(e, 0))} for e in lu["xi"]),
@@ -230,11 +240,13 @@ def league_html(g: dict) -> str:
     """The monthly race: where you stand, what moves the chance, who the others own."""
     rivals = g["teams"] - 1
     if g["left"] == len(g["weeks"]):
-        now = f'{g["month"]} is gameweeks {g["weeks"][0]} to {g["weeks"][-1]}, and all {g["teams"]} teams start level.'
+        now = f'{g["month"]} is gameweeks {g["weeks"][0]} to {g["weeks"][-1]}, and all {g["teams"]} teams start level'
+        now += (f', though {g["expiring"]} of your rivals still hold a chip that they must play in gameweek '
+                f'{g["weeks"][0]} or lose.' if g.get("expiring") else ".")
     else:
         gap = f'{g["gap_to_third"]} points behind 3rd' if g["gap_to_third"] > 0 else "in the top 3"
         now = (f'{g["month"]}: you have {g["points"]} points and are {g["place"]} of {g["teams"]}, {gap}, '
-               f'with {g["left"]} to play.')
+               f'with {g["left"]} gameweek{"s" if g["left"] > 1 else ""} to play.')
     facts = [("Even share of a top 3", f'{g["even"]}%'), ("If you change nothing", f'about {g["chance"]}%'),
              ("After this plan", f'about {g["chance_after"]}%')]
     extra = "".join(f'<tr><td>+{x} points</td><td class="num">about {v}%</td></tr>' for x, v in g["extra"].items())
@@ -244,16 +256,30 @@ def league_html(g: dict) -> str:
     def who(items):
         return ", ".join(f'{esc(x["name"])} ({x["owned"]})' for x in items)
 
+    if g["chips"]:
+        held = ", ".join(C.NAMES[c] for c in g["chips"])
+        chips = f'You have: {held}. {"<b>The rule says play one this week.</b>" if g["play_chip"] else "The rule says save them this week."}'
+    else:
+        chips = "You have none left" + (f' until the new set of four arrives in gameweek {L.HALVES[0] + 1}.'
+                                        if g["weeks"][0] <= L.HALVES[0] else ".")
+    alone = (" Choosing on projected points alone would give " +
+             ("the same move." if not g["points_pick"] else
+              " + ".join(f"{esc(a)} &rarr; {esc(b)}" for a, b in g["points_pick"]) + "."))
+
     return f"""
 <section id="race"><h2>The race for {g["month"]}'s prizes</h2>
 <p class="note">{now} The aim is the <b>top 3</b>. These chances come from playing the month out 20,000 times against
-the {rivals} other squads as they stand. Use them to compare choices, not as a forecast.</p>
+the {rivals} other squads as they stand, with the chips they have left and none of yours. Use them to compare choices,
+not as a forecast.{alone}</p>
 <div class="facts">{"".join(f"<div><span>{a}</span><b>{b}</b></div>" for a, b in facts)}</div>
+<p class="note"><b>Chips.</b> {chips} The rule: play one a week in the <b>last {C.FINISH} weeks of a month</b> while you are
+<b>within {C.WITHIN} points of 3rd</b>, above or below. Otherwise save them. In May, use what is left.</p>
 <p class="note"><b>Captain.</b> How many of the {rivals} rivals captained him last week, and what giving him the
 armband would do to your top-3 chance, in percentage points.</p>
 <div class="tablewrap"><table><thead><tr><th>Captain</th><th class="num">Rivals</th><th class="num">Chance</th></tr></thead>
 <tbody>{caps}</tbody></table></div>
-<p class="note"><b>Where you differ.</b> Rivals owning each of your eleven, fewest first: {who(g["yours"])}.</p>
+<p class="note"><b>Where you differ.</b> Your eleven has {g["differs"]:.1f} players the average rival lacks. So far this season
+teams at about 6.5 have made the top 3 most often. Rivals owning each of your eleven, fewest first: {who(g["yours"])}.</p>
 <p class="note"><b>What can hurt you.</b> The most-owned players you don't have: {who(g["theirs"])}.</p>
 <details><summary>What a chip month could do</summary>
 <p class="note">Your top-3 chance if you found this many extra points in the month, for instance from chips.
@@ -278,7 +304,7 @@ def advice_html(s: dict, advised: str) -> str:
                    f'boards yet, so its form, new injuries and new bans are missing. This plan will be replaced.</p>'
                    if s.get("provisional") else "")
     if best:
-        why = ("Of the moves passing your rule, level with the best chance of a top 3 and passing the most checks."
+        why = ("The best chance of a top 3, among the moves that pass your rule and cost no more than half a projected point."
                if s.get("league") else "The best single transfer that passes your rule.")
         call = (f'<p class="call">{move_text(best)}</p><p class="note">{why}</p>' + "".join(checks_table(m) for m in best["moves"]) +
                 '<p class="note">The first three rows are places, so lower is better.</p>')
@@ -286,8 +312,10 @@ def advice_html(s: dict, advised: str) -> str:
         call = (f'<p class="call">No transfer yet</p><p class="note">The call waits for the GW{gw - 1} data. '
                 'The options so far are listed below.</p>')
     else:
-        call = '<p class="call">No transfer</p><p class="note">Nothing affordable passes your rule and gains points.</p>'
-    facts = [("Captain, on projections", esc(who[lu["captain"]]["name"])), ("Vice-captain", esc(who[lu["vice"]]["name"])),
+        call = '<p class="call">No transfer</p><p class="note">Nothing affordable passes your rule, gains points and keeps up your chance.</p>'
+    captain = esc(who[lu["captain"]]["name"])
+    by = "projections" if not s.get("league") or captain == esc(s["league"]["captains"][0]["name"]) else "top-3 chance"
+    facts = [(f"Captain, on {by}", captain), ("Vice-captain", esc(who[lu["vice"]]["name"])),
              ("Gain over three weeks", f'{best["gain"]:+.1f} pts' if best else "&ndash;"),
              ("Team's projected total", f'{lu["total"]:.1f} pts'),
              ("Free transfers", s["free_transfers"]), ("Bank before", f'£{s["bank"]:.1f}m')]
@@ -305,7 +333,8 @@ def advice_html(s: dict, advised: str) -> str:
 
     rows = "".join(
         f'<tr data-status="{o["status"]}"><td class="wrapcell">{move_text(o)}'
-        f'{"" if o["status"] == "pass" else "<br><span class=sub2>judgement call</span>"}</td>'
+        f'{"" if o["status"] == "pass" else "<br><span class=sub2>judgement call</span>"}'
+        f'{"<br><span class=sub2>too costly</span>" if o.get("too_costly") else ""}</td>'
         f'<td>{" + ".join(str(sum(m["checks"].values())) + "/" + str(len(m["checks"])) for m in o["moves"])}</td>'
         f'{chance_cell(o)}<td class="num">{o["gain"]:+.1f}</td><td class="num">£{o["bank"]:.1f}m</td>'
         f'</tr>' for o in s["options"])
@@ -334,7 +363,7 @@ projections dated {esc(s["projections_dated"])}.</p>
 <p class="note">Projected total {lu["total"]:.1f} with the captain doubled{unchanged}.</p></section>
 {league_html(s["league"]) if s.get("league") else ""}
 <section><h2>Gameweek {gw}: the other options</h2>
-<p class="note">{"<b>Top 3</b> is the change in your chance, in percentage points, best first. " if s.get("league") else ""}Gain is
+<p class="note">{"<b>Top 3</b> is the change in your chance, in percentage points. A move marked <b>too costly</b> gives up more than half a projected point for it. " if s.get("league") else ""}Gain is
 in points over the next three gameweeks. A <b>judgement call</b> has one move a check short, which
 helps pay for the others.</p>{options}</section>
 <section><h2>Gameweek {gw}: your squad{" before the transfer" if best else ""}</h2>
@@ -356,7 +385,10 @@ def build(out: Path) -> None:
     with open(RECORD, encoding="utf-8", newline="") as f:
         record = sorted(csv.DictReader(f), key=lambda r: -int(r["gw"]))
     latest, older = shots[0], shots[1:]
-    rec = "".join(f'<tr><td><b>GW{r["gw"]}</b></td><td class="wrapcell">{esc(r["advice"])}</td>'
+    def beside(r: dict) -> str:         # what points alone would have picked, to compare by May
+        return f'<br><span class="sub2">Transfer on points alone: {esc(r["on_points"])}</span>' if r["on_points"] else ""
+
+    rec = "".join(f'<tr><td><b>GW{r["gw"]}</b></td><td class="wrapcell">{esc(r["advice"])}{beside(r)}</td>'
                   f'<td class="wrapcell">{esc(r["result"])}</td></tr>' for r in record)
     advised = {int(r["gw"]): r["advice"] for r in record}
     past = "".join(f'<details><summary>Gameweek {s["gameweek"]} in full</summary>{advice_html(s, advised.get(s["gameweek"], ""))}</details>'
@@ -370,7 +402,7 @@ def build(out: Path) -> None:
 <p class="sub">Which transfer to make, who to captain and who to start, and why.</p></header>
 <div class="banner">Latest plan: <b>gameweek {latest["gameweek"]}{" (provisional)" if latest.get("provisional") else ""}</b>.
 <a href="shots.html">Player board &rarr;</a> <a href="defcon.html">Defcon board &rarr;</a>
-<a href="teams.html">Team board &rarr;</a></div>
+<a href="teams.html">Team board &rarr;</a> <a href="brown_review.html">The Aaron Brown review &rarr;</a></div>
 <section id="record"><h2>The advice, week by week</h2>
 <div class="tablewrap"><table><thead><tr><th>Week</th><th>Advice</th><th>Result</th></tr></thead>
 <tbody>{rec}</tbody></table></div></section>
@@ -382,10 +414,12 @@ A goalkeeper needs both the fixtures and the projection. A tie does not count.</
 <li>A new player must be in the top {P.BOARD_TOP} of a board (goalkeepers aside), have played {P.MIN_RECENT_MINUTES}+ of the last 270 minutes
 and not be banned.</li>
 <li>Fixtures cover the next six gameweeks, the nearest counting most (6, 5, 4, 3, 2, 1).</li>
-<li>The league decides between moves that pass: the one with the best chance of a <b>top 3 this month</b>. If several
-are level, the one passing most checks.</li>
-<li>Captain and line-up are for one week, so there the projections lead, unless another captain clearly gives a better
-top-3 chance.</li>
+<li>The league decides between moves that pass: the one with the best chance of a <b>top 3 this month</b>, so long as it
+gives up no more than {L.GIVE} projected points over three weeks. If several are level, the one passing most checks.</li>
+<li>Captain and line-up are for one week, so there the projections lead. Another captain needs a clearly better top-3
+chance and a projection within {L.CAPTAIN_GIVE} of the best. That limit comes off in a month's last week if you are more
+than {L.BEHIND} points behind 3rd with no chip to play, when there is nothing to lose.</li>
+<li><b>Chips</b> wait for the last {C.FINISH} weeks of a month in which you are within {C.WITHIN} points of 3rd.</li>
 <li>Injuries and likely rests are not in here: check the news before the deadline.</li></ul>
 <p class="note">Projected points come from an outside tool, so its player figures are not shown.</p></section>
 <footer>Built {date.today().isoformat()}</footer>

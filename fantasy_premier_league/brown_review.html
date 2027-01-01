@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPL — what would Aaron Brown do?</title>
+<style>
+:root {
+  --bg: #f4f6f8; --card: #ffffff; --ink: #1c2733; --muted: #5f6b76;
+  --accent: #38003c; --accent2: #00ff85; --border: #dce3ea; --star: #b58900;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 16px; }
+header h1 { font-size: 24px; margin: 8px 0 4px; }
+header p.sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; }
+.banner { background: var(--accent); color: #fff; border-radius: 10px;
+  padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+.banner b { color: var(--accent2); }
+section { background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+section h2 { font-size: 18px; margin: 0 0 10px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border);
+  white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: .04em; }
+td.num, th.num { text-align: right; }
+.stars { color: var(--star); letter-spacing: 1px; }
+.letters { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #eef4fb; border-radius: 6px; padding: 1px 6px; font-size: 12px; }
+p.note, li { color: var(--muted); font-size: 14px; }
+code { background: #eef1f4; border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+footer { color: var(--muted); font-size: 12px; margin: 20px 0; text-align: center; }
+.ex { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 14px; }
+.ex h3 { font-size: 16px; margin: 0 0 6px; }
+.ex p { font-size: 14px; margin: 8px 0; }
+.ex table { margin: 8px 0; }
+.yes { color: #1e7d46; font-weight: 700; }
+.no { color: var(--muted); }
+tr.starred td { background: rgba(181, 137, 0, .10); }
+.calc { font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px; }
+details { border: 1px solid var(--border); border-radius: 8px;
+  padding: 0 10px; margin: 8px 0; }
+summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 9px 0;
+  color: var(--accent); }
+details[open] summary { border-bottom: 1px solid var(--border); }
+tr.divider td { background: var(--accent); color: #fff; text-align: center;
+  font-size: 12px; padding: 3px 8px; white-space: normal; }
+.sub2 { color: var(--muted); font-size: 12px; }
+.stale { color: #b3372f; font-size: 12px; font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14181c; --card: #1d232a; --ink: #e6ebf0; --muted: #98a4af;
+    --border: #313a44; --star: #e0b64a; }
+  .letters { background: #26303a; }
+  code { background: #26303a; }
+  .yes { color: #4cc38a; }
+  tr.starred td { background: rgba(224, 182, 74, .12); }
+  summary { color: #c9a0d8; }
+  .stale { color: #ef7a72; }
+}
+
+:root { --s1: #257de0; --s2: #f47230; }
+@media (prefers-color-scheme: dark) { :root { --s1: #338ced; --s2: #e76624; } }
+section p, section li { font-size: 15px; line-height: 1.5; } section li { color: var(--ink); margin: 0 0 8px; } section ul, section ol { padding-left: 20px; margin: 8px 0; }
+p.note, .note li { color: var(--muted); font-size: 14px; }
+.banner a { color: var(--accent2); }
+.rule { border: 2px solid var(--s1); border-radius: 10px; padding: 12px 14px; margin: 12px 0; font-size: 16px; line-height: 1.5; }
+td.wrapcell { white-space: normal; } td { vertical-align: top; }
+.bars { margin: 10px 0 6px; } .row { display: grid; grid-template-columns: minmax(112px, 30%) 1fr; gap: 10px; align-items: center; margin: 0 0 9px; }
+.lab { font-size: 13px; line-height: 1.25; text-align: right; } .lab small { color: var(--muted); font-size: 12px; } .strong .lab { font-weight: 700; }
+.set { display: grid; gap: 2px; border-left: 1px solid var(--border); } .bar { display: flex; align-items: center; gap: 7px; position: relative; min-height: 18px; outline-offset: 2px; }
+.bar i { display: block; height: 16px; border-radius: 0 4px 4px 0; } .bar b { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+i.s1 { background: var(--s1); } i.s2 { background: var(--s2); }
+.bar:hover::after, .bar:focus::after { content: attr(data-tip); position: absolute; left: 8px; bottom: calc(100% + 4px); background: var(--ink); color: var(--card); font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; z-index: 2; }
+.key { display: flex; gap: 16px; font-size: 13px; margin: 8px 0 0; } .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.ideas { display: grid; gap: 10px; margin: 10px 0 0; } .ideas > div { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; } .ideas h3 { font-size: 15px; margin: 0 0 4px; } .ideas p { margin: 4px 0 0; font-size: 14px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 9px; margin-left: 6px; border: 1px solid var(--border); color: var(--muted); } .tag.new { background: var(--s1); border-color: var(--s1); color: #fff; }
+@media (max-width: 600px) { th, td { padding: 6px 5px; } table { font-size: 13px; } th { font-size: 11px; letter-spacing: 0; white-space: normal; } }
+</style></head><body><div class="wrap">
+<header><h1>What would Aaron Brown do?</h1>
+<p class="sub">The weekly planner reviewed with one target: a top-3 month. Written 1 January 2027, on gameweeks 1 to 18.</p></header>
+<div class="banner"><a href="planner.html">&larr; The weekly planner</a></div>
+<section><h2>The short version</h2><ul>
+<li><b>Your 3-of-4 rule stays.</b> No looser, tighter or simpler version was clearly better. It adds points, but by itself
+it won no more months than your rivals&rsquo; own way.</li>
+<li><b>The best top-3 chance still picks the move, now with a price limit:</b> half a projected point over three weeks. Within that it did as well as
+picking on points alone, not better.</li>
+<li><b>Chips are your biggest edge, and timing is most of it.</b> The rule below brings up to twice as many top 3s as spreading them out.</li>
+<li><b>The odds stay long.</b> An even share is one top 3 in twenty months. In my model, chips played by the rule give you a little under an even
+chance (48%) of at least one by May. One a month makes it about 24%, and none about 12%.</li>
+</ul></section>
+<section><h2>Chips: when to play them</h2>
+<div class="rule">In the <b>last three weeks of a month</b>, play one a week while you are <b>within 20 points of 3rd</b>, above or below. Otherwise save them. In May, use what is left.</div>
+<p>A chip costs no points, only the chance to use it later. So spend it where it can change the result: near 3rd place, near the end of a month.</p>
+<p><b>Top-3 months to expect from January to May</b>, by how you play the four new chips:</p>
+<div class="bars"><div class="row"><span class="lab">No chips</span><span class="set"><span class="bar" tabindex="0" data-tip="0.13"><i class="s1" style="width:21.2%"></i><b>0.13</b></span></span></div><div class="row"><span class="lab">One a month, February to May</span><span class="set"><span class="bar" tabindex="0" data-tip="0.28"><i class="s1" style="width:45.6%"></i><b>0.28</b></span></span></div><div class="row"><span class="lab">All in May</span><span class="set"><span class="bar" tabindex="0" data-tip="0.31"><i class="s1" style="width:49.9%"></i><b>0.31</b></span></span></div><div class="row"><span class="lab">All for March</span><span class="set"><span class="bar" tabindex="0" data-tip="0.42"><i class="s1" style="width:68.5%"></i><b>0.42</b></span></span></div><div class="row"><span class="lab">All in February</span><span class="set"><span class="bar" tabindex="0" data-tip="0.44"><i class="s1" style="width:71.4%"></i><b>0.44</b></span></span></div><div class="row strong"><span class="lab">The rule</span><span class="set"><span class="bar" tabindex="0" data-tip="0.54"><i class="s1" style="width:87.7%"></i><b>0.54</b></span></span></div></div>
+<p class="note">A rough model of your league, averaged over three guesses at how rivals use theirs. It assumes your team is 1.5 points a week better than average.</p>
+<p>By month, the rule&rsquo;s chance of a top 3 is about 10% in January, 15% in February, 18% in March, 10% in April and 2% in May, when most of your chips are gone.</p>
+<details><summary>The three guesses</summary><div class="tablewrap"><table><thead><tr><th>Plan</th><th class=num>Spread evenly</th><th class=num>As in GW1&ndash;19</th><th class=num>Saved for doubles</th></tr></thead><tbody><tr><td class="wrapcell">No chips</td><td class="num">0.13</td><td class="num">0.14</td><td class="num">0.12</td></tr><tr><td class="wrapcell">One a month, February to May</td><td class="num">0.27</td><td class="num">0.31</td><td class="num">0.27</td></tr><tr><td class="wrapcell">All in May</td><td class="num">0.34</td><td class="num">0.32</td><td class="num">0.28</td></tr><tr><td class="wrapcell">All for March</td><td class="num">0.38</td><td class="num">0.43</td><td class="num">0.46</td></tr><tr><td class="wrapcell">All in February</td><td class="num">0.41</td><td class="num">0.45</td><td class="num">0.47</td></tr><tr><td class="wrapcell">The rule</td><td class="num">0.52</td><td class="num">0.57</td><td class="num">0.54</td></tr></tbody></table></div></details>
+<p><b>The same idea on real scores.</b> I took the 116 Triple Captains, Bench Boosts and Free Hits your league played from September to December and moved each team&rsquo;s own to other weeks. Top-3 months per team, out of four:</p>
+<div class="tablewrap"><table><thead><tr><th>Chips played</th><th class=num>Top-3 months</th></tr></thead><tbody><tr><td class="wrapcell">No chips</td><td class="num">0.06</td></tr><tr><td class="wrapcell">The same chips in random weeks</td><td class="num">0.14</td></tr><tr><td class="wrapcell">One a month, in its last week</td><td class="num">0.20</td></tr><tr><td class="wrapcell">As the managers played them</td><td class="num">0.22</td></tr><tr><td class="wrapcell"><b>The rule</b></td><td class="num">0.28</td></tr></tbody></table></div>
+<p class="note">The rule beat random weeks by 0.14 &plusmn; 0.05. It beat the managers&rsquo; own timing by
+0.06 &plusmn; 0.07, which could be luck. Limits from 10 to 30 points and from two to four weeks all did about as well, so the exact numbers don&rsquo;t matter much.</p>
+<ul><li>A Wildcard goes first, while there are weeks left to enjoy it.</li>
+<li>If a blank or double gameweek falls in those weeks, play the chip that suits it. None is confirmed yet.</li></ul></section>
+<section><h2>His ideas, one by one</h2><div class="ideas"><div><h3>Play for the prize, not the average<span class="tag">kept</span></h3><p>Always backing the favourite beats most of a pool and seldom wins it. In your league, the squads most like everyone else&rsquo;s made the top 3 in <b>3%</b> of months, and moderately different ones in <b>8%</b>. So the best top-3 chance still picks between your moves, within the limit below.</p></div><div><h3>Be different only where it is cheap<span class="tag new">changed</span></h3><p>Giving up as much as half a projected point for a less-owned player cost no top 3s. Giving up more did: 1.8% with no limit, against 3.6%. The planner now stops at half a point over three weeks.</p></div><div><h3>The second favourite, never the longshot<span class="tag">kept</span></h3><p>The squads least like the rest finished in the bottom 3 in <b>12%</b> of months and gained nothing at the top.</p></div><div><h3>Keep the favourite as champion<span class="tag new">changed</span></h3><p>For you that is the captain. The best projection made the top 3 5.0% of the time, the second best 3.5%. A different captain must now be within a quarter of a point of the best.</p></div><div><h3>A few simple rules, applied mechanically<span class="tag">kept</span></h3><p>Your 3-of-4 rule held its own against every version I tried, looser, tighter or simpler.</p></div><div><h3>Checks should not repeat each other<span class="tag">noted</span></h3><p>Your two board checks agree 82% of the time, so they are close to one check. Merging them did no better, so nothing changes.</p></div><div><h3>Gamble before it is too late<span class="tag new">changed</span></h3><p>His hockey paper, <i>Pulling the Goalie</i>, says a losing team should take the gamble far earlier than feels right, because losing by more costs nothing. Your gamble is a chip, and there was no rule for when to play one. Saving it when you are out of reach is my addition: a goalie can&rsquo;t be kept for another game, but a chip can. With no chip left, the last week&rsquo;s gamble is the captain.</p></div><div><h3>You can&rsquo;t prove it on a few tournaments<span class="tag new">changed</span></h3><p>Five months will not settle this either. From now on the planner notes each week what projected points alone would have picked, so you can compare by May.</p></div></div></section>
+<section><h2>Different, but only just</h2>
+<p>Every four-week month you can make from gameweeks 6 to 18, split into four equal groups by how many of the eleven the average rival did not have:</p>
+<p class="key"><span><i class="s1"></i>Top 3</span><span><i class="s2"></i>Bottom 3</span></p><div class="bars"><div class="row"><span class="lab">Most like the rest<br><small>5.5 players</small></span><span class="set"><span class="bar" tabindex="0" data-tip="Top 3: 3%"><i class="s1" style="width:20.2%"></i><b>3%</b></span><span class="bar" tabindex="0" data-tip="Bottom 3: 1%"><i class="s2" style="width:8.5%"></i><b>1%</b></span></span></div><div class="row"><span class="lab">Second<br><small>6.0 players</small></span><span class="set"><span class="bar" tabindex="0" data-tip="Top 3: 5%"><i class="s1" style="width:33.0%"></i><b>5%</b></span><span class="bar" tabindex="0" data-tip="Bottom 3: 2%"><i class="s2" style="width:12.3%"></i><b>2%</b></span></span></div><div class="row"><span class="lab">Third<br><small>6.5 players</small></span><span class="set"><span class="bar" tabindex="0" data-tip="Top 3: 8%"><i class="s1" style="width:53.6%"></i><b>8%</b></span><span class="bar" tabindex="0" data-tip="Bottom 3: 5%"><i class="s2" style="width:34.1%"></i><b>5%</b></span></span></div><div class="row"><span class="lab">Least like the rest<br><small>7.4 players</small></span><span class="set"><span class="bar" tabindex="0" data-tip="Top 3: 5%"><i class="s1" style="width:30.2%"></i><b>5%</b></span><span class="bar" tabindex="0" data-tip="Bottom 3: 12%"><i class="s2" style="width:80.1%"></i><b>12%</b></span></span></div></div>
+<details><summary>The numbers</summary><div class="tablewrap"><table><thead><tr><th>Group</th><th class=num>Players unlike</th><th class=num>Points a week</th><th class=num>Top 3</th><th class=num>+/&minus;</th><th class=num>Bottom 3</th></tr></thead><tbody><tr><td class="wrapcell">Most like the rest</td><td class="num">5.5</td><td class="num">+1.0</td><td class="num">3.1%</td><td class="num">1.0%</td><td class="num">1.3%</td></tr><tr><td class="wrapcell">Second</td><td class="num">6.0</td><td class="num">+1.1</td><td class="num">5.1%</td><td class="num">1.2%</td><td class="num">1.9%</td></tr><tr><td class="wrapcell">Third</td><td class="num">6.5</td><td class="num">+0.3</td><td class="num">8.3%</td><td class="num">2.5%</td><td class="num">5.3%</td></tr><tr><td class="wrapcell">Least like the rest</td><td class="num">7.4</td><td class="num">-2.4</td><td class="num">4.7%</td><td class="num">2.0%</td><td class="num">12.4%</td></tr></tbody></table></div></details>
+<p>Being different on its own does not win a month. It is worth having when two choices are level on points:</p>
+<div class="tablewrap"><table><thead><tr><th>Points given up</th><th class=num>Points a week</th><th class=num>Top 3</th><th class=num>Bottom 3</th></tr></thead><tbody><tr><td class="wrapcell">Most points (0)</td><td class="num">+0.7</td><td class="num">3.6%</td><td class="num">2.3%</td></tr><tr><td class="wrapcell">Up to 0.5</td><td class="num">+0.2</td><td class="num">3.6%</td><td class="num">3.3%</td></tr><tr><td class="wrapcell">Up to 1</td><td class="num">-0.6</td><td class="num">2.6%</td><td class="num">4.3%</td></tr><tr><td class="wrapcell">Up to 2</td><td class="num">-1.4</td><td class="num">2.7%</td><td class="num">5.9%</td></tr><tr><td class="wrapcell">No limit</td><td class="num">-3.9</td><td class="num">1.8%</td><td class="num">14.9%</td></tr></tbody></table></div>
+<p class="note">Your 3-of-4 rule each time, taking the least-owned newcomer within that many projected points of the best. Points a week are against what each real manager scored.</p></section>
+<section><h2>The transfer rule</h2>
+<div class="tablewrap"><table><thead><tr><th>Transfers made by</th><th class=num>Points a week</th><th class=num>Top 3</th><th class=num>Bottom 3</th></tr></thead><tbody><tr><td class="wrapcell"><b>3 of 4, your rule</b></td><td class="num">+0.7</td><td class="num">3.6%</td><td class="num">2.3%</td></tr><tr><td class="wrapcell">3 of 4, the projections one of them</td><td class="num">+0.7</td><td class="num">3.6%</td><td class="num">2.3%</td></tr><tr><td class="wrapcell">The two board orders as one check, 2 of 3</td><td class="num">+0.2</td><td class="num">3.2%</td><td class="num">2.9%</td></tr><tr><td class="wrapcell">2 of 4</td><td class="num">+0.2</td><td class="num">2.9%</td><td class="num">2.8%</td></tr><tr><td class="wrapcell">4 of 4</td><td class="num">-0.4</td><td class="num">3.0%</td><td class="num">3.4%</td></tr><tr><td class="wrapcell">No checks, projections alone</td><td class="num">+0.1</td><td class="num">2.9%</td><td class="num">2.9%</td></tr><tr><td class="wrapcell">No transfers at all</td><td class="num">-2.7</td><td class="num">1.1%</td><td class="num">9.8%</td></tr></tbody></table></div>
+<p class="note">Starting from your league&rsquo;s real squads and keeping their real chips. The real managers had team news that this test did not.</p>
+<p>Your rule scored 0.7 points a week more than the real managers, but made the top 3 less often: 3.6% of months against 5.1%.
+That gap is within luck, but it is the trap Brown describes: steady, above average and out of the prizes. Forcing more difference did not cure it, so the chips have to win the months.</p>
+<details><summary>What each check is worth</summary><div class="tablewrap"><table><thead><tr><th>Check</th><th class=num>By itself</th><th class=num>Added to the rest</th><th class=num>If it is the one missing</th></tr></thead><tbody><tr><td class="wrapcell">Board, worst weeks dropped</td><td class="num">+1.3</td><td class="num">-0.4 &plusmn; 0.5</td><td class="num">+3.5</td></tr><tr><td class="wrapcell">Board, all weeks</td><td class="num">+2.2</td><td class="num">+1.6 &plusmn; 1.3</td><td class="num">+2.4</td></tr><tr><td class="wrapcell">Fixtures, next six</td><td class="num">+1.5</td><td class="num">+0.9 &plusmn; 1.0</td><td class="num">+1.4</td></tr><tr><td class="wrapcell">Projected points</td><td class="num">+3.9</td><td class="num">+3.4 &plusmn; 0.6</td><td class="num">-1.9</td></tr></tbody></table></div>
+<p class="note">Points the new player won by over three gameweeks when the check said yes rather than no. The projection is the one that matters most: moves passing the other three without it lost points.</p></details></section>
+<section><h2>The captain</h2><div class="tablewrap"><table><thead><tr><th>Captain</th><th class=num>Points a week</th><th class=num>Top 3</th><th class=num>Bottom 3</th></tr></thead><tbody><tr><td class="wrapcell">Best projection</td><td class="num">+0.4</td><td class="num">5.0%</td><td class="num">3.6%</td></tr><tr><td class="wrapcell">Least captained within 0.25</td><td class="num">+0.2</td><td class="num">5.0%</td><td class="num">4.0%</td></tr><tr><td class="wrapcell">within 0.5</td><td class="num">+0.2</td><td class="num">4.9%</td><td class="num">4.0%</td></tr><tr><td class="wrapcell">within 1</td><td class="num">-0.5</td><td class="num">4.3%</td><td class="num">5.0%</td></tr><tr><td class="wrapcell">within 1.5</td><td class="num">-1.4</td><td class="num">3.7%</td><td class="num">6.4%</td></tr><tr><td class="wrapcell">Second-best projection</td><td class="num">-1.3</td><td class="num">3.5%</td><td class="num">6.1%</td></tr></tbody></table></div>
+<p class="note">The league&rsquo;s real teams with only the armband moved.</p>
+<p><b>The last week of a month is different.</b> A team&rsquo;s top-3 chance with one week left, captaining the best projection, or someone few rivals captain who is up to 3 points worse:</p>
+<div class="tablewrap"><table><thead><tr><th>Before the last week</th><th class=num>Best projection</th><th class=num>Few rivals&rsquo; captain</th><th class=num>Difference</th></tr></thead><tbody><tr><td class="wrapcell">Ahead by 10 or more</td><td class="num">80.7%</td><td class="num">75.6%</td><td class="num">-5.1 &plusmn; 4.3</td></tr><tr><td class="wrapcell">Ahead by less than 10</td><td class="num">49.0%</td><td class="num">42.5%</td><td class="num">-6.5 &plusmn; 4.8</td></tr><tr><td class="wrapcell">0 to 10 behind</td><td class="num">20.8%</td><td class="num">18.6%</td><td class="num">-2.1 &plusmn; 3.2</td></tr><tr><td class="wrapcell">10 to 20 behind</td><td class="num">5.4%</td><td class="num">7.0%</td><td class="num">+1.6 &plusmn; 1.6</td></tr><tr><td class="wrapcell">20 to 30 behind</td><td class="num">0.9%</td><td class="num">1.9%</td><td class="num">+1.0 &plusmn; 0.5</td></tr><tr><td class="wrapcell">Over 30 behind</td><td class="num">0.1%</td><td class="num">0.1%</td><td class="num">+0.1 &plusmn; 0.1</td></tr></tbody></table></div>
+<p>Level or ahead, keep the best. More than 10 behind with no chip to play, there is nothing to lose, so the limit comes off. It is a small gain: from 5% to 7%, or from 1% to 2%.</p></section>
+<section><h2>What this can&rsquo;t tell you</h2><ul>
+<li>It is one league and half a season, and most of the gaps in these tables are no bigger than luck. The clearest findings are that transfers beat standing still, that chasing difference at any cost
+loses a lot of points, and that a chip does most when you are near 3rd.</li>
+<li>There were no saved projections before December, so a weaker stand-in was used. Your real tool should do better.</li>
+<li>What a Wildcard is worth, how rivals will use their chips and the double gameweeks are all guesses.</li></ul></section>
+<section><h2>From now on, each week</h2><ol>
+<li>Your 3-of-4 rule says which transfers are allowed.</li><li>Keep those within half a projected point of the best, and take the one with the best top-3 chance.</li>
+<li>Captain the best projection. In a month&rsquo;s last week, more than 10 points behind 3rd with no chip to play, captain someone few rivals will.</li><li>In the last three weeks of a month, check the gap to 3rd and play a chip if you are within 20.</li><li>Check the team news. Otherwise, don&rsquo;t overrule it on a hunch.</li></ol>
+<p class="note">Sources: Aaron Brown, <i>Quants go mad in March</i>; Asness and Brown, <i>Pulling the Goalie</i>. Run <code>brown_review.py</code> and <code>chips.py</code> to repeat the tests.</p></section>
+</div></body></html>
