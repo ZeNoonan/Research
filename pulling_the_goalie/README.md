@@ -13,7 +13,7 @@ down one goal should pull its goalie with **6:10** left, not in the final minute
 | File | What it is |
 |---|---|
 | [`index.html`](index.html) | Self-contained educational webpage. Walks the reader from the three inputs to the full optimal policy in six steps, with the worked 10-second example that produces the "a-ha", an animated replay of the backward induction, and a playground that re-solves the model live as you drag the inputs. No dependencies, no network calls — open it in any browser. |
-| [`pull_goalie.py`](pull_goalie.py) | The model in ~300 lines of standard-library Python: the dynamic program, the replication report, CSV/SVG export, and a Monte Carlo validator that plays synthetic seasons. |
+| [`pull_goalie.py`](pull_goalie.py) | The model in standard-library Python: the dynamic program, the replication report (including what late pulls and the paper's deep-deficit advice are worth), CSV/SVG export, and a Monte Carlo validator that plays synthetic seasons. |
 | [`results/`](results/) | Generated outputs: pull-time thresholds, the Figure 1 series, comparative statics, and the SVG figure above. |
 
 ## The model in one paragraph
@@ -49,21 +49,42 @@ Peak advantage vs never pulling (down 1)        0.18    0.180
   ...occurs with time remaining                 4:20     4:20
 Season value of optimal pulling, pts/game       0.05    0.051
   ...over an 82-game season                     4.18     4.15
+Down 4 at 60:00, never-pull expected pts        0.09    0.086
+Down 4 at 60:00, optimal expected pts           0.14    0.121  †
 All scoring doubled  -> pull (down 1)          ~3:00     3:00
 All scoring halved   -> pull (down 1)         >12:00    12:20
 Pull offense -25%    -> pull (down 1)          ~4:00     4:10
 Pull offense -60%    -> pull (down 1)          ~1:00     1:00
 ```
 
-**† The deep-deficit caveat.** Near the down-3/down-4 boundaries the
-pull-vs-wait value gap is on the order of 10⁻⁴ standings points — the decision
-surface is nearly flat, so the exact threshold is sensitive to implementation
-details. We could not reproduce the paper's 23:40 with either the corrected
-inputs (20:00 on our grid) or the pre-correction draft's inputs (17:40, which
-does reproduce the old draft's 5:40 down-1 figure cited in the paper's
-footnote 14). Nothing decision-relevant depends on it; "down four → pull any
-time" is a fair rounding of a threshold that costs under 0.001 points to
-ignore. One more archaeological note: the paper's sentence that pulling
+**† Down three and down four don't match the paper.** The likely reason is how
+many goals down the model keeps counting. If it stops at five down, conceding
+again from there costs nothing, so pulling when far behind looks better than it
+is. Stopping there, with the unrounded scoring rate (4,947 / 126,425 / 6 =
+0.652%), the code gives:
+
+```
+Result                                         Paper   Floor at -5
+------------------------------------------------------------------
+Pull when down 1                                6:10     6:10
+Pull when down 2                               13:00    13:00
+Pull when down 3                               23:40    23:40
+Pull when down 4                            any time any time
+Down 4 at 60:00, never-pull expected pts        0.09    0.090
+Down 4 at 60:00, optimal expected pts           0.14    0.171
+Season value, 82 games                          4.18     4.18
+```
+
+This is an inference: the paper doesn't say where its count stops, and the 0.14
+still isn't explained. Our own column tracks deficits down to 30 goals.
+
+In our model the difference hardly matters when down three: pulling at 23:40
+instead of 20:00 costs 0.0009 points. It matters more when down four with the
+whole game left: pulling at once and staying out until the gap is three is worth
+0.103 points, against 0.121 for waiting until 26:50 (and 0.086 for never
+pulling).
+
+One more note on the paper: its sentence that pulling
 "nearly quadruples" the opponent's chance while "not even doubling" your own
 matches the pre-correction numbers (2.58%/1.18%); with the corrected inputs
 the ratios are 6.6× and 3.0×.
@@ -83,7 +104,9 @@ Optimal minus never (model says ~0.051)       +0.0513
 ```
 
 Note the middle row: the conventional last-minute pull captures only about a
-third of the available edge.
+third of the available edge. For a team already down one with 6:10 left, pulling
+at 1:00 is worth 39% of the optimal policy's edge, and pulling at 1:30 is worth
+53%.
 
 ## Running it
 
@@ -93,7 +116,10 @@ python3 pull_goalie.py --export results    # regenerate CSVs + figure1.svg
 python3 pull_goalie.py --simulate 200000   # Monte Carlo validation (~40s)
 ```
 
-Open `index.html` directly in a browser (everything is computed client-side).
+The page is live at <https://zenoonan.github.io/Research/pulling_the_goalie/>, or
+open `index.html` directly in a browser. Its charts and playground re-solve the
+model in the browser; the figures in its text, worked examples and tables are
+typed in, so check them against `pull_goalie.py` if the model changes.
 
 ## Data sources
 

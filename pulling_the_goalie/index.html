@@ -307,8 +307,9 @@ footer p { font-size: 0.82rem; color: var(--muted); }
     <p class="hero-meta">
       Replicates <a href="https://ssrn.com/abstract=3132563">Asness &amp; Brown, &ldquo;Pulling the Goalie:
       Hockey and Investment Implications&rdquo; (2018)</a> &middot; Python source in
-      <code>pull_goalie.py</code> alongside this page &middot; every number below is computed
-      live in your browser from the paper's three inputs.
+      <code>pull_goalie.py</code> alongside this page &middot; the charts and the
+      playground re-solve the model in your browser, and the figures quoted in the text come
+      from the same model.
     </p>
   </div>
 </header>
@@ -374,8 +375,8 @@ footer p { font-size: 0.82rem; color: var(--muted); }
       </p>
       <p class="small" style="margin-bottom:0;">
         With goalies in, the same 100 slices are dead even: +0.65 &minus; 0.65 = 0.
-        Pulling is a strictly losing bet in goals &mdash; about a quarter of a goal
-        given away per pulled minute.
+        Pulling is a strictly losing bet in goals &mdash; about one goal given
+        away for every seven minutes with the net empty.
       </p>
     </div>
     <div class="prose">
@@ -532,7 +533,9 @@ footer p { font-size: 0.82rem; color: var(--muted); }
         edges ahead by 0.00007 points; at <strong>6:10</strong> pulling wins by 0.00005 and never
         trails again. The optimal policy falls straight out:
         <strong>down one goal, pull with 6:10 on the clock.</strong> The NHL's traditional
-        1:00&ndash;1:30 pull captures barely half the available edge (+0.09 of +0.18).
+        1:00&ndash;1:30 pull leaves much of that on the table. Valued from the same 6:10 mark,
+        the optimal policy is worth +0.171 points over never pulling. Waiting until 1:00 is
+        worth +0.067 (39% of it), and waiting until 1:30 is worth +0.091 (53%).
       </p>
     </div>
 
@@ -591,20 +594,21 @@ footer p { font-size: 0.82rem; color: var(--muted); }
       <p class="chart-title">When the net should be empty</p>
       <p class="chart-sub">Red = goalie on the bench under the optimal policy (opponent at even strength throughout).</p>
       <svg id="polChart" class="chart-svg" viewBox="0 0 860 260" role="img"
-           aria-label="Timeline chart of the optimal pull policy by deficit. Down one: pull from 6 minutes 10 seconds remaining. Down two: from 13 minutes. Down three: from 20 minutes. Down four: from 26 minutes 50 seconds, effectively any time."></svg>
+           aria-label="Timeline chart of the optimal pull policy by deficit. Down one: pull from 6 minutes 10 seconds remaining. Down two: from 13 minutes. Down three: from 20 minutes. Down four: from 26 minutes 50 seconds."></svg>
       <div class="viz-tip" id="polTip"></div>
       <details class="tableview"><summary>View as table</summary><div id="polTable"></div></details>
     </div>
 
     <div class="prose">
       <p class="small">
-        Deep-deficit thresholds are soft: down three or four, pulling versus waiting differs
-        by under 0.0002 points for many minutes around the boundary &mdash; the surface is nearly
-        flat, which is why the paper can fairly round &ldquo;down four&rdquo; to <em>pull any
-        time</em> (it reports 23:40 for down three, our grid says 20:00; the value at stake
-        across that gap is a ten-thousandth of a point). A team down four in the first period
-        raises its expected points from 0.086 to 0.121 &mdash; a 40% improvement &mdash; by
-        emptying its net for the rest of the game.
+        The bottom two rows don't match the paper, which says 23:40 for down three and
+        <em>any time</em> for down four or more. Down three, it hardly matters: pulling at
+        23:40 instead of 20:00 costs 0.0009 points. Down four, it matters more. A team four
+        behind with the whole game to play expects 0.086 points if it never pulls. Emptying
+        the net at once, and keeping it empty until the gap is three, lifts that to 0.103.
+        Waiting until 26:50 lifts it to 0.121. The paper has the best case at 0.14, from
+        pulling at once. The <a href="#notes">replication notes</a> give a likely reason for
+        the difference.
       </p>
     </div>
 
@@ -697,7 +701,7 @@ footer p { font-size: 0.82rem; color: var(--muted); }
         twelve minutes left &mdash; when goals are scarce, doing nothing is a slow guaranteed
         death, so you must buy your volatility early. And the skeptic's sliders show the
         conclusion is robust: even cutting the empty-net offense by a quarter, the optimal
-        pull stays around four minutes &mdash; you must cut it 60% before hockey's
+        pull is still at 4:10 &mdash; you must cut it 60% before hockey's
         one-minute convention becomes right.
       </p>
     </div>
@@ -766,7 +770,9 @@ footer p { font-size: 0.82rem; color: var(--muted); }
         <tr><td>Pull time, down 1</td><td>6:10</td><td class="match">6:10</td></tr>
         <tr><td>Pull time, down 2</td><td>13:00</td><td class="match">13:00</td></tr>
         <tr><td>Pull time, down 3</td><td>23:40</td><td>20:00 &dagger;</td></tr>
-        <tr><td>Pull time, down 4+</td><td>any time</td><td>26:50 &dagger;</td></tr>
+        <tr><td>Pull time, down 4</td><td>any time</td><td>26:50 &dagger;</td></tr>
+        <tr><td>Points, down 4 at 60:00, never pull</td><td>0.09</td><td class="match">0.086</td></tr>
+        <tr><td>Points, down 4 at 60:00, optimal</td><td>0.14</td><td>0.121 &dagger;</td></tr>
         <tr><td>Peak edge when down 1 (time)</td><td>0.18 (4:20)</td><td class="match">0.180 (4:20)</td></tr>
         <tr><td>Season value of optimal pulling</td><td>0.05 / game</td><td class="match">0.051 / game</td></tr>
         <tr><td>&hellip; per 82 games</td><td>4.18</td><td class="match">4.15</td></tr>
@@ -775,13 +781,19 @@ footer p { font-size: 0.82rem; color: var(--muted); }
         <tr><td>Pull offense &minus;25% &rarr; pull (down 1)</td><td>~4:00</td><td class="match">4:10</td></tr>
         <tr><td>Pull offense &minus;60% &rarr; pull (down 1)</td><td>~1:00</td><td class="match">1:00</td></tr>
       </table>
+      <p class="footnote">
+        &dagger; The likely reason for these gaps is how many goals down the model keeps
+        counting. If it stops at five down, conceding again from there costs nothing, which
+        makes pulling when far behind look better than it is. Stopping there, and using the
+        unrounded scoring rate (4,947 &divide; 126,425 &divide; 6 = 0.652%), our code gives the
+        paper's 23:40 for down three, &ldquo;any time&rdquo; for down four, 0.090 points for never
+        pulling from four down, and 4.18 points per 82 games. Down one and down two stay at
+        6:10 and 13:00. This is an inference: the paper doesn't say where its count stops, and
+        the same set-up gives 0.17, not 0.14, for optimal play from four down. The figures in
+        our column count far past five.
+      </p>
       <p class="footnote" style="margin-bottom: 0;">
-        &dagger; Near the deep-deficit boundaries, pull-vs-wait differs by roughly 10&#8315;&#8308;
-        points &mdash; below any meaningful precision of the model &mdash; so exact thresholds
-        there are implementation-sensitive. We could not reproduce 23:40 under either the
-        paper's corrected probabilities (which give 20:00 on our grid) or the pre-correction
-        draft's (17:40). Every decision-relevant conclusion is unaffected. Relatedly, the
-        paper's line that pulling &ldquo;nearly quadruples&rdquo; the opponent's chance while
+        Separately, the paper's line that pulling &ldquo;nearly quadruples&rdquo; the opponent's chance while
         &ldquo;not even doubling&rdquo; your own matches the earlier draft's numbers
         (2.58%/1.18%); with the corrected inputs it's 6.6&times; and 3.0&times;.
       </p>
@@ -1173,7 +1185,7 @@ const PRESETS = {
   soccer:    { pe: 0.33, pf: 0.99, pa: 2.15,
     note: "Everything halved — a goal-starved league. Doing nothing is now a slow guaranteed loss, so buy volatility early: pull before the twelve-minute mark." },
   skeptic25: { pe: 0.65, pf: 1.48, pa: 4.30,
-    note: "Think 1.97% overstates a pulled team's offense? Cut it by a quarter and the answer barely budges: still pull around 4:00 — far earlier than convention." },
+    note: "Think 1.97% overstates a pulled team's offense? Cut it by a quarter and the answer moves two minutes, to 4:10 — still far earlier than convention." },
   skeptic60: { pe: 0.65, pf: 0.79, pa: 4.30,
     note: "Only when you slash the empty-net offense by 60% does the traditional one-minute pull become roughly optimal. That is how much pessimism the convention implies." },
 };
