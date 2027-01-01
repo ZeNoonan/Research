@@ -67,6 +67,20 @@ nav button { min-height: 50px; border-radius: 10px; font: 600 17px system-ui, sa
 button:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
 section { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 18px; }
 li { margin: 6px 0; }
+#funnel { display: block; width: 100%; height: auto; }
+#funnel text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: var(--ink); font-size: 14px; }
+#funnel .left { font-weight: 600; }
+#funnel .right { fill: var(--muted); }
+#funnel line { stroke: var(--muted); stroke-width: .8; stroke-linecap: round; }
+#funnel line.on { stroke: var(--hot); stroke-width: 4; }
+#funnel rect { fill: none; stroke: var(--line); }
+#funnel rect.can { fill: #cecbf6; stroke: #7f77dd; }
+#funnel rect.on { fill: #4a40a8; stroke: #4a40a8; }
+#funnel text.can { fill: #26215c; font-size: 11px; font-weight: 600; }
+#funnel text.on { fill: #ffffff; }
+.slider { display: flex; align-items: center; gap: 12px; }
+.slider input { flex: 1; min-width: 0; height: 44px; accent-color: var(--hot); }
+#path { text-align: center; font-weight: 600; margin: 0 0 12px; }
 </style>
 </head>
 <body>
@@ -102,7 +116,19 @@ li { margin: 6px 0; }
 </section>
 <section>
 <h2>Why it works</h2>
-<p>Putting the secret pile in the middle always leaves 7 cards on each side of it. Every deal moves the secret card closer to the centre. After three deals it has to be number 11, with 10 cards before it and 10 after it.</p>
+<p>Putting the secret pile in the middle always leaves 7 cards on each side of it. So each answer leaves fewer places where the secret card can be: <b>21, then 7, then 3, then 1</b>.</p>
+<ol>
+  <li><b>First answer:</b> it’s one of the 7 cards in that pile. Stack the piles, and those cards are numbers 8 to 14 in the deck.</li>
+  <li><b>Second answer:</b> dealing spreads those 7 cards over rows 3, 4 and 5. Stack again, and the secret card must be number 10, 11 or 12.</li>
+  <li><b>Third answer:</b> numbers 10, 11 and 12 fill row 4, one in each pile. So it’s the 4th card in whichever pile you’re told. Put 7 cards on top of that pile, and 7 + 4 = 11!</li>
+</ol>
+<p>Each row of boxes below is the whole deck. Purple boxes show where the secret card can still be. Move the slider to start from any card.</p>
+<div class="slider">
+  <label for="start">Start at number</label>
+  <input type="range" id="start" min="1" max="21" step="1" value="7">
+</div>
+<p id="path" aria-live="polite"></p>
+<svg id="funnel" viewBox="0 0 380 362" role="img" aria-label="Lines run from all 21 places to places 8 to 14, then to 10, 11 and 12, then to 11."></svg>
 </section>
 </main>
 <script>
@@ -239,6 +265,37 @@ $('next').addEventListener('click', () => { step = step === LAST ? 0 : step + 1;
 $('replay').addEventListener('click', draw);
 $('back').addEventListener('click', () => { step -= 1; draw(); });
 draw();
+
+// The "Why it works" picture. Row r shows the places the secret card can be in after r pick-ups.
+const POSSIBLE = [[1, 21], [8, 14], [10, 12], [11, 11]];
+const nextPlace = p => 7 + Math.ceil(p / 3); // 7 cards go on top, then its row in the pile
+
+function drawFunnel() {
+  const path = [Number($('start').value)];
+  while (path.length < 4) path.push(nextPlace(path[path.length - 1]));
+  const x = p => 20 + (p - 1) * 17;
+  const y = r => 24 + r * 104;
+  const line = (p, r, cls) =>
+    `<line class="${cls}" x1="${x(p)}" y1="${y(r) + 23}" x2="${x(nextPlace(p))}" y2="${y(r + 1) - 1}"/>`;
+  let lines = '', boxes = '';
+  POSSIBLE.forEach(([from, to], r) => {
+    const count = to - from + 1;
+    boxes += `<text class="left" x="12" y="${y(r) - 8}">${r ? `Pick-up ${r}` : 'Start'}</text>
+      <text class="right" x="368" y="${y(r) - 8}" text-anchor="end">${count} place${count > 1 ? 's' : ''}</text>`;
+    for (let p = 1; p <= 21; p++) {
+      const can = p >= from && p <= to;
+      const cls = `${can ? 'can' : ''} ${p === path[r] ? 'on' : ''}`;
+      boxes += `<rect class="${cls}" x="${x(p) - 7.5}" y="${y(r)}" width="15" height="22" rx="3"/>`;
+      if (can) boxes += `<text class="${cls}" x="${x(p)}" y="${y(r) + 15}" text-anchor="middle">${p}</text>`;
+      if (can && r < 3) lines += line(p, r, '');
+    }
+    if (r < 3) lines += line(path[r], r, 'on');
+  });
+  $('funnel').innerHTML = lines + boxes;
+  $('path').textContent = path.join(' → ');
+}
+$('start').addEventListener('input', drawFunnel);
+drawFunnel();
 </script>
 </body>
 </html>
