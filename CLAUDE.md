@@ -219,7 +219,8 @@ Research/
   `design.py`: after any change run its `build.py`, `check_design.py` and `check_design.py --self-test`;
   the check never imports the design, keep it that way. See `Lego/README.md`.
 - **`card_trick/`** — the 21 card trick as one self-contained GitHub Pages page, `index.html`, with
-  no build step. After a change, step through it in a browser: any card picked must end 11th.
+  no build step. After a change, step through it in a browser: any card picked must end 11th, and the "Why it works"
+  picture's path must match the numbers shown in the steps.
 - **`fantasy_premier_league/`** — FPL boards and the weekly planner. The boards (`shots.py`,
   `teams.py`, their `build_*.py` pages) rank what players and clubs have done each gameweek.
   `planner.py` turns them, a weighted fixture ticker (6,5,4,3,2,1) and projected points typed in
@@ -573,6 +574,9 @@ _To be documented: How to get help, who to contact for specific areas_
 ---
 
 ## Changelog
+
+### 2027-01-01 - card_trick: a picture of why it works
+- Noted that its path must match the numbers in the steps
 
 ### 2027-01-01 - fantasy_premier_league/ the Aaron Brown review
 - Noted the half-point limit on being different, from `brown_review.py`, and the chip rule, from `chips.py`
