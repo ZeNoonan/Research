@@ -49,6 +49,7 @@ import random
 P_EVEN = 0.0065   # per team per 10s slice, both goalies in
 P_FOR = 0.0197    # pulling team scores, per 10s slice
 P_AGT = 0.0430    # opponent scores into the empty net, per 10s slice
+P_EVEN_UNROUNDED = 4947 / 126425 / 6   # the paper rounds this to 0.65%
 
 WIN_PTS = 2.0
 TIE_PTS = 1.5     # expected standings points of reaching overtime
@@ -97,10 +98,16 @@ def _terminal():
     return row
 
 
-def solve(p_even=P_EVEN, p_for=P_FOR, p_agt=P_AGT, steps=GAME_STEPS):
-    """Solve the dynamic program by backward induction from t = 0."""
+def solve(p_even=P_EVEN, p_for=P_FOR, p_agt=P_AGT, steps=GAME_STEPS,
+          s_floor=-S_BOUND):
+    """Solve the dynamic program by backward induction from t = 0.
+
+    A goal conceded at `s_floor` leaves the score there. The default is too
+    deep to matter; a shallow floor shows what a truncated grid does (see
+    truncated_grid_report). Cells below the floor are not meaningful.
+    """
     width = 2 * S_BOUND + 1
-    lo, hi = 0, width - 1  # clamp indices at the score-differential bounds
+    lo, hi = s_floor + S_BOUND, width - 1
 
     epnp = [_terminal()]
     eppo = [_terminal()]
@@ -127,6 +134,24 @@ def solve(p_even=P_EVEN, p_for=P_FOR, p_agt=P_AGT, steps=GAME_STEPS):
         epno.append(row_no)
 
     return Solution(epnp, eppo, epno)
+
+
+def policy_value(policy, s, n):
+    """Exact expected points from score s with n slices left, when 'our' team
+    pulls whenever policy(s, n) is true. Unlike EPPO and EPNO, this does not
+    assume optimal play afterwards."""
+    width = 2 * S_BOUND + 1
+    value = _terminal()
+    for k in range(1, n + 1):
+        row = []
+        for i in range(width):
+            up, dn = min(i + 1, width - 1), max(i - 1, 0)
+            p_for, p_agt = ((P_FOR, P_AGT) if policy(i - S_BOUND, k)
+                            else (P_EVEN, P_EVEN))
+            row.append((1 - p_for - p_agt) * value[i]
+                       + p_for * value[up] + p_agt * value[dn])
+        value = row
+    return value[s + S_BOUND]
 
 
 # --------------------------------------------------------------- results ---
@@ -214,19 +239,82 @@ def replication_report():
                      f"{mmss(s.pull_threshold(1)):>9}")
 
     lines.append("")
-    lines.append("Note: near the down-3 and down-4 thresholds the pull vs")
-    lines.append("wait gap is ~1e-4 points -- the decision surface is almost")
-    lines.append("perfectly flat, so exact deep-deficit thresholds are")
-    lines.append("sensitive to implementation details. All materially")
-    lines.append("consequential results match the paper.")
+    lines.extend(late_pull_report(sol))
+    lines.append("")
+    lines.extend(deep_deficit_report(sol))
+    lines.append("")
+    lines.extend(truncated_grid_report())
     return "\n".join(lines), sol
+
+
+def late_pull_report(sol):
+    """What a late pull is worth, valued from the moment pulling becomes
+    optimal (down 1, 6:10 left) so that every policy is compared at the same
+    point in the game."""
+    n = sol.pull_threshold(1) // STEP
+    never = sol.epnp[n][-1 + S_BOUND]
+    best = sol.value(-1, n) - never
+    lines = ["Down 1 with %s left, points above never pulling:"
+             % mmss(n * STEP), "-" * 62]
+    for seconds in (60, 90):
+        gain = policy_value(lambda s, k: _convention_policy(s, k, seconds),
+                            -1, n) - never
+        lines.append(f"{'Pull at %s (down 1 or 2)' % mmss(seconds):<44}"
+                     f"{gain:>+8.3f}{gain / best:>9.0%}")
+    lines.append(f"{'Optimal policy':<44}{best:>+8.3f}{1:>9.0%}")
+    return lines
+
+
+def deep_deficit_report(sol):
+    """What the paper's deep-deficit advice costs in this model."""
+    def paper_down3(s, n):
+        return (n * STEP <= 23 * 60 + 40 if s == -3
+                else -S_BOUND < s < 0 and sol.should_pull(s, n))
+
+    def paper_down4(s, n):
+        return s <= -4 or (s < 0 and sol.should_pull(s, n))
+
+    n3 = (23 * 60 + 40) // STEP
+    cost3 = sol.value(-3, n3) - policy_value(paper_down3, -3, n3)
+    at_once = policy_value(paper_down4, -4, GAME_STEPS)
+    return ["Following the paper's deep-deficit advice in this model:",
+            "-" * 62,
+            f"{'Down 3: cost of pulling at 23:40, points':<52}{cost3:>9.4f}",
+            f"{'Down 4 at 60:00: pull at once, expected points':<52}"
+            f"{at_once:>9.3f}",
+            f"{'Down 4 at 60:00: wait for %s, expected points' % mmss(sol.pull_threshold(4)):<52}"
+            f"{sol.value(-4, GAME_STEPS):>9.3f}"]
+
+
+def truncated_grid_report():
+    """A likely source of the paper's deep-deficit figures: a score grid that
+    stops at five goals down, where conceding again costs nothing. This is an
+    inference -- the paper does not say where its grid stops."""
+    sol = solve(p_even=P_EVEN_UNROUNDED, s_floor=-5)
+    edge = sol.value(0, GAME_STEPS) - sol.epnp[GAME_STEPS][S_BOUND]
+    down4 = sol.pull_threshold(4)
+    rows = [("Pull when down 1", "6:10", mmss(sol.pull_threshold(1))),
+            ("Pull when down 2", "13:00", mmss(sol.pull_threshold(2))),
+            ("Pull when down 3", "23:40", mmss(sol.pull_threshold(3))),
+            ("Pull when down 4", "any time",
+             "any time" if down4 == GAME_STEPS * STEP else mmss(down4)),
+            ("Down 4 at 60:00, never-pull expected pts", "0.09",
+             f"{sol.epnp[GAME_STEPS][-4 + S_BOUND]:.3f}"),
+            ("Down 4 at 60:00, optimal expected pts", "0.14",
+             f"{sol.value(-4, GAME_STEPS):.3f}"),
+            ("Season value, 82 games", "4.18", f"{edge * 82:.2f}")]
+    lines = ["Same model if the grid stopped at five goals down, using the",
+             "unrounded even-strength rate (%.4f%%):" % (100 * P_EVEN_UNROUNDED),
+             "-" * 62]
+    return lines + [f"{name:<44}{paper:>8}{here:>9}"
+                    for name, paper, here in rows]
 
 
 # ---------------------------------------------------------- monte carlo ---
 
-def _convention_policy(s, n):
-    """Approximate NHL practice: pull only in the last minute, down 1 or 2."""
-    return s in (-1, -2) and n * STEP <= 60
+def _convention_policy(s, n, seconds=60):
+    """Approximate NHL practice: pull only late on, when down 1 or 2."""
+    return s in (-1, -2) and n * STEP <= seconds
 
 
 def simulate(sol, games, policy, seed=7):
