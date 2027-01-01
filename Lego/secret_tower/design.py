@@ -3,7 +3,7 @@
 Units: x and z in studs, y in plates (a brick is 3). The front is z=0.
 A piece is [group, colour, x, y, z, wide, tall, deep], with a shape added when it is not a plain
 brick or plate: arch, slope and steep (with the side they slope down to), window, frame, door, bars, ice,
-plant, dish, ladder.
+plant, dish, ladder, side+x (lying on its side with the studs facing the right-hand wall).
 """
 import json, os, random
 from collections import Counter
@@ -23,106 +23,203 @@ class Build:
         self.steps[-1]['put'].append([group, colour, x, y, z, w, h, d] + ([shape] if shape else []))
 
 
+# ---- laying walls: the plan is a grid of 2x2 blocks and a 2x4 brick covers two of them
+def lay(size, need, may, held, runs, rnd, fixed=()):
+    """Cover every block in `need` (and any in `may` that help) with 2x4 bricks, no gaps and no halves.
+
+    `held` is what has studs below. `runs` counts how many layers each upright join has already run
+    for; the layout that breaks the longest joins wins. Returns the bricks as pairs of blocks.
+    """
+    nx, nz = size
+    need, may = set(need), set(may)
+    fixed = [tuple(sorted(f)) for f in fixed]
+    taken = {c for f in fixed for c in f}
+    cells = [(x, z) for z in range(nz) for x in range(nx)]
+    cost_join = lambda p, q: (runs.get(frozenset((p, q)), 0) + 1) ** 3
+    noise = {}
+    memo = {}
+
+    def go(i, row):
+        # row: for the last nx blocks, 0 empty, 1 full, 2 full and joined to the next one right, 3 joined to the one behind
+        if i == len(cells): return (0, ())
+        if (i, row) in memo: return memo[i, row]
+        x, z = c = cells[i]
+        up, left = row[0], row[-1] if x else 0
+        best = None
+
+        def seams(joined_left, joined_up):
+            k = 0
+            if x and left and not joined_left: k += cost_join((x - 1, z), c)
+            if z and up and not joined_up: k += cost_join((x, z - 1), c)
+            return k
+
+        def offer(k, status, brick=None):
+            nonlocal best
+            rest = go(i + 1, row[1:] + (status,))
+            if rest is None: return
+            t = (k + rest[0], ((brick,) if brick else ()) + rest[1])
+            if best is None or t[0] < best[0]: best = t
+
+        if up == 3 or left == 2:
+            if up == 3 and left == 2: memo[i, row] = None; return None
+            offer(seams(left == 2, up == 3), 1)
+        else:
+            if c not in need: offer(0, 0)
+            if c in need or c in may:
+                for d, status in ((1, 0), 2), ((0, 1), 3):
+                    q = (x + d[0], z + d[1])
+                    if q[0] >= nx or q[1] >= nz or not (q in need or q in may): continue
+                    b = (c, q)
+                    if (c in taken or q in taken) and b not in fixed: continue
+                    if held is not None and not (c in held or q in held): continue
+                    # a brick that leans on one block only is allowed, but costs a little
+                    lean = 0 if held is None or (c in held and q in held) else .5
+                    extra = .7 * ((c not in need) + (q not in need))
+                    offer(seams(False, False) + lean + extra + noise.setdefault(b, rnd.random() * .3), status, b)
+        memo[i, row] = best
+        return best
+
+    found = go(0, (0,) * nx)
+    assert found, 'this layer cannot be laid with whole bricks'
+    bricks = list(found[1])
+    joined = {frozenset(b) for b in bricks}
+    full = {c for b in bricks for c in b}
+    seen = {}
+    for (x, z) in full:
+        for q in ((x + 1, z), (x, z + 1)):
+            k = frozenset(((x, z), q))
+            if q in full and k not in joined: seen[k] = runs.get(k, 0) + 1
+    runs.clear(); runs.update(seen)
+    return bricks
+
+
 def tower():
+    """A tower house: dungeon, hiding place and hall, with a rug that can be pulled out from outside."""
     b = Build()
+    rnd = random.Random(4)
     W = lambda x, y, z, c=None, g='main': b.add(c, x, y, z, 4, 2, 3, g)   # brick lying across
     D = lambda x, y, z, c=None, g='main': b.add(c, x, y, z, 2, 4, 3, g)   # brick lying front to back
+    S = lambda what, colour, x, y, z, w, h, d, g='main': b.add(colour, x, y, z, w, d, h, g, what)
+    N = 6
+    wall = {(x, z) for x in range(N) for z in range(N) if x in (0, 5) or z in (0, 5)}
+    everything = {(x, z) for x in range(N) for z in range(N)}
+    front, back = {(2, 0), (3, 0)}, {(2, 5), (3, 5)}
+    runs, state = {}, {'held': None}
 
-    def ring(kind, y, front=False, back=False, out=()):
-        """One layer of the 12x12 wall. front/back leave a 4-stud opening in the middle."""
-        for z, opening, inward in ((0, front, 0), (10, back, 8)):
-            if kind == 'A':
-                for x in (0, 4, 8):
-                    if x == 4 and opening: continue
-                    push = (-1 if z == 0 else 1) if (z, x) in out else 0
-                    W(x, y, z + push)
-            elif opening:
-                D(2, y, inward); D(8, y, inward)
-            else:
-                W(2, y, z); W(6, y, z)
-        for x in (0, 10):
-            for z in ((2, 6) if kind == 'A' else (0, 4, 8)):
-                D(x, y, z)
+    def layer(y, need, may=(), plus=(), push=(), fixed=()):
+        """Lay one layer; `plus` is what else has a stud top here (a window or a door frame)."""
+        bricks = lay((N, N), need, may, state['held'], runs, rnd, fixed)
+        for (p, q) in bricks:
+            x, z = 2 * p[0], 2 * p[1]
+            if p[1] == q[1]:
+                out = next((d for (bx, bz, d) in push if bz == p[1] and bx in (p[0], q[0])), 0)
+                W(x, y, z + out)
+            else: D(x, y, z)
+        state['held'] = {c for br in bricks for c in br} | set(plus)
 
-    b.step('Start on the table', 'No base plate: the secret drawer has to slide on the table. Lay the first ring. Leave a gap 4 studs wide in the middle of the front and of the back. The two bricks across the inside make the dungeon wall.', 'high')
-    ring('A', 0, True, True); W(2, 0, 6); W(6, 0, 6)
-    b.step('Second layer', 'Keep both gaps. The bricks beside each gap point inwards.', 'high')
-    ring('B', 3, True, True); W(4, 3, 6); D(2, 3, 4); D(8, 3, 4)
+    # ground floor: dungeon in front, hiding place behind, a barred gate between them
+    low = (wall - front - back) | {(1, 3), (4, 3)}
+    spare = {(1, 1), (1, 2), (4, 1), (4, 2), (1, 4), (4, 4)}
+    b.step('Start on the table', 'No base plate, because the secret drawer has to slide on the table. Lay the first ring. Leave a gap 4 studs wide at the front for the drawer and one at the back for the secret door.', 'high')
+    layer(0, low, spare)
+    b.step('The dungeon gate', 'Clip the grey barred gate into an empty black frame (push the glass out first if it has any). Stand it in the middle, between the two bricks that point inwards. The dungeon is in front of it and the hiding place is behind.', 'high')
+    S('frame', 'black', 4, 0, 6, 4, 18, 1); S('bars', 'light grey', 4, 0, 6, 4, 18, 1, 'gate')
+    b.step('Second layer', 'Keep both gaps. The joins move along, so each layer locks the one below.', 'high')
+    layer(3, low, spare)
     b.step('Third layer', 'One brick at the front and one at the back stick out by 1 stud. They are decoys: the real secret bricks will stick out too.', 'high')
-    ring('A', 6, True, True, {(0, 8), (10, 0)}); W(2, 6, 6); W(6, 6, 6)
-    b.step('Fourth layer', 'The same as the second. The gaps have to be tall enough for a figure to stand up in.', 'high')
-    ring('B', 9, True, True); W(4, 9, 6); D(2, 9, 4); D(8, 9, 4)
+    layer(6, low, spare, push=((4, 0, -1), (1, 5, 1)))
+    b.step('Fourth layer', 'Keep going round. The gaps have to be tall enough for a figure to stand up in.', 'high')
+    layer(9, low, spare)
     b.step('Fifth layer', 'The last one with gaps.', 'high')
-    ring('A', 12, True, True); W(2, 12, 6); W(6, 12, 6)
-    b.step('Close the gaps, and make two ledges', 'Go right across the front and back. The two middle front bricks sit 1 stud further in, and the middle brick of the dungeon wall sits 1 stud further forward. Each leaves a row of studs showing: the trapdoor will rest on those.', 'high')
-    W(2, 15, 1); W(6, 15, 1); W(2, 15, 10); W(6, 15, 10)
-    for x in (0, 10):
-        for z in (0, 4, 8): D(x, 15, z)
-    W(4, 15, 5); D(2, 15, 4); D(8, 15, 4)
-    b.step('The hall floor', 'Cover everything except a hole 4 studs by 4, just behind the front wall.', 'high')
-    for x in (0, 4, 8): W(x, 18, 0); W(x, 18, 10)
-    for z in (2, 4, 6, 8): W(0, 18, z); W(8, 18, z)
-    D(4, 18, 6); D(6, 18, 6)
-    b.step('The trapdoor', 'Two bricks fill the hole, level with the floor. A red brick joins them, and a second one makes the back of a throne. The throne is the handle.', 'high')
-    D(4, 18, 2, 'dark grey', 'lid'); D(6, 18, 2, 'dark grey', 'lid')
-    W(4, 21, 4, 'red', 'lid'); W(4, 24, 5, 'red', 'lid')
-    b.step('Build the secret drawer', 'Make this on its own. A cream 4x6 plate is the tray. Stack four bricks on the front of it, with the second one sticking out 1 stud, then a green 2x4 plate. Slide it into the front gap.', 'drawer')
+    layer(12, low | {(1, 1), (4, 1)}, spare)        # the extra two hold up the ledges above
+    ledge = {(1, 1), (1, 2), (4, 1), (4, 2)}
+    b.step('Close the gaps, and make two ledges', 'Go right across the front and back. The bricks that reach inwards at the left and right are ledges for the rug to slide on. Leave the middle open: that is the drop into the dungeon.', 'high')
+    layer(15, wall | ledge | {(1, 3), (4, 3)}, {(1, 4), (4, 4)}, plus={(2, 3), (3, 3)})
+    slot = {(x, z) for x in range(1, 6) for z in (1, 2)}
+    hatch = {(2, 4), (3, 4)}
+    b.step('Leave a slot for the rug', 'Start the floor, but leave two holes. One is a long slot, 4 studs wide, that starts behind the front wall and goes right out through the wall on the right. The other is a small hatch near the back.', 'high')
+    # two bricks reach from the sides on to the gate's frame, to tie the strip between the holes to the walls
+    layer(18, (wall - slot) | {(1, 3), (2, 3), (3, 3), (4, 3)}, {(1, 4), (4, 4)}, fixed=[((1, 3), (2, 3)), ((3, 3), (4, 3))])
+    b.step('Finish the slot', 'Fill in the rest of the floor, keeping the same two holes. The slot is now two bricks deep.', 'high')
+    layer(21, everything - slot - hatch)
+
+    # the hall
+    b.step('Over the slot', 'Go across the slot on the right. The two bricks inside that wall make a stone bench. Its edge has a job: it stops people sliding along with the rug. Leave the front open for the door.', 'high')
+    bench = [((4, 0), (4, 1)), ((4, 2), (4, 3)), ((5, 0), (5, 1)), ((5, 2), (5, 3))]
+    layer(24, (wall - front) | {(4, 1), (4, 2), (4, 3)}, {(1, 1), (1, 4), (4, 4)}, fixed=bench)
+    b.step('Make the rug', 'Make this on its own. Push eight bricks together in a tower, red and yellow in turn, then lay it on its side. The long sides are smooth, so it slides. Press the yellow 4x6 plate on to the studs at the end, and one red brick on to the plate as a handle. Slide it in through the slot on the right. If it sticks, push the eight bricks tighter together.', 'rug')
+    for k in range(8):
+        S('side+x', 'yellow' if k % 2 else 'red', round(12 - 1.2 * (k + 1), 1), 18.6, 2, 1.2, 5, 4, 'rug')
+    S('side+x', 'yellow', 12, 13.6, 2, .4, 15, 4, 'rug'); S('side+x', 'red', 12.4, 18.6, 2, 1.2, 5, 4, 'rug')
+    b.step('Make the dungeon drawer', 'Make this on its own too. A cream 4x6 plate is the tray. Stack four bricks on the front, with the second one sticking out 1 stud. Slide it into the front gap. Now test the trap: stand a figure on the rug and pull the yellow plate.', 'drawer')
     b.add('cream', 4, 0, 0, 4, 6, 1, 'drawer')
     for y, z in ((1, 0), (4, -1), (7, 0), (10, 0)): W(4, y, z, None, 'drawer')
-    b.add('green', 4, 13, 0, 4, 2, 1, 'drawer')
-    b.step('Build the secret back door', 'Four bricks with the second one sticking out 1 stud, then a green and a lime 2x4 plate on top. It slides into the gap at the back.', 'back')
+    b.step('The secret back door', 'Four bricks, with the second one sticking out 1 stud. It stands loose in the gap at the back.', 'back')
     for y, z in ((0, 10), (3, 11), (6, 10), (9, 10)): W(4, y, z, None, 'door')
-    b.add('green', 4, 12, 10, 4, 2, 1, 'door'); b.add('lime', 4, 13, 10, 4, 2, 1, 'door')
-    b.step('The hall walls', 'Leave a doorway 4 studs wide at the front, right in front of the trapdoor.', 'front')
-    ring('B', 21, True)
-    b.step('Up one more', 'Same doorway. One decoy sticks out at the back.', 'front')
-    ring('A', 24, True, False, {(10, 8)})
-    b.step('Start the back window', 'Now leave a gap at the back as well.', 'high')
-    ring('B', 27, True, True)
-    b.step('Finish the back window', 'Same again.', 'high')
-    ring('A', 30, True, True)
-    b.step('Over the window', 'Go right across the back. Keep the front doorway.', 'high')
-    ring('B', 33, True)
-    b.step('Top of the doorway', 'Last layer with a gap.', 'front')
-    ring('A', 36, True)
-    b.step('Over the door', 'A full ring, all the way round.', 'front')
-    ring('B', 39)
-    b.step('Four slits', 'Three bricks along the front and three along the back, but only one in the middle of each side. The gaps are lookout slits, and they keep the roof easy to lift.', 'high')
-    for x in (0, 4, 8): W(x, 42, 0); W(x, 42, 10)
-    D(0, 42, 4); D(10, 42, 4)
-    b.step('Battlements', 'One brick on each corner.', 'front')
-    for x in (0, 8): W(x, 45, 0); W(x, 45, 10)
-    b.step('The lift-off roof', 'Two black 6x8 plates side by side. They sit between the battlements.', 'high')
-    b.add('black', 0, 45, 2, 6, 8, 1, 'roof'); b.add('black', 6, 45, 2, 6, 8, 1, 'roof')
-    b.step('The hollow turret', 'Four bricks in a pinwheel, with a hole 2 studs by 2 in the middle. It holds the two roof plates together.', 'high')
-    pin = lambda x, y, z, flip: ([W(x, y, z, None, 'roof'), D(x + 4, y, z, None, 'roof'), W(x + 2, y, z + 4, None, 'roof'), D(x, y, z + 2, None, 'roof')] if not flip else
-                                 [D(x, y, z, None, 'roof'), W(x + 2, y, z, None, 'roof'), D(x + 4, y, z + 2, None, 'roof'), W(x, y, z + 4, None, 'roof')])
-    pin(3, 46, 3, False)
-    b.step('Turn the pinwheel round', 'The other way round this time, so the joins do not line up.', 'high')
-    pin(3, 49, 3, True)
-    b.step('Third pinwheel', 'The same as the first. Hide something small down the hole.', 'high')
-    pin(3, 52, 3, False)
-    b.step('The loose cap', 'One brick over the hole. Lift it off to get the treasure back.', 'front')
-    W(4, 55, 5, 'red', 'cap')
+    b.step('The throne', 'Two red bricks side by side, one across the back of them for the seat, and two steep grey pieces behind it. It covers the hatch. Lift it off and there is a way down to the hiding place.', 'high')
+    D(4, 24, 6, 'red', 'throne'); D(6, 24, 6, 'red', 'throne'); W(4, 27, 8, 'red', 'throne')
+    S('steep-x', 'light grey', 4, 30, 9, 2, 9, 1, 'throne'); S('steep+x', 'light grey', 6, 30, 9, 2, 9, 1, 'throne')
+    b.step('Hang the front door', 'Clip the yellow door into the other empty black frame, so it swings. Stand it at the front edge of the floor.', 'front')
+    S('frame', 'black', 4, 24, 0, 4, 18, 1); S('door', 'yellow', 4, 24, 0, 4, 18, 1, 'frontdoor')
+    left, right = {(0, 2), (0, 3)}, {(5, 2), (5, 3)}
+    sides = {(1, 1), (4, 1), (1, 4), (4, 4)}
+    b.step('Two side windows', 'Build up round the door frame. Leave a gap in the left wall for the white window and one in the right wall for a red window. The shutters open, so you can spy on the hall. One more decoy sticks out at the back.', 'left')
+    layer(27, wall - front - left - right, sides, plus=left | right | front, push=((5, 5, 1),))
+    S('window', 'white', 0, 27, 4, 2, 9, 4); S('window', 'red', 10, 27, 4, 2, 9, 4)
+    b.step('Round the windows', 'Keep the same three gaps.', 'high')
+    layer(30, wall - front - left - right, sides, plus=left | right | front)
+    b.step('Round the windows again', 'The same again.', 'high')
+    layer(33, wall - front - left - right, sides, plus=left | right | front)
+    b.step('The back window', 'Go across the two side windows. Leave a gap at the back, above the throne, for the other red window.', 'back')
+    layer(36, wall - front - back, sides, plus=front | back)
+    S('window', 'red', 4, 36, 10, 4, 9, 2)
+    b.step('Top of the doorway', 'Keep the gaps for the door and the back window.', 'high')
+    layer(39, wall - front - back, sides, plus=front | back)
+    b.step('Over the front door', 'Go across the front. Two bricks meet over the middle of the door and click on to the top of its frame.', 'front')
+    layer(42, wall - back, sides, plus=back, fixed=[((1, 0), (2, 0)), ((3, 0), (4, 0))])
+
+    # the top: two boxes hang out over the doors below
+    b.step('Arms for the two boxes', 'At the front, two bricks reach out over the door. At the back, two more reach out over the secret door. Leave a gap in the middle of the left and right sides.', 'high')
+    for z, out, mid in ((0, -2, 0), (10, 10, 10)):
+        D(0, 45, 0 if z == 0 else 8, 'red'); D(10, 45, 0 if z == 0 else 8, 'red')
+        D(2, 45, out, 'dark grey'); D(8, 45, out, 'dark grey'); W(4, 45, mid, 'red')
+    b.step('The murder hole and the loo', 'Real tower houses had both. Four red bricks hold the arms down. A yellow arch across the front arms makes the murder hole: drop things through it on to anyone at the door. Two grey 1x6 bricks across the back arms make the loo. It works the same way, so mind your head at the back door.', 'front')
+    for x in (0, 8): W(x, 48, 0, 'red'); W(x, 48, 10, 'red')
+    S('arch', 'yellow', 3, 48, -2, 6, 6, 1)
+    b.add('light grey', 3, 48, 13, 6, 1); b.add('light grey', 3, 51, 13, 6, 1)
+    b.step('Spikes', 'Eight steep red pieces along the top.', 'front')
+    for z in (0, 11):
+        for x, d in ((0, 'steep-x'), (2, 'steep+x'), (8, 'steep-x'), (10, 'steep+x')): S(d, 'red', x, 51, z, 2, 9, 1)
+    b.step('The lift-off roof', 'Two black 6x8 plates side by side, between the red walls.', 'high')
+    b.add('black', 0, 48, 2, 6, 8, 1, 'roof'); b.add('black', 6, 48, 2, 6, 8, 1, 'roof')
+    G = 'clear blue'
+    b.step('The glass turret', 'Four clear blue bricks in a pinwheel, with a hole 2 studs by 2 in the middle. It joins the two roof plates.', 'high')
+    W(3, 49, 3, G, 'roof'); D(7, 49, 3, G, 'roof'); W(5, 49, 7, G, 'roof'); D(3, 49, 5, G, 'roof')
+    b.step('Turn the pinwheel round', 'The other way round, so the joins do not line up. Hide some treasure down the hole.', 'high')
+    D(3, 52, 3, G, 'roof'); W(5, 52, 3, G, 'roof'); D(7, 52, 5, G, 'roof'); W(3, 52, 7, G, 'roof')
+    b.step('The loose lid', 'One brick over the hole, with the yellow dish on top.', 'front')
+    W(4, 55, 5, 'red', 'cap'); S('dish', 'yellow', 4, 58, 4, 4, 3, 4, 'cap')
+    b.step('The garden and the ladder', 'Lay the long green 2x16 plate beside the tower with the plants on it. Lean the black ladder up to the front door. Move the ladder when you want to pull the drawer.', 'front')
+    b.add('dark green', -3, 0, -2, 2, 16, 1, 'garden')
+    for z, c in ((-1, 'green'), (3, 'lime'), (8, 'green'), (12, 'green')): S('plant', c, -2, 1, z, 1, 2, 1, 'garden')
+    S('ladder', 'black', 5, 0, -8, 2, 24, 8, 'ladder')
     paint(b)
     return b.steps
 
 
 def paint(b):
-    """Dark at the bottom, light at the top, mixed at the joins so the secret bricks do not stand out."""
+    """Dark stone below, a white hall with orange corners above. Bricks nobody sees are green."""
     rnd = random.Random(7)
-    bands = [('black', 0), ('dark grey', 13), ('orange', 27), ('yellow', 39), ('white', 51)]
-    used = Counter(p[1] for s in b.steps for p in s['put'] if p[1] and p[6] == 3)
-    for s in b.steps:
-        for p in s['put']:
-            if p[1]: continue
-            inside = p[0] == 'main' and p[2] >= 2 and p[2] + p[5] <= 10 and p[4] >= 2 and p[4] + p[7] <= 10
-            moss = not inside and p[3] < 18 and rnd.random() < .16
-            y = p[3] + rnd.gauss(0, 3)
-            order = sorted(bands, key=lambda c: abs(c[1] - y))
-            names = (['green'] if moss or inside else []) + [c for c, _ in order] + ['green']
-            p[1] = next(c for c in names if used[c] < (CAP if c != 'green' else 30))
-            used[p[1]] += 1
+    used = Counter(p[1] for s in b.steps for p in s['put'] if p[1] and (p[6] == 3 or len(p) > 8 and p[8] == 'side+x' and p[5] == 1.2))
+    order = sorted((p for s in b.steps for p in s['put'] if not p[1]), key=lambda p: p[0] == 'main')
+    for p in order:
+        g, _, x, y, z, w, h, d = p[:8]
+        inside = g == 'main' and x >= 2 and x + w <= 10 and z >= 2 and z + d <= 10
+        corner = (x <= 0 or x + w >= 12) and (z <= 0 or z + d >= 12)
+        stone = rnd.sample(['black', 'dark grey'], 2)
+        names = ['green'] if inside else stone if y < 24 else ['orange', 'white'] if corner else ['white', 'orange']
+        p[1] = next(c for c in names + stone + ['orange', 'white', 'yellow', 'green'] if used[c] < CAP)
+        used[p[1]] += 1
 
 
 # ---- the floating island: a loop of twelve 2x2 blocks round the waterfall, for the dragon to climb
